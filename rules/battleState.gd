@@ -1,0 +1,31 @@
+class_name BattleState
+extends RefCounted
+
+var turn_number: int = 1
+var active_side: int = 0
+var cards_played_this_turn: int = 0
+var basic_strike_used_this_turn: bool = false
+var battle_over: bool = false
+var winner_side: int = -1
+var combatants: Array[Dictionary] = []
+var card_costs: Dictionary = {}
+
+
+func clone() -> BattleState:
+	var copy: BattleState = BattleState.new()
+	copy.turn_number = turn_number
+	copy.active_side = active_side
+	copy.cards_played_this_turn = cards_played_this_turn
+	copy.basic_strike_used_this_turn = basic_strike_used_this_turn
+	copy.battle_over = battle_over
+	copy.winner_side = winner_side
+	copy.card_costs = card_costs.duplicate()
+	var cloned_combatants: Array[Dictionary] = []
+	for c: Dictionary in combatants:
+		cloned_combatants.append(c.duplicate(true))
+	copy.combatants = cloned_combatants
+	return copy
+
+
+func get_combatant(side: int) -> Dictionary:
+	return combatants[side]

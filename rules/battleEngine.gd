@@ -1,0 +1,478 @@
+class_name BattleEngine
+extends RefCounted
+
+
+static func create_initial_state(
+	profile: PlayerProfile,
+	enemy: EnemyGenome,
+	cards: Dictionary,
+	rng: RandomNumberGenerator
+) -> BattleState:
+	var state: BattleState = BattleState.new()
+	var costs: Dictionary = {}
+	for cid: Variant in cards.keys():
+		var cdef: CardDef = cards[cid]
+		costs[str(cid)] = cdef.qi_cost
+	state.card_costs = costs
+
+	var p_deck: Array[String] = profile.deck.duplicate()
+	_shuffle_string_array(p_deck, rng)
+
+	var e_deck: Array[String] = enemy.deck.duplicate()
+	_shuffle_string_array(e_deck, rng)
+
+	var p_hand: Array[String] = []
+	var p_discard: Array[String] = []
+	var p_stage_k: int = profile.get_stage_index()
+	var p_b: float = DamagePipeline.compute_stage_b(p_stage_k)
+	var p_combatant: Dictionary = {
+		"name": "Disciple",
+		"realm": profile.realm,
+		"stage": profile.stage,
+		"base_b": p_b,
+		"max_hp": profile.get_max_hp(),
+		"hp": clampi(profile.hp, 1, profile.get_max_hp()),
+		"shield": 0,
+		"qi": 0,
+		"max_qi": profile.get_max_qi(),
+		"qi_regen": profile.get_qi_regen(),
+		"atk": profile.get_atk(),
+		"def": profile.get_def(),
+		"hand": p_hand,
+		"draw_pile": p_deck,
+		"discard_pile": p_discard,
+		"cooldowns": {},
+		"bleed_stacks": 0,
+		"intent_stacks": 0,
+	}
+
+	var e_hand: Array[String] = []
+	var e_discard: Array[String] = []
+	var e_stage_k: int = enemy.realm * Config.STAGES_PER_REALM + enemy.stage + 1
+	var e_b: float = DamagePipeline.compute_stage_b(e_stage_k)
+	var e_max_hp: int = DamagePipeline.compute_hp(e_b, enemy.share_a)
+	var e_combatant: Dictionary = {
+		"name": enemy.display_name,
+		"realm": enemy.realm,
+		"stage": enemy.stage,
+		"base_b": e_b,
+		"max_hp": e_max_hp,
+		"hp": e_max_hp,
+		"shield": 0,
+		"qi": 0,
+		"max_qi": DamagePipeline.compute_max_qi(enemy.realm + 1),
+		"qi_regen": DamagePipeline.compute_qi_regen(enemy.share_d),
+		"atk": DamagePipeline.compute_atk(e_b, enemy.share_b),
+		"def": DamagePipeline.compute_def(e_b, enemy.share_c),
+		"hand": e_hand,
+		"draw_pile": e_deck,
+		"discard_pile": e_discard,
+		"cooldowns": {},
+		"bleed_stacks": 0,
+		"intent_stacks": 0,
+	}
+
+	state.combatants = [p_combatant, e_combatant]
+	return state
+
+
+static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator) -> Array[BattleEvent]:
+	var events: Array[BattleEvent] = []
+	if state.battle_over:
+		return events
+
+	state.active_side = side
+	state.cards_played_this_turn = 0
+	state.basic_strike_used_this_turn = false
+
+	var actor: Dictionary = state.combatants[side]
+	var other: Dictionary = state.combatants[1 - side]
+
+	events.append(BattleEvent.new(
+		"turn_started",
+		side,
+		side,
+		"",
+		state.turn_number,
+		"%s's turn %d begins." % [str(actor["name"]), state.turn_number],
+		Config.EVENT_ANIM_SHORT_MS
+	))
+
+	var cooldowns: Dictionary = actor["cooldowns"]
+	var expired: Array[String] = []
+	for key: Variant in cooldowns.keys():
+		var cid: String = str(key)
+		var remaining: int = int(cooldowns[cid]) - 1
+		if remaining <= 0:
+			expired.append(cid)
+		else:
+			cooldowns[cid] = remaining
+	for cid: String in expired:
+		cooldowns.erase(cid)
+
+	var old_shield: int = int(actor["shield"])
+	var decayed_shield: int = int(floor(float(old_shield) * Config.SHIELD_DECAY_RATIO))
+	actor["shield"] = decayed_shield
+
+	var old_qi: int = int(actor["qi"])
+	var new_qi: int = mini(int(actor["max_qi"]), old_qi + int(actor["qi_regen"]))
+	actor["qi"] = new_qi
+	var qi_gained: int = new_qi - old_qi
+	if qi_gained > 0:
+		events.append(BattleEvent.new(
+			"qi_gained",
+			side,
+			side,
+			"",
+			qi_gained,
+			"%s regains %d Qi." % [str(actor["name"]), qi_gained],
+			Config.EVENT_ANIM_SHORT_MS
+		))
+
+	var bleed: int = int(actor["bleed_stacks"])
+	if bleed > 0:
+		var bleed_dmg: int = maxi(1, int(round(Config.BLEED_ATK_PCT_PER_STACK * float(other["atk"]) * float(bleed))))
+		var absorbed: int = mini(int(actor["shield"]), bleed_dmg)
+		var hp_dmg: int = bleed_dmg - absorbed
+		actor["shield"] = int(actor["shield"]) - absorbed
+		actor["hp"] = maxi(0, int(actor["hp"]) - hp_dmg)
+		actor["bleed_stacks"] = maxi(0, bleed - 1)
+		events.append(BattleEvent.new(
+			"bleed_tick",
+			1 - side,
+			side,
+			"",
+			bleed_dmg,
+			"%s suffers %d Bleed damage (%d absorbed)." % [str(actor["name"]), bleed_dmg, absorbed],
+			Config.EVENT_ANIM_MEDIUM_MS
+		))
+		if int(actor["hp"]) <= 0:
+			_mark_victory(state, 1 - side, events)
+			return events
+
+	var hand: Array = actor["hand"]
+	while hand.size() < Config.HAND_SIZE:
+		var drawn_id: String = _draw_one_card(actor, rng)
+		if drawn_id.is_empty():
+			break
+		events.append(BattleEvent.new(
+			"card_drawn",
+			side,
+			side,
+			drawn_id,
+			1,
+			"%s draws a card." % str(actor["name"]),
+			Config.EVENT_ANIM_SHORT_MS
+		))
+
+	return events
+
+
+static func can_play_card(state: BattleState, side: int, hand_index: int, cards: Dictionary) -> bool:
+	if state.battle_over or state.active_side != side:
+		return false
+	var actor: Dictionary = state.combatants[side]
+	var hand: Array = actor["hand"]
+	if hand_index < 0 or hand_index >= hand.size():
+		return false
+	var max_plays: int = mini(Config.MAX_CARDS_PER_TURN, state.cards_played_this_turn + hand.size())
+	if state.cards_played_this_turn >= Config.MAX_CARDS_PER_TURN or state.cards_played_this_turn >= max_plays:
+		return false
+	var card_id: String = str(hand[hand_index])
+	if not cards.has(card_id):
+		return false
+	var card_def: CardDef = cards[card_id]
+	if card_def.is_stub:
+		return false
+	var cooldowns: Dictionary = actor["cooldowns"]
+	if int(cooldowns.get(card_id, 0)) > 0:
+		return false
+	if int(actor["qi"]) < card_def.qi_cost:
+		return false
+	return true
+
+
+static func play_card(
+	state: BattleState,
+	side: int,
+	hand_index: int,
+	cards: Dictionary,
+	rng: RandomNumberGenerator
+) -> Array[BattleEvent]:
+	var events: Array[BattleEvent] = []
+	if not can_play_card(state, side, hand_index, cards):
+		return events
+
+	var actor: Dictionary = state.combatants[side]
+	var target_side: int = 1 - side
+	var target: Dictionary = state.combatants[target_side]
+	var hand: Array = actor["hand"]
+	var card_id: String = str(hand[hand_index])
+	var card_def: CardDef = cards[card_id]
+
+	hand.remove_at(hand_index)
+	var discard: Array = actor["discard_pile"]
+	discard.append(card_id)
+
+	actor["qi"] = int(actor["qi"]) - card_def.qi_cost
+	state.cards_played_this_turn += 1
+	if card_def.cooldown > 0:
+		var cooldowns: Dictionary = actor["cooldowns"]
+		cooldowns[card_id] = card_def.cooldown
+
+	events.append(BattleEvent.new(
+		"card_played",
+		side,
+		target_side,
+		card_id,
+		card_def.qi_cost,
+		"%s plays %s!" % [str(actor["name"]), card_def.display_name],
+		Config.EVENT_ANIM_MEDIUM_MS
+	))
+
+	if card_def.power > 0.0:
+		for hit: int in range(card_def.hit_count):
+			var intent_bonus: float = float(actor["intent_stacks"]) * Config.INTENT_DMG_PCT_PER_STACK
+			var res: Dictionary = DamagePipeline.calculate_damage(
+				card_def.power,
+				int(actor["atk"]),
+				intent_bonus,
+				int(target["def"]),
+				float(target["base_b"]),
+				int(target["max_hp"]),
+				int(target["shield"]),
+				int(target["hp"])
+			)
+			target["shield"] = int(res["new_shield"])
+			target["hp"] = int(res["new_hp"])
+			events.append(BattleEvent.new(
+				"damage",
+				side,
+				target_side,
+				card_id,
+				int(res["final_damage"]),
+				"%s takes %d damage (%d blocked)." % [
+					str(target["name"]),
+					int(res["final_damage"]),
+					int(res["absorbed"]),
+				],
+				Config.EVENT_ANIM_MEDIUM_MS
+			))
+			if int(target["hp"]) <= 0:
+				_mark_victory(state, side, events)
+				return events
+
+	if card_def.shield_power > 0.0:
+		var gained_shield: int = maxi(1, int(round(card_def.shield_power * float(actor["atk"]))))
+		actor["shield"] = int(actor["shield"]) + gained_shield
+		events.append(BattleEvent.new(
+			"shield_gained",
+			side,
+			side,
+			card_id,
+			gained_shield,
+			"%s gains %d Shield." % [str(actor["name"]), gained_shield],
+			Config.EVENT_ANIM_SHORT_MS
+		))
+
+	if card_def.bleed_apply > 0:
+		var old_bleed: int = int(target["bleed_stacks"])
+		var new_bleed: int = mini(Config.BLEED_MAX_STACKS, old_bleed + card_def.bleed_apply)
+		target["bleed_stacks"] = new_bleed
+		events.append(BattleEvent.new(
+			"status_applied",
+			side,
+			target_side,
+			card_id,
+			new_bleed - old_bleed,
+			"%s now has %d Bleed stacks." % [str(target["name"]), new_bleed],
+			Config.EVENT_ANIM_SHORT_MS
+		))
+
+	if card_def.intent_gain > 0:
+		var old_intent: int = int(actor["intent_stacks"])
+		var new_intent: int = mini(Config.INTENT_MAX_STACKS, old_intent + card_def.intent_gain)
+		actor["intent_stacks"] = new_intent
+		events.append(BattleEvent.new(
+			"status_applied",
+			side,
+			side,
+			card_id,
+			new_intent - old_intent,
+			"%s gains Intent (%d stacks)." % [str(actor["name"]), new_intent],
+			Config.EVENT_ANIM_SHORT_MS
+		))
+
+	for i: int in range(card_def.draw_cards):
+		var drawn_id: String = _draw_one_card(actor, rng)
+		if not drawn_id.is_empty():
+			events.append(BattleEvent.new(
+				"card_drawn",
+				side,
+				side,
+				drawn_id,
+				1,
+				"%s draws a card." % str(actor["name"]),
+				Config.EVENT_ANIM_SHORT_MS
+			))
+
+	return events
+
+
+static func can_basic_strike(state: BattleState, side: int) -> bool:
+	return not state.battle_over and state.active_side == side and not state.basic_strike_used_this_turn
+
+
+static func play_basic_strike(state: BattleState, side: int) -> Array[BattleEvent]:
+	var events: Array[BattleEvent] = []
+	if not can_basic_strike(state, side):
+		return events
+
+	state.basic_strike_used_this_turn = true
+	var actor: Dictionary = state.combatants[side]
+	var target_side: int = 1 - side
+	var target: Dictionary = state.combatants[target_side]
+	var intent_bonus: float = float(actor["intent_stacks"]) * Config.INTENT_DMG_PCT_PER_STACK
+	var res: Dictionary = DamagePipeline.calculate_damage(
+		Config.BASIC_STRIKE_POWER,
+		int(actor["atk"]),
+		intent_bonus,
+		int(target["def"]),
+		float(target["base_b"]),
+		int(target["max_hp"]),
+		int(target["shield"]),
+		int(target["hp"])
+	)
+	target["shield"] = int(res["new_shield"])
+	target["hp"] = int(res["new_hp"])
+
+	events.append(BattleEvent.new(
+		"damage",
+		side,
+		target_side,
+		"basic_strike",
+		int(res["final_damage"]),
+		"%s uses Basic Strike for %d damage (%d blocked)." % [
+			str(actor["name"]),
+			int(res["final_damage"]),
+			int(res["absorbed"]),
+		],
+		Config.EVENT_ANIM_MEDIUM_MS
+	))
+
+	if int(target["hp"]) <= 0:
+		_mark_victory(state, side, events)
+
+	return events
+
+
+static func play_meditate(state: BattleState, side: int, rng: RandomNumberGenerator) -> Array[BattleEvent]:
+	var events: Array[BattleEvent] = []
+	if state.battle_over or state.active_side != side:
+		return events
+
+	var actor: Dictionary = state.combatants[side]
+	var old_qi: int = int(actor["qi"])
+	var new_qi: int = mini(int(actor["max_qi"]), old_qi + Config.MEDITATE_QI_GAIN)
+	actor["qi"] = new_qi
+	events.append(BattleEvent.new(
+		"meditate",
+		side,
+		side,
+		"meditate",
+		new_qi - old_qi,
+		"%s meditates (+%d Qi)." % [str(actor["name"]), new_qi - old_qi],
+		Config.EVENT_ANIM_MEDIUM_MS
+	))
+
+	for i: int in range(Config.MEDITATE_DRAW_GAIN):
+		var drawn_id: String = _draw_one_card(actor, rng)
+		if not drawn_id.is_empty():
+			events.append(BattleEvent.new(
+				"card_drawn",
+				side,
+				side,
+				drawn_id,
+				1,
+				"%s draws a card from meditation." % str(actor["name"]),
+				Config.EVENT_ANIM_SHORT_MS
+			))
+
+	var end_events: Array[BattleEvent] = end_turn(state, side)
+	for ev: BattleEvent in end_events:
+		events.append(ev)
+	return events
+
+
+static func end_turn(state: BattleState, side: int) -> Array[BattleEvent]:
+	var events: Array[BattleEvent] = []
+	if state.battle_over or state.active_side != side:
+		return events
+
+	var actor: Dictionary = state.combatants[side]
+	events.append(BattleEvent.new(
+		"turn_ended",
+		side,
+		side,
+		"",
+		state.turn_number,
+		"%s ends their turn." % str(actor["name"]),
+		Config.EVENT_ANIM_SHORT_MS
+	))
+
+	var next_side: int = 1 - side
+	state.active_side = next_side
+	if next_side == 0:
+		state.turn_number += 1
+	return events
+
+
+static func _draw_one_card(actor: Dictionary, rng: RandomNumberGenerator) -> String:
+	var draw_pile: Array = actor["draw_pile"]
+	var discard_pile: Array = actor["discard_pile"]
+	if draw_pile.is_empty() and not discard_pile.is_empty():
+		for cid: Variant in discard_pile:
+			draw_pile.append(str(cid))
+		discard_pile.clear()
+		_shuffle_variant_array(draw_pile, rng)
+	if draw_pile.is_empty():
+		return ""
+	var drawn: String = str(draw_pile.pop_back())
+	var hand: Array = actor["hand"]
+	hand.append(drawn)
+	return drawn
+
+
+static func _mark_victory(state: BattleState, winner_side: int, events: Array[BattleEvent]) -> void:
+	state.battle_over = true
+	state.winner_side = winner_side
+	var winner: Dictionary = state.combatants[winner_side]
+	events.append(BattleEvent.new(
+		"battle_ended",
+		winner_side,
+		1 - winner_side,
+		"",
+		1,
+		"%s is victorious!" % str(winner["name"]),
+		Config.EVENT_ANIM_LONG_MS
+	))
+
+
+static func _shuffle_string_array(arr: Array[String], rng: RandomNumberGenerator) -> void:
+	var i: int = arr.size() - 1
+	while i > 0:
+		var j: int = rng.randi_range(0, i)
+		var tmp: String = arr[i]
+		arr[i] = arr[j]
+		arr[j] = tmp
+		i -= 1
+
+
+static func _shuffle_variant_array(arr: Array, rng: RandomNumberGenerator) -> void:
+	var i: int = arr.size() - 1
+	while i > 0:
+		var j: int = rng.randi_range(0, i)
+		var tmp: Variant = arr[i]
+		arr[i] = arr[j]
+		arr[j] = tmp
+		i -= 1
