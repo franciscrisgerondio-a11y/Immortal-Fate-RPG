@@ -12,6 +12,20 @@ func _ready() -> void:
 func _run() -> void:
 	var game: GameController = GameController.new()
 	add_child(game)
+	game._title_screen.boss_duels_requested.emit()
+	var duels: BossDuelsScreen = game._ui_layer.get_child(game._ui_layer.get_child_count() - 1)
+	duels._show_roster(true)
+	var boss_count: int = duels._list.get_child_count() - 1
+	var all_available: bool = true
+	for child: Node in duels._list.get_children():
+		if child is Button and child.disabled:
+			all_available = false
+	var first_boss: Button = duels._list.get_child(1)
+	first_boss.pressed.emit()
+	_check("boss trial opens every boss and starts a fixed duel", boss_count == 19 and all_available
+		and duels._battle._state.combatants[1]["name"] == TianxuWorld.ECHOES[0])
+	duels._leave_duel()
+	duels.closed.emit()
 	game._title_screen._story_name.text = "Aster"
 	game._title_screen._world_seed.text = "740234"
 	game._title_screen.story_requested.emit()

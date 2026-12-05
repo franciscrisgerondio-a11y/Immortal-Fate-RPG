@@ -134,6 +134,7 @@ func _build_ui() -> void:
 	_title_screen.continue_requested.connect(_on_continue_game)
 	_title_screen.arena_requested.connect(_open_arena)
 	_title_screen.story_requested.connect(_new_story)
+	_title_screen.boss_duels_requested.connect(_open_boss_duels)
 
 	_touch_controls = TouchControls.new()
 	_touch_controls.visible = false
@@ -177,6 +178,16 @@ func _build_ui() -> void:
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui_layer.add_child(_fade_rect)
 	_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _open_boss_duels() -> void:
+	_title_screen.hide()
+	var duels: BossDuelsScreen = BossDuelsScreen.new()
+	_ui_layer.add_child(duels)
+	duels.closed.connect(func() -> void:
+		duels.queue_free()
+		_enter_title()
+	)
 
 
 func _open_arena() -> void:

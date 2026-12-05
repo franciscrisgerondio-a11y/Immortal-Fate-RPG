@@ -18,6 +18,7 @@ var _flag_id: String = ""
 var _is_tribulation: bool = false
 var _busy: bool = false
 var _arena: bool = false
+var _fixed_boss_duel: bool = false
 var _first_agent: Agent
 var _first_name: String
 var _second_name: String
@@ -52,8 +53,9 @@ func setup(
 	_screen.assist_requested.connect(_on_pillar_assist)
 
 
-func configure_arena(first: String, second: String, tutorial: bool) -> void:
+func configure_arena(first: String, second: String, tutorial: bool, fixed_boss_duel: bool = false) -> void:
 	_arena = true
+	_fixed_boss_duel = fixed_boss_duel
 	_first_name = first
 	_second_name = second
 	_tutorial_step = 0 if tutorial else -1
@@ -67,7 +69,7 @@ func start_battle(enemy: EnemyGenome, flag_id: String, is_tribulation: bool) -> 
 	_busy = true
 	_battle_cards = _base_cards.duplicate()
 	_enemy_agent = MinimaxAgent.new(_base_cards, enemy.tactics, Config.AI_BOSS_SAMPLES if enemy.is_boss else Config.AI_SAMPLES)
-	if _arena:
+	if _arena and not _fixed_boss_duel:
 		_enemy_agent = _make_arena_agent(_second_name)
 		if _first_name != "You":
 			_first_agent = _make_arena_agent(_first_name)
@@ -80,7 +82,7 @@ func start_battle(enemy: EnemyGenome, flag_id: String, is_tribulation: bool) -> 
 	_state = BattleEngine.create_initial_state(_profile, enemy, _battle_cards, _rng)
 	if _profile.is_campaign():
 		_state.combatants[0]["name"] = _profile.given_name
-	if _arena:
+	if _arena and not _fixed_boss_duel:
 		_state.combatants[0]["name"] = "%s (%s)" % [_first_name, _profile.main_school.capitalize()]
 		_state.combatants[1]["name"] = "%s (%s)" % [_second_name, enemy.main_school.capitalize()]
 	if _tutorial_step == 0:

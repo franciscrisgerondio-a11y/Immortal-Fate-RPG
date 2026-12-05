@@ -1,5 +1,23 @@
 extends Node
 
+const BOSS_UNLOCKS_PATH: String = "user://boss_unlocks.cfg"
+
+
+func has_boss_unlock(id: String) -> bool:
+	var unlocks: ConfigFile = ConfigFile.new()
+	return unlocks.load(BOSS_UNLOCKS_PATH) == OK and bool(unlocks.get_value("victories", id, false))
+
+
+func record_boss_unlock(id: String) -> void:
+	var unlocks: ConfigFile = ConfigFile.new()
+	var load_result: Error = unlocks.load(BOSS_UNLOCKS_PATH)
+	if load_result != OK and load_result != ERR_FILE_NOT_FOUND:
+		push_warning("Could not read boss unlocks.")
+		return
+	unlocks.set_value("victories", id, true)
+	if unlocks.save(BOSS_UNLOCKS_PATH) != OK:
+		push_warning("Could not save boss unlocks.")
+
 
 func has_save() -> bool:
 	return not _read_current_save().is_empty()

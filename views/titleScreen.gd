@@ -5,6 +5,7 @@ signal new_game_requested()
 signal continue_requested()
 signal arena_requested()
 signal story_requested()
+signal boss_duels_requested()
 
 const PRESET_DESCRIPTIONS: Dictionary = {
 	"Balanced": "Even stat investment",
@@ -136,6 +137,11 @@ func _ready() -> void:
 	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview.pressed.connect(func() -> void: new_game_requested.emit())
 	actions.add_child(preview)
+
+	var bosses: Button = Button.new()
+	bosses.text = "Boss Duels"
+	bosses.pressed.connect(func() -> void: boss_duels_requested.emit())
+	vbox.add_child(bosses)
 
 	refresh_save_state()
 

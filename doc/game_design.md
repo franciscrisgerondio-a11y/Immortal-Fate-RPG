@@ -16,6 +16,7 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 | New Story | Starts in the selected school’s capital. Choose name, robe color, school, build, and an optional world seed. |
 | Continue | Loads the existing save slot. Campaign saves retain the world seed, location, cultivation, cards, and quest progress. |
 | AI Arena | Offers a tutorial, human and AI matches, starter deck editing, spectator play, match comparisons, battle history, and same-seed rematches. |
+| Boss Duels | Replays saved campaign victories against Tribulation Echoes and Depth Lords. Completed endings unlock their final bosses immediately. Trial opens the entire roster and supplies a realm-matched starter deck. Exhibition battles grant no campaign rewards or progression. |
 | Playtest | Opens the legacy Hamlet prototype with selectable realm previews. |
 
 ## Overworld and interaction

@@ -1023,6 +1023,8 @@ func _win_final() -> void:
 
 
 func _end_story(result: String, narrative: String) -> void:
+	if result in BossDuelsScreen.FINAL_RESULTS:
+		SaveService.record_boss_unlock(result)
 	profile.ending = result
 	profile.campaign["result"] = result
 	profile.campaign["ending_text"] = narrative
