@@ -91,9 +91,23 @@ var time_slot: int = 0:
 		time_slot = clampi(value, 0, Config.SLOTS_PER_DAY - 1)
 		time_changed.emit(month, day, time_slot)
 
+var main_school: String = "sword"
+var schools: Array[String] = ["sword"]
+var stat_preset: String = "Balanced"
+var collection: Dictionary = {}
+var upgrades: Dictionary = {}
+var path_bonus: float = 0.0
+var next_gate_choice: String = ""
+var realm_choices: Dictionary = {}
+var gate_victories: int = 0
+var cooldown_card: String = ""
+var last_respec_realm: int = -1
+var core_qi_bonus: int = 0
+var ending: String = ""
+var meditations_today: int = 0
 var total_days: int = 1
-var respawn_map_id: String = "hamlet"
-var respawn_tile_pos: Vector2i = Vector2i(5, 5)
+var respawn_map_id: String = "inn"
+var respawn_tile_pos: Vector2i = Config.INTERIOR_DOOR_SPAWN
 var tribulation_cooldown_until_day: int = 0
 
 
@@ -107,23 +121,23 @@ func get_base_b() -> float:
 
 
 func get_max_hp() -> int:
-	return maxi(1, int(round(Config.STAT_HP_MULT * get_base_b() * Config.DEFAULT_SHARE_A)))
+	return maxi(1, int(round(Config.STAT_HP_MULT * get_base_b() * _share(0) * (1.0 + path_bonus + _void_bonus("HP")))))
 
 
 func get_atk() -> int:
-	return maxi(1, int(round(Config.STAT_ATK_MULT * get_base_b() * Config.DEFAULT_SHARE_B)))
+	return maxi(1, int(round(Config.STAT_ATK_MULT * get_base_b() * _share(1) * (1.0 + path_bonus + _void_bonus("ATK")))))
 
 
 func get_def() -> int:
-	return maxi(0, int(round(Config.STAT_DEF_MULT * get_base_b() * Config.DEFAULT_SHARE_C)))
+	return maxi(0, int(round(Config.STAT_DEF_MULT * get_base_b() * _share(2) * (1.0 + path_bonus + _void_bonus("DEF")))))
 
 
 func get_qi_regen() -> int:
-	return Config.QI_REGEN_BASE + int(floor(Config.QI_REGEN_D_SCALE * (Config.DEFAULT_SHARE_D - Config.QI_REGEN_D_BASE) + 0.5))
+	return Config.QI_REGEN_BASE + int(floor(Config.QI_REGEN_D_SCALE * (_share(3) - Config.QI_REGEN_D_BASE) + 0.5))
 
 
 func get_max_qi() -> int:
-	return Config.MAX_QI_BASE + (realm + 1)
+	return mini(Config.MAX_QI_CAP, Config.MAX_QI_BASE + realm + 1 + core_qi_bonus)
 
 
 func get_stage_max_xp() -> int:
@@ -175,6 +189,19 @@ func create_default() -> void:
 	stage = 0
 	xp = 0
 	stones = Config.STARTING_STONES
+	main_school = "sword"
+	schools = ["sword"]
+	stat_preset = "Balanced"
+	path_bonus = 0.0
+	next_gate_choice = ""
+	realm_choices = {}
+	gate_victories = 0
+	cooldown_card = ""
+	last_respec_realm = -1
+	core_qi_bonus = 0
+	ending = ""
+	meditations_today = 0
+	upgrades = {}
 	hp = get_max_hp()
 	deck = [
 		"sword_a1",
@@ -186,6 +213,7 @@ func create_default() -> void:
 		"universal_qi_shield",
 		"universal_qi_shield",
 	]
+	initialize_collection()
 	defeated_flags = {}
 	picked_up_flags = {}
 	map_id = "hamlet"
@@ -197,14 +225,69 @@ func create_default() -> void:
 	day = 1
 	time_slot = 0
 	total_days = 1
-	respawn_map_id = "hamlet"
-	respawn_tile_pos = Vector2i(5, 5)
+	respawn_map_id = "inn"
+	respawn_tile_pos = Config.INTERIOR_DOOR_SPAWN
 	tribulation_cooldown_until_day = 0
+
+
+func _void_bonus(stat: String) -> float:
+	var void_path: String = str(realm_choices.get("7", ""))
+	return 0.08 if stat in void_path.split(" + ") else 0.0
+
+
+func _share(index: int) -> float:
+	match stat_preset:
+		"Vanguard":
+			return [0.25, 0.35, 0.20, 0.20][index]
+		"Guardian":
+			return [0.35, 0.20, 0.25, 0.20][index]
+		"Mystic":
+			return [0.20, 0.25, 0.20, 0.35][index]
+	return 0.25
+
+
+func initialize_collection() -> void:
+	collection = {"universal_qi_shield": 2}
+	for slot: String in ["a1", "a2", "a3", "m"]:
+		collection[main_school + "_" + slot] = 2
+
+
+func learn_copy(id: String) -> bool:
+	var copies: int = int(collection.get(id, 0))
+	if copies >= Config.MAX_OWNED_COPIES:
+		return false
+	collection[id] = copies + 1
+	return true
+
+
+func upgrade_card(id: String) -> bool:
+	var level: int = int(upgrades.get(id, 0))
+	var price: int = (level + 1) * Config.UPGRADE_STONE_PER_LEVEL
+	if level >= Config.MAX_UPGRADE_LEVEL or int(collection.get(id, 0)) < Config.MAX_OWNED_COPIES or stones < price:
+		return false
+	collection[id] = int(collection[id]) - 1
+	stones -= price
+	upgrades[id] = level + 1
+	return true
 
 
 func to_dict() -> Dictionary:
 	return {
 		"version": Config.SAVE_VERSION,
+		"main_school": main_school,
+		"schools": schools.duplicate(),
+		"stat_preset": stat_preset,
+		"collection": collection.duplicate(),
+		"upgrades": upgrades.duplicate(),
+		"path_bonus": path_bonus,
+		"next_gate_choice": next_gate_choice,
+		"realm_choices": realm_choices.duplicate(),
+		"gate_victories": gate_victories,
+		"cooldown_card": cooldown_card,
+		"last_respec_realm": last_respec_realm,
+		"core_qi_bonus": core_qi_bonus,
+		"ending": ending,
+		"meditations_today": meditations_today,
 		"realm": realm,
 		"stage": stage,
 		"xp": xp,
@@ -233,6 +316,19 @@ func from_dict(data: Dictionary) -> void:
 	stage = int(data.get("stage", 0))
 	xp = int(data.get("xp", 0))
 	stones = int(data.get("stones", Config.STARTING_STONES))
+	main_school = str(data.get("main_school", "sword"))
+	var known_schools: Array = data.get("schools", [main_school])
+	schools.assign(known_schools)
+	stat_preset = str(data.get("stat_preset", "Balanced"))
+	path_bonus = float(data.get("path_bonus", 0.0))
+	next_gate_choice = str(data.get("next_gate_choice", ""))
+	realm_choices = data.get("realm_choices", {})
+	gate_victories = int(data.get("gate_victories", 0))
+	cooldown_card = str(data.get("cooldown_card", ""))
+	last_respec_realm = int(data.get("last_respec_realm", -1))
+	core_qi_bonus = int(data.get("core_qi_bonus", 0))
+	ending = str(data.get("ending", ""))
+	meditations_today = int(data.get("meditations_today", 0))
 	hp = int(data.get("hp", get_max_hp()))
 	var loaded_deck: Array[String] = []
 	var raw_deck: Variant = data.get("deck", [])
@@ -240,6 +336,17 @@ func from_dict(data: Dictionary) -> void:
 		for entry: Variant in raw_deck:
 			loaded_deck.append(str(entry))
 	deck = loaded_deck
+	initialize_collection()
+	var stored_collection: Variant = data.get("collection")
+	if stored_collection is Dictionary:
+		collection = stored_collection.duplicate()
+	else:
+		var deck_counts: Dictionary = {}
+		for id: String in deck:
+			deck_counts[id] = int(deck_counts.get(id, 0)) + 1
+			collection[id] = maxi(int(collection.get(id, 0)), int(deck_counts[id]))
+	var stored_upgrades: Variant = data.get("upgrades", {})
+	upgrades = stored_upgrades.duplicate() if stored_upgrades is Dictionary else {}
 	var raw_defeated: Variant = data.get("defeated_flags", {})
 	defeated_flags = raw_defeated.duplicate() if raw_defeated is Dictionary else {}
 	var raw_picked: Variant = data.get("picked_up_flags", {})
@@ -256,9 +363,13 @@ func from_dict(data: Dictionary) -> void:
 	day = int(data.get("day", 1))
 	time_slot = int(data.get("time_slot", 0))
 	total_days = int(data.get("total_days", 1))
-	respawn_map_id = str(data.get("respawn_map_id", "hamlet"))
-	var raw_respawn: Variant = data.get("respawn_tile_pos", {"x": 5, "y": 5})
+	respawn_map_id = str(data.get("respawn_map_id", "inn"))
+	respawn_tile_pos = Config.INTERIOR_DOOR_SPAWN
+	var raw_respawn: Variant = data.get("respawn_tile_pos")
 	if raw_respawn is Dictionary:
-		respawn_tile_pos = Vector2i(int(raw_respawn.get("x", 5)), int(raw_respawn.get("y", 5)))
+		respawn_tile_pos = Vector2i(
+			int(raw_respawn.get("x", Config.INTERIOR_DOOR_SPAWN.x)),
+			int(raw_respawn.get("y", Config.INTERIOR_DOOR_SPAWN.y))
+		)
 	tribulation_cooldown_until_day = int(data.get("tribulation_cooldown_until_day", 0))
 	profile_loaded.emit()

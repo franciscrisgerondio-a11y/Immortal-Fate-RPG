@@ -2,7 +2,7 @@ extends Node
 
 
 func has_save() -> bool:
-	return FileAccess.file_exists(Config.SAVE_PATH)
+	return not _read_current_save().is_empty()
 
 
 func save_game(profile: PlayerProfile) -> bool:
@@ -16,18 +16,25 @@ func save_game(profile: PlayerProfile) -> bool:
 
 
 func load_game(profile: PlayerProfile) -> bool:
-	if not has_save():
-		return false
-	var file: FileAccess = FileAccess.open(Config.SAVE_PATH, FileAccess.READ)
-	if file == null:
-		return false
-	var text: String = file.get_as_text()
-	file.close()
-	var parsed: Variant = JSON.parse_string(text)
-	if not (parsed is Dictionary):
-		return false
-	var data: Dictionary = parsed
-	if int(data.get("version", 0)) != Config.SAVE_VERSION:
+	var data: Dictionary = _read_current_save()
+	if data.is_empty():
 		return false
 	profile.from_dict(data)
 	return true
+
+
+func _read_current_save() -> Dictionary:
+	if not FileAccess.file_exists(Config.SAVE_PATH):
+		return {}
+	var file: FileAccess = FileAccess.open(Config.SAVE_PATH, FileAccess.READ)
+	if file == null:
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not (parsed is Dictionary):
+		return {}
+	var data: Dictionary = parsed
+	var version: Variant = data.get("version")
+	if (version is int or version is float) and version == Config.SAVE_VERSION:
+		return data
+	return {}

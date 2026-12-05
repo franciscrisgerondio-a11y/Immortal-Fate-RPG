@@ -2,7 +2,7 @@ class_name Config
 extends RefCounted
 
 const SAVE_PATH: String = "user://save.json"
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 const ASSET_MANIFEST_PATH: String = "res://data/assetManifest.json"
 
 const TILE_SIZE: int = 32
@@ -89,3 +89,83 @@ const EVENT_ANIM_LONG_MS: int = 350
 
 const AI_MAX_TURN_SAFETY: int = 60
 const DEFAULT_GAME_SEED: int = 20260403
+
+const BATTLES_PER_STAGE: int = 14
+const SECONDS_PER_BATTLE: int = 55
+const SECONDS_PER_TRIBULATION: int = 240
+const MIN_STRAIGHT_PLAY_SECONDS: int = 18000
+const MEDITATE_XP_FRACTION: float = 0.025
+const STONES_PER_BATTLE_PER_K: int = 5
+const PILL_PRICE_PER_K: int = 15
+const WILD_XP_MULT: float = 1.0
+const TRAINER_XP_MULT: float = 2.0
+const BOSS_XP_MULT: float = 0.0
+const BOSS_STONE_MULT: int = 3
+const WOLF_WEIGHT: int = 50
+const APE_WEIGHT: int = 30
+const SERPENT_WEIGHT: int = 20
+
+const WRATH_ENABLED: bool = true
+const WRATH_START_ROUND: int = 12
+const WRATH_SLOPE: float = 0.04
+const WRATH_BACKSTOP_ROUND: int = 20
+
+const OUTDOOR_MAP_SIZE: Vector2i = Vector2i(45, 30)
+const INTERIOR_MAP_SIZE: Vector2i = Vector2i(GRID_COLS, GRID_ROWS)
+const INTERIOR_DOOR_SPAWN: Vector2i = Vector2i(9, 13)
+
+const DECK_EDITING_ENABLED: bool = true
+const MAX_OWNED_COPIES: int = 3
+const MAX_UPGRADE_LEVEL: int = 3
+const UPGRADE_STONE_PER_LEVEL: int = 25
+const LOOT_CHANCE: float = 0.50
+const MAX_QI_CAP: int = 18
+const AI_BEAM_WIDTH: int = 12
+const AI_SAMPLES: int = 4
+const AI_BOSS_SAMPLES: int = 6
+const AI_BUDGET_MSEC: int = 150
+const AI_NODE_CAP: int = 20000
+const DECK_SIZE_REALMS_2_TO_3: int = 10
+const DECK_SIZE_REALM_4_PLUS: int = 12
+const MIN_LOW_COST_CARDS: int = 3
+const LOW_COST_QI_MAX: int = 1
+const HEAVY_ATTACK_QI_MIN: int = 2
+
+
+static func stage_xp(k: int) -> int:
+	return roundi(BASE_STAGE_XP * pow(STAGE_XP_GROWTH, k - 1))
+
+
+static func battle_xp(k: int) -> int:
+	return maxi(1, roundi(float(stage_xp(k)) / BATTLES_PER_STAGE))
+
+
+static func meditate_xp(k: int) -> int:
+	return maxi(1, roundi(stage_xp(k) * MEDITATE_XP_FRACTION))
+
+
+static func battle_stones(k: int) -> int:
+	return STONES_PER_BATTLE_PER_K * k
+
+
+static func pill_price(k: int) -> int:
+	return PILL_PRICE_PER_K * k
+
+
+static func stage_stone_cost(k: int) -> int:
+	return BREAKTHROUGH_STONE_COST_BASE * k
+
+
+static func estimated_straight_play_seconds() -> int:
+	return (
+		(REALM_COUNT * STAGES_PER_REALM - 1) * BATTLES_PER_STAGE * SECONDS_PER_BATTLE
+		+ (REALM_COUNT - 1) * SECONDS_PER_TRIBULATION
+	)
+
+
+static func deck_size(realm_index: int) -> int:
+	if realm_index == 0:
+		return DECK_SIZE_REALM_1
+	if realm_index < 3:
+		return DECK_SIZE_REALMS_2_TO_3
+	return DECK_SIZE_REALM_4_PLUS

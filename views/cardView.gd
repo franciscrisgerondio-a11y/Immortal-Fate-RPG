@@ -45,6 +45,10 @@ func _ready() -> void:
 	vbox.add_child(_play_button)
 
 
+func set_play_text(text: String) -> void:
+	_play_button.text = text
+
+
 func bind_card(card: CardDef, hand_index: int, cooldown_remaining: int, playable: bool) -> void:
 	_hand_index = hand_index
 	if card == null:

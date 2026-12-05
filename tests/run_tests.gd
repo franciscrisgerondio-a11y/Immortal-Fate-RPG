@@ -47,7 +47,7 @@ func _test_damage_pipeline() -> bool:
 
 
 func _test_cooldown_counter() -> bool:
-	var cards: Dictionary = CardDatabase.build_default_cards()
+	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
 	var profile: PlayerProfile = PlayerProfile.new()
 	profile.create_default()
 	profile.deck = ["sword_m", "sword_m", "sword_m", "sword_m", "sword_m"]
@@ -121,7 +121,7 @@ func _test_deterministic_seeded_battle() -> bool:
 
 
 func _run_simulated_battle(seed_value: int) -> Array[Dictionary]:
-	var cards: Dictionary = CardDatabase.build_default_cards()
+	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
 	var profile: PlayerProfile = PlayerProfile.new()
 	profile.create_default()
 	var enemies: Dictionary = WorldCatalog.build_enemies()

@@ -33,6 +33,8 @@ func get_usable_cards_for_realm(realm_one_based: int) -> Array[CardDef]:
 	var result: Array[CardDef] = []
 	for cid: Variant in _cards.keys():
 		var card: CardDef = _cards[cid]
+		if not DeckRules.is_player_school(card.school_id):
+			continue
 		if not card.is_stub and card.required_realm <= realm_one_based:
 			result.append(card)
 	return result
@@ -49,7 +51,7 @@ static func build_default_schools() -> Dictionary:
 		var def: SchoolDef = SchoolDef.new()
 		def.id = sname.to_lower()
 		def.display_name = sname
-		def.is_implemented = (sname == "Sword")
+		def.is_implemented = true
 		def.slot_order = slots.duplicate()
 		schools[def.id] = def
 	return schools
@@ -125,7 +127,28 @@ static func build_default_cards() -> Dictionary:
 		"[Stub] Void Refinement Sword Technique."
 	)
 
+	_add_plain_card(cards, "beast_claw", "Beast Claw", "beast", "sword_a1", "Deal 100% ATK damage.")
+	_add_plain_card(cards, "beast_pounce", "Beast Pounce", "beast", "sword_a3", "Deal 65% ATK damage twice. Cooldown 1.")
+	_add_plain_card(cards, "beast_hide", "Beast Hide", "beast", "sword_a2", "Gain 50% ATK Shield. Cooldown 1.")
+	_add_plain_card(cards, "bandit_slash", "Bandit Slash", "bandit", "sword_a1", "Deal 100% ATK damage.")
+	_add_plain_card(cards, "bandit_flurry", "Bandit Flurry", "bandit", "sword_a3", "Deal 65% ATK damage twice. Cooldown 1.")
+	_add_plain_card(cards, "bandit_guard", "Bandit Guard", "bandit", "sword_a2", "Gain 50% ATK Shield. Cooldown 1.")
+	SchoolCards.add_to(cards)
 	return cards
+
+
+static func _add_plain_card(
+	cards: Dictionary, id: String, display_name: String, school: String, template_id: String, effect: String
+) -> void:
+	var template: CardDef = cards[template_id]
+	var card: CardDef = template.duplicate() as CardDef
+	card.id = id
+	card.display_name = display_name
+	card.school_id = school
+	card.intent_gain = 0
+	card.bleed_apply = 0
+	card.effect_text = effect
+	cards[id] = card
 
 
 static func _make_card(

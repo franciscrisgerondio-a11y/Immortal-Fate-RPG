@@ -44,6 +44,17 @@ static func create_initial_state(
 		"cooldowns": {},
 		"bleed_stacks": 0,
 		"intent_stacks": 0,
+		"statuses": {},
+		"exhausted": {},
+		"play_limit": Config.MAX_CARDS_PER_TURN,
+		"school_passive_used": false,
+		"wind_cards": 0,
+		"mulligan_used": false,
+		"cooldown_card": "",
+		"dao_used": false,
+		"main_school": "",
+		"affinity": "",
+		"spirit": "",
 	}
 
 	var e_hand: Array[String] = []
@@ -70,8 +81,31 @@ static func create_initial_state(
 		"cooldowns": {},
 		"bleed_stacks": 0,
 		"intent_stacks": 0,
+		"statuses": {},
+		"exhausted": {},
+		"play_limit": Config.MAX_CARDS_PER_TURN,
+		"school_passive_used": false,
+		"wind_cards": 0,
+		"mulligan_used": false,
+		"cooldown_card": "",
+		"dao_used": false,
+		"main_school": "",
+		"affinity": "",
+		"spirit": "",
 	}
 
+	p_combatant["main_school"] = profile.main_school
+	p_combatant["cooldown_card"] = profile.cooldown_card
+	p_combatant["affinity"] = str(profile.realm_choices.get("2", "")).to_lower()
+	p_combatant["spirit"] = str(profile.realm_choices.get("5", ""))
+	e_combatant["main_school"] = enemy.main_school
+	for fighter: Dictionary in [p_combatant, e_combatant]:
+		var pile: Array = fighter["draw_pile"]
+		var cooldowns: Dictionary = fighter["cooldowns"]
+		for id: String in pile:
+			var card: CardDef = cards.get(id)
+			if card != null and card.school_effects and card.exhaust:
+				cooldowns[id] = maxi(0, card.cooldown - int(id == fighter["cooldown_card"]))
 	state.combatants = [p_combatant, e_combatant]
 	return state
 
@@ -81,6 +115,8 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 	if state.battle_over:
 		return events
 
+	if side == 0:
+		state.round_number += 1
 	state.active_side = side
 	state.cards_played_this_turn = 0
 	state.basic_strike_used_this_turn = false
@@ -98,6 +134,9 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 		Config.EVENT_ANIM_SHORT_MS
 	))
 
+	if Config.WRATH_ENABLED and _apply_wrath(state, side, events):
+		return events
+
 	var cooldowns: Dictionary = actor["cooldowns"]
 	var expired: Array[String] = []
 	for key: Variant in cooldowns.keys():
@@ -110,12 +149,20 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 	for cid: String in expired:
 		cooldowns.erase(cid)
 
+	actor["school_passive_used"] = false
+	actor["dao_used"] = false
+	actor["wind_cards"] = 0
 	var old_shield: int = int(actor["shield"])
-	var decayed_shield: int = int(floor(float(old_shield) * Config.SHIELD_DECAY_RATIO))
+	var decay: float = 0.25 if actor["main_school"] == "earth" else Config.SHIELD_DECAY_RATIO
+	var decayed_shield: int = floori(old_shield * decay)
+	if state.round_number == 1 and actor["spirit"] == "Iron Spirit":
+		decayed_shield += roundi(int(actor["max_hp"]) * 0.08)
 	actor["shield"] = decayed_shield
 
 	var old_qi: int = int(actor["qi"])
-	var new_qi: int = mini(int(actor["max_qi"]), old_qi + int(actor["qi_regen"]))
+	var new_qi: int = mini(int(actor["max_qi"]), old_qi + int(actor["qi_regen"]) + (1 if side == 1 and state.round_number == 1 else 0))
+	if state.round_number == 1 and actor["spirit"] == "Clear Spirit":
+		new_qi = mini(int(actor["max_qi"]), new_qi + 1)
 	actor["qi"] = new_qi
 	var qi_gained: int = new_qi - old_qi
 	if qi_gained > 0:
@@ -129,14 +176,20 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 			Config.EVENT_ANIM_SHORT_MS
 		))
 
-	var bleed: int = int(actor["bleed_stacks"])
+	if actor["spirit"] == "Living Spirit":
+		actor["hp"] = mini(int(actor["max_hp"]), int(actor["hp"]) + roundi(int(actor["max_hp"]) * 0.02))
+	actor["play_limit"] = SchoolCombat.start_turn(actor, other)
+	var dot_cap: int = floori(int(actor["max_hp"]) * 0.10)
+	var bleed: int = int(actor["bleed_stacks"]) + SchoolCombat.stacks(actor, "bleed")
 	if bleed > 0:
 		var bleed_dmg: int = maxi(1, int(round(Config.BLEED_ATK_PCT_PER_STACK * float(other["atk"]) * float(bleed))))
+		bleed_dmg = mini(dot_cap, bleed_dmg)
+		dot_cap -= bleed_dmg
 		var absorbed: int = mini(int(actor["shield"]), bleed_dmg)
 		var hp_dmg: int = bleed_dmg - absorbed
 		actor["shield"] = int(actor["shield"]) - absorbed
 		actor["hp"] = maxi(0, int(actor["hp"]) - hp_dmg)
-		actor["bleed_stacks"] = maxi(0, bleed - 1)
+		actor["bleed_stacks"] = maxi(0, int(actor["bleed_stacks"]) - 1)
 		events.append(BattleEvent.new(
 			"bleed_tick",
 			1 - side,
@@ -150,8 +203,16 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 			_mark_victory(state, 1 - side, events)
 			return events
 
+	var school_dot: int = SchoolCombat.tick_damage(actor, other, dot_cap)
+	if school_dot > 0:
+		events.append(BattleEvent.new("status_tick", 1 - side, side, "", school_dot, "%s takes %d status damage." % [actor["name"], school_dot]))
+		if int(actor["hp"]) <= 0:
+			_mark_victory(state, 1 - side, events)
+			return events
+
 	var hand: Array = actor["hand"]
-	while hand.size() < Config.HAND_SIZE:
+	var hand_size: int = Config.HAND_SIZE + (1 if int(actor["realm"]) >= 3 else 0) + (1 if int(actor["realm"]) >= 6 else 0)
+	while hand.size() < hand_size:
 		var drawn_id: String = _draw_one_card(actor, rng)
 		if drawn_id.is_empty():
 			break
@@ -165,7 +226,38 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 			Config.EVENT_ANIM_SHORT_MS
 		))
 
+	actor["play_limit"] = mini(int(actor["play_limit"]), hand.size())
 	return events
+
+
+static func _apply_wrath(state: BattleState, side: int, events: Array[BattleEvent]) -> bool:
+	var first: Dictionary = state.combatants[0]
+	var second: Dictionary = state.combatants[1]
+	if side == 0 and state.round_number == Config.WRATH_BACKSTOP_ROUND:
+		if int(first["hp"]) > 0 and int(second["hp"]) > 0:
+			var first_ratio: int = int(first["hp"]) * int(second["max_hp"])
+			var second_ratio: int = int(second["hp"]) * int(first["max_hp"])
+			_mark_victory(state, 0 if first_ratio > second_ratio else 1, events)
+			return true
+	if state.round_number < Config.WRATH_START_ROUND:
+		return false
+
+	var actor: Dictionary = state.combatants[side]
+	var max_hp: int = int(actor["max_hp"])
+	var rounds_active: int = state.round_number - Config.WRATH_START_ROUND + 1
+	var damage: int = mini(
+		roundi(max_hp * Config.WRATH_SLOPE * rounds_active),
+		floori(max_hp * Config.PER_CARD_HP_CAP_RATIO)
+	)
+	actor["hp"] = maxi(0, int(actor["hp"]) - damage)
+	events.append(BattleEvent.new(
+		"wrath_tick", side, side, "", damage,
+		"%s suffers %d true damage from Heaven's Wrath." % [str(actor["name"]), damage],
+		Config.EVENT_ANIM_SHORT_MS
+	))
+	if int(actor["hp"]) == 0:
+		_mark_victory(state, 1 - side, events)
+	return state.battle_over
 
 
 static func can_play_card(state: BattleState, side: int, hand_index: int, cards: Dictionary) -> bool:
@@ -175,7 +267,7 @@ static func can_play_card(state: BattleState, side: int, hand_index: int, cards:
 	var hand: Array = actor["hand"]
 	if hand_index < 0 or hand_index >= hand.size():
 		return false
-	var max_plays: int = mini(Config.MAX_CARDS_PER_TURN, state.cards_played_this_turn + hand.size())
+	var max_plays: int = mini(int(actor["play_limit"]), state.cards_played_this_turn + hand.size())
 	if state.cards_played_this_turn >= Config.MAX_CARDS_PER_TURN or state.cards_played_this_turn >= max_plays:
 		return false
 	var card_id: String = str(hand[hand_index])
@@ -187,7 +279,10 @@ static func can_play_card(state: BattleState, side: int, hand_index: int, cards:
 	var cooldowns: Dictionary = actor["cooldowns"]
 	if int(cooldowns.get(card_id, 0)) > 0:
 		return false
-	if int(actor["qi"]) < card_def.qi_cost:
+	var exhausted: Dictionary = actor["exhausted"]
+	if exhausted.has(card_id):
+		return false
+	if int(actor["qi"]) < SchoolCombat.card_cost(state, actor, card_def):
 		return false
 	return true
 
@@ -212,13 +307,18 @@ static func play_card(
 
 	hand.remove_at(hand_index)
 	var discard: Array = actor["discard_pile"]
-	discard.append(card_id)
+	if card_def.exhaust:
+		var exhausted: Dictionary = actor["exhausted"]
+		exhausted[card_id] = true
+	else:
+		discard.append(card_id)
 
-	actor["qi"] = int(actor["qi"]) - card_def.qi_cost
+	actor["qi"] = int(actor["qi"]) - SchoolCombat.card_cost(state, actor, card_def)
 	state.cards_played_this_turn += 1
-	if card_def.cooldown > 0:
+	var cooldown: int = maxi(0, card_def.cooldown - int(card_id == actor["cooldown_card"]))
+	if cooldown > 0:
 		var cooldowns: Dictionary = actor["cooldowns"]
-		cooldowns[card_id] = card_def.cooldown
+		cooldowns[card_id] = cooldown
 
 	events.append(BattleEvent.new(
 		"card_played",
@@ -230,8 +330,22 @@ static func play_card(
 		Config.EVENT_ANIM_MEDIUM_MS
 	))
 
-	if card_def.power > 0.0:
+	if card_def.school_effects:
+		var dealt: int = SchoolCombat.damage_card(actor, target, card_def)
+		if dealt > 0:
+			events.append(BattleEvent.new("damage", side, target_side, card_id, dealt, "%s takes %d damage before Shield." % [target["name"], dealt], Config.EVENT_ANIM_MEDIUM_MS))
+		if int(target["hp"]) <= 0:
+			_mark_victory(state, side, events)
+			return events
+		SchoolCombat.apply_card(actor, target, card_def)
+	elif card_def.power > 0.0:
+		var damage_left: int = floori(int(target["max_hp"]) * Config.PER_CARD_HP_CAP_RATIO)
 		for hit: int in range(card_def.hit_count):
+			if damage_left <= 0:
+				break
+			if SchoolCombat.stacks(target, "evade") > 0:
+				SchoolCombat.clear(target, "evade")
+				continue
 			var intent_bonus: float = float(actor["intent_stacks"]) * Config.INTENT_DMG_PCT_PER_STACK
 			var res: Dictionary = DamagePipeline.calculate_damage(
 				card_def.power,
@@ -243,18 +357,21 @@ static func play_card(
 				int(target["shield"]),
 				int(target["hp"])
 			)
-			target["shield"] = int(res["new_shield"])
-			target["hp"] = int(res["new_hp"])
+			var final_damage: int = mini(damage_left, int(res["final_damage"]))
+			var absorbed: int = mini(final_damage, int(target["shield"]))
+			damage_left -= final_damage
+			target["shield"] = int(target["shield"]) - absorbed
+			target["hp"] = maxi(0, int(target["hp"]) - (final_damage - absorbed))
 			events.append(BattleEvent.new(
 				"damage",
 				side,
 				target_side,
 				card_id,
-				int(res["final_damage"]),
+				final_damage,
 				"%s takes %d damage (%d blocked)." % [
 					str(target["name"]),
-					int(res["final_damage"]),
-					int(res["absorbed"]),
+					final_damage,
+					absorbed,
 				],
 				Config.EVENT_ANIM_MEDIUM_MS
 			))
@@ -303,7 +420,13 @@ static func play_card(
 			Config.EVENT_ANIM_SHORT_MS
 		))
 
-	for i: int in range(card_def.draw_cards):
+	SchoolCombat.apply_dao(actor, card_def.school_id)
+	var draw_count: int = card_def.draw_cards
+	if card_def.school_id == "wind":
+		actor["wind_cards"] = int(actor["wind_cards"]) + 1
+		if int(actor["wind_cards"]) == 2:
+			draw_count += 1
+	for i: int in range(draw_count):
 		var drawn_id: String = _draw_one_card(actor, rng)
 		if not drawn_id.is_empty():
 			events.append(BattleEvent.new(
@@ -319,6 +442,40 @@ static func play_card(
 	return events
 
 
+static func can_mulligan(state: BattleState, side: int) -> bool:
+	if state.battle_over or state.active_side != side or state.round_number != 1:
+		return false
+	var actor: Dictionary = state.combatants[side]
+	return not bool(actor["mulligan_used"]) and state.cards_played_this_turn == 0 and not state.basic_strike_used_this_turn
+
+
+static func mulligan(state: BattleState, side: int, indices: Array[int], rng: RandomNumberGenerator) -> void:
+	if not can_mulligan(state, side) or indices.is_empty() or indices.size() > 2:
+		return
+	var actor: Dictionary = state.combatants[side]
+	var hand: Array = actor["hand"]
+	var original_size: int = hand.size()
+	var picked: Array[int] = []
+	for index: int in indices:
+		if index < 0 or index >= hand.size() or index in picked:
+			return
+		picked.append(index)
+	picked.sort()
+	picked.reverse()
+	var returned: Array[String] = []
+	for index: int in picked:
+		returned.append(str(hand.pop_at(index)))
+	for index: int in picked:
+		_draw_one_card(actor, rng)
+	var pile: Array = actor["draw_pile"]
+	pile.append_array(returned)
+	_shuffle_variant_array(pile, rng)
+	while hand.size() < original_size:
+		if _draw_one_card(actor, rng).is_empty():
+			break
+	actor["mulligan_used"] = true
+
+
 static func can_basic_strike(state: BattleState, side: int) -> bool:
 	return not state.battle_over and state.active_side == side and not state.basic_strike_used_this_turn
 
@@ -332,6 +489,10 @@ static func play_basic_strike(state: BattleState, side: int) -> Array[BattleEven
 	var actor: Dictionary = state.combatants[side]
 	var target_side: int = 1 - side
 	var target: Dictionary = state.combatants[target_side]
+	if SchoolCombat.stacks(target, "evade") > 0:
+		SchoolCombat.clear(target, "evade")
+		events.append(BattleEvent.new("evaded", side, target_side, "basic_strike", 0, "%s evades Basic Strike." % target["name"]))
+		return events
 	var intent_bonus: float = float(actor["intent_stacks"]) * Config.INTENT_DMG_PCT_PER_STACK
 	var res: Dictionary = DamagePipeline.calculate_damage(
 		Config.BASIC_STRIKE_POWER,
@@ -374,6 +535,8 @@ static func play_meditate(state: BattleState, side: int, rng: RandomNumberGenera
 	var actor: Dictionary = state.combatants[side]
 	var old_qi: int = int(actor["qi"])
 	var new_qi: int = mini(int(actor["max_qi"]), old_qi + Config.MEDITATE_QI_GAIN)
+	if state.round_number == 1 and actor["spirit"] == "Clear Spirit":
+		new_qi = mini(int(actor["max_qi"]), new_qi + 1)
 	actor["qi"] = new_qi
 	events.append(BattleEvent.new(
 		"meditate",
@@ -420,6 +583,7 @@ static func end_turn(state: BattleState, side: int) -> Array[BattleEvent]:
 		Config.EVENT_ANIM_SHORT_MS
 	))
 
+	SchoolCombat.expire(actor)
 	var next_side: int = 1 - side
 	state.active_side = next_side
 	if next_side == 0:
@@ -428,6 +592,9 @@ static func end_turn(state: BattleState, side: int) -> Array[BattleEvent]:
 
 
 static func _draw_one_card(actor: Dictionary, rng: RandomNumberGenerator) -> String:
+	var current_hand: Array = actor["hand"]
+	if current_hand.size() >= 7:
+		return ""
 	var draw_pile: Array = actor["draw_pile"]
 	var discard_pile: Array = actor["discard_pile"]
 	if draw_pile.is_empty() and not discard_pile.is_empty():

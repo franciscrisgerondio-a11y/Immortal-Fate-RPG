@@ -6,6 +6,12 @@ signal meditate_requested()
 signal stage_breakthrough_requested()
 signal deck_add_requested(card_id: String)
 signal deck_remove_requested(index: int)
+signal card_upgrade_requested(card_id: String)
+signal ending_requested(ending: String)
+signal path_requested(choice: String)
+signal school_requested(slot: int, school: String)
+signal respec_requested(preset: String)
+signal cooldown_requested(card_id: String)
 signal save_requested()
 signal close_requested()
 
@@ -111,7 +117,7 @@ func render(profile: PlayerProfile, realms: Array[RealmDef], items: Dictionary, 
 		_add_line("Location: %s (%d, %d)" % [profile.map_id, profile.tile_pos.x, profile.tile_pos.y])
 		_add_line("Respawn: %s (%d, %d)" % [profile.respawn_map_id, profile.respawn_tile_pos.x, profile.respawn_tile_pos.y])
 	elif _active_tab == "Deck":
-		_add_line("Current Deck (%d / %d):" % [profile.deck.size(), Config.DECK_SIZE_REALM_1])
+		_add_line("Current Deck (%d / %d):" % [profile.deck.size(), Config.deck_size(profile.realm)])
 		for i: int in range(profile.deck.size()):
 			var cid: String = profile.deck[i]
 			var card: CardDef = CardDatabase.get_card(cid)
@@ -128,13 +134,23 @@ func render(profile: PlayerProfile, realms: Array[RealmDef], items: Dictionary, 
 			var idx: int = i
 			rm_btn.pressed.connect(func() -> void: deck_remove_requested.emit(idx))
 			row.add_child(rm_btn)
+			rm_btn.visible = Config.DECK_EDITING_ENABLED
 
-		_add_line("Available Sword & Universal Cards:")
+		if not Config.DECK_EDITING_ENABLED:
+			_add_line("Deck editing unlocks in a later version")
+			return
+		_add_line("Collection · %s" % ", ".join(profile.schools))
+		_add_school_slots(profile)
+		_add_cooldown_slot(profile)
 		for card: CardDef in CardDatabase.get_usable_cards_for_realm(profile.realm + 1):
+			var owned: int = int(profile.collection.get(card.id, 0))
+			if owned <= 0 or (card.school_id != "universal" and card.school_id not in profile.schools):
+				continue
 			var row2: HBoxContainer = HBoxContainer.new()
 			_body_box.add_child(row2)
 			var lbl2: Label = Label.new()
-			lbl2.text = "[%s] %s - %s" % [card.slot_code, card.display_name, card.effect_text]
+			lbl2.text = "[%s] %s +%d ×%d · %s" % [card.slot_code, card.display_name, int(profile.upgrades.get(card.id, 0)), owned, card.effect_text]
+			lbl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			lbl2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row2.add_child(lbl2)
 			var add_btn: Button = Button.new()
@@ -142,15 +158,26 @@ func render(profile: PlayerProfile, realms: Array[RealmDef], items: Dictionary, 
 			var add_id: String = card.id
 			add_btn.pressed.connect(func() -> void: deck_add_requested.emit(add_id))
 			row2.add_child(add_btn)
+			var level: int = int(profile.upgrades.get(card.id, 0))
+			if owned >= Config.MAX_OWNED_COPIES and level < Config.MAX_UPGRADE_LEVEL:
+				var upgrade: Button = Button.new()
+				var price: int = (level + 1) * Config.UPGRADE_STONE_PER_LEVEL
+				upgrade.text = "Upgrade (%d)" % price
+				upgrade.disabled = profile.stones < price
+				upgrade.pressed.connect(func() -> void: card_upgrade_requested.emit(add_id))
+				row2.add_child(upgrade)
 	elif _active_tab == "Cultivation":
 		_add_line("Realm: %s - %s" % [realm_name, profile.get_stage_label()])
+		_add_respec(profile)
 		_add_line("Stage XP: %d / %d" % [profile.xp, profile.get_stage_max_xp()])
 		var med_btn: Button = Button.new()
-		med_btn.text = "Meditate (+%d XP, uses 1 time slot)" % Config.MEDITATE_XP_GAIN
+		med_btn.text = "Meditate (+%d XP, uses 1 time slot)" % Config.meditate_xp(profile.get_stage_index())
 		med_btn.pressed.connect(func() -> void: meditate_requested.emit())
 		_body_box.add_child(med_btn)
 
-		if profile.stage < Config.STAGES_PER_REALM - 1:
+		if profile.realm == Config.REALM_COUNT - 1:
+			_add_endings(profile)
+		elif profile.stage < Config.STAGES_PER_REALM - 1:
 			var chance_pct: int = int(round(cultivation.get_stage_breakthrough_chance() * 100.0))
 			var stone_cost: int = cultivation.get_stage_breakthrough_stone_cost()
 			_add_line("Stage Breakthrough: %d%% chance | Cost: %d Stones + %d Pill" % [
@@ -164,7 +191,18 @@ func render(profile: PlayerProfile, realms: Array[RealmDef], items: Dictionary, 
 			sb_btn.pressed.connect(func() -> void: stage_breakthrough_requested.emit())
 			_body_box.add_child(sb_btn)
 		else:
-			_add_line("At Late Stage! Challenge the Tribulation Hall Guardian for Realm Breakthrough.")
+			if profile.realm < Config.REALM_COUNT - 1:
+				var gate: RealmDef = realms[profile.realm]
+				_add_line("Tribulation Hall · %s %d/%d" % [
+					gate.gate_item_name, profile.get_item_count(gate.gate_item_id), RealmPreview.material_count(profile.realm),
+				])
+				for path: String in RealmPreview.path_options(profile):
+					var option: Button = Button.new()
+					option.text = path + (" · Selected" if path == profile.next_gate_choice else "")
+					option.disabled = not RealmPreview.can_choose(profile, path)
+					option.pressed.connect(func() -> void: path_requested.emit(path))
+					_body_box.add_child(option)
+
 	elif _active_tab == "Bag":
 		_add_line("Spirit Stones: %d" % profile.stones)
 		if profile.bag.is_empty():
@@ -173,10 +211,73 @@ func render(profile: PlayerProfile, realms: Array[RealmDef], items: Dictionary, 
 			for key: Variant in profile.bag.keys():
 				var item_id: String = str(key)
 				var cnt: int = int(profile.bag[item_id])
-				var item_name: String = item_id
+				var item_name: String = item_id.replace("_", " ").capitalize()
 				if items.has(item_id):
 					item_name = str(items[item_id]["name"])
 				_add_line("%s x%d" % [item_name, cnt])
+
+
+func _add_endings(profile: PlayerProfile) -> void:
+	if not profile.ending.is_empty():
+		_add_line(profile.ending)
+		return
+	for ending: String in ["Remain as the sect's guardian", "Wander the heavens", "Return as a mortal teacher"]:
+		var choice: Button = Button.new()
+		choice.text = ending
+		choice.pressed.connect(func() -> void: ending_requested.emit(ending))
+		_body_box.add_child(choice)
+
+
+func _add_school_slots(profile: PlayerProfile) -> void:
+	for slot: int in range(1, profile.schools.size()):
+		var selector: OptionButton = OptionButton.new()
+		for school: String in SchoolCards.NAMES:
+			if school != profile.schools[slot] and school in profile.schools:
+				continue
+			selector.add_item(school.capitalize())
+			selector.set_item_metadata(selector.item_count - 1, school)
+			if school == profile.schools[slot]:
+				selector.select(selector.item_count - 1)
+		selector.item_selected.connect(func(index: int) -> void:
+			school_requested.emit(slot, str(selector.get_item_metadata(index)))
+		)
+		_body_box.add_child(selector)
+
+
+func _add_cooldown_slot(profile: PlayerProfile) -> void:
+	if profile.realm < 2:
+		return
+	_add_line("Cooldown reduction slot")
+	var selector: OptionButton = OptionButton.new()
+	selector.add_item("None")
+	selector.set_item_metadata(0, "")
+	var seen: Dictionary = {}
+	for id: String in profile.deck:
+		var card: CardDef = CardDatabase.get_card(id)
+		if card == null or card.cooldown <= 0 or seen.has(id):
+			continue
+		seen[id] = true
+		selector.add_item(card.display_name)
+		selector.set_item_metadata(selector.item_count - 1, id)
+		if id == profile.cooldown_card:
+			selector.select(selector.item_count - 1)
+	selector.item_selected.connect(func(index: int) -> void:
+		cooldown_requested.emit(str(selector.get_item_metadata(index)))
+	)
+	_body_box.add_child(selector)
+
+
+func _add_respec(profile: PlayerProfile) -> void:
+	if profile.realm == 0 or profile.last_respec_realm == profile.realm:
+		return
+	_add_line("Stat respec · once per realm")
+	for preset: String in ["Balanced", "Vanguard", "Guardian", "Mystic"]:
+		if preset == profile.stat_preset:
+			continue
+		var choice: Button = Button.new()
+		choice.text = preset
+		choice.pressed.connect(func() -> void: respec_requested.emit(preset))
+		_body_box.add_child(choice)
 
 
 func _add_line(text: String) -> void:

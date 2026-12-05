@@ -1,6 +1,7 @@
 class_name BattleState
 extends RefCounted
 
+var round_number: int = 0
 var turn_number: int = 1
 var active_side: int = 0
 var cards_played_this_turn: int = 0
@@ -13,6 +14,7 @@ var card_costs: Dictionary = {}
 
 func clone() -> BattleState:
 	var copy: BattleState = BattleState.new()
+	copy.round_number = round_number
 	copy.turn_number = turn_number
 	copy.active_side = active_side
 	copy.cards_played_this_turn = cards_played_this_turn

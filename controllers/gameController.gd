@@ -8,6 +8,7 @@ enum GameState {
 	BATTLE,
 	MENU,
 	BREAKTHROUGH,
+	NPC_INTERACTION,
 }
 
 var _state: GameState = GameState.TITLE
@@ -29,8 +30,11 @@ var _npcs: Array[NpcActor] = []
 var _ui_layer: CanvasLayer = null
 var _title_screen: TitleScreen = null
 var _dialogue_box: DialogueBox = null
+var _npc_interaction: NpcInteraction
+var _selected_npc: NpcActor
 var _battle_screen: BattleScreen = null
 var _menu_screen: MenuScreen = null
+var _shop_screen: ShopScreen = null
 var _touch_controls: TouchControls = null
 var _fade_rect: ColorRect = null
 
@@ -112,12 +116,28 @@ func _build_ui() -> void:
 	_menu_screen.stage_breakthrough_requested.connect(_on_menu_stage_breakthrough)
 	_menu_screen.deck_add_requested.connect(_on_menu_deck_add)
 	_menu_screen.deck_remove_requested.connect(_on_menu_deck_remove)
+	_menu_screen.card_upgrade_requested.connect(_on_card_upgrade)
+	_menu_screen.ending_requested.connect(_on_ending_requested)
+	_menu_screen.path_requested.connect(_on_path_requested)
+	_menu_screen.school_requested.connect(_on_school_requested)
+	_menu_screen.respec_requested.connect(_on_respec_requested)
+	_menu_screen.cooldown_requested.connect(_on_cooldown_requested)
 	_menu_screen.save_requested.connect(_on_menu_save)
 	_menu_screen.close_requested.connect(_close_menu)
+
+	_shop_screen = ShopScreen.new()
+	_ui_layer.add_child(_shop_screen)
+	_shop_screen.buy_requested.connect(_on_buy_stage_pill)
+	_shop_screen.close_requested.connect(_close_menu)
 
 	_dialogue_box = DialogueBox.new()
 	_ui_layer.add_child(_dialogue_box)
 	_dialogue_box.dialogue_finished.connect(_on_dialogue_finished)
+	_npc_interaction = NpcInteraction.new()
+	_ui_layer.add_child(_npc_interaction)
+	_npc_interaction.talk_requested.connect(_talk_to_npc)
+	_npc_interaction.attack_requested.connect(_attack_npc)
+	_npc_interaction.dismiss_requested.connect(_dismiss_npc)
 
 	_fade_rect = ColorRect.new()
 	_fade_rect.color = Color(0.0, 0.0, 0.0, 0.0)
@@ -139,6 +159,27 @@ func _enter_title() -> void:
 
 func _on_new_game() -> void:
 	_profile.create_default()
+	_profile.main_school = _title_screen.selected_school()
+	_profile.schools = [_profile.main_school]
+	_profile.stat_preset = _title_screen.selected_preset()
+	_profile.initialize_collection()
+	_profile.deck = RealmPreview.make_deck(_profile.main_school, 0)
+	var preview_realm: int = _title_screen.selected_preview_realm()
+	if preview_realm >= 0:
+		_profile.realm = preview_realm
+		_profile.stage = Config.STAGES_PER_REALM - 1
+		_profile.xp = _profile.get_stage_max_xp()
+		_profile.bottleneck = true
+		RealmPreview.apply_unlocks(_profile)
+		if preview_realm < Config.REALM_COUNT - 1:
+			_profile.add_item(_realms[preview_realm].gate_item_id, RealmPreview.material_count(preview_realm))
+			for element: String in RealmPreview.QI_TYPES:
+				_profile.add_item("qi_" + element.to_lower(), 1)
+			for treasure: String in RealmPreview.TREASURES:
+				_profile.add_item(treasure, 1)
+			_profile.add_item("core_orb", 4)
+		_profile.stones = Config.stage_stone_cost(_profile.get_stage_index()) * 3
+	_profile.hp = _profile.get_max_hp()
 	_steps_since_encounter = 0
 	_title_screen.visible = false
 	_load_map(_profile.map_id, _profile.tile_pos)
@@ -227,6 +268,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _state == GameState.DIALOGUE:
 		if event.is_action_pressed("interact"):
 			_dialogue_box.advance()
+			get_viewport().set_input_as_handled()
+		return
+
+	if _state == GameState.NPC_INTERACTION:
+		if event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
+			_dismiss_npc()
 			get_viewport().set_input_as_handled()
 		return
 
@@ -343,12 +390,18 @@ func _on_player_step_finished(tile: Vector2i) -> void:
 			_steps_since_encounter = 0
 			_update_debug_overlay()
 			var enemy_id: String = _pick_weighted_encounter(_current_map.encounter_table)
+			if _rng.randf() < 0.25:
+				var rival: EnemyGenome = GeneticAlgorithm.new().preview_rival(_profile.realm, _profile.main_school, _rng)
+				_enemies[rival.id] = rival
+				enemy_id = rival.id
 			if not enemy_id.is_empty():
-				await _start_battle_with_fade(enemy_id, "", false)
+				await _start_battle_with_fade(enemy_id, "", false, true)
 
 
 func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 	_input_locked = true
+	if _current_map.id in ["hamlet", "route_one", "tribulation_hall"] and target_map_id in ["hamlet", "route_one", "tribulation_hall"]:
+		_cultivation.advance_time_slot()
 	await _fade(1.0)
 	var dest_map: MapDef = _maps[target_map_id]
 	var raw_spawn: Variant = dest_map.spawns.get(target_spawn_name, Vector2i(1, 1))
@@ -390,7 +443,7 @@ func _check_trainer_los() -> bool:
 			_pending_battle_flag_id = npc.flag_id
 			_pending_battle_tribulation = false
 			_input_locked = false
-			_show_dialogue(npc.dialogue_lines)
+			_show_dialogue(npc.dialogue_lines, GameState.OVERWORLD, npc.npc_name)
 			return true
 	return false
 
@@ -413,25 +466,7 @@ func _try_interact() -> void:
 
 	for npc: NpcActor in _npcs:
 		if npc.tile_pos == faced:
-			var opp_dir: Vector2i = -_player_actor.facing_dir
-			npc.face_direction(opp_dir, false)
-			if npc.is_tribulation_boss:
-				var check: Dictionary = _cultivation.check_tribulation_ready(_realms)
-				if not bool(check["ok"]):
-					_show_dialogue([str(check["reason"])])
-					return
-				_pending_battle_enemy_id = npc.enemy_id
-				_pending_battle_flag_id = npc.flag_id
-				_pending_battle_tribulation = true
-				_show_dialogue(npc.dialogue_lines)
-				return
-			if npc.is_trainer and not _profile.is_defeated(npc.flag_id):
-				_pending_battle_enemy_id = npc.enemy_id
-				_pending_battle_flag_id = npc.flag_id
-				_pending_battle_tribulation = false
-				_show_dialogue(npc.dialogue_lines)
-				return
-			_show_dialogue(npc.dialogue_lines)
+			_open_npc_interaction(npc)
 			return
 
 	var ch: String = _current_map.get_tile_char(faced)
@@ -449,11 +484,69 @@ func _try_interact() -> void:
 			_show_dialogue([str(_current_map.barriers[key].get("message", "A spiritual barrier."))])
 
 
-func _show_dialogue(lines: Array[String], return_state: GameState = GameState.OVERWORLD) -> void:
+func _open_npc_interaction(npc: NpcActor) -> void:
+	_selected_npc = npc
+	_state = GameState.NPC_INTERACTION
+	_touch_controls.hide()
+	_npc_interaction.show_npc(npc.npc_name, _can_attack_npc(npc))
+
+
+func _can_attack_npc(npc: NpcActor) -> bool:
+	return npc.is_tribulation_boss or (
+		npc.is_trainer and _enemies.has(npc.enemy_id) and not _profile.is_defeated(npc.flag_id)
+	)
+
+
+func _dismiss_npc() -> void:
+	_npc_interaction.hide()
+	_selected_npc = null
+	_enter_overworld()
+
+
+func _talk_to_npc() -> void:
+	if _selected_npc == null:
+		return
+	var npc: NpcActor = _selected_npc
+	_dismiss_npc()
+	npc.face_direction(-_player_actor.facing_dir, false)
+	match npc.role:
+		"innkeeper":
+			_profile.hp = _profile.get_max_hp()
+			_profile.respawn_map_id = _current_map.id
+			_profile.respawn_tile_pos = _current_map.spawns["door"]
+			_cultivation.advance_time_slot()
+			_show_dialogue(["You are fully rested. The Inn is now your respawn point."], GameState.OVERWORLD, npc.npc_name)
+		"merchant":
+			_open_shop()
+		_:
+			_show_dialogue(npc.dialogue_lines, GameState.OVERWORLD, npc.npc_name)
+
+
+func _attack_npc() -> void:
+	if _selected_npc == null or not _can_attack_npc(_selected_npc):
+		return
+	var npc: NpcActor = _selected_npc
+	_dismiss_npc()
+	npc.face_direction(-_player_actor.facing_dir, false)
+	if npc.is_tribulation_boss:
+		var check: Dictionary = _cultivation.check_tribulation_ready(_realms)
+		if not bool(check["ok"]):
+			_show_dialogue([str(check["reason"])], GameState.OVERWORLD, npc.npc_name)
+			return
+		var guardian: EnemyGenome = RealmPreview.guardian(_profile.realm + 1)
+		_enemies[guardian.id] = guardian
+		await _start_battle_with_fade(guardian.id, guardian.id, true)
+	else:
+		await _start_battle_with_fade(npc.enemy_id, npc.flag_id, false)
+
+
+func _show_dialogue(
+	lines: Array[String], return_state: GameState = GameState.OVERWORLD, speaker: String = ""
+) -> void:
 	_dialogue_return_state = return_state
 	_state = GameState.DIALOGUE
 	_touch_controls.visible = false
-	_dialogue_box.start_dialogue(lines)
+	_dialogue_box.start_dialogue(lines, speaker)
 
 
 func _on_dialogue_finished() -> void:
@@ -470,13 +563,19 @@ func _on_dialogue_finished() -> void:
 	_touch_controls.visible = (_state == GameState.OVERWORLD)
 
 
-func _start_battle_with_fade(enemy_id: String, flag_id: String, is_tribulation: bool) -> void:
+func _start_battle_with_fade(
+	enemy_id: String, flag_id: String, is_tribulation: bool, scale_wild: bool = false
+) -> void:
 	_input_locked = true
 	_state = GameState.BATTLE
 	_touch_controls.visible = false
 	await _fade(1.0)
 	_world_root.visible = false
 	var enemy: EnemyGenome = _enemies[enemy_id]
+	if scale_wild:
+		enemy = enemy.duplicate() as EnemyGenome
+		enemy.realm = _profile.realm
+		enemy.stage = _profile.stage
 	_battle_controller.start_battle(enemy, flag_id, is_tribulation)
 	await _fade(0.0)
 	_input_locked = false
@@ -499,7 +598,26 @@ func _open_menu() -> void:
 	_menu_screen.visible = true
 
 
+func _open_shop() -> void:
+	_state = GameState.MENU
+	_touch_controls.visible = false
+	_shop_screen.render(_profile)
+	_shop_screen.visible = true
+
+
+func _on_buy_stage_pill() -> void:
+	if _state != GameState.MENU or not _shop_screen.visible:
+		return
+	var price: int = Config.pill_price(_profile.get_stage_index())
+	if _profile.stones < price:
+		return
+	_profile.stones -= price
+	_profile.add_item("stage_pill", 1)
+	_shop_screen.render(_profile)
+
+
 func _close_menu() -> void:
+	_shop_screen.visible = false
 	_menu_screen.visible = false
 	_enter_overworld()
 
@@ -523,14 +641,22 @@ func _on_menu_stage_breakthrough() -> void:
 
 
 func _on_menu_deck_add(card_id: String) -> void:
-	if _profile.deck.size() >= Config.DECK_SIZE_REALM_1:
-		_menu_screen.set_feedback("Deck is full (%d cards)." % Config.DECK_SIZE_REALM_1)
+	if not Config.DECK_EDITING_ENABLED:
+		return
+	var capacity: int = Config.deck_size(_profile.realm)
+	if _profile.deck.size() >= capacity:
+		_menu_screen.set_feedback("Deck is full (%d cards)." % capacity)
+		return
+	var card: CardDef = CardDatabase.get_card(card_id)
+	if card == null or card.required_realm > _profile.realm + 1 or int(_profile.collection.get(card_id, 0)) == 0:
+		return
+	if card.school_id != "universal" and card.school_id not in _profile.schools:
 		return
 	var copies: int = 0
 	for cid: String in _profile.deck:
 		if cid == card_id:
 			copies += 1
-	if copies >= Config.MAX_COPIES_PER_CARD:
+	if copies >= mini(Config.MAX_COPIES_PER_CARD, int(_profile.collection.get(card_id, 0))):
 		_menu_screen.set_feedback("Max %d copies per card." % Config.MAX_COPIES_PER_CARD)
 		return
 	var next_deck: Array[String] = _profile.deck.duplicate()
@@ -541,6 +667,8 @@ func _on_menu_deck_add(card_id: String) -> void:
 
 
 func _on_menu_deck_remove(index: int) -> void:
+	if not Config.DECK_EDITING_ENABLED:
+		return
 	if index < 0 or index >= _profile.deck.size():
 		return
 	if _profile.deck.size() <= 1:
@@ -550,6 +678,60 @@ func _on_menu_deck_remove(index: int) -> void:
 	next_deck.remove_at(index)
 	_profile.deck = next_deck
 	_menu_screen.set_feedback("Removed card from deck.")
+	_refresh_menu()
+
+
+func _on_card_upgrade(card_id: String) -> void:
+	if _profile.upgrade_card(card_id):
+		_menu_screen.set_feedback("Manual upgraded.")
+		_refresh_menu()
+
+
+func _on_school_requested(slot: int, school: String) -> void:
+	if slot <= 0 or slot >= _profile.schools.size() or school in _profile.schools or not SchoolCards.NAMES.has(school):
+		return
+	var previous: String = _profile.schools[slot]
+	for id: String in _profile.deck:
+		if id.begins_with(previous + "_"):
+			_menu_screen.set_feedback("Unequip that school's cards before changing this slot.")
+			_refresh_menu()
+			return
+	_profile.schools[slot] = school
+	for card_slot: String in ["a1", "a2", "a3", "m"]:
+		var id: String = school + "_" + card_slot
+		_profile.collection[id] = maxi(1, int(_profile.collection.get(id, 0)))
+	_refresh_menu()
+
+
+func _on_respec_requested(preset: String) -> void:
+	if _profile.realm == 0 or _profile.last_respec_realm == _profile.realm:
+		return
+	if preset not in ["Balanced", "Vanguard", "Guardian", "Mystic"]:
+		return
+	var hp_ratio: float = float(_profile.hp) / _profile.get_max_hp()
+	_profile.stat_preset = preset
+	_profile.hp = maxi(1, roundi(_profile.get_max_hp() * hp_ratio))
+	_profile.last_respec_realm = _profile.realm
+	_refresh_menu()
+
+
+func _on_cooldown_requested(card_id: String) -> void:
+	if _profile.realm >= 2 and (card_id.is_empty() or card_id in _profile.deck):
+		_profile.cooldown_card = card_id
+
+
+func _on_path_requested(choice: String) -> void:
+	if _profile.stage != Config.STAGES_PER_REALM - 1 or not RealmPreview.can_choose(_profile, choice):
+		return
+	_profile.next_gate_choice = choice
+	_menu_screen.set_feedback("Selected " + choice + " for the next Tribulation.")
+	_refresh_menu()
+
+
+func _on_ending_requested(ending: String) -> void:
+	if _profile.realm != Config.REALM_COUNT - 1 or not _profile.ending.is_empty():
+		return
+	_profile.ending = ending
 	_refresh_menu()
 
 

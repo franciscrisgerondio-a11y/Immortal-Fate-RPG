@@ -14,6 +14,7 @@ func advance_time_slot() -> void:
 	var next_slot: int = profile.time_slot + 1
 	if next_slot >= Config.SLOTS_PER_DAY:
 		profile.time_slot = 0
+		profile.meditations_today = 0
 		profile.total_days += 1
 		var next_day: int = profile.day + 1
 		if next_day > Config.DAYS_PER_MONTH:
@@ -45,13 +46,18 @@ func grant_xp(amount: int) -> void:
 func meditate() -> String:
 	if profile == null:
 		return ""
+	var fatigued: bool = profile.meditations_today >= 2
+	profile.meditations_today += 1
 	advance_time_slot()
 	if profile.bottleneck:
 		return "Your dantian is at a bottleneck! Attempt a breakthrough."
-	grant_xp(Config.MEDITATE_XP_GAIN)
+	var gained_xp: int = Config.meditate_xp(profile.get_stage_index())
+	if fatigued:
+		gained_xp = maxi(1, roundi(gained_xp * 0.50))
+	grant_xp(gained_xp)
 	if profile.bottleneck:
-		return "Meditated (+%d XP). You reached a stage bottleneck!" % Config.MEDITATE_XP_GAIN
-	return "Meditated (+%d XP)." % Config.MEDITATE_XP_GAIN
+		return "Meditated (+%d XP). You reached a stage bottleneck!" % gained_xp
+	return "Meditated (+%d XP)." % gained_xp
 
 
 func get_stage_breakthrough_chance() -> float:
@@ -66,7 +72,7 @@ func get_stage_breakthrough_chance() -> float:
 func get_stage_breakthrough_stone_cost() -> int:
 	if profile == null:
 		return Config.BREAKTHROUGH_STONE_COST_BASE
-	return Config.BREAKTHROUGH_STONE_COST_BASE * profile.get_stage_index()
+	return Config.stage_stone_cost(profile.get_stage_index())
 
 
 func attempt_stage_breakthrough(rng: RandomNumberGenerator) -> String:
@@ -113,8 +119,10 @@ func check_tribulation_ready(realms: Array[RealmDef]) -> Dictionary:
 	if profile.total_days < profile.tribulation_cooldown_until_day:
 		return {"ok": false, "reason": "Recover until Day %d before retrying the Tribulation." % profile.tribulation_cooldown_until_day}
 	var gate_item: String = realms[profile.realm].gate_item_id
-	if not gate_item.is_empty() and profile.get_item_count(gate_item) < 1:
-		return {"ok": false, "reason": "You need a %s to challenge the Tribulation." % realms[profile.realm].gate_item_name}
+	if not gate_item.is_empty() and profile.get_item_count(gate_item) < RealmPreview.material_count(profile.realm):
+		return {"ok": false, "reason": "Tribulation requires %d × %s. Seek them in battle." % [
+			RealmPreview.material_count(profile.realm), realms[profile.realm].gate_item_name,
+		]}
 	return {"ok": true, "reason": ""}
 
 
@@ -123,8 +131,10 @@ func complete_realm_breakthrough(realms: Array[RealmDef]) -> String:
 		return ""
 	var gate_item: String = realms[profile.realm].gate_item_id
 	if not gate_item.is_empty():
-		profile.add_item(gate_item, -1)
+		profile.add_item(gate_item, -RealmPreview.material_count(profile.realm))
+	RealmPreview.commit_next_path(profile)
 	profile.realm += 1
+	RealmPreview.apply_unlocks(profile)
 	profile.stage = 0
 	profile.xp = 0
 	profile.bottleneck = false

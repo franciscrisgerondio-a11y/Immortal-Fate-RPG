@@ -5,6 +5,7 @@ signal card_play_requested(hand_index: int)
 signal basic_strike_requested()
 signal meditate_requested()
 signal end_turn_requested()
+signal mulligan_requested(indices: Array[int])
 
 var _enemy_name_label: Label = null
 var _enemy_hp_bar: ProgressBar = null
@@ -29,6 +30,10 @@ var _hand_box: HBoxContainer = null
 var _strike_btn: Button = null
 var _meditate_btn: Button = null
 var _end_turn_btn: Button = null
+var _mulligan_btn: Button
+var _mulligan_mode: bool = false
+var _mulligan_indices: Array[int] = []
+var _rendered_state: BattleState
 
 
 func _ready() -> void:
@@ -118,6 +123,9 @@ func _ready() -> void:
 	_end_turn_btn.text = "End Turn"
 	_end_turn_btn.pressed.connect(func() -> void: end_turn_requested.emit())
 	action_hbox.add_child(_end_turn_btn)
+	_mulligan_btn = Button.new()
+	_mulligan_btn.pressed.connect(_toggle_mulligan)
+	action_hbox.add_child(_mulligan_btn)
 
 
 func _make_bar_row(parent: VBoxContainer) -> Dictionary:
@@ -138,11 +146,51 @@ func set_log(text: String) -> void:
 		_log_label.text = text
 
 
+func _toggle_mulligan() -> void:
+	if _mulligan_mode:
+		var selected: Array[int] = _mulligan_indices.duplicate()
+		_mulligan_mode = false
+		_mulligan_indices.clear()
+		if not selected.is_empty():
+			mulligan_requested.emit(selected)
+			return
+	else:
+		_mulligan_mode = true
+	render_state(_rendered_state, true)
+
+
+func _on_hand_card(index: int) -> void:
+	if not _mulligan_mode:
+		card_play_requested.emit(index)
+		return
+	if index in _mulligan_indices:
+		_mulligan_indices.erase(index)
+	elif _mulligan_indices.size() < 2:
+		_mulligan_indices.append(index)
+	render_state(_rendered_state, true)
+
+
+func _format_statuses(fighter: Dictionary) -> String:
+	var entries: Array[String] = []
+	var stacks_map: Dictionary = fighter["statuses"]
+	for key: String in stacks_map:
+		entries.append("%s %d" % [key.replace("_", " ").capitalize(), SchoolCombat.stacks(fighter, key)])
+	for key: String in ["intent", "bleed"]:
+		var count: int = int(fighter[key + "_stacks"])
+		if count > 0:
+			entries.append("%s %d" % [key.capitalize(), count])
+	return " · ".join(entries)
+
+
 func render_state(state: BattleState, input_enabled: bool) -> void:
+	if _rendered_state != state:
+		_mulligan_indices.clear()
+		_mulligan_mode = false
+	_rendered_state = state
 	var p: Dictionary = state.combatants[0]
 	var e: Dictionary = state.combatants[1]
 
-	_player_name_label.text = "%s (Turn %d)" % [str(p["name"]), state.turn_number]
+	_player_name_label.text = "%s · Round %d" % [str(p["name"]), state.round_number]
 	_player_hp_bar.max_value = int(p["max_hp"])
 	_player_hp_bar.value = int(p["hp"])
 	_player_hp_label.text = "HP: %d/%d" % [int(p["hp"]), int(p["max_hp"])]
@@ -152,11 +200,8 @@ func render_state(state: BattleState, input_enabled: bool) -> void:
 	_player_qi_bar.max_value = int(p["max_qi"])
 	_player_qi_bar.value = int(p["qi"])
 	_player_qi_label.text = "Qi: %d/%d" % [int(p["qi"]), int(p["max_qi"])]
-	_player_status_label.text = "Intent: %d | Bleed: %d | Plays: %d/%d" % [
-		int(p["intent_stacks"]),
-		int(p["bleed_stacks"]),
-		state.cards_played_this_turn,
-		Config.MAX_CARDS_PER_TURN,
+	_player_status_label.text = "Plays %d/%d · %s" % [
+		state.cards_played_this_turn, int(p["play_limit"]), _format_statuses(p),
 	]
 
 	_enemy_name_label.text = str(e["name"])
@@ -169,10 +214,7 @@ func render_state(state: BattleState, input_enabled: bool) -> void:
 	_enemy_qi_bar.max_value = int(e["max_qi"])
 	_enemy_qi_bar.value = int(e["qi"])
 	_enemy_qi_label.text = "Qi: %d/%d" % [int(e["qi"]), int(e["max_qi"])]
-	_enemy_status_label.text = "Intent: %d | Bleed: %d" % [
-		int(e["intent_stacks"]),
-		int(e["bleed_stacks"]),
-	]
+	_enemy_status_label.text = _format_statuses(e)
 
 	for child: Node in _hand_box.get_children():
 		child.queue_free()
@@ -187,9 +229,14 @@ func render_state(state: BattleState, input_enabled: bool) -> void:
 		_hand_box.add_child(card_view)
 		var cd_rem: int = int(cooldowns.get(cid, 0))
 		var playable: bool = input_enabled and BattleEngine.can_play_card(state, 0, i, cards)
-		card_view.bind_card(card_def, i, cd_rem, playable)
-		card_view.card_clicked.connect(func(idx: int) -> void: card_play_requested.emit(idx))
+		card_view.bind_card(card_def, i, cd_rem, playable or _mulligan_mode)
+		if _mulligan_mode:
+			card_view.set_play_text("Selected" if i in _mulligan_indices else "Swap")
+		card_view.card_clicked.connect(_on_hand_card)
 
+	_mulligan_btn.visible = input_enabled and BattleEngine.can_mulligan(state, 0)
+	_mulligan_btn.text = "Confirm %d" % _mulligan_indices.size() if _mulligan_mode else "Mulligan"
+	input_enabled = input_enabled and not _mulligan_mode
 	_strike_btn.disabled = not (input_enabled and BattleEngine.can_basic_strike(state, 0))
 	_meditate_btn.disabled = not (input_enabled and not state.battle_over and state.active_side == 0)
 	_end_turn_btn.disabled = not (input_enabled and not state.battle_over and state.active_side == 0)

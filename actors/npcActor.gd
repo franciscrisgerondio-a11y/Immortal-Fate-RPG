@@ -3,6 +3,7 @@ extends ActorBase
 
 var npc_id: String = ""
 var npc_name: String = ""
+var role: String = ""
 var is_trainer: bool = false
 var is_tribulation_boss: bool = false
 var flag_id: String = ""
@@ -23,6 +24,7 @@ func _ready() -> void:
 func configure(data: Dictionary) -> void:
 	npc_id = str(data.get("id", ""))
 	npc_name = str(data.get("name", "Cultivator"))
+	role = str(data.get("role", ""))
 	fallback_asset_id = "sprite_" + npc_id
 	is_trainer = bool(data.get("is_trainer", false))
 	is_tribulation_boss = bool(data.get("is_tribulation_boss", false))

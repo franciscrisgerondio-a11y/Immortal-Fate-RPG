@@ -4,6 +4,7 @@ extends Control
 signal dialogue_finished()
 
 var _label: Label = null
+var _speaker: Label
 var _prompt_label: Label = null
 var _lines: Array[String] = []
 var _line_index: int = 0
@@ -28,6 +29,8 @@ func _ready() -> void:
 	var vbox: VBoxContainer = VBoxContainer.new()
 	panel.add_child(vbox)
 
+	_speaker = Label.new()
+	vbox.add_child(_speaker)
 	_label = Label.new()
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -39,7 +42,9 @@ func _ready() -> void:
 	vbox.add_child(_prompt_label)
 
 
-func start_dialogue(lines: Array[String]) -> void:
+func start_dialogue(lines: Array[String], speaker: String = "") -> void:
+	_speaker.text = speaker
+	_speaker.visible = not speaker.is_empty()
 	_lines = lines.duplicate()
 	if _lines.is_empty():
 		dialogue_finished.emit()

@@ -24,4 +24,16 @@ enum CardType {
 @export var required_realm: int = 1
 @export var is_stub: bool = false
 @export var effect_text: String = ""
+@export var school_effects: bool = false
+@export var enemy_stacks: int = 0
+@export var self_stacks: int = 0
+@export var consume_enemy: int = 0
+@export var consume_self: bool = false
+@export var exhaust: bool = false
+@export var evade: bool = false
+@export var true_damage: bool = false
+@export var heal_fraction: float = 0.0
+@export var hp_cost: float = 0.0
+@export var cleanse: int = 0
+@export var qi_gain: int = 0
 @export var asset_id: String = ""

@@ -10,6 +10,11 @@ extends Resource
 @export var share_c: float = 0.25
 @export var share_d: float = 0.25
 @export var deck: Array[String] = []
+@export var main_school: String = "sword"
+@export var schools: Array[String] = ["sword"]
+@export var tactics: Array[float] = [1.0, 0.5, 0.3, 0.5, 1.2, 1.0]
+@export var evolved: bool = false
+@export var xp_mult: float = Config.WILD_XP_MULT
 @export var reward_xp: int = 45
 @export var reward_stones: int = 18
 @export var is_boss: bool = false
