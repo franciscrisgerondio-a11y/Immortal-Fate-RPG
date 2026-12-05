@@ -8,6 +8,8 @@ var is_trainer: bool = false
 var is_tribulation_boss: bool = false
 var flag_id: String = ""
 var enemy_id: String = ""
+var beast_roll: int = 0
+var home_tile: Vector2i = Vector2i.ZERO
 var dialogue_lines: Array[String] = []
 var alert_label: Label = null
 
@@ -30,6 +32,7 @@ func configure(data: Dictionary) -> void:
 	is_tribulation_boss = bool(data.get("is_tribulation_boss", false))
 	flag_id = str(data.get("flag_id", ""))
 	enemy_id = str(data.get("enemy_id", ""))
+	beast_roll = int(data.get("beast_roll", 0))
 	var raw_pos: Variant = data.get("pos", Vector2i.ZERO)
 	if raw_pos is Vector2i:
 		tile_pos = raw_pos
@@ -42,6 +45,7 @@ func configure(data: Dictionary) -> void:
 		for line: Variant in raw_dialogue:
 			dialogue_lines.append(str(line))
 	refresh_sprite_frames()
+	home_tile = tile_pos
 	place_at_tile(tile_pos)
 
 

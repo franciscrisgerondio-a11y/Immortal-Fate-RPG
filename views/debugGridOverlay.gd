@@ -10,13 +10,17 @@ var _hud_layer: CanvasLayer = null
 
 
 func _ready() -> void:
-	z_index = 50
+	z_index = -1
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.layer = 10
 	add_child(_hud_layer)
 
 	_info_label = Label.new()
-	_info_label.position = Vector2(8, 8)
+	_info_label.position = Vector2(4, 3)
+	_info_label.add_theme_font_size_override("font_size", 9)
+	_info_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	_info_label.add_theme_constant_override("shadow_offset_x", 1)
+	_info_label.add_theme_constant_override("shadow_offset_y", 1)
 	_hud_layer.add_child(_info_label)
 
 
@@ -50,32 +54,58 @@ func update_state(
 	queue_redraw()
 
 
+func set_campaign_caption(caption: String) -> void:
+	_info_label.text = caption
+
+
 func _draw() -> void:
 	if not visible or _map_def == null:
 		return
 
 	var ts: float = float(Config.TILE_SIZE)
-	for y: int in range(_map_def.get_height()):
-		for x: int in range(_map_def.get_width()):
+	var half_view: Vector2i = Vector2i((get_viewport_rect().size / (ts * 2.0)).ceil())
+	var margin: Vector2i = half_view * 2 + Vector2i(3, 3)
+	var first: Vector2i = (_player_tile - margin).clamp(Vector2i.ZERO, Vector2i(_map_def.get_width(), _map_def.get_height()))
+	var last: Vector2i = (_player_tile + margin).clamp(Vector2i.ZERO, Vector2i(_map_def.get_width(), _map_def.get_height()))
+	for y: int in range(first.y, last.y):
+		for x: int in range(first.x, last.x):
 			var ch: String = _map_def.get_tile_char(Vector2i(x, y))
 			var rect: Rect2 = Rect2(float(x) * ts, float(y) * ts, ts, ts)
-			draw_rect(rect, _color_for_tile(ch), true)
+			var color: Color = _color_for_tile(ch)
+			if ch == "." and not _map_def.biome.is_empty() and TianxuMaps.BIOMES.has(_map_def.biome):
+				color = Color(TianxuMaps.BIOMES[_map_def.biome][4])
+			elif ch == "." and _map_def.id == TianxuMaps.WORLD_ID:
+				var school: String = TianxuMaps.dominion_at(_map_def.world_origin + Vector2i(x, y))
+				color = Color(TianxuMaps.BIOMES[school][4])
+			draw_rect(rect, color, true)
 			draw_rect(rect, Color(0.0, 0.0, 0.0, 0.2), false, 1.0)
 
 	for p_tile: Vector2i in _pickup_tiles:
-		var p_rect: Rect2 = Rect2(float(p_tile.x) * ts + 8.0, float(p_tile.y) * ts + 8.0, ts - 16.0, ts - 16.0)
+		var p_rect: Rect2 = Rect2(float(p_tile.x) * ts + ts * 0.25, float(p_tile.y) * ts + ts * 0.25, ts * 0.5, ts * 0.5)
 		draw_rect(p_rect, Color(1.0, 0.85, 0.1, 1.0), true)
 
-	for n_tile: Vector2i in _npc_tiles:
-		var n_rect: Rect2 = Rect2(float(n_tile.x) * ts + 5.0, float(n_tile.y) * ts + 5.0, ts - 10.0, ts - 10.0)
-		draw_rect(n_rect, Color(0.9, 0.25, 0.25, 1.0), true)
 
-	var player_rect: Rect2 = Rect2(float(_player_tile.x) * ts + 4.0, float(_player_tile.y) * ts + 4.0, ts - 8.0, ts - 8.0)
-	draw_rect(player_rect, Color(0.95, 0.95, 0.95, 1.0), true)
 
 
 func _color_for_tile(ch: String) -> Color:
+	if ch.is_valid_int():
+		var zone: int = ch.to_int() - 1
+		return Color(0.31 + zone * 0.026, 0.14 + (zone % 3) * 0.055, 0.23 + (zone % 2) * 0.10)
 	match ch:
+		":":
+			return Color(0.34, 0.46, 0.37)
+		"v":
+			return Color(0.71, 0.68, 0.39)
+		"m":
+			return Color(0.38, 0.24, 0.49)
+		"s":
+			return Color(0.24, 0.58, 0.64)
+		"W":
+			return Color(0.85, 0.69, 0.30)
+		"h":
+			return Color(0.51, 0.70, 0.33)
+		"R":
+			return Color(0.46, 0.28, 0.71)
 		"#":
 			return Color(0.28, 0.28, 0.32, 1.0)
 		".":

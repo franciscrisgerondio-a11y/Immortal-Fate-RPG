@@ -21,30 +21,37 @@ var _active_tab: String = "Status"
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
-	var t: Theme = AssetRegistry.get_theme()
-	if t != null:
-		theme = t
+	theme = StoryUi.menu_theme()
 
 	var dimmer: ColorRect = ColorRect.new()
 	dimmer.color = Color(0.0, 0.0, 0.0, 0.65)
-	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dimmer)
+	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var panel: PanelContainer = PanelContainer.new()
+	add_child(panel)
 	panel.anchor_left = 0.08
 	panel.anchor_right = 0.92
 	panel.anchor_top = 0.08
 	panel.anchor_bottom = 0.92
-	add_child(panel)
+	panel.offset_left = 0
+	panel.offset_top = 0
+	panel.offset_right = 0
+	panel.offset_bottom = 0
+
+	var margins: MarginContainer = MarginContainer.new()
+	for side: String in ["top", "bottom", "left", "right"]:
+		margins.add_theme_constant_override("margin_" + side, 28)
+	panel.add_child(margins)
 
 	var root_vbox: VBoxContainer = VBoxContainer.new()
-	root_vbox.add_theme_constant_override("separation", 8)
-	panel.add_child(root_vbox)
+	root_vbox.add_theme_constant_override("separation", 16)
+	margins.add_child(root_vbox)
 
 	var nav: HBoxContainer = HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 6)
+	nav.add_theme_constant_override("separation", 12)
 	root_vbox.add_child(nav)
 
 	for tab_name: String in ["Status", "Deck", "Cultivation", "Bag"]:
@@ -55,6 +62,10 @@ func _ready() -> void:
 			tab_selected.emit(tab_name)
 		)
 		nav.add_child(btn)
+
+	var spacer: Control = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nav.add_child(spacer)
 
 	var save_btn: Button = Button.new()
 	save_btn.text = "Save"
@@ -75,6 +86,7 @@ func _ready() -> void:
 	scroll.add_child(_body_box)
 
 	_feedback_label = Label.new()
+	_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root_vbox.add_child(_feedback_label)
 
 

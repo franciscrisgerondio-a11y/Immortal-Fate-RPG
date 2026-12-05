@@ -1,0 +1,64 @@
+class_name StoryUi
+extends RefCounted
+
+
+static func bounds(control: Control, anchors: Vector4) -> void:
+	control.anchor_left = anchors.x
+	control.anchor_top = anchors.y
+	control.anchor_right = anchors.z
+	control.anchor_bottom = anchors.w
+
+
+static func box(fill: Color, edge: Color, padding: int) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = edge
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = padding
+	style.content_margin_top = padding
+	style.content_margin_right = padding
+	style.content_margin_bottom = padding
+	return style
+
+
+static func menu_theme() -> Theme:
+	var style: Theme = Theme.new()
+	style.default_font_size = 26
+	style.set_stylebox("normal", "Button", box(Color("#263a41"), Color("#58746d"), 12))
+	style.set_stylebox("hover", "Button", box(Color("#38534e"), Color("#a0b396"), 12))
+	style.set_stylebox("pressed", "Button", box(Color("#1d3035"), Color("#8db7a4"), 12))
+	style.set_stylebox("disabled", "Button", box(Color("#222c32"), Color("#38484a"), 12))
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		style.set_stylebox(state, "OptionButton", style.get_stylebox(state, "Button"))
+	style.set_stylebox("normal", "LineEdit", box(Color("#101d24"), Color("#516c67"), 10))
+	style.set_constant("v_separation", "PopupMenu", 10)
+	return style
+
+
+static func style_button(button: Button, attack: bool = false) -> void:
+	var normal: Color = Color("#6c3335") if attack else Color("#29443f")
+	var hover: Color = Color("#8b4244") if attack else Color("#3b5a50")
+	var edge: Color = Color("#c28875") if attack else Color("#a8b996")
+	button.custom_minimum_size.y = 58
+	button.add_theme_font_size_override("font_size", 28)
+	button.add_theme_stylebox_override("normal", box(normal, edge, 10))
+	button.add_theme_stylebox_override("hover", box(hover, edge, 10))
+	button.add_theme_stylebox_override("pressed", box(normal.darkened(0.2), edge, 10))
+	button.add_theme_stylebox_override("disabled", box(Color("#252d33"), Color("#526069"), 10))
+
+
+static func portrait(parent: Control, anchors: Vector4, tint: Color) -> Label:
+	var frame: PanelContainer = PanelContainer.new()
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel", box(tint, Color("#98a18c"), 20))
+	parent.add_child(frame)
+	bounds(frame, anchors)
+
+	var caption: Label = Label.new()
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	caption.add_theme_font_size_override("font_size", 30)
+	frame.add_child(caption)
+	return caption

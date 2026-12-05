@@ -100,6 +100,9 @@ var path_bonus: float = 0.0
 var next_gate_choice: String = ""
 var realm_choices: Dictionary = {}
 var gate_victories: int = 0
+var given_name: String = "Lantern"
+var appearance: int = 0
+var campaign: Dictionary = {}
 var cooldown_card: String = ""
 var last_respec_realm: int = -1
 var core_qi_bonus: int = 0
@@ -111,7 +114,13 @@ var respawn_tile_pos: Vector2i = Config.INTERIOR_DOOR_SPAWN
 var tribulation_cooldown_until_day: int = 0
 
 
+func is_campaign() -> bool:
+	return not campaign.is_empty()
+
+
 func get_stage_index() -> int:
+	if is_campaign() and bool(campaign.get("sovereign", false)):
+		return 28
 	return realm * Config.STAGES_PER_REALM + stage + 1
 
 
@@ -121,15 +130,15 @@ func get_base_b() -> float:
 
 
 func get_max_hp() -> int:
-	return maxi(1, int(round(Config.STAT_HP_MULT * get_base_b() * _share(0) * (1.0 + path_bonus + _void_bonus("HP")))))
+	return maxi(1, int(round(Config.STAT_HP_MULT * get_base_b() * _share(0) * (1.0 + path_bonus + _void_bonus("HP")) * _heartmark_stats())))
 
 
 func get_atk() -> int:
-	return maxi(1, int(round(Config.STAT_ATK_MULT * get_base_b() * _share(1) * (1.0 + path_bonus + _void_bonus("ATK")))))
+	return maxi(1, int(round(Config.STAT_ATK_MULT * get_base_b() * _share(1) * (1.0 + path_bonus + _void_bonus("ATK")) * _heartmark_stats())))
 
 
 func get_def() -> int:
-	return maxi(0, int(round(Config.STAT_DEF_MULT * get_base_b() * _share(2) * (1.0 + path_bonus + _void_bonus("DEF")))))
+	return maxi(0, int(round(Config.STAT_DEF_MULT * get_base_b() * _share(2) * (1.0 + path_bonus + _void_bonus("DEF")) * _heartmark_stats())))
 
 
 func get_qi_regen() -> int:
@@ -140,7 +149,13 @@ func get_max_qi() -> int:
 	return mini(Config.MAX_QI_CAP, Config.MAX_QI_BASE + realm + 1 + core_qi_bonus)
 
 
+func _heartmark_stats() -> float:
+	return 1.03 if is_campaign() else 1.0
+
+
 func get_stage_max_xp() -> int:
+	if is_campaign():
+		return roundi(1200.0 * pow(1.22, get_stage_index() - 1))
 	var k: int = get_stage_index()
 	return int(round(float(Config.BASE_STAGE_XP) * pow(Config.STAGE_XP_GROWTH, float(k - 1))))
 
@@ -196,6 +211,9 @@ func create_default() -> void:
 	next_gate_choice = ""
 	realm_choices = {}
 	gate_victories = 0
+	given_name = "Lantern"
+	appearance = 0
+	campaign = {}
 	cooldown_card = ""
 	last_respec_realm = -1
 	core_qi_bonus = 0
@@ -283,6 +301,9 @@ func to_dict() -> Dictionary:
 		"next_gate_choice": next_gate_choice,
 		"realm_choices": realm_choices.duplicate(),
 		"gate_victories": gate_victories,
+		"campaign": campaign.duplicate(true),
+		"given_name": given_name,
+		"appearance": appearance,
 		"cooldown_card": cooldown_card,
 		"last_respec_realm": last_respec_realm,
 		"core_qi_bonus": core_qi_bonus,
@@ -324,6 +345,10 @@ func from_dict(data: Dictionary) -> void:
 	next_gate_choice = str(data.get("next_gate_choice", ""))
 	realm_choices = data.get("realm_choices", {})
 	gate_victories = int(data.get("gate_victories", 0))
+	var stored_campaign: Variant = data.get("campaign")
+	campaign = stored_campaign.duplicate(true) if stored_campaign is Dictionary else {}
+	given_name = str(data.get("given_name", "Lantern"))
+	appearance = int(data.get("appearance", 0))
 	cooldown_card = str(data.get("cooldown_card", ""))
 	last_respec_realm = int(data.get("last_respec_realm", -1))
 	core_qi_bonus = int(data.get("core_qi_bonus", 0))

@@ -1,0 +1,12 @@
+# Project documentation
+
+| Document | Purpose |
+|---|---|
+| [Current game design](game_design.md) | Testing branch plan, implemented scope, and remaining work |
+| [Original corrected design notes](original_design_notes.md) | Markdown conversion of the original design PDF |
+| [Tale of Immortal reference](tale_of_immortal_reference.md) | Markdown conversion of the external genre reference |
+| [Story](story.md) | Setting, characters, and campaign |
+| [Mechanics](mechanics.md) | Progression, quests, and campaign rules |
+| [World building](world_building.md) | Generation, exploration, and overworld systems |
+| [Environment sprites](environment_sprites.md) | Terrain, buildings, props, and effects checklist |
+| [Decisions](DECISIONS.md) | Historical implementation decisions |

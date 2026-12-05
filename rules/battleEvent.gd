@@ -8,6 +8,7 @@ var card_id: String = ""
 var amount: int = 0
 var message: String = ""
 var animation_ms: int = 0
+var details: Dictionary = {}
 
 
 func _init(

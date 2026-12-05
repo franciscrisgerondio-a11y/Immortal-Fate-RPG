@@ -1,0 +1,56 @@
+# The Twelve Lanterns of Tianxu
+
+Current game plan for the testing branch. Tianxu is a single-player xianxia RPG with a tile-based overworld, turn-based card duels, and cultivation progression. The AI implementation is the project's focus. The campaign puts the agents into gameplay, and the Arena lets players observe and compare them directly.
+
+## Design sources
+
+- The [original corrected notes](original_design_notes.md) preserve the combat formulas, 144-card catalog, AI design, and original verification targets.
+- [Story](story.md), [mechanics](mechanics.md), and [world building](world_building.md) describe Tianxu’s campaign and overworld requirements. This plan describes the current implementation and remaining work.
+- The [Tale of Immortal reference](tale_of_immortal_reference.md) supplies genre context. Its ten realms, skill IDs, controls, and locations belong to that game.
+- The [decision history](DECISIONS.md) records earlier prototypes and subsequent changes.
+
+## Current game modes
+
+| Mode | What it provides |
+|---|---|
+| New Story | Starts in the selected school’s capital. Choose name, robe color, school, build, and an optional world seed. |
+| Continue | Loads the existing save slot. Campaign saves retain the world seed, location, cultivation, cards, and quest progress. |
+| AI Arena | Offers a tutorial, human and AI matches, starter deck editing, spectator play, match comparisons, battle history, and same-seed rematches. |
+| Playtest | Opens the legacy Hamlet prototype with selectable realm previews. |
+
+## Overworld and interaction
+
+- The seeded mainland measures 1,280 × 960 tiles across 12 fixed dominions. It connects 12 capitals at 64 × 64, 36 villages at 32 × 32, and 17 separate Border Passes at 20 × 40. Terrain is streamed in 32 × 32 chunks. Settlements have enterable interiors.
+- Move with WASD or arrows and hold Shift to run. Left-click an NPC or object to approach and interact. Manual movement or right-click cancels the approach. The NPC interaction menu offers Talk, Attack where available, and Nevermind.
+- Walking and building doors cost no action slots. Entering a Border Pass costs one slot and entering a different settlement costs another. Days have three action slots.
+- The Hollow Maw uses separate depth maps reached through settlement Rift Gates. Gate menus offer exploration and Quick Hunts. Zone access follows cultivation, depths unlock through clears, and the ninth zone is reserved for the final act.
+- The 16 × 16 overworld tiles render at 480 × 270 inside the 1920 × 1080 interface. The default window is 1440 × 810. Current environments and fighter displays use placeholders.
+
+## Cultivation, quests, and story
+
+- The campaign has nine standard realms, each with Early, Mid, and Late stages. Meditation and combat earn XP. Breakthrough chains, materials, and Tribulation Echoes gate realm advancement.
+- The right-side overworld tracker shows the main objective and up to two active side quests. Q opens the quest log. Main quests cover breakthroughs and the Harvest. School Hall Instructors offer card unlock quests.
+- Village Task Givers start dispatch quests. Deliver each dispatch to the capital Notice Board in the same dominion to earn 15 spirit stones once. Acceptance and turn-in are free. Standard travel costs apply.
+- The Harvest Clock drives the campaign deadline. The final paths are Bind, Obey, and Defy. The campaign includes the Harvested outcome and Sovereign free roam.
+
+## Combat and AI
+
+- Duels use the twelve-school card system, with Qi, Shield, cooldowns, deck construction, and school effects. Implementation choices for card effects and tuning are recorded in [DECISIONS.md](DECISIONS.md).
+- Heaven’s Wrath starts in round 12 and applies true damage at each fighter’s own turn start. Round 20 is the backstop.
+- Minimax samples hidden hands and searches the current turn, a reply, and a follow-up within its budget. Random is an Arena comparison baseline. The battle interface places opposing fighters and their stats above a centered hand with End Turn in a fixed footer.
+- Campaign battles use configured enemies and genomes derived from the Genetic Algorithm. Offline evolution exists in code. A pretrained hall of fame and full balance validation remain open.
+
+## Remaining work and verification
+
+- Integrate the [environment sprite sheets](environment_sprites.md), character portraits, and battle artwork.
+- Complete detailed NPC schedules, beast behavior and spawn tiers, seasonal event presentation, and bespoke encounters where the campaign uses representative battles.
+- Use side-swapped AI matches and the original verification checklist to measure search performance, pacing, and school balance before final tuning.
+
+From the project root, run the four regression suites.
+
+```powershell
+godot --headless --path . --script res://tests/run_tests.gd
+godot --headless --path . --script res://tests/testMaps.gd
+godot --headless --fixed-fps 60 --path . res://tests/smokeRunner.tscn
+godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
+```

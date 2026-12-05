@@ -39,6 +39,15 @@ func refresh_sprite_frames() -> void:
 	sprite.sprite_frames = frames
 	if frames != null:
 		_update_animation(false)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if sprite == null or sprite.sprite_frames != null:
+		return
+	var size: float = float(Config.TILE_SIZE)
+	var tint: Color = Color("#f4e3bb") if self is PlayerActor else Color("#ce765d")
+	draw_rect(Rect2(Vector2.ONE * size * 0.23, Vector2.ONE * size * 0.54), tint)
 
 
 func place_at_tile(tile: Vector2i) -> void:

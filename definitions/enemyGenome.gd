@@ -18,4 +18,7 @@ extends Resource
 @export var reward_xp: int = 45
 @export var reward_stones: int = 18
 @export var is_boss: bool = false
+@export var starting_hp_fraction: float = 1.0
+@export var starting_shield_fraction: float = 0.0
+@export var starting_qi: int = 0
 @export var asset_id: String = ""

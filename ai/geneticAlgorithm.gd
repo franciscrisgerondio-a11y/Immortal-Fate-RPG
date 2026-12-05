@@ -19,6 +19,12 @@ func preview_rival(realm: int, player_school: String, rng: RandomNumberGenerator
 	return enemy
 
 
+func campaign_genome(school: String, realm: int, rng: RandomNumberGenerator) -> EnemyGenome:
+	var enemy: EnemyGenome = _archetype(school, realm)
+	_mutate(enemy, rng)
+	return enemy
+
+
 func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenerator) -> Array[EnemyGenome]:
 	if seed_genomes.is_empty():
 		return []

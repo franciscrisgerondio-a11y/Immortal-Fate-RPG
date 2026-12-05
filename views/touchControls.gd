@@ -3,27 +3,42 @@ extends Control
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var t: Theme = AssetRegistry.get_theme()
-	if t != null:
-		theme = t
+	theme = StoryUi.menu_theme()
 
-	_make_action_button("Up", Vector2(48, 356), Vector2(36, 36), "move_up")
-	_make_action_button("Down", Vector2(48, 432), Vector2(36, 36), "move_down")
-	_make_action_button("Left", Vector2(10, 394), Vector2(36, 36), "move_left")
-	_make_action_button("Right", Vector2(86, 394), Vector2(36, 36), "move_right")
+	_make_action_button("↑", Vector2(50, -124), Vector2(36, 36), "move_up")
+	_make_action_button("↓", Vector2(50, -48), Vector2(36, 36), "move_down")
+	_make_action_button("←", Vector2(12, -86), Vector2(36, 36), "move_left")
+	_make_action_button("→", Vector2(88, -86), Vector2(36, 36), "move_right")
 
-	_make_action_button("A", Vector2(582, 394), Vector2(44, 44), "interact")
-	_make_action_button("B", Vector2(528, 420), Vector2(44, 44), "run")
+	_make_action_button("Interact", Vector2(-108, -94), Vector2(96, 38), "interact", true)
+	_make_action_button("Run", Vector2(-108, -50), Vector2(96, 38), "run", true)
 
 
-func _make_action_button(label_text: String, pos: Vector2, btn_size: Vector2, action_name: String) -> void:
+func _make_action_button(
+	label_text: String, offset: Vector2, btn_size: Vector2, action_name: String, right_aligned: bool = false
+) -> void:
 	var btn: Button = Button.new()
 	btn.text = label_text
-	btn.position = pos
-	btn.size = btn_size
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.button_down.connect(func() -> void: Input.action_press(action_name))
-	btn.button_up.connect(func() -> void: Input.action_release(action_name))
+	if action_name == "interact":
+		btn.button_down.connect(func() -> void: _send_interact(true))
+		btn.button_up.connect(func() -> void: _send_interact(false))
+	else:
+		btn.button_down.connect(func() -> void: Input.action_press(action_name))
+		btn.button_up.connect(func() -> void: Input.action_release(action_name))
 	add_child(btn)
+	btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT if right_aligned else Control.PRESET_BOTTOM_LEFT)
+	var scale_factor: float = 1.7
+	btn.offset_left = offset.x * scale_factor
+	btn.offset_top = offset.y * scale_factor
+	btn.offset_right = (offset.x + btn_size.x) * scale_factor
+	btn.offset_bottom = (offset.y + btn_size.y) * scale_factor
+
+
+func _send_interact(pressed: bool) -> void:
+	var event: InputEventAction = InputEventAction.new()
+	event.action = &"interact"
+	event.pressed = pressed
+	Input.parse_input_event(event)

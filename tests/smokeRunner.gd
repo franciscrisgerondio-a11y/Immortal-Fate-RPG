@@ -26,6 +26,16 @@ func _ready() -> void:
 func _run() -> void:
 	_game = GameController.new()
 	add_child(_game)
+	await get_tree().process_frame
+	var visible_area: Rect2 = get_viewport().get_visible_rect()
+	if not _report("ui", "1920 × 1080 viewport and visible title choices", (
+		visible_area.size == Vector2(Config.VIEWPORT_WIDTH, Config.VIEWPORT_HEIGHT)
+		and visible_area.encloses(_game._title_screen._preset_choice.get_global_rect())
+		and _game._title_screen._preset_choice.size.x > 0.0
+	)):
+		return
+	if not _report("arena", "tutorial, history, spectator match, rematch and AI comparison", await _check_arena()):
+		return
 	_game._rng.seed = TEST_SEED
 	_game._title_screen.new_game_requested.emit()
 	if not _report("a", "new game starts in Hamlet", (
@@ -34,6 +44,11 @@ func _run() -> void:
 		and _game._current_map.id == "hamlet"
 	)):
 		return
+	for child: Node in _game._touch_controls.get_children():
+		var button: Button = child as Button
+		if not visible_area.encloses(button.get_global_rect()):
+			_report("controls", "on-screen controls fit inside the viewport", false)
+			return
 	if not _report("b", "east warp reaches Route One", await _walk_to_route_one()):
 		return
 	if not _report("c", "grass starts a wild battle", await _find_encounter()):
@@ -53,12 +68,130 @@ func _run() -> void:
 	get_tree().quit(0)
 
 
+func _check_arena() -> bool:
+	_game._title_screen.arena_requested.emit()
+	var arena: ArenaScreen
+	for child: Node in _game._ui_layer.get_children():
+		if child is ArenaScreen:
+			arena = child
+			break
+	if arena == null:
+		return false
+	arena._start_tutorial()
+	var battle: BattleController = arena._match_root.get_child(1)
+	var screen: BattleScreen = arena._match_root.get_child(0)
+	if not await _wait_for_arena_turn(battle) or screen._tutorial_card != "universal_qi_shield":
+		return false
+	var hand: Array = battle._state.combatants[0]["hand"]
+	screen.card_play_requested.emit(hand.find("universal_qi_shield"))
+	if not await _wait_for_arena_turn(battle) or screen._tutorial_card != "sword_a3":
+		return false
+	screen.card_play_requested.emit(hand.find("sword_a3"))
+	if not await _wait_for_arena_turn(battle) or not screen._tutorial_end_only:
+		return false
+	await get_tree().process_frame
+	var card: CardView = screen._hand_box.get_child(0)
+	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
+	if card.size.x < 230.0 or card._name_label.get_theme_font_size("font_size") < 24:
+		print("FAIL: battle cards must use the scaled layout")
+		return false
+	if not viewport_rect.encloses(card._play_button.get_global_rect()):
+		print("FAIL: the card action must fit inside the viewport")
+		return false
+	card.custom_minimum_size.y = get_viewport().get_visible_rect().size.y
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var end_turn: Button = screen._end_turn_btn
+	if end_turn.disabled or not get_viewport().get_visible_rect().encloses(end_turn.get_global_rect()):
+		print("FAIL: End Turn must remain visible with a tall card")
+		return false
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = end_turn.get_global_rect().get_center()
+	click.pressed = true
+	get_viewport().push_input(click, true)
+	var release: InputEventMouseButton = click.duplicate() as InputEventMouseButton
+	release.pressed = false
+	get_viewport().push_input(release, true)
+	if not await _wait_for_arena_turn(battle) or battle._tutorial_step != 4:
+		return false
+	screen._refresh_history()
+	if not screen._history_text.text.contains("Spent 2 Qi.") or screen._history_text.text.contains("decided in"):
+		return false
+	screen._history_diagnostics.button_pressed = true
+	if not screen._history_text.text.contains("decided in"):
+		return false
+	screen.arena_back_requested.emit()
+	await get_tree().process_frame
+
+	arena._first_agent.select(1)
+	arena._second_agent.select(1)
+	arena._open_deck_editor(0)
+	var first_card: OptionButton = arena._deck_slots[0]
+	for index: int in range(first_card.item_count):
+		if first_card.get_item_metadata(index) == "sword_a3":
+			first_card.select(index)
+			break
+	arena._validate_edited_deck()
+	if arena._deck_editor.get_ok_button().disabled:
+		return false
+	arena._save_edited_deck()
+	arena._deck_editor.hide()
+	arena._start_selected()
+	battle = arena._match_root.get_child(1)
+	screen = arena._match_root.get_child(0)
+	if not await _wait_for_arena_turn(battle) or not battle._state.battle_over:
+		return false
+	if battle._profile.deck[0] != "sword_a3" or battle._enemy.deck[0] != "sword_a1":
+		return false
+	screen._history_diagnostics.button_pressed = true
+	if not screen._history_text.text.contains("Chosen:") or not screen._history_text.text.contains("Alternative:"):
+		return false
+	if not screen._history_text.text.contains("Predicted after this turn:"):
+		return false
+	var first_match: Array[String] = _arena_events(screen)
+	screen.rematch_requested.emit()
+	battle = arena._match_root.get_child(1)
+	screen = arena._match_root.get_child(0)
+	if not await _wait_for_arena_turn(battle) or not battle._state.battle_over:
+		return false
+	if first_match.is_empty() or first_match != _arena_events(screen):
+		return false
+	screen.arena_back_requested.emit()
+	await arena._compare_agents()
+	if not arena._feedback.text.contains("/10 completed matches") or not arena._feedback.text.contains("Mean turn decision time"):
+		return false
+	arena.closed.emit()
+	await get_tree().process_frame
+	return _game._title_screen.visible
+
+
+func _wait_for_arena_turn(battle: BattleController) -> bool:
+	for frame: int in range(BATTLE_FRAMES):
+		if not battle._busy:
+			return true
+		await get_tree().process_frame
+	return false
+
+
+func _arena_events(screen: BattleScreen) -> Array[String]:
+	var entries: Array[String] = []
+	for entry: Dictionary in screen._history:
+		if not bool(entry["diagnostic"]):
+			entries.append(entry["message"])
+	return entries
+
+
 func _check_npc_attack() -> bool:
 	var route: MapDef = _game._maps["route_one"]
 	_game._load_map(route.id, route.spawns["from_hamlet"])
 	for npc: NpcActor in _game._npcs:
 		if not npc.is_trainer:
 			continue
+		_right_click_tile(npc.tile_pos)
+		await get_tree().process_frame
+		if _game._state != GameController.GameState.OVERWORLD:
+			return false
 		_game._open_npc_interaction(npc)
 		if _game._npc_interaction._attack.disabled:
 			return false
@@ -330,11 +463,24 @@ func _interact_with_role(role: String) -> bool:
 	_game._npc_interaction.dismiss_requested.emit()
 	if _game._state != GameController.GameState.OVERWORLD:
 		return false
-	_game._try_interact()
+	_right_click_tile(npc_tile)
+	await get_tree().process_frame
 	if _game._state != GameController.GameState.NPC_INTERACTION:
 		return false
 	_game._npc_interaction.talk_requested.emit()
 	return true
+
+
+func _right_click_tile(tile: Vector2i) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_RIGHT
+	var tile_center: Vector2 = (Vector2(tile) + Vector2(0.5, 0.5)) * Config.TILE_SIZE
+	event.position = (_game._world_root.get_global_transform_with_canvas() * tile_center) * Config.WORLD_RENDER_SCALE
+	event.pressed = true
+	get_viewport().push_input(event, true)
+	var release: InputEventMouseButton = event.duplicate() as InputEventMouseButton
+	release.pressed = false
+	get_viewport().push_input(release, true)
 
 
 func _check_inn() -> bool:

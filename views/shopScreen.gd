@@ -11,6 +11,7 @@ var _buy: Button
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
+	theme = StoryUi.menu_theme()
 
 	var center: CenterContainer = CenterContainer.new()
 	add_child(center)
@@ -18,8 +19,14 @@ func _ready() -> void:
 
 	var panel: PanelContainer = PanelContainer.new()
 	center.add_child(panel)
+	panel.custom_minimum_size.x = 560
+	var margins: MarginContainer = MarginContainer.new()
+	for side: String in ["top", "bottom", "left", "right"]:
+		margins.add_theme_constant_override("margin_" + side, 28)
+	panel.add_child(margins)
 	var contents: VBoxContainer = VBoxContainer.new()
-	panel.add_child(contents)
+	contents.add_theme_constant_override("separation", 14)
+	margins.add_child(contents)
 
 	_balance = Label.new()
 	contents.add_child(_balance)

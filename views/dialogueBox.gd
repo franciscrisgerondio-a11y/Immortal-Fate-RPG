@@ -5,7 +5,9 @@ signal dialogue_finished()
 
 var _label: Label = null
 var _speaker: Label
-var _prompt_label: Label = null
+var _listener_portrait: Label
+var _speaker_portrait: Label
+var _continue_button: Button
 var _lines: Array[String] = []
 var _line_index: int = 0
 var _visible_chars: float = 0.0
@@ -13,36 +15,56 @@ var _is_typing: bool = false
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	visible = false
-	var t: Theme = AssetRegistry.get_theme()
-	if t != null:
-		theme = t
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hide()
+	gui_input.connect(_on_dialogue_input)
+
+	var shade: ColorRect = ColorRect.new()
+	shade.color = Color("#0b1218a8")
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_listener_portrait = StoryUi.portrait(self, Vector4(0.12, 0.19, 0.36, 0.69), Color("#24403e"))
+	_speaker_portrait = StoryUi.portrait(self, Vector4(0.64, 0.13, 0.88, 0.69), Color("#394159"))
 
 	var panel: PanelContainer = PanelContainer.new()
-	panel.anchor_left = 0.05
-	panel.anchor_right = 0.95
-	panel.anchor_top = 0.70
-	panel.anchor_bottom = 0.96
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	panel.gui_input.connect(_on_dialogue_input)
 	add_child(panel)
+	StoryUi.bounds(panel, Vector4(0.06, 0.68, 0.94, 0.96))
+	panel.add_theme_stylebox_override("panel", StoryUi.box(Color("#e6dcc7"), Color("#9c7a48"), 28))
 
 	var vbox: VBoxContainer = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
 	panel.add_child(vbox)
 
 	_speaker = Label.new()
+	_speaker.add_theme_font_size_override("font_size", 31)
+	_speaker.add_theme_color_override("font_color", Color("#59432a"))
 	vbox.add_child(_speaker)
 	_label = Label.new()
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_label.add_theme_font_size_override("font_size", 30)
+	_label.add_theme_color_override("font_color", Color("#242d32"))
 	vbox.add_child(_label)
 
-	_prompt_label = Label.new()
-	_prompt_label.text = "[Space/Enter/A] Continue"
-	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	vbox.add_child(_prompt_label)
+	_continue_button = Button.new()
+	_continue_button.text = "Continue  ›"
+	_continue_button.tooltip_text = "Space or Enter"
+	_continue_button.focus_mode = Control.FOCUS_NONE
+	_continue_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	StoryUi.style_button(_continue_button)
+	_continue_button.pressed.connect(advance)
+	vbox.add_child(_continue_button)
 
 
-func start_dialogue(lines: Array[String], speaker: String = "") -> void:
+func start_dialogue(lines: Array[String], speaker: String = "", listener: String = "") -> void:
+	_listener_portrait.get_parent().visible = not listener.is_empty() and not speaker.is_empty()
+	_speaker_portrait.get_parent().visible = not speaker.is_empty()
+	_listener_portrait.text = listener
+	_speaker_portrait.text = speaker
 	_speaker.text = speaker
 	_speaker.visible = not speaker.is_empty()
 	_lines = lines.duplicate()
@@ -64,13 +86,29 @@ func _show_current_line() -> void:
 func _process(delta: float) -> void:
 	if not visible or not _is_typing:
 		return
-	_visible_chars += delta * Config.TYPEWRITER_CHARS_PER_SEC
+	_visible_chars += delta * Config.TYPEWRITER_CHARS_PER_SEC * (4.0 if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else 1.0)
 	var total: int = _label.text.length()
 	if int(_visible_chars) >= total:
 		_label.visible_characters = -1
 		_is_typing = false
 	else:
 		_label.visible_characters = int(_visible_chars)
+
+
+func _on_dialogue_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			advance()
+			get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			cancel()
+			get_viewport().set_input_as_handled()
+
+
+func cancel() -> void:
+	if visible:
+		visible = false
+		dialogue_finished.emit()
 
 
 func advance() -> void:

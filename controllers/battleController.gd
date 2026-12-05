@@ -2,6 +2,7 @@ class_name BattleController
 extends Node
 
 signal battle_completed(won: bool, summary: String, is_tribulation: bool, flag_id: String)
+signal campaign_completed(won: bool, state: BattleState, events: Array[BattleEvent])
 
 var _screen: BattleScreen = null
 var _state: BattleState = null
@@ -16,6 +17,16 @@ var _base_cards: Dictionary = {}
 var _flag_id: String = ""
 var _is_tribulation: bool = false
 var _busy: bool = false
+var _arena: bool = false
+var _first_agent: Agent
+var _first_name: String
+var _second_name: String
+var _tutorial_step: int = -1
+var _paused: bool = false
+var _campaign_events: Array[BattleEvent] = []
+var campaign_assist_used: bool = false
+var _campaign_assist: Array[String] = []
+var _campaign_assist_round: int
 
 
 func setup(
@@ -38,6 +49,15 @@ func setup(
 	_screen.meditate_requested.connect(_on_meditate_requested)
 	_screen.end_turn_requested.connect(_on_end_turn_requested)
 	_screen.mulligan_requested.connect(_on_mulligan_requested)
+	_screen.assist_requested.connect(_on_pillar_assist)
+
+
+func configure_arena(first: String, second: String, tutorial: bool) -> void:
+	_arena = true
+	_first_name = first
+	_second_name = second
+	_tutorial_step = 0 if tutorial else -1
+	_screen.arena_pause_changed.connect(func(paused: bool) -> void: _paused = paused)
 
 
 func start_battle(enemy: EnemyGenome, flag_id: String, is_tribulation: bool) -> void:
@@ -47,16 +67,54 @@ func start_battle(enemy: EnemyGenome, flag_id: String, is_tribulation: bool) -> 
 	_busy = true
 	_battle_cards = _base_cards.duplicate()
 	_enemy_agent = MinimaxAgent.new(_base_cards, enemy.tactics, Config.AI_BOSS_SAMPLES if enemy.is_boss else Config.AI_SAMPLES)
+	if _arena:
+		_enemy_agent = _make_arena_agent(_second_name)
+		if _first_name != "You":
+			_first_agent = _make_arena_agent(_first_name)
+	_screen.reset_history()
+	_campaign_events.clear()
 	var deck_result: Dictionary = DeckRules.validate(_profile.deck, _profile.realm, _base_cards)
 	if not bool(deck_result["ok"]):
 		var errors: Array[String] = deck_result["errors"]
 		push_warning("Deck validation: " + "; ".join(errors))
 	_state = BattleEngine.create_initial_state(_profile, enemy, _battle_cards, _rng)
+	if _profile.is_campaign():
+		_state.combatants[0]["name"] = _profile.given_name
+	if _arena:
+		_state.combatants[0]["name"] = "%s (%s)" % [_first_name, _profile.main_school.capitalize()]
+		_state.combatants[1]["name"] = "%s (%s)" % [_second_name, enemy.main_school.capitalize()]
+	if _tutorial_step == 0:
+		var draw_pile: Array = _state.combatants[0]["draw_pile"]
+		for id: String in ["sword_a3", "universal_qi_shield"]:
+			draw_pile.erase(id)
+			draw_pile.append(id)
+	_update_tutorial()
 	_screen.visible = true
 	var start_events: Array[BattleEvent] = BattleEngine.start_turn(_state, 0, _rng)
 	await _play_events(start_events)
+	if _first_agent != null:
+		await _watch_match()
+		return
 	_busy = false
 	_screen.render_state(_state, true)
+
+
+func _make_arena_agent(agent_name: String) -> Agent:
+	if agent_name == "Random":
+		return RandomAgent.new(_base_cards)
+	return MinimaxAgent.new(_base_cards, [], Config.AI_SAMPLES, true)
+
+
+func _update_tutorial() -> void:
+	match _tutorial_step:
+		0:
+			_screen.set_tutorial("Play Qi Shield. It costs 1 Qi and absorbs incoming damage.", "universal_qi_shield")
+		1:
+			_screen.set_tutorial("Play Twin Gleam. It costs 2 Qi and hits twice.", "sword_a3")
+		2:
+			_screen.set_tutorial("Twin Gleam's cooldown blocks another copy this turn. Choose End Turn.", "", true)
+		3:
+			_screen.set_tutorial("Watch the enemy turn, then check how your Qi, cooldowns, and Shield change.")
 
 
 func _on_card_play_requested(hand_index: int) -> void:
@@ -76,7 +134,36 @@ func _on_card_play_requested(hand_index: int) -> void:
 		upgraded.heal_fraction *= scale
 		_battle_cards[id] = upgraded
 	var events: Array[BattleEvent] = BattleEngine.play_card(_state, 0, hand_index, _battle_cards, _rng)
+	if not events.is_empty() and _tutorial_step in [0, 1]:
+		_tutorial_step += 1
+		_update_tutorial()
 	await _play_events(events)
+	if _state.battle_over:
+		await _finish_battle()
+		return
+	_busy = false
+	_screen.render_state(_state, true)
+
+
+func configure_campaign_assist(cards: Array[String], ready_round: int) -> void:
+	_campaign_assist = cards.duplicate()
+	_campaign_assist_round = ready_round
+	campaign_assist_used = false
+	_screen.configure_assist(cards, ready_round)
+
+
+func _on_pillar_assist(id: String) -> void:
+	if _busy or _state == null or _state.battle_over or _state.active_side != 0:
+		return
+	if campaign_assist_used or id not in _campaign_assist or _state.round_number < _campaign_assist_round:
+		return
+	campaign_assist_used = true
+	_campaign_assist.clear()
+	_screen.configure_assist(_campaign_assist, _campaign_assist_round)
+	_busy = true
+	var hand: Array = _state.combatants[0]["hand"]
+	hand.append(id)
+	await _play_events(BattleEngine.play_card(_state, 0, hand.size() - 1, _battle_cards, _rng, true))
 	if _state.battle_over:
 		await _finish_battle()
 		return
@@ -121,6 +208,9 @@ func _on_meditate_requested() -> void:
 func _on_end_turn_requested() -> void:
 	if _busy or _state == null or _state.battle_over:
 		return
+	if _tutorial_step == 2:
+		_tutorial_step = 3
+		_update_tutorial()
 	_busy = true
 	_screen.render_state(_state, false)
 	var events: Array[BattleEvent] = BattleEngine.end_turn(_state, 0)
@@ -139,28 +229,10 @@ func _run_enemy_turn() -> void:
 		await _finish_battle()
 		return
 
-	var actions: Array[Dictionary] = _enemy_agent.chooseTurn(_state, _rng)
-	for act: Dictionary in actions:
-		if _state.battle_over or _state.active_side != 1:
-			break
-		var act_type: String = str(act["type"])
-		var events: Array[BattleEvent] = []
-		if act_type == "card":
-			events = BattleEngine.play_card(_state, 1, int(act["index"]), _base_cards, _rng)
-		elif act_type == "basic_strike":
-			events = BattleEngine.play_basic_strike(_state, 1)
-		elif act_type == "meditate":
-			events = BattleEngine.play_meditate(_state, 1, _rng)
-		else:
-			events = BattleEngine.end_turn(_state, 1)
-		await _play_events(events)
-		if _state.battle_over:
-			await _finish_battle()
-			return
-
-	if not _state.battle_over and _state.active_side == 1:
-		var end_events: Array[BattleEvent] = BattleEngine.end_turn(_state, 1)
-		await _play_events(end_events)
+	await _run_agent_actions(1, _enemy_agent)
+	if _state.battle_over:
+		await _finish_battle()
+		return
 
 	var p_start: Array[BattleEvent] = BattleEngine.start_turn(_state, 0, _rng)
 	await _play_events(p_start)
@@ -169,16 +241,85 @@ func _run_enemy_turn() -> void:
 		return
 
 	_busy = false
+	if _tutorial_step == 3:
+		_tutorial_step = 4
+		_state.battle_over = true
+		_screen.set_tutorial("Tutorial complete. You spent Qi, raised a Shield, used a card on cooldown, and ended a turn.")
+		_screen.set_log("Review Battle History or go back to the Arena to play a full match.")
+		_screen.render_state(_state, false)
+		return
 	_screen.render_state(_state, true)
 
 
+func _watch_match() -> void:
+	while not _state.battle_over:
+		while _paused:
+			await get_tree().process_frame
+		var side: int = _state.active_side
+		await _run_agent_actions(side, _first_agent if side == 0 else _enemy_agent)
+		if not _state.battle_over:
+			await _play_events(BattleEngine.start_turn(_state, _state.active_side, _rng))
+	await _finish_battle()
+
+
+func _run_agent_actions(side: int, agent: Agent) -> void:
+	var minimax: MinimaxAgent = agent as MinimaxAgent
+	if minimax != null:
+		minimax.capture_breakdown = true
+	var start_usec: int = Time.get_ticks_usec()
+	var actions: Array[Dictionary] = agent.chooseTurn(_state, _rng)
+	var duration_ms: float = (Time.get_ticks_usec() - start_usec) / 1000.0
+	if minimax != null:
+		_screen.record_ai_decision(_state.round_number, str(_state.combatants[side]["name"]), duration_ms,
+			minimax.plans_evaluated, minimax.states_simulated, minimax.decision_breakdown)
+	else:
+		_screen.record_ai_decision(_state.round_number, str(_state.combatants[side]["name"]), duration_ms)
+	for act: Dictionary in actions:
+		if _state.battle_over or _state.active_side != side:
+			break
+		await _play_events(BattleEngine.apply_agent_action(_state, side, act, _base_cards, _rng))
+	if not _state.battle_over and _state.active_side == side:
+		await _play_events(BattleEngine.end_turn(_state, side))
+
+
 func _play_events(events: Array[BattleEvent]) -> void:
+	if _profile.is_campaign():
+		_campaign_events.append_array(events)
+		if not events.is_empty():
+			_snapshot_campaign_combat()
 	for ev: BattleEvent in events:
+		_screen.record_event(_state.round_number, ev)
 		_screen.set_log(ev.message)
 		_screen.render_state(_state, false)
 		var sec: float = maxf(0.05, float(ev.animation_ms) / 1000.0)
+		if _first_agent != null:
+			sec *= 0.35
 		var timer: SceneTreeTimer = get_tree().create_timer(sec)
 		await timer.timeout
+
+
+func _snapshot_campaign_combat() -> void:
+	var own: Dictionary = _state.combatants[0]
+	var foe: Dictionary = _state.combatants[1]
+	var event: BattleEvent = BattleEvent.new("campaign_snapshot")
+	event.details = {
+		"round": _state.round_number,
+		"hp": own["hp"],
+		"enemy_qi": foe["qi"],
+		"enemy_shield": foe["shield"],
+		"statuses": _observed_stacks(own),
+		"enemy_statuses": _observed_stacks(foe),
+	}
+	_campaign_events.append(event)
+
+
+func _observed_stacks(fighter: Dictionary) -> Dictionary:
+	var counts: Dictionary = {}
+	for key: String in fighter["statuses"]:
+		counts[key] = SchoolCombat.stacks(fighter, key)
+	counts["intent"] = int(counts.get("intent", 0)) + int(fighter["intent_stacks"])
+	counts["bleed"] = int(counts.get("bleed", 0)) + int(fighter["bleed_stacks"])
+	return counts
 
 
 func _roll_comprehension() -> String:
@@ -206,6 +347,14 @@ func _finish_battle() -> void:
 	_busy = false
 	var won: bool = _state.winner_side == 0
 	var summary: String = ""
+	if _profile.is_campaign():
+		_screen.hide()
+		campaign_completed.emit(won, _state, _campaign_events.duplicate())
+		return
+	if _arena:
+		_screen.finish_arena(_state)
+		battle_completed.emit(won, "", false, "")
+		return
 	_cultivation.advance_time_slot()
 
 	if won:

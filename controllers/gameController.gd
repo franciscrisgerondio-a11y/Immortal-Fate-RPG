@@ -9,9 +9,14 @@ enum GameState {
 	MENU,
 	BREAKTHROUGH,
 	NPC_INTERACTION,
+	CAMPAIGN_PANEL,
 }
 
-var _state: GameState = GameState.TITLE
+var _state: GameState = GameState.TITLE:
+	set(value):
+		_state = value
+		if _quest_tracker != null:
+			_quest_tracker.visible = value == GameState.OVERWORLD and _campaign != null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _profile: PlayerProfile = PlayerProfile.new()
 var _realms: Array[RealmDef] = []
@@ -20,6 +25,7 @@ var _enemies: Dictionary = {}
 var _maps: Dictionary = {}
 var _current_map: MapDef = null
 
+var _world_viewport: SubViewport
 var _world_root: Node2D = null
 var _map_view: MapView = null
 var _debug_overlay: DebugGridOverlay = null
@@ -27,6 +33,7 @@ var _player_actor: PlayerActor = null
 var _camera: Camera2D = null
 var _npcs: Array[NpcActor] = []
 
+var _quest_tracker: QuestTracker
 var _ui_layer: CanvasLayer = null
 var _title_screen: TitleScreen = null
 var _dialogue_box: DialogueBox = null
@@ -38,6 +45,14 @@ var _shop_screen: ShopScreen = null
 var _touch_controls: TouchControls = null
 var _fade_rect: ColorRect = null
 
+var _campaign: TianxuCampaign
+var _campaign_places: Dictionary = {}
+var _world_generator: TianxuMaps
+var _click_path: Array[Vector2i] = []
+var _click_target: Vector2i = Vector2i(-1, -1)
+var _maw_steps: int = 0
+var _pending_world_duelist: NpcActor
+var _frozen_tiles: Dictionary = {}
 var _cultivation: CultivationController = null
 var _battle_controller: BattleController = null
 
@@ -73,9 +88,22 @@ func _ready() -> void:
 
 
 func _build_world() -> void:
+	var world_display: SubViewportContainer = SubViewportContainer.new()
+	world_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	world_display.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	world_display.stretch = true
+	world_display.stretch_shrink = Config.WORLD_RENDER_SCALE
+	add_child(world_display)
+	world_display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_world_viewport = SubViewport.new()
+	_world_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_world_viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	world_display.add_child(_world_viewport)
+
 	_world_root = Node2D.new()
 	_world_root.visible = false
-	add_child(_world_root)
+	_world_root.y_sort_enabled = true
+	_world_viewport.add_child(_world_root)
 
 	_map_view = MapView.new()
 	_world_root.add_child(_map_view)
@@ -97,10 +125,15 @@ func _build_ui() -> void:
 	_ui_layer.layer = 20
 	add_child(_ui_layer)
 
+	_quest_tracker = QuestTracker.new()
+	_ui_layer.add_child(_quest_tracker)
+
 	_title_screen = TitleScreen.new()
 	_ui_layer.add_child(_title_screen)
 	_title_screen.new_game_requested.connect(_on_new_game)
 	_title_screen.continue_requested.connect(_on_continue_game)
+	_title_screen.arena_requested.connect(_open_arena)
+	_title_screen.story_requested.connect(_new_story)
 
 	_touch_controls = TouchControls.new()
 	_touch_controls.visible = false
@@ -142,8 +175,18 @@ func _build_ui() -> void:
 	_fade_rect = ColorRect.new()
 	_fade_rect.color = Color(0.0, 0.0, 0.0, 0.0)
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ui_layer.add_child(_fade_rect)
+	_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func _open_arena() -> void:
+	_title_screen.hide()
+	var arena: ArenaScreen = ArenaScreen.new()
+	_ui_layer.add_child(arena)
+	arena.closed.connect(func() -> void:
+		arena.queue_free()
+		_enter_title()
+	)
 
 
 func _enter_title() -> void:
@@ -155,6 +198,153 @@ func _enter_title() -> void:
 	_dialogue_box.visible = false
 	_title_screen.visible = true
 	_title_screen.refresh_save_state()
+
+
+func _new_story() -> void:
+	TianxuCampaign.begin_profile(_profile, _title_screen.selected_school(), _title_screen.selected_preset(),
+		_title_screen.story_name(), _title_screen.story_appearance())
+	var seed_text: String = _title_screen._world_seed.text.strip_edges()
+	_profile.campaign["world_seed"] = str(seed_text.to_int() if seed_text.is_valid_int() else _rng.randi())
+	_open_campaign()
+
+
+func _open_campaign() -> void:
+	_title_screen.hide()
+	_campaign_places = TianxuWorld.settlements()
+	if not _profile.campaign.has("world_seed"):
+		_profile.campaign["world_seed"] = str(Config.DEFAULT_GAME_SEED)
+		_profile.campaign.erase("walk_map")
+	_world_generator = TianxuMaps.new(str(_profile.campaign["world_seed"]).to_int(), _campaign_places)
+	_profile.campaign.get_or_add("last_arrival", _profile.map_id)
+	_maps = WorldCatalog.build_maps()
+	var needs_prologue: bool = not bool(_profile.campaign.get("prologue_done", false))
+	_campaign = TianxuCampaign.new()
+	_campaign.profile = _profile
+	_campaign.closed.connect(_close_campaign)
+	_campaign.walk_requested.connect(_resume_campaign_walk)
+	_campaign.maw_requested.connect(_walk_into_maw)
+	_campaign.settlement_reached.connect(_visit_campaign_settlement)
+	_campaign.panel_required.connect(_cover_campaign_walk)
+	_ui_layer.add_child(_campaign)
+	if _campaign._screen.visible:
+		return
+	var walking_map: String = str(_profile.campaign.get("walk_map", _profile.map_id))
+	var has_saved_tile: bool = _profile.campaign.has("walk_map")
+	if walking_map == TianxuMaps.WORLD_ID:
+		_load_world_at(_saved_world_tile())
+	var map: MapDef = _campaign_map(walking_map)
+	var spawn: Vector2i = _profile.tile_pos if has_saved_tile and map.is_in_bounds(_profile.tile_pos) else map.spawns.get("start", Vector2i.ZERO)
+	_load_campaign_map(walking_map, spawn)
+	if _campaign_has_ended():
+		_show_campaign_panel("Settlement")
+	else:
+		_resume_campaign_walk()
+		if needs_prologue:
+			_show_dialogue(TianxuWorld.prologue(_profile), GameState.OVERWORLD, "The Eighteenth Lantern")
+
+
+func _campaign_map(id: String) -> MapDef:
+	if not _maps.has(id):
+		if id.contains("@"):
+			_maps[id] = _world_generator.interior(id, _campaign_map(id.get_slice("@", 0)))
+		elif _world_generator.passes.has(id):
+			_maps[id] = _world_generator.border_pass(id)
+		elif id.begins_with("maw_"):
+			_maps[id] = _world_generator.depth_map(id.get_slice("_", 1).to_int(), id.get_slice("_", 2).to_int())
+		else:
+			_maps[id] = _world_generator.settlement(id)
+	return _maps[id]
+
+
+func _load_campaign_map(id: String, tile: Vector2i) -> void:
+	_campaign_map(id)
+	_cancel_approach()
+	_profile.campaign["walk_map"] = id
+	_load_map(id, tile)
+
+
+func _campaign_has_ended() -> bool:
+	return _profile.campaign.get("result", "") != "" and not bool(_profile.campaign.get("sovereign", false))
+
+
+func _close_campaign() -> void:
+	_campaign.queue_free()
+	_campaign = null
+	_enter_title()
+
+
+func _cover_campaign_walk() -> void:
+	_state = GameState.CAMPAIGN_PANEL
+	_touch_controls.hide()
+
+
+func _show_campaign_panel(section: String, zone: int = -1) -> void:
+	_cover_campaign_walk()
+	_cancel_approach()
+	_campaign.present(section, _campaign_places.has(_current_map.id) or _current_map.id.contains("@"), zone)
+
+
+func _resume_campaign_walk() -> void:
+	if _campaign_has_ended() or _campaign._screen.visible:
+		return
+	var saved_map: String = str(_profile.campaign.get("walk_map", _profile.map_id))
+	if _current_map == null or _current_map.id != saved_map or _player_actor.tile_pos != _profile.tile_pos or saved_map.begins_with("maw_"):
+		_load_campaign_map(saved_map, _profile.tile_pos)
+	_campaign.hide()
+	_enter_overworld()
+
+
+func _show_campaign_world() -> void:
+	if _campaign_has_ended():
+		return
+	if not _campaign_places.has(_current_map.id):
+		return
+	_load_world_at(_world_generator.anchors[_profile.map_id] + Vector2i.DOWN)
+	_resume_campaign_walk()
+
+
+func _walk_into_maw(zone: int, depth: int) -> void:
+	if not _campaign_places.has(_current_map.id) or zone < 0 or zone > mini(_profile.realm, 7) or depth < 1 or depth > 10 or _campaign_has_ended():
+		return
+	var clears: Dictionary = _profile.campaign["clears"]
+	if depth > 1 and int(clears.get("%d:%d" % [zone, depth - 1], 0)) < 3:
+		return
+	var map: MapDef = _campaign_map("maw_%d_%d" % [zone, depth])
+	_maw_steps = 0
+	_load_campaign_map(map.id, map.spawns["arrival"])
+	_resume_campaign_walk()
+
+
+func _saved_world_tile() -> Vector2i:
+	var fallback: Vector2i = _world_generator.anchors[_profile.map_id]
+	return Vector2i(int(_profile.campaign.get("world_x", fallback.x)), int(_profile.campaign.get("world_y", fallback.y)))
+
+
+func _record_world_tile(tile: Vector2i) -> void:
+	_profile.campaign["world_x"] = tile.x
+	_profile.campaign["world_y"] = tile.y
+
+
+func _load_world_at(tile: Vector2i) -> void:
+	var map: MapDef = _world_generator.walk_window(tile)
+	_maps[map.id] = map
+	_record_world_tile(tile)
+	_load_campaign_map(map.id, tile - map.world_origin)
+
+
+func _visit_campaign_settlement(id: String) -> void:
+	var map: MapDef = _campaign_map(id)
+	_profile.campaign["last_arrival"] = id
+	_profile.campaign["visited"][id] = true
+	_load_campaign_map(id, map.spawns["arrival"])
+	_resume_campaign_walk()
+
+
+func _enter_mapped_settlement(id: String) -> void:
+	if id != str(_profile.campaign["last_arrival"]):
+		_campaign._take_trip(id, 1)
+	else:
+		_visit_campaign_settlement(id)
 
 
 func _on_new_game() -> void:
@@ -188,6 +378,9 @@ func _on_new_game() -> void:
 
 func _on_continue_game() -> void:
 	if SaveService.load_game(_profile):
+		if _profile.is_campaign():
+			_open_campaign()
+			return
 		_steps_since_encounter = 0
 		_title_screen.visible = false
 		_load_map(_profile.map_id, _profile.tile_pos)
@@ -197,13 +390,17 @@ func _on_continue_game() -> void:
 func _enter_overworld() -> void:
 	_state = GameState.OVERWORLD
 	_world_root.visible = true
-	_touch_controls.visible = true
+	_touch_controls.visible = _campaign == null
+	if _campaign != null:
+		_quest_tracker.present(_campaign.main_objective(), _campaign.side_objectives())
 	_update_debug_overlay()
 
 
 func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	_current_map = _maps[map_id]
-	_profile.map_id = map_id
+	_world_root.modulate = Color.WHITE
+	if _campaign == null or _campaign_places.has(map_id):
+		_profile.map_id = map_id
 	_profile.tile_pos = spawn_tile
 
 	for npc: NpcActor in _npcs:
@@ -216,7 +413,10 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	else:
 		_debug_overlay.set_debug_visible(_debug_user_override == 1)
 
+	var defeated_beasts: Dictionary = _profile.campaign.get("beast_defeated_day", {})
 	for npc_data: Dictionary in _current_map.npcs:
+		if int(defeated_beasts.get(str(npc_data["id"]), 0)) == _profile.total_days:
+			continue
 		var npc: NpcActor = NpcActor.new()
 		_world_root.add_child(npc)
 		npc.configure(npc_data)
@@ -225,10 +425,14 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	_player_actor.place_at_tile(spawn_tile)
 	_player_actor.refresh_sprite_frames()
 
+	var map_size: Vector2 = Vector2(_current_map.get_width(), _current_map.get_height()) * Config.TILE_SIZE
+	_camera.position = Vector2.ONE * Config.TILE_SIZE * 0.5
+	_camera.zoom = Vector2.ONE
 	_camera.limit_left = 0
 	_camera.limit_top = 0
-	_camera.limit_right = _current_map.get_width() * Config.TILE_SIZE
-	_camera.limit_bottom = _current_map.get_height() * Config.TILE_SIZE
+	_camera.limit_right = int(map_size.x)
+	_camera.limit_bottom = int(map_size.y)
+	_camera.force_update_scroll()
 	_update_debug_overlay()
 
 
@@ -253,6 +457,42 @@ func _update_debug_overlay() -> void:
 		_steps_since_encounter,
 		_profile.defeated_flags
 	)
+	if _campaign != null:
+		var school: String = _current_map.biome
+		if _current_map.id == TianxuMaps.WORLD_ID:
+			school = TianxuMaps.dominion_at(_current_map.world_origin + _player_actor.tile_pos)
+		var weather: String = str(TianxuMaps.BIOMES.get(school, [0, 0, 0, "Miasma"])[3])
+		var hours: Array[String] = ["Morning", "Afternoon", "Evening"]
+		var day_of_year: int = posmod(_profile.total_days - 1, 365) + 1
+		var seasons: Array[String] = ["Spring", "Summer", "Autumn", "Winter"]
+		var season: String = seasons[mini(3, floori((day_of_year - 1) / 91.0))]
+		var lighting: Array[Color] = [Color.WHITE, Color("#ffe4be"), Color("#acb3d9")]
+		_world_root.modulate = lighting[_profile.time_slot]
+		if _campaign._days_left() <= 365:
+			_world_root.modulate = _world_root.modulate.lerp(Color("#dc8781"), 0.4)
+		if weather != "Miasma" and posmod((school + str(_profile.total_days) + str(_world_generator.seed_value)).hash(), 3) == 0:
+			weather = "Clear"
+		if school == "water" and season == "Winter" and weather == "Rain":
+			weather = "Snow"
+		_debug_overlay.set_campaign_caption("%s | %s %s | %s | Slots %d/3 | M Map" % [
+			_current_map.display_name if _current_map.id != TianxuMaps.WORLD_ID else school.capitalize(),
+			season, weather, hours[_profile.time_slot], 3 - _profile.time_slot,
+		])
+
+
+
+func _input(event: InputEvent) -> void:
+	if _campaign == null or not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed):
+		return
+	if _state == GameState.OVERWORLD or _state == GameState.NPC_INTERACTION or _state == GameState.DIALOGUE or (_state == GameState.CAMPAIGN_PANEL and not _campaign._screen.visible):
+		_cancel_approach()
+		match _state:
+			GameState.DIALOGUE:
+				if not is_instance_valid(_pending_world_duelist):
+					_dialogue_box.cancel()
+			GameState.NPC_INTERACTION: _dismiss_npc()
+			GameState.CAMPAIGN_PANEL: _resume_campaign_walk()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -277,6 +517,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 
+	if _state == GameState.CAMPAIGN_PANEL:
+		if event.is_action_pressed("menu") and _campaign != null:
+			_resume_campaign_walk()
+			get_viewport().set_input_as_handled()
+		return
+
 	if _state == GameState.MENU:
 		if event.is_action_pressed("menu"):
 			_close_menu()
@@ -284,21 +530,123 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if _state == GameState.OVERWORLD and not _input_locked:
-		if event.is_action_pressed("menu"):
-			_open_menu()
+		if _campaign != null and event is InputEventKey and event.pressed and not event.echo:
+			var section: String = {KEY_M: "Travel", KEY_Q: "Quests", KEY_C: "Deck", KEY_B: "Bag"}.get(event.physical_keycode, "")
+			if not section.is_empty():
+				_show_campaign_panel(section)
+				get_viewport().set_input_as_handled()
+				return
+		if _campaign != null and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			_begin_approach(_screen_to_tile(event.position))
 			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed("interact"):
+		elif event.is_action_pressed("menu"):
+			if _campaign != null:
+				_show_campaign_panel("Travel" if _current_map.id == TianxuMaps.WORLD_ID else "Settlement")
+			else:
+				_open_menu()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("interact") and not _player_actor.is_moving:
 			_try_interact()
 			get_viewport().set_input_as_handled()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			if _player_actor.is_moving:
+				return
+			var clicked_tile: Vector2i = _screen_to_tile(event.position)
+			if _try_interact_with_npc(clicked_tile):
+				get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
+func _screen_to_tile(screen: Vector2) -> Vector2i:
+	var scale_factor: Vector2 = Vector2(_world_viewport.size) / get_viewport().get_visible_rect().size
+	var world_point: Vector2 = _world_root.get_global_transform_with_canvas().affine_inverse() * (screen * scale_factor)
+	return Vector2i((world_point / Config.TILE_SIZE).floor())
+
+
+func _cancel_approach() -> void:
+	_click_path.clear()
+	_click_target = Vector2i(-1, -1)
+
+
+func _begin_approach(tile: Vector2i) -> void:
+	_cancel_approach()
+	if not _current_map.is_in_bounds(tile):
+		return
+	var code: String = _current_map.get_tile_char(tile)
+	var usable: bool = code in ["D", "R", "h"] or TianxuMaps.FIELD_ARTS.has(code) or code == "~"
+	for npc: NpcActor in _npcs:
+		if npc.tile_pos == tile:
+			usable = true
+	for pickup: Dictionary in _current_map.pickups:
+		if pickup["pos"] == tile and not _profile.is_picked_up(str(pickup["flag_id"])):
+			usable = true
+	if not usable:
+		return
+	if _player_actor.tile_pos == tile:
+		return
+	var start: Vector2i = _player_actor.tile_pos
+	var goals: Array[Vector2i] = []
+	for direction: Vector2i in TianxuMaps.CARDINAL:
+		var neighbor: Vector2i = tile + direction
+		if neighbor == start or (_is_tile_walkable(neighbor) and not _current_map.warps.has(_current_map.pos_key(neighbor))):
+			goals.append(neighbor)
+	var open: Array[Vector2i] = [start]
+	var cost: Dictionary = {start: 0}
+	var previous: Dictionary = {}
+	for examined: int in range(Config.WORLD_CLICK_SEARCH_LIMIT):
+		if open.is_empty():
+			break
+		var best: int = 0
+		var best_score: int = Config.WORLD_CLICK_SEARCH_LIMIT
+		for index: int in range(open.size()):
+			var distance: Vector2i = (open[index] - tile).abs()
+			var score: int = int(cost[open[index]]) + distance.x + distance.y - 1
+			if score < best_score:
+				best_score = score
+				best = index
+		var current: Vector2i = open.pop_at(best)
+		if goals.has(current):
+			_click_target = tile
+			while current != start:
+				_click_path.push_front(current)
+				current = previous[current]
+			return
+		var next_cost: int = int(cost[current]) + 1
+		if next_cost > Config.WORLD_CLICK_RANGE:
+			continue
+		for direction: Vector2i in TianxuMaps.CARDINAL:
+			var next: Vector2i = current + direction
+			if next == tile or next_cost >= int(cost.get(next, Config.WORLD_CLICK_SEARCH_LIMIT)):
+				continue
+			if not _is_tile_walkable(next) or _current_map.warps.has(_current_map.pos_key(next)):
+				continue
+			previous[next] = current
+			cost[next] = next_cost
+			if not open.has(next):
+				open.append(next)
+	_show_dialogue(["Too far."])
+
+
+func _physics_process(_delta: float) -> void:
 	if _state != GameState.OVERWORLD or _input_locked or _player_actor.is_moving:
 		return
 	_player_actor.is_running = Input.is_action_pressed("run")
 	var dir: Vector2i = _read_move_direction()
 	if dir != Vector2i.ZERO:
+		_cancel_approach()
 		_handle_move_input(dir)
+	elif not _click_path.is_empty():
+		var next: Vector2i = _click_path.pop_front()
+		if _is_tile_walkable(next):
+			_player_actor.face_direction(next - _player_actor.tile_pos, false)
+			_player_actor.step_to_tile(next, Config.RUN_STEP_SEC if _player_actor.is_running else Config.WALK_STEP_SEC)
+		else:
+			_cancel_approach()
+	elif _click_target.x >= 0:
+		var offset: Vector2i = _click_target - _player_actor.tile_pos
+		_cancel_approach()
+		if absi(offset.x) + absi(offset.y) == 1:
+			_player_actor.face_direction(offset, false)
+			_try_interact()
 
 
 func _read_move_direction() -> Vector2i:
@@ -351,8 +699,17 @@ func _is_tile_walkable(pos: Vector2i) -> bool:
 	if _current_map == null or not _current_map.is_in_bounds(pos):
 		return false
 	var ch: String = _current_map.get_tile_char(pos)
-	if ch in ["#", "~", "T", "I", "M", "L"]:
+	if ch in ["#", "T", "I", "M", "L", "W"] or (ch == "~" and _campaign == null):
 		return false
+	if _campaign != null:
+		var art_key: String = _obstacle_key(pos)
+		if ch in ["~", "s", "i"] and int(_frozen_tiles.get(art_key, 0)) > Time.get_ticks_msec():
+			return true
+		if ch == "~":
+			return _profile.is_picked_up(art_key)
+		if TianxuMaps.FIELD_ARTS.has(ch) and not _profile.is_picked_up(art_key):
+			if ch != "s" or (not _has_field_art("palm") and not _is_winter_water()):
+				return false
 	if ch == "B":
 		var key: String = _current_map.pos_key(pos)
 		if _current_map.barriers.has(key):
@@ -374,10 +731,30 @@ func _on_player_step_finished(tile: Vector2i) -> void:
 	_profile.tile_pos = tile
 	_update_debug_overlay()
 
+	if _campaign != null and _current_map.id == TianxuMaps.WORLD_ID:
+		_record_world_tile(_current_map.world_origin + tile)
 	var warp_key: String = _current_map.pos_key(tile)
 	if _current_map.warps.has(warp_key):
 		var warp: Dictionary = _current_map.warps[warp_key]
 		await _perform_warp(str(warp["target_map"]), str(warp["target_spawn"]))
+		return
+
+	if _campaign != null:
+		if _current_map.id == TianxuMaps.WORLD_ID:
+			var position_in_world: Vector2i = _current_map.world_origin + tile
+			var origin: Vector2i = TianxuMaps.window_origin(position_in_world)
+			if origin != _current_map.world_origin and _click_path.is_empty() and _click_target.x < 0:
+				_load_world_at(position_in_world)
+		if _current_map.id == TianxuMaps.WORLD_ID or _world_generator.passes.has(_current_map.id):
+			if await _check_world_duelist():
+				return
+		elif _current_map.id.begins_with("maw_"):
+			if await _update_maw_beasts():
+				return
+		if _current_map.id.begins_with("maw_") and _current_map.get_tile_char(tile) == "m":
+			_maw_steps += 1
+			if _maw_steps >= 20 or (_maw_steps >= 4 and _rng.randf() < 0.08):
+				_start_maw_hunt()
 		return
 
 	if await _check_trainer_los():
@@ -399,6 +776,33 @@ func _on_player_step_finished(tile: Vector2i) -> void:
 
 
 func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
+	if _campaign != null:
+		_cancel_approach()
+		if target_map_id == TianxuMaps.WORLD_ID:
+			if _world_generator.passes.has(_current_map.id):
+				var pass_data: Dictionary = _world_generator.passes[_current_map.id]
+				var inward: Vector2i = Vector2i(pass_data["b"] - pass_data["a"]).sign()
+				_load_world_at(pass_data["a"] - inward if target_spawn_name == "pass_a" else pass_data["b"] + inward)
+			else:
+				_show_campaign_world()
+		elif _world_generator.passes.has(target_map_id):
+			var before: int = _campaign._days_left()
+			_cultivation.advance_time_slot()
+			_campaign._after_action(before)
+			if not _campaign_has_ended():
+				var pass_map: MapDef = _campaign_map(target_map_id)
+				_load_campaign_map(target_map_id, pass_map.spawns[target_spawn_name])
+		elif target_spawn_name == "interior_exit" or target_map_id.contains("@"):
+			_input_locked = true
+			await _fade(1.0, Config.BUILDING_FADE_SEC * 0.5)
+			var destination: MapDef = _campaign_map(target_map_id)
+			var entry: Vector2i = destination.locations[_current_map.id]["outside"] if target_spawn_name == "interior_exit" else destination.spawns["arrival"]
+			_load_campaign_map(target_map_id, entry)
+			await _fade(0.0, Config.BUILDING_FADE_SEC * 0.5)
+			_input_locked = false
+		else:
+			_enter_mapped_settlement(target_map_id)
+		return
 	_input_locked = true
 	if _current_map.id in ["hamlet", "route_one", "tribulation_hall"] and target_map_id in ["hamlet", "route_one", "tribulation_hall"]:
 		_cultivation.advance_time_slot()
@@ -409,6 +813,79 @@ func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 	_load_map(target_map_id, spawn_pos)
 	await _fade(0.0)
 	_input_locked = false
+
+
+func _check_world_duelist() -> bool:
+	for npc: NpcActor in _npcs:
+		if npc.role != "world_duelist" or not _can_attack_npc(npc):
+			continue
+		var approach: Array[Vector2i] = []
+		var sight: int = 3 + posmod(npc.npc_id.hash(), 3)
+		for distance: int in range(1, sight + 1):
+			var tile: Vector2i = npc.tile_pos + npc.facing_dir * distance
+			if tile == _player_actor.tile_pos:
+				_cancel_approach()
+				_input_locked = true
+				npc.show_alert(true)
+				await get_tree().create_timer(0.5).timeout
+				npc.show_alert(false)
+				for next: Vector2i in approach:
+					await npc.step_to_tile(next, Config.WALK_STEP_SEC)
+				_input_locked = false
+				_pending_world_duelist = npc
+				_show_dialogue(["A duel, fellow cultivator?"], GameState.OVERWORLD, npc.npc_name)
+				return true
+			if not _is_tile_walkable(tile) or _current_map.warps.has(_current_map.pos_key(tile)):
+				break
+			approach.append(tile)
+	return false
+
+
+func _start_world_duel(npc: NpcActor) -> void:
+	var school: String = _current_map.biome
+	if _current_map.id == TianxuMaps.WORLD_ID:
+		school = TianxuMaps.dominion_at(_current_map.world_origin + npc.tile_pos)
+	var seed_text: String = "%s/%s/%d" % [_world_generator.seed_value, npc.npc_id, int(_profile.campaign.get("duelist_rematches", {}).get(npc.npc_id, 0))]
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_text.hash()
+	var ranks: Array[int] = [-2, -2, -2, -1, 1]
+	var level: int = clampi(_profile.get_stage_index() + ranks[posmod(npc.npc_id.hash(), ranks.size())], 1, 27) - 1
+	var realm: int = floori(level / 3.0)
+	var enemy: EnemyGenome = GeneticAlgorithm.new().campaign_genome(school, realm, rng)
+	enemy.stage = level % 3
+	enemy.display_name = npc.npc_name
+	_campaign._encounter = {"kind": "world_duel", "enemy": enemy, "npc": npc.npc_id}
+	_campaign._begin_battle()
+
+
+func _update_maw_beasts() -> bool:
+	for npc: NpcActor in _npcs:
+		if not npc.role.begins_with("maw_") or npc.is_moving:
+			continue
+		var delta: Vector2i = _player_actor.tile_pos - npc.tile_pos
+		var distance: int = absi(delta.x) + absi(delta.y)
+		var sight: int = 7 if npc.role == "maw_lord" else 3
+		var forward: int = delta.x * npc.facing_dir.x + delta.y * npc.facing_dir.y
+		if distance == 0 or distance > sight or forward <= 0 or distance - forward > forward:
+			continue
+		_cancel_approach()
+		_input_locked = true
+		npc.show_alert(true)
+		await get_tree().create_timer(0.25).timeout
+		npc.show_alert(false)
+		for step: int in range(sight):
+			delta = _player_actor.tile_pos - npc.tile_pos
+			if absi(delta.x) + absi(delta.y) == 1:
+				_input_locked = false
+				_start_maw_hunt(npc)
+				return true
+			var next: Vector2i = npc.tile_pos + (Vector2i(signi(delta.x), 0) if absi(delta.x) > absi(delta.y) else Vector2i(0, signi(delta.y)))
+			if not _is_tile_walkable(next):
+				break
+			npc.face_direction(next - npc.tile_pos, false)
+			await npc.step_to_tile(next, Config.RUN_STEP_SEC)
+		_input_locked = false
+	return false
 
 
 func _check_trainer_los() -> bool:
@@ -464,13 +941,31 @@ func _try_interact() -> void:
 			_show_dialogue([str(p.get("message", "Picked up an item."))])
 			return
 
-	for npc: NpcActor in _npcs:
-		if npc.tile_pos == faced:
-			_open_npc_interaction(npc)
-			return
+	if _try_interact_with_npc(faced):
+		return
 
 	var ch: String = _current_map.get_tile_char(faced)
-	if ch == "I":
+	if ch == "R" and _campaign != null:
+		if _current_map.id.begins_with("maw_"):
+			var settlement: MapDef = _campaign_map(_profile.map_id)
+			_load_campaign_map(settlement.id, settlement.spawns["rift"])
+		else:
+			_show_campaign_panel("Rift Gate")
+	elif _campaign != null and (TianxuMaps.FIELD_ARTS.has(ch) or ch == "~"):
+		_use_field_art(faced, ch)
+	elif _campaign != null and ch == "h":
+		var point: Vector2i = _current_map.world_origin + faced
+		var flag: String = "herb_%d_%d" % [point.x, point.y]
+		var gathered: Dictionary = _profile.campaign.get_or_add("gathered_today", {})
+		if int(gathered.get(flag, 0)) != _profile.total_days:
+			gathered[flag] = _profile.total_days
+			_profile.add_item("world_herb", 1)
+			_show_dialogue(["Gathered a spirit herb."])
+	elif _campaign != null and ch == "D":
+		var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(faced), {})
+		if not warp.is_empty():
+			await _perform_warp(str(warp["target_map"]), str(warp["target_spawn"]))
+	elif ch == "I":
 		_profile.hp = _profile.get_max_hp()
 		_profile.respawn_map_id = _current_map.id
 		_profile.respawn_tile_pos = _player_actor.tile_pos
@@ -484,6 +979,83 @@ func _try_interact() -> void:
 			_show_dialogue([str(_current_map.barriers[key].get("message", "A spiritual barrier."))])
 
 
+func _obstacle_key(tile: Vector2i) -> String:
+	var position: Vector2i = _current_map.world_origin + tile
+	return "%s_obstacle_%d_%d" % [_current_map.id, position.x, position.y]
+
+
+func _has_field_art(school: String) -> bool:
+	return school == _profile.main_school or int(_profile.collection.get(school + "_m", 0)) > 0
+
+
+func _is_winter_water() -> bool:
+	var school: String = _current_map.biome
+	if _current_map.id == TianxuMaps.WORLD_ID:
+		school = TianxuMaps.dominion_at(_current_map.world_origin + _player_actor.tile_pos)
+	return school not in ["fire", "maw"] and posmod(_profile.total_days - 1, 365) >= 273
+
+
+func _use_field_art(tile: Vector2i, code: String) -> void:
+	var key: String = _obstacle_key(tile)
+	if _profile.is_picked_up(key):
+		return
+	var ability: Array = TianxuMaps.FIELD_ARTS.get(code, ["sword", "Sword Flight"])
+	if code == "~" and not _has_field_art("sword") and _has_field_art("water"):
+		ability = TianxuMaps.FIELD_ARTS["i"]
+	var school: String = ability[0]
+	var art: String = ability[1]
+	if not _has_field_art(school):
+		_show_dialogue(["Requires %s." % art])
+		return
+	var direction: Vector2i = _player_actor.facing_dir
+	if school == "water":
+		for distance: int in range(6):
+			var position: Vector2i = tile + direction * distance
+			if _current_map.get_tile_char(position) not in ["~", "s", "i"]:
+				break
+			_frozen_tiles[_obstacle_key(position)] = Time.get_ticks_msec() + 60000
+		return
+	if school in ["sword", "spear", "wind"]:
+		var maximum: int = 8 if school == "sword" else 1
+		for stride: int in range(1, maximum + 1):
+			var landing: Vector2i = tile + direction * stride
+			if _is_tile_walkable(landing) and not _current_map.warps.has(_current_map.pos_key(landing)):
+				await _player_actor.step_to_tile(landing, Config.RUN_STEP_SEC)
+				return
+			if _current_map.get_tile_char(landing) not in ["~", "w"]:
+				break
+		_show_dialogue(["There is no safe landing."])
+		return
+	if school == "fist" and not _is_tile_walkable(tile + direction):
+		_show_dialogue(["There is no room to push the boulder."])
+		return
+	_profile.set_picked_up(key, true)
+	_update_debug_overlay()
+
+
+func _start_maw_hunt(npc: NpcActor = null) -> void:
+	_maw_steps = 0
+	_cancel_approach()
+	_cover_campaign_walk()
+	_campaign._hunt(_current_map.id.get_slice("_", 1).to_int(), _current_map.id.get_slice("_", 2).to_int(), "hunt",
+		npc.beast_roll if npc != null else -1, npc.npc_name if npc != null else "", npc.npc_id if npc != null else "")
+
+
+func _try_interact_with_npc(tile: Vector2i) -> bool:
+	var offset: Vector2i = tile - _player_actor.tile_pos
+	if absi(offset.x) + absi(offset.y) != 1:
+		return false
+	for npc: NpcActor in _npcs:
+		if npc.tile_pos == tile:
+			_player_actor.face_direction(offset, false)
+			if _campaign != null and npc.role.begins_with("maw_"):
+				_start_maw_hunt(npc)
+			else:
+				_open_npc_interaction(npc)
+			return true
+	return false
+
+
 func _open_npc_interaction(npc: NpcActor) -> void:
 	_selected_npc = npc
 	_state = GameState.NPC_INTERACTION
@@ -492,6 +1064,9 @@ func _open_npc_interaction(npc: NpcActor) -> void:
 
 
 func _can_attack_npc(npc: NpcActor) -> bool:
+	if _campaign != null and npc.role == "world_duelist":
+		var rematches: Dictionary = _profile.campaign.get("duelist_rematches", {})
+		return _profile.total_days >= int(rematches.get(npc.npc_id, 0))
 	return npc.is_tribulation_boss or (
 		npc.is_trainer and _enemies.has(npc.enemy_id) and not _profile.is_defeated(npc.flag_id)
 	)
@@ -510,6 +1085,26 @@ func _talk_to_npc() -> void:
 	_dismiss_npc()
 	npc.face_direction(-_player_actor.facing_dir, false)
 	match npc.role:
+		"world_lantern":
+			_show_campaign_panel("Lantern Network")
+		"world_notice":
+			var delivered: int = _campaign.deliver_village_dispatches()
+			if delivered > 0:
+				_show_dialogue(["Side quest complete. Delivered %d dispatch(es). Earned %d spirit stones." % [
+					delivered, delivered * Config.VILLAGE_DISPATCH_REWARD]], GameState.OVERWORLD, npc.npc_name)
+			else:
+				_show_campaign_panel("Quests")
+		"campaign_village":
+			_show_dialogue([_campaign.offer_village_dispatch()], GameState.OVERWORLD, npc.npc_name)
+		"campaign_shop", "campaign_meditation", "campaign_rest", "campaign_sparring":
+			_show_campaign_panel("Settlement")
+		"campaign_instructor":
+			_show_campaign_panel("Instructor")
+		"campaign_altar":
+			_show_campaign_panel("Quests")
+		"campaign_pillar":
+			_campaign._audience()
+			_show_campaign_panel("Settlement")
 		"innkeeper":
 			_profile.hp = _profile.get_max_hp()
 			_profile.respawn_map_id = _current_map.id
@@ -528,6 +1123,9 @@ func _attack_npc() -> void:
 	var npc: NpcActor = _selected_npc
 	_dismiss_npc()
 	npc.face_direction(-_player_actor.facing_dir, false)
+	if _campaign != null and npc.role == "world_duelist":
+		_start_world_duel(npc)
+		return
 	if npc.is_tribulation_boss:
 		var check: Dictionary = _cultivation.check_tribulation_ready(_realms)
 		if not bool(check["ok"]):
@@ -546,10 +1144,15 @@ func _show_dialogue(
 	_dialogue_return_state = return_state
 	_state = GameState.DIALOGUE
 	_touch_controls.visible = false
-	_dialogue_box.start_dialogue(lines, speaker)
+	_dialogue_box.start_dialogue(lines, speaker, _profile.given_name if _campaign != null else "")
 
 
 func _on_dialogue_finished() -> void:
+	if is_instance_valid(_pending_world_duelist):
+		var npc: NpcActor = _pending_world_duelist
+		_pending_world_duelist = null
+		_start_world_duel(npc)
+		return
 	if not _pending_battle_enemy_id.is_empty():
 		var e_id: String = _pending_battle_enemy_id
 		var f_id: String = _pending_battle_flag_id
@@ -755,7 +1358,7 @@ func _pick_weighted_encounter(table: Array[Dictionary]) -> String:
 	return ""
 
 
-func _fade(target_alpha: float) -> void:
+func _fade(target_alpha: float, duration: float = Config.FADE_DURATION_SEC) -> void:
 	var tween: Tween = create_tween()
-	tween.tween_property(_fade_rect, "color:a", target_alpha, Config.FADE_DURATION_SEC)
+	tween.tween_property(_fade_rect, "color:a", target_alpha, duration)
 	await tween.finished

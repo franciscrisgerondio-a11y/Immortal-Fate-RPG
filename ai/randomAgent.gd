@@ -11,6 +11,10 @@ func _init(p_cards: Dictionary = {}) -> void:
 func chooseTurn(state: BattleState, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var actions: Array[Dictionary] = []
 	var sim: BattleState = state.clone()
+	var decisions: RandomNumberGenerator = RandomNumberGenerator.new()
+	decisions.state = rng.state
+	var draws: RandomNumberGenerator = RandomNumberGenerator.new()
+	draws.state = rng.state
 	var side: int = sim.active_side
 	var guard: int = 0
 
@@ -28,20 +32,20 @@ func chooseTurn(state: BattleState, rng: RandomNumberGenerator) -> Array[Diction
 			options.append({"type": "basic_strike"})
 
 		if options.is_empty():
-			if int(actor["qi"]) <= 1 and rng.randf() < 0.5:
+			if int(actor["qi"]) <= 1 and decisions.randf() < 0.5:
 				actions.append({"type": "meditate"})
-				BattleEngine.play_meditate(sim, side, rng)
+				BattleEngine.play_meditate(sim, side, draws)
 			else:
 				actions.append({"type": "end_turn"})
 				BattleEngine.end_turn(sim, side)
 			break
 
-		var pick_idx: int = rng.randi_range(0, options.size() - 1)
+		var pick_idx: int = decisions.randi_range(0, options.size() - 1)
 		var chosen: Dictionary = options[pick_idx]
 		actions.append(chosen)
 
 		if str(chosen["type"]) == "card":
-			BattleEngine.play_card(sim, side, int(chosen["index"]), _cards, rng)
+			BattleEngine.play_card(sim, side, int(chosen["index"]), _cards, draws)
 		elif str(chosen["type"]) == "basic_strike":
 			BattleEngine.play_basic_strike(sim, side)
 

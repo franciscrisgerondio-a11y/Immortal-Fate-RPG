@@ -1,6 +1,10 @@
 class_name MapDef
 extends Resource
 
+var world_origin: Vector2i = Vector2i.ZERO
+var locations: Dictionary = {}
+var biome: String = ""
+
 @export var id: String = ""
 @export var display_name: String = ""
 @export var asset_id: String = ""

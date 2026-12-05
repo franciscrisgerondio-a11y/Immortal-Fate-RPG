@@ -1,0 +1,597 @@
+# The Twelve Lanterns of Tianxu: World Building Mechanics
+
+This file defines how the overworld looks, plays and is generated. It builds on story.md (places, people, plot) and mechanics.md (time, Rift Gates, quests, realms). Combat, cards, the Genetic Algorithm and Minimax come from the Corrected Edition design notes. Where this file overlaps the others, it wins on the overworld only. Values marked Decision are my choices and can be changed. All numbers are starting values for playtest.
+
+## 1. Design Goals
+
+* The feel of Pokemon Gen 4 and Gen 5: top down view, tile grid movement in four directions, small readable maps, trainers who spot you, routes between towns, ledges, field obstacles that need special moves, day and season changes.
+* Interaction is by left click on objects and people. There are no A or B buttons.
+* The world is generated from a seed, but the layout of the 12 dominions, the Maw and every story place stays fixed so the story always fits.
+* Everything the player does in the world connects to a rule in mechanics.md: walking is free, but arriving somewhere, fighting and meditating spend action slots.
+
+## 2. Screen, Rendering and Camera
+
+Overworld playfield:
+* Target platform: PC with 16:9 screens.
+* Art tile size: 16 by 16 pixels.
+* Internal resolution: 480 by 270 pixels (16:9). This shows 30 tiles across and about 16.9 tiles down. The camera scrolls by pixel, so the bottom row may be partly cut off, which is fine.
+* Whole number scales: 2 times is 960 by 540, 3 times is 1440 by 810 (default window), 4 times is 1920 by 1080 (default fullscreen) and 8 times is 3840 by 2160.
+* Other screens (1366 by 768, 2560 by 1440 and so on): a Fit setting scales the picture to the screen with sharp pixel filtering. Players can switch it off to keep a whole number scale with a themed border around it.
+* Ultrawide screens (21:9): the game keeps 16:9 and shows a themed border on the sides. An optional Wide View setting shows extra tile columns, up to 40 tiles across. This is my Decision.
+* The border uses a lantern and cloud pattern in the school colors of the current dominion.
+* Rendering uses nearest neighbor sampling with no smoothing.
+
+Other scenes:
+* Card battles, the deck builder, quest log and big menus use a 16:9 canvas of 1920 by 1080, scaled to fit the window.
+* Dialogue boxes and small menus in the overworld are drawn on the pixel grid so they match the art.
+* Scene changes (overworld to battle) use a 0.4 second swirl wipe. Entering a building uses a 0.25 second fade.
+
+Camera:
+* The player stays at the exact center of the screen.
+* The camera scrolls smoothly as the player steps and stops at the edge of a map so the edge is never shown past.
+* Frame rate 60 fps. Game logic runs at a fixed 60 updates per second.
+
+Layers (drawn from back to front):
+1. Ground
+2. Ground decoration (flowers, cracks, puddles)
+3. Objects (trees, walls, rocks, fences). These carry collision.
+4. Characters and beasts, sorted by their y position
+5. Overhead (tree tops, roofs, bridges)
+6. Weather
+7. Day and season tint
+8. HUD
+9. Dialogue and menus
+
+## 3. Controls and Interaction
+
+Movement:
+* W A S D or arrow keys move one tile at a time in four directions.
+* Hold Shift to run.
+* There are no diagonals.
+
+Left click is the main interact button:
+* Click on an NPC, sign, door, chest, herb node, Rift Gate or beast to interact.
+* The target must be on a tile next to the player. If the player is farther, the player walks to the nearest free tile next to the target and then interacts. This works up to 24 tiles of path. Beyond that the game shows the text "Too far."
+* The player turns to face the target automatically. Talking NPCs turn to face the player.
+* Pressing any move key or right click while auto walking cancels it.
+* Counters, such as shop counters, count as a reach of 2 tiles.
+* Clicking on empty ground does nothing. It does not move the player.
+
+Left click inside dialogue and menus:
+* Advances text, picks a menu entry, presses a button.
+* Holding the left button speeds text up.
+
+Right click:
+* Cancels, goes back and closes boxes. Right click on the overworld with nothing open does nothing.
+
+Other keys:
+* Esc opens the pause menu.
+* M opens the Town Map.
+* Q opens the quest log.
+* C opens the card collection and deck builder.
+* B opens the bag.
+* Space also advances text, for players who prefer the keyboard.
+
+Cursor shapes (so the player knows what a click will do):
+* Hand: an item, node or object
+* Speech bubble: a person
+* Door arrow: a door or exit
+* Swirl: a Rift Gate
+* Crossed swords: a beast or duelist
+* Grey X: out of range or locked
+
+Click priority: UI first, then the object nearest the cursor, then the tile.
+
+## 4. Movement Rules
+
+* A step takes 16 frames when walking (about 3.75 tiles per second) and 8 frames when running (about 7.5 tiles per second).
+* The player moves from tile center to tile center. Holding a key repeats steps without stopping.
+* Turning in place takes 4 frames if the player taps a new direction while standing still.
+* Collision uses one flag per tile.
+* Ledges let the player hop down one tile in one direction. They can never be climbed.
+* Walking into a door or a map edge exit changes maps. No click is needed.
+* Walking is free and never uses action slots. Slots are spent as described in section 17.
+
+## 5. World Structure and Scale
+
+Scale: 1 area unit equals 32 by 32 tiles, which is 1,024 tiles.
+
+The Twelve Dominions:
+* Each dominion is 100 units, which is 320 by 320 tiles.
+* They sit in a grid of 4 columns by 3 rows, giving a 1,280 by 960 tile overworld.
+* North row from west to east: Wind, Thunder, Spear, Blade. Middle row: Wood, Palm, Sword, Fist. South row: Water, Earth, Finger, Fire.
+* The dominions connect to each other through Border Passes (section 10).
+* The east edge of Blade, Fist and Fire is the Seal Wall, a barrier of light that cannot be crossed on foot.
+
+The Hollow Maw:
+* 420 units in total, which is 430,080 tiles, or 35 percent of the Twelve Dominions combined.
+* It is not part of the walkable overworld grid. It is reached only through Rift Gates.
+* It is made of 9 zones. Each zone has 10 depth maps. See section 12 for sizes.
+
+Map types:
+* Overworld chunks (the 12 dominions, streamed in 32 by 32 tile chunks)
+* Settlement maps (cities and villages)
+* Interior maps (buildings)
+* Border Pass maps
+* Depth maps (the Maw)
+* Ascension Maps (mechanics.md section 9)
+* Special maps (Prologue gate, Whisper Archive story areas, Throne Maw)
+
+## 6. World Generation Pipeline
+
+The world is made once when a new game starts. It takes a few seconds, with a loading screen that says "The Lanterns are being lit." The result is stored, so the world never changes except for events and the player's actions.
+
+Seed:
+* A 64 bit world seed. The player can type one in or leave it random.
+* Every part uses a child seed built from the world seed and an id, for example the dominion id, settlement id, chunk id or NPC id. The same seed always gives the same world.
+
+Fixed by design (never changes with the seed):
+* The dominion grid and positions
+* Which settlements exist, their names, and the Pillars (story.md section 4)
+* Border Pass positions on shared edges
+* The Seal Wall
+* Quest NPCs and Rift Gate locations
+
+Generated from the seed:
+* Terrain shape inside each dominion
+* Settlement street layouts and building positions
+* Names, looks, schedules and dialogue picks of generated NPCs
+* Duelist placement and genomes
+* Chest, node and hidden item positions
+* Maw depth map layouts
+
+Steps for each dominion:
+1. Reserve the 320 by 320 tile rectangle.
+2. Place anchors. The city anchor sits near the middle (160, 160) with up to 20 tiles of random offset. Three village anchors sit on a circle around the city at radius 85 to 105 tiles, spaced about 120 degrees apart with a random start angle. They stay at least 40 tiles from the dominion edge and 60 tiles from each other. In the east column, no anchor may be within 60 tiles of the Seal Wall.
+3. Place Border Pass mouths on each shared edge, within 40 tiles of the edge midpoint. The matching mouth on the neighbor is at the same position.
+4. Build the terrain fields. Elevation noise uses simplex noise, 3 octaves, feature size about 48 tiles. Moisture noise uses feature size about 64 tiles. Biome settings (section 7) decide the thresholds.
+5. Classify tiles from the two fields: deep water, shallow water, ground, forest, rock, cliff and biome special tiles.
+6. Carve routes. For each route, run A star path finding on a cost map where ground costs 1, forest 3, shallow water 8, and cliffs, rock and deep water are blocked. Connect city to each village, each village to its nearest village, and the city to each Border Pass mouth. Draw the path 3 tiles wide, and 4 wide for city to Border Pass.
+7. Stamp the settlements. Flatten the area (64 by 64 for a city, 32 by 32 for a village) and run the settlement generator (section 9).
+8. Place landmarks: 1 to 3 ruins, shrines, the Qi Spring if the dominion has an element, 3 Treasure Caches, and 2 to 4 hidden hollows (small side areas behind field obstacles).
+9. Place obstacles for Field Arts (section 11).
+10. Place duelists, items, herb nodes and decoration (sections 14 to 16 and 19).
+11. Validate. Flood fill from the city. Every settlement, every Border Pass and the route network must be reachable without any Field Art. If not, widen the route by 2 tiles and try again, up to 5 times. After that, carve a straight 3 wide route.
+12. Cut the result into 32 by 32 tile chunks and save.
+
+## 7. Biomes by Dominion
+
+Each dominion has a biome that sets its tileset, plants, weather and music. Names follow story.md.
+
+* Blade (Crimson Moon Hall): red clay canyons, iron bamboo, dry riverbeds. Weather: dust.
+* Spear (Azure Dragon Lodge): misty river valleys, terraced fields, pine. Weather: fog.
+* Sword (Silent Star Pavilion): moonlit highlands, silver grass, pale birch, clear lakes. Weather: clear nights.
+* Fist (Titan Gate Temple): granite foothills, boulder fields, snow caps. Weather: wind.
+* Palm (Hollow Lotus Convent): lotus marsh, boardwalks, willows. Weather: rain.
+* Finger (Needle Void Court): tall stone needles, salt flats, dry lakes. Weather: clear.
+* Fire (Ember Throne Sect): volcanic basalt, ash fields, lava rivers (blocked), hot springs. Weather: ash.
+* Water (Nine Springs Hall): lakes, springs, frozen shores. Weather: rain, snow.
+* Thunder (Heavenly Tribulation Peak): copper plateau, lightning pylons. Weather: storm.
+* Wind (Skyfall Gale Court): open grassland, windmills, a desert near Sandwhisper. Weather: wind, sandstorm.
+* Earth (Mountain Bastion Hall): terraced mines, quarries, cave mouths. Weather: dust.
+* Wood (Ten Thousand Flowers Garden): thick forest, flower meadows, giant trees. Weather: pollen.
+
+Each biome has these settings: ground tiles, forest density, water amount, cliff amount, prop list and fallback palette for each season.
+
+## 8. Tile Data and Autotiling
+
+Each tile has these fields:
+* id and name
+* walkable (yes or no)
+* water depth (0 none, 1 shallow, 2 deep)
+* ledge direction (none, N, E, S or W)
+* encounter type (none, or Miasma, which is only used in the Maw)
+* interaction type (none, sign, door, chest and so on)
+* footstep sound (grass, stone, water, wood)
+* overhead flag (draws over characters)
+
+Rules for terrain types:
+* Shallow water is walkable only with Wave Step. Deep water needs Sword Flight or Frost Bridge.
+* Cliffs block movement. A cliff edge with a ledge direction lets the player hop down.
+* Lava, deep void and thick forest are blocked.
+* Updraft tiles (Wind biome and cliffs) carry the player up one cliff level with Glide.
+
+Autotiling: water, cliffs, paths, roads and tall grass use a 47 tile bitmask (blob) set. Water uses 4 animation frames at 0.5 seconds each. Flowers and banners use 2 frames.
+
+## 9. Settlement Generation
+
+### City (64 by 64 tiles)
+
+1. Flatten the area and draw a 4 tile wide cross of main roads with four city gates (north, east, south, west) that connect to routes.
+2. Place the Central Plaza (16 by 16) at the road crossing. It holds the Rift Gate, the Notice Board, a fountain and market stalls.
+3. Place the School Campus (section 15) in the half of the city nearest to the Pillar Hall slot, about 40 by 24 tiles.
+4. Place the Lantern Tower on the plaza edge. It shows the Pillar's lantern, lit or dark. In the home dominion after the Prologue it is dark. The player relights it at Realm 9 Early.
+5. Divide the rest of the city into lots by splitting space into rectangles (minimum 8 by 8, maximum 16 by 12).
+6. Fill lots in this priority order: Alchemist, Meditation Hall, Breakthrough Altar, Clinic, Inn, General Shop, Library, Sparring Ring, then Houses (8 to 12), then gardens.
+7. Add fences, trees, lamps and props from the biome list.
+8. Place NPCs (section 14).
+
+A city has 20 to 26 buildings.
+
+### Village (32 by 32 tiles)
+
+1. A crossroad of 3 tile wide paths with two exits that join the routes.
+2. A Gate Shrine in the middle holding the Rift Gate.
+3. A Task Hall, a small shop, a meditation spot (open area with a mat) and a well.
+4. 3 to 5 Houses.
+5. Fields or gardens that fit the biome.
+
+Each village has a theme that changes decoration and NPC jobs: mining hamlet, farm, fishing, shrine, herbalist or guard post. The three villages of a dominion always use three different themes.
+
+### Interiors
+
+* Houses: 10 by 8 tiles (small), 14 by 10 (middle) or 18 by 12 (large).
+* Shops, the Alchemist, the Inn and the Clinic: 16 by 12.
+* School Hall and Pillar Hall: 24 by 16.
+* Each interior uses a template with random furniture from the building type. The door is always on the south wall and acts as the exit.
+
+## 10. Routes, Border Passes and the Seal Wall
+
+Routes:
+* A route is a stretch of overworld between settlements, 30 to 80 tiles long.
+* Per route: 1 duelist per 20 tiles, 1 visible item per 40 tiles, 1 hidden item per 120 tiles, and 30 percent of the route gets a side branch (a hidden hollow behind an obstacle).
+* Signs mark each fork and show the destination name.
+
+Border Passes:
+* 17 passes in total: 9 between neighbors in a row and 8 between neighbors in a column.
+* Each pass is its own map, 20 by 40 tiles, with the biome of both sides blended.
+* A pass has a guard post (2 NPCs), a rest pavilion and 1 to 2 duelists.
+
+The Seal Wall:
+* Runs along the east edge of Blade, Fist and Fire, 960 tiles long in total.
+* It is a line of lantern pillars. Beyond it the sky is red and the Maw is faintly visible.
+* No one can cross. There is a Fort every 80 tiles with a few NPC guards and a Beast Tide defense spot.
+* Clicking on the wall shows a line of text that says it is held by the Twelve Lanterns.
+
+## 11. Field Arts and Obstacles
+
+Field Arts are movement tricks like the HM moves in Pokemon. Each is tied to a school. A Field Art is unlocked when the player has unlocked that school's Motion card (the home school's at Realm 1, others through the Visitor Trial from Realm 2). The player uses them by left clicking an obstacle that matches an art they own.
+
+* Blade: Vine Cut. Cuts vines and thick brush.
+* Spear: Vault. Jumps over low fences and wooden barricades.
+* Sword: Sword Flight. Crosses deep water or gaps up to 8 tiles in a straight line.
+* Fist: Boulder Push. Moves round boulders one tile at a time.
+* Palm: Wave Step. Walks over shallow water.
+* Finger: Seal Break. Opens sealed doors and chests that have a seal mark.
+* Fire: Burn Brush. Burns brambles and cobwebs.
+* Water: Frost Bridge. Freezes up to 6 tiles of water into ice for 60 seconds.
+* Thunder: Spark. Powers dead lightning pylons, which opens gates.
+* Wind: Glide. Rides updraft tiles up one cliff level.
+* Earth: Rock Smash. Breaks cracked rocks.
+* Wood: Sprout Bridge. Grows vines over gaps of up to 3 tiles.
+
+Rules:
+* Obstacles never block the main network (section 6 step 11).
+* About 1 obstacle per 25 route tiles. They guard side branches, hidden hollows, Treasure Caches and shortcuts.
+* The best hollows need two different arts.
+* A used obstacle stays open for the rest of the game.
+
+## 12. The Hollow Maw Generation
+
+Layout for each zone:
+* Zone sizes in units: 1 is 20, 2 is 25, 3 is 30, 4 is 35, 5 is 40, 6 is 45, 7 is 55, 8 is 70 and 9 is 100.
+* Each zone has 10 depth maps of equal size. One depth map covers zone units times 102.4 tiles (the zone's tiles divided by 10), and it is a square, so its width and height equal the square root of that number.
+* Depth map sizes: Zone 1 is 45 by 45, Zone 2 is 51 by 51, Zone 3 is 55 by 55, Zone 4 is 60 by 60, Zone 5 is 64 by 64, Zone 6 is 68 by 68, Zone 7 is 75 by 75, Zone 8 is 85 by 85 and Zone 9 is 101 by 101.
+
+Generation style by zone:
+* Open fields (Zones 1, 2, 3, 5): noise based fields with ponds, bone piles and rock clusters.
+* Cave (Zones 4, 6): cellular automata. Start with 45 percent walls, run 4 smoothing passes.
+* Ruin (Zone 7): rooms and corridors from splitting space into rectangles. Rooms hold shelves and ink pools.
+* Void (Zone 8): floating islands joined by bridges that generate during the map build.
+* Throne (Zone 9): a hand drawn map with corridors that only opens for the final act.
+
+Tile palettes by zone: 1 ash grass and dry bone, 2 black marsh and roots, 3 crystal shards, 4 basalt and lava, 5 black water and floating isles, 6 giant bone ridges, 7 ruined library, 8 broken sky and void, 9 red stone and flesh.
+
+Steps for each depth map:
+1. Build the base layout. Retry up to 8 times if the largest connected area is below 70 percent of the walkable tiles.
+2. Place the Rift Anchor (7 by 7 platform) on the edge of the largest area. This is where the player appears, and clicking the anchor returns the player to the settlement gate they came from.
+3. Place Miasma patches (red mist ground) over about 15 percent of the walkable tiles using noise.
+4. Place resource nodes at about 1 per 250 walkable tiles.
+5. Place chests at 1 per 800 tiles and hidden items at 1 per 1,200.
+6. Spawn beasts (section 13).
+7. For depth 10, find the farthest reachable tile from the anchor and build the Depth Lord arena there.
+
+Layouts are fixed by the world seed. Beasts, nodes and chests refresh at each day change (section 17).
+
+Entering the Maw: clicking a Rift Gate opens the zone and depth list from mechanics.md section 6. The player picks one and arrives on its Rift Anchor. Leaving is free.
+
+Quick Hunt: the Rift Gate list also has a Quick Hunt button for each depth. It skips walking and starts one battle against a random beast of that depth, using the same slot cost.
+
+## 13. Beast Generation
+
+Clans: 12 clans match the 12 schools. Each has a base creature.
+* Blade: Gashfang wolf
+* Spear: Thornback boar
+* Sword: Razorwing crane
+* Fist: Stonehide ape
+* Palm: Lotus serpent
+* Finger: Needle spider
+* Fire: Emberhide drake
+* Water: Tidecoil eel
+* Thunder: Stormhorn ram
+* Wind: Galetalon hawk
+* Earth: Quakeback tortoise
+* Wood: Briarhorn stag
+
+Species:
+* Each clan has one species per zone, which is 108 in total. The name is the zone prefix plus the creature. Prefixes: Ashgrass, Hollowroot, Glasshide, Cinder, Drowned, Fangspine, Whisper, Voidtooth, Throne.
+* The size class grows with the zone: small (16 by 16) for Zones 1 to 3, middle (32 by 32) for Zones 4 to 6, large (48 by 48) for Zones 7 to 9.
+* Art is made with 12 base sprites in 3 sizes, recolored per zone (9 palettes), plus small overlays such as horns and flames.
+
+Stats and deck:
+* Each beast is a genome from the Genetic Algorithm pool for its zone and clan (40 offline genomes per pool). Its main school is the clan's school.
+* Its stage index comes from the depth rule in mechanics.md section 6. Stats scale with B(k).
+* AI weights come from the genome. Beasts lean aggressive, so weight w1 is drawn from the upper half of its range.
+
+Spawn rules:
+* Count per depth map: walkable tiles divided by 150, with a minimum of 8 and a maximum of 60.
+* Each depth mixes 3 clans (chosen once per depth when the world is made).
+* Spawn tiers: Common 90 percent, Elite 8 percent (glowing outline, Alpha suffix, 2 times the drop rolls) and Wandering Spirit 1 percent (appears in the third slot of the day only, its first Comprehension roll always succeeds). The remaining 1 percent is empty.
+* Depth Lord: 1 per zone at depth 10. Skarn rules Zone 4, Queen Vell rules Zone 6, Orrun rules Zone 7. The others are generated names such as the Ashgrass Lord. Zone 9's lord is Ravak, who can only be fought during the final act.
+
+Overworld behavior:
+* States: Sleep, Idle, Wander (random walk within 4 tiles of home), Alert, Chase and Return.
+* Sight range: Common 3 tiles, Elite 5, Lord 7, in a 90 degree cone in front.
+* Chase speed equals the player's walking speed, so running escapes it. A beast gives up after 12 tiles and returns.
+* Contact starts a battle. The beast acts first and the player gets the second player Qi bonus.
+* Ambush: left clicking a sleeping or back turned beast that stands next to the player starts a battle where the player acts first and the beast gets the Qi bonus. This is my Decision.
+
+Miasma encounters (like tall grass):
+* After 4 steps on Miasma, each step has an 8 percent chance of starting a battle against a random beast of the depth. It is guaranteed by 20 steps.
+* Warding Incense turns this off for 100 steps.
+
+Every battle costs 1 action slot (mechanics.md section 4).
+
+Beast Tides:
+* A tide has 5 waves with 4, 5, 6, 7 beasts, and wave 5 adds one Elite.
+* Stage index for tide beasts equals the player's current stage minus 1 (Decision).
+* Each wave is one battle and costs 1 slot, so a tide uses 5 slots. The player may fight them across days.
+
+## 14. NPC Generation
+
+NPC groups:
+* Story NPCs: the 12 Pillars, the 12 Instructors, quest givers (Silent Scribe and so on). They are fixed and never generated.
+* Service NPCs: Alchemist, Healer, Innkeeper, Shopkeepers, Altar Keeper, Librarian, Meditation Master, Gatekeepers, Task Givers.
+* Disciples: students of the dominion's school (outer disciples, inner disciples, elders).
+* Villagers: ordinary mortals.
+* Wanderers: visiting cultivators from other dominions.
+* Duelists: any NPC who fights (section 16).
+
+Population:
+* City: 40 to 56 NPCs. About 16 fixed (Pillar, Instructor, service roles, 3 to 5 sparring Elders). Then 14 to 24 disciples, 8 to 14 villagers, 2 to 4 merchants, 1 to 3 wanderers and 2 to 4 children.
+* Village: 8 to 14 NPCs. 3 fixed (Task Giver, Shopkeeper, Gate Warden), 5 to 9 villagers and 1 to 2 rotating disciples.
+* Border Pass: 2 guards and up to 2 wanderers.
+* Disciple ranks in each school roster: outer 60 percent, inner 25 percent, elders 8 percent, instructors and others 7 percent.
+
+NPC data:
+* id, name, dominion, settlement, role, rank, age group (child, adult, elder)
+* appearance, traits, schedule
+* home building, dialogue pool
+* duelist flag and genome id
+* rematch timer, shop stock id, quest flags
+
+Names:
+* Family name from a pool of 60 and given name from a pool of 120 syllable pairs, following Chinese style naming.
+* Each school has a sect syllable that outer and inner disciples put in their given name: Blade Xue, Spear Long, Sword Xing, Fist Tai, Palm Lian, Finger Zhen, Fire Yan, Water Quan, Thunder Lei, Wind Feng, Earth Shan, Wood Hua.
+* Names are unique across the world. Collisions are rerolled.
+
+Appearance (a layered sprite, 16 by 32 pixels, 4 directions and 3 walking frames):
+* Body: 6 (3 builds, 2 base looks)
+* Hair: 14 styles in 8 colors
+* Robe: 12 schools, each with 2 rank palettes (outer and inner), plus plain clothes for villagers in 6 palettes
+* Accessory: 12 school emblems, plus extras such as hats, satchels and hairpins
+
+Traits (3 axes, 3 values each):
+* Warmth: warm, neutral or cold
+* Courage: brave, steady or timid
+* Rumor: knows nothing, has heard rumors, or knows the truth about the Seed
+
+Rumor stage grows with the player's realm: Realms 1 to 3 only the Pillars know. Realms 4 to 6 about 20 percent of NPCs have heard rumors. Realms 7 to 9 about 60 percent do. Hardliner Pillars always know.
+
+Dialogue selection, from highest priority to lowest:
+1. Quest dialogue for the player's current quest
+2. Event lines (Beast Tide, tournament, Clock omen)
+3. Rumor lines (if rumor stage is above 0)
+4. Reputation lines (the player's Reputation with that dominion)
+5. Weather and season lines
+6. Role lines (4 to 6 per role)
+7. The NPC's signature line (always fixed, 1 per NPC)
+
+The same line is not repeated within 3 conversations.
+
+Schedules:
+* Each NPC has a place for each of the three day slots (Morning, Afternoon, Evening). Example: a disciple trains in the courtyard in the morning, works in the library in the afternoon and rests at the dormitory in the evening.
+* When the slot changes, NPCs that are not in view move to their next place at once. NPCs in view walk there.
+* Shops are open in the first two slots. The Inn is busy in the third.
+
+Death and injury:
+* NPCs never die from beast attacks except in scripted story events. Injured NPCs stay in the Clinic for 3 days.
+
+## 15. School Generation
+
+The 12 schools are fixed content. What is generated is how each campus is laid out and who lives in it.
+
+Campus layout (inside the city, about 40 by 24 tiles):
+* Gate Arch with the school banner
+* Training Court (Sparring Ring)
+* School Hall (Instructor and card quests)
+* 2 Dormitories
+* Library
+* Alchemy House
+* Pillar Hall at the back of the campus
+* Memorial Garden. In the home school, after the Prologue, it holds the mentor's grave.
+
+The campus uses the school's architecture style. The seed changes the exact positions and the size of each building by up to 4 tiles.
+
+School data:
+* name, sect syllable, primary and secondary colors, banner icon
+* architecture style, home biome
+* the Pillar, the Instructor and the field art
+* a frontline flag (true for Blade, Fist, Fire)
+* a sparring doctrine, which sets how its Elders pick their decks
+
+School colors:
+* Blade crimson and black, Spear azure and silver, Sword silver and navy, Fist brown and gold, Palm lotus pink and white, Finger violet and grey, Fire orange and charcoal, Water teal and white, Thunder yellow and copper, Wind pale green and cream, Earth ochre and grey, Wood green and rose.
+
+Reputation presence in the world:
+* At Reputation 0 to 1 the gatekeeper asks for a visitor pass at the school gate. The pass is free and takes 1 click.
+* At Reputation 3 and above, outer disciples greet the player.
+* At Reputation 5 the Pillar invites the player to the Pillar Hall.
+
+## 16. Duelists and Encounters
+
+Duelists are NPCs who challenge the player to a card battle.
+
+Placement:
+* On routes and Border Passes at 1 per 20 tiles. In cities, only Elders in the Sparring Ring and tournament entrants.
+* Rank: Disciple (most), Senior (some) and Master (rare, 1 per route at most).
+
+Sight:
+* A duelist with sight range 3 to 5 tiles faces a direction. If the player steps into the line, an exclamation mark appears for 0.5 seconds and the duelist walks over. After a click to advance the dialogue, the battle starts. Duelists who face a wall or sit down can also be started by a left click.
+
+Genome and level:
+* A duelist uses a genome from the GA pool for the realm of the player at the time of the first meeting. Stage index equals the player's stage plus an offset: Disciple minus 2, Senior minus 1, Master plus 1 (never below stage 1 or above stage 27).
+* The duelist stays at that stage until the rematch.
+* Rematch: after 7 days they offer a rematch with an updated stage, a new genome from the pool and better rewards.
+
+Rules:
+* Each duelist battle costs 1 slot.
+* Rewards follow the XP multiplier from the notes. Elders in Sparring Rings give extra Comprehension chance but no Spirit Stones.
+* Pillars and story NPCs cannot be fought, except at story duels.
+* Losing sends the player to the last visited settlement with no penalty.
+
+## 17. Time, Day, Seasons and Weather
+
+Time (follows mechanics.md section 4):
+* A day has 3 action slots: Morning, Afternoon and Evening. The screen tint changes with the current slot: bright, warm and dusk blue.
+* Slots are spent by meditation, a battle, and arriving at a new settlement or Border Pass. Walking, talking, shopping and opening menus are free.
+* A trip is charged when the player arrives, not when they leave. Turning back before arriving costs nothing.
+* When all 3 slots are used, a night scene plays, the day count rises and the day starts at Morning. If the player is on a route, the screen shows a short camp scene. If the player is in the Maw, all beasts disappear and respawn behind a fade.
+* Seclusion and breakthrough waits advance many days at once and show a short montage.
+
+At every day change:
+* Beasts, herb nodes and chests refresh. Opened treasure caches never refresh.
+* Weather is rolled.
+* NPC schedules reset.
+* Events are checked (section 18).
+
+Seasons (by day of the year, 365 days):
+* Spring 1 to 91, Summer 92 to 182, Autumn 183 to 273, Winter 274 to 365.
+* Each biome has a palette for each season. Winter freezes small ponds so they can be walked on, except in Fire.
+* Some herbs only grow in one season.
+
+Weather (rolled for each dominion each day from its biome list, with a stable seed):
+* Clear, rain, storm, snow, fog, dust, ash, wind, pollen.
+* Weather is mostly cosmetic. Rain and storm slow nothing. It does affect which herb nodes appear and some NPC lines.
+* Weather never changes combat.
+
+Clock omens (from the Harvest Clock):
+* At 10 years left, the sky has a faint red edge at dusk.
+* At 5 years left, the Harvest Bell tolls once at the start of each day.
+* At 1 year left, the sky stays red and NPCs speak of the end.
+
+## 18. World Events
+
+* Beast Tide: every 30 days a random village is attacked. See section 13.
+* Market Day: every 10 days merchants set up stalls in cities, and shops offer rare stock.
+* Tournament: every 90 days each city holds a bracket of 3 duels against genome NPCs. A win gives +1 Reputation (once per 90 days) and a prize.
+* Lantern Rite: the Pillar Hall holds a ceremony at the start of each year. It is a small cutscene with story updates.
+* Story events: the Prologue, the Lantern Council (Realm 5), Skarn's attack (Realm 4), the Void Relic scene (Realm 8) and the final act.
+
+## 19. Items, Nodes and Treasure Placement
+
+Nodes (click to gather, respawn at day change):
+* Herbs for pills
+* Ore and Mountain Stones
+* Spirit Seeds
+* Qi Essence springs: one per element. Six elements, six springs. Each spring sits in its element's dominion, behind a guarded hollow.
+* Wind Spirits and Lightning Stones in the Maw zones named in quests.
+
+Treasure:
+* The first kill of each Depth Lord drops a Treasure (9 total).
+* Each dominion has 3 Treasure Caches in hidden hollows (36 total).
+* Some quests give a Treasure (see mechanics.md section 8).
+* This gives more than 45 Treasures by the end, which is more than the realm gates need.
+
+Chests and hidden items:
+* Chests may hold Spirit Stones, pills, herbs and sometimes a rare card pack.
+* Hidden items are shown as a faint sparkle only when the player is within 2 tiles.
+
+## 20. Quest and Reputation Hooks in the World
+
+* The School Hall Instructor gives card unlock quests (mechanics.md section 10).
+* Each village has one Task Giver who offers one task with a template: Defend (Beast Tide), Fetch (gather nodes), Escort (walk with an NPC along a route), Deliver (carry a message to another settlement) or Find (a missing NPC in a hollow).
+* Each dominion always has at least one Defend, one Fetch and one other.
+* A task gives +1 Reputation once. The player can repeat it after 30 days for Spirit Stones only.
+* Quest items only spawn in their target place while the quest is active.
+* Quest markers use a gold exclamation mark over the NPC. A silver question mark shows a quest ready to turn in.
+
+## 21. HUD and Town Map
+
+HUD (top of the screen, small):
+* Top left: realm and stage name with a thin XP bar
+* Top right: three slot orbs (filled for each slot not used today), the date as year, season and day, and the Harvest Clock as years left
+* The right-side overworld tracker separates the Main Quest from active Side Quests. It shows up to two side quests at a time. Open the quest log with Q for the full list.
+* No minimap. The Town Map replaces it.
+
+Town Map (M key):
+* Shows the 12 dominions in their grid. Visited settlements are drawn. Unvisited ones are hidden.
+* Click a visited city to see a summary. After Realm 4 the Lantern Network lets the player click a visited city and travel there (it costs one trip).
+* A second tab shows the Maw zones with unlocked depths.
+
+## 22. Audio
+
+* Each dominion has one day theme and one night theme, in the instrument style of its school (Blade drums, Water flute, Thunder percussion and so on).
+* Cities and villages have their own softer theme.
+* The Maw has one theme per zone.
+* Routes use a short travel loop.
+* A bell sound plays when the Harvest Clock reaches an omen threshold.
+* Footstep sounds follow the tile footstep field.
+* Interface sounds: click, cancel, quest accepted and quest done.
+
+## 23. Saving, Streaming and Performance
+
+Saving:
+* Save the world seed and only the changes: opened chests, used obstacles, collected nodes, NPC states, rematch timers, beast kill times, quest flags and the day count.
+
+Streaming:
+* Chunks of 32 by 32 tiles. Keep the player's chunk and the 8 around it loaded, and prepare the next ring when the player is within 16 tiles of a chunk edge. Unload chunks that are 3 or more away.
+* At most 120 active NPCs and beasts are updated at a time. NPCs outside the loaded area only keep their schedule and do not move.
+* Click to interact path finding uses A star limited to 400 nodes.
+* Texture atlas limit: 2048 by 2048 per biome.
+
+Generation time target: under 10 seconds for the whole world on a middle range PC.
+
+## 24. Asset Counts (estimate)
+
+* Biome tilesets: 12 overworld and 9 Maw, with 4 season palettes for each overworld biome
+* Building exteriors: 12 architecture styles with about 10 building types each
+* Interior tilesets: 6
+* NPC sprite parts: 6 bodies, 14 hair styles, 12 school robes with 2 palettes, 12 emblems
+* Beast sprites: 12 clan bases in 3 sizes, 4 directions and 3 frames, with 9 palettes
+* UI: dialogue box, cursors, HUD, Town Map
+* Effects: weather (9), swirl wipe, exclamation mark, sparkle, Rift Gate glow
+
+## 25. Values to Playtest
+
+* Walk and run speed (the wider 30 tile view may need faster steps) and the 480 by 270 resolution
+* Auto walk limit of 24 tiles, encounter chance of 8 percent and grace of 4 steps
+* Obstacle density and side branch frequency
+* Duelist offsets (minus 2, minus 1, plus 1), rematch time of 7 days
+* Beast density (1 per 150 tiles) and elite rate of 8 percent
+* Tide frequency of 30 days, tournament frequency of 90 days
+* NPC counts per city and village
+* Generation time and chunk loading distance
+
+## 26. Build Order Suggestion
+
+1. Tile map, movement, camera and left click interaction on a test map
+2. Dialogue box, doors and map connections
+3. Chunk streaming and the generator for one dominion
+4. Settlement generator and interiors
+5. NPC generation, schedules and dialogue
+6. Rift Gate, Maw depth map generation and beasts
+7. Duelists, Field Arts and obstacles
+8. Time, weather, seasons and events
+9. All 12 dominions, Border Passes and the Seal Wall
+10. Audio, art pass and playtest

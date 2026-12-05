@@ -29,11 +29,18 @@ func advance_time_slot() -> void:
 	Events.time_advanced.emit(profile.month, profile.day, profile.time_slot)
 
 
+func advance_days(days: int) -> void:
+	for slot: int in range(days * Config.SLOTS_PER_DAY):
+		advance_time_slot()
+
+
 func grant_xp(amount: int) -> void:
 	if profile == null or amount <= 0:
 		return
-	if profile.bottleneck:
+	if profile.bottleneck or bool(profile.campaign.get("sovereign", false)):
 		return
+	if profile.is_campaign():
+		amount = roundi(amount * 1.05)
 	var max_xp: int = profile.get_stage_max_xp()
 	var updated: int = profile.xp + amount
 	if updated >= max_xp:
@@ -51,13 +58,19 @@ func meditate() -> String:
 	advance_time_slot()
 	if profile.bottleneck:
 		return "Your dantian is at a bottleneck! Attempt a breakthrough."
-	var gained_xp: int = Config.meditate_xp(profile.get_stage_index())
+	var gained_xp: int = meditation_xp()
 	if fatigued:
 		gained_xp = maxi(1, roundi(gained_xp * 0.50))
 	grant_xp(gained_xp)
 	if profile.bottleneck:
 		return "Meditated (+%d XP). You reached a stage bottleneck!" % gained_xp
 	return "Meditated (+%d XP)." % gained_xp
+
+
+func meditation_xp() -> int:
+	if profile.is_campaign():
+		return roundi(8.0 * pow(1.22, profile.get_stage_index() - 1))
+	return Config.meditate_xp(profile.get_stage_index())
 
 
 func get_stage_breakthrough_chance() -> float:
@@ -88,6 +101,8 @@ func attempt_stage_breakthrough(rng: RandomNumberGenerator) -> String:
 	if profile.get_item_count("stage_pill") < Config.BREAKTHROUGH_PILL_COST:
 		return "Need %d Qi Condensation Pill." % Config.BREAKTHROUGH_PILL_COST
 
+	if profile.is_campaign():
+		advance_days(3)
 	profile.stones -= stone_cost
 	profile.add_item("stage_pill", -Config.BREAKTHROUGH_PILL_COST)
 	var chance: float = get_stage_breakthrough_chance()

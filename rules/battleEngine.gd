@@ -68,9 +68,9 @@ static func create_initial_state(
 		"stage": enemy.stage,
 		"base_b": e_b,
 		"max_hp": e_max_hp,
-		"hp": e_max_hp,
-		"shield": 0,
-		"qi": 0,
+		"hp": maxi(1, roundi(e_max_hp * enemy.starting_hp_fraction)),
+		"shield": roundi(e_max_hp * enemy.starting_shield_fraction),
+		"qi": enemy.starting_qi,
 		"max_qi": DamagePipeline.compute_max_qi(enemy.realm + 1),
 		"qi_regen": DamagePipeline.compute_qi_regen(enemy.share_d),
 		"atk": DamagePipeline.compute_atk(e_b, enemy.share_b),
@@ -260,7 +260,9 @@ static func _apply_wrath(state: BattleState, side: int, events: Array[BattleEven
 	return state.battle_over
 
 
-static func can_play_card(state: BattleState, side: int, hand_index: int, cards: Dictionary) -> bool:
+static func can_play_card(
+	state: BattleState, side: int, hand_index: int, cards: Dictionary, assist: bool = false
+) -> bool:
 	if state.battle_over or state.active_side != side:
 		return false
 	var actor: Dictionary = state.combatants[side]
@@ -268,7 +270,7 @@ static func can_play_card(state: BattleState, side: int, hand_index: int, cards:
 	if hand_index < 0 or hand_index >= hand.size():
 		return false
 	var max_plays: int = mini(int(actor["play_limit"]), state.cards_played_this_turn + hand.size())
-	if state.cards_played_this_turn >= Config.MAX_CARDS_PER_TURN or state.cards_played_this_turn >= max_plays:
+	if not assist and (state.cards_played_this_turn >= Config.MAX_CARDS_PER_TURN or state.cards_played_this_turn >= max_plays):
 		return false
 	var card_id: String = str(hand[hand_index])
 	if not cards.has(card_id):
@@ -276,6 +278,8 @@ static func can_play_card(state: BattleState, side: int, hand_index: int, cards:
 	var card_def: CardDef = cards[card_id]
 	if card_def.is_stub:
 		return false
+	if assist:
+		return true
 	var cooldowns: Dictionary = actor["cooldowns"]
 	if int(cooldowns.get(card_id, 0)) > 0:
 		return false
@@ -292,10 +296,10 @@ static func play_card(
 	side: int,
 	hand_index: int,
 	cards: Dictionary,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator, assist: bool = false
 ) -> Array[BattleEvent]:
 	var events: Array[BattleEvent] = []
-	if not can_play_card(state, side, hand_index, cards):
+	if not can_play_card(state, side, hand_index, cards, assist):
 		return events
 
 	var actor: Dictionary = state.combatants[side]
@@ -307,16 +311,19 @@ static func play_card(
 
 	hand.remove_at(hand_index)
 	var discard: Array = actor["discard_pile"]
-	if card_def.exhaust:
-		var exhausted: Dictionary = actor["exhausted"]
-		exhausted[card_id] = true
-	else:
-		discard.append(card_id)
+	if not assist:
+		if card_def.exhaust:
+			var exhausted: Dictionary = actor["exhausted"]
+			exhausted[card_id] = true
+		else:
+			discard.append(card_id)
 
-	actor["qi"] = int(actor["qi"]) - SchoolCombat.card_cost(state, actor, card_def)
-	state.cards_played_this_turn += 1
+	var paid_qi: int = 0 if assist else SchoolCombat.card_cost(state, actor, card_def)
+	actor["qi"] = int(actor["qi"]) - paid_qi
+	if not assist:
+		state.cards_played_this_turn += 1
 	var cooldown: int = maxi(0, card_def.cooldown - int(card_id == actor["cooldown_card"]))
-	if cooldown > 0:
+	if cooldown > 0 and not assist:
 		var cooldowns: Dictionary = actor["cooldowns"]
 		cooldowns[card_id] = cooldown
 
@@ -325,15 +332,18 @@ static func play_card(
 		side,
 		target_side,
 		card_id,
-		card_def.qi_cost,
+		paid_qi,
 		"%s plays %s!" % [str(actor["name"]), card_def.display_name],
 		Config.EVENT_ANIM_MEDIUM_MS
 	))
 
 	if card_def.school_effects:
-		var dealt: int = SchoolCombat.damage_card(actor, target, card_def)
+		var details: Dictionary = {}
+		var dealt: int = SchoolCombat.damage_card(actor, target, card_def, details)
 		if dealt > 0:
-			events.append(BattleEvent.new("damage", side, target_side, card_id, dealt, "%s takes %d damage before Shield." % [target["name"], dealt], Config.EVENT_ANIM_MEDIUM_MS))
+			var damage_event: BattleEvent = BattleEvent.new("damage", side, target_side, card_id, dealt, "%s takes %d damage before Shield." % [target["name"], dealt], Config.EVENT_ANIM_MEDIUM_MS)
+			damage_event.details = details
+			events.append(damage_event)
 		if int(target["hp"]) <= 0:
 			_mark_victory(state, side, events)
 			return events
@@ -375,6 +385,7 @@ static func play_card(
 				],
 				Config.EVENT_ANIM_MEDIUM_MS
 			))
+			events.back().details = {"hits": 1, "blocked": absorbed}
 			if int(target["hp"]) <= 0:
 				_mark_victory(state, side, events)
 				return events
@@ -565,6 +576,20 @@ static func play_meditate(state: BattleState, side: int, rng: RandomNumberGenera
 	for ev: BattleEvent in end_events:
 		events.append(ev)
 	return events
+
+
+static func apply_agent_action(
+	state: BattleState, side: int, action: Dictionary, cards: Dictionary, rng: RandomNumberGenerator
+) -> Array[BattleEvent]:
+	match str(action["type"]):
+		"card":
+			return play_card(state, side, int(action["index"]), cards, rng)
+		"basic_strike":
+			return play_basic_strike(state, side)
+		"meditate":
+			return play_meditate(state, side, rng)
+		_:
+			return end_turn(state, side)
 
 
 static func end_turn(state: BattleState, side: int) -> Array[BattleEvent]:

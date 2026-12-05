@@ -86,7 +86,7 @@ static func expire(actor: Dictionary) -> void:
 			statuses.erase(key)
 
 
-static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef) -> int:
+static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef, report: Dictionary = {}) -> int:
 	var school: String = card.school_id
 	var power: float = card.power
 	var hits: int = card.hit_count
@@ -128,6 +128,8 @@ static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef) ->
 		actor["hp"] = maxi(1, int(actor["hp"]) - roundi(int(actor["max_hp"]) * card.hp_cost))
 	var budget: int = floori(int(target["max_hp"]) * Config.PER_CARD_HP_CAP_RATIO)
 	var dealt: int = 0
+	var landed_hits: int = 0
+	var total_blocked: int = 0
 	for hit: int in range(hits):
 		if power <= 0.0 or budget <= 0 or int(target["hp"]) <= 0:
 			break
@@ -140,6 +142,8 @@ static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef) ->
 		target["shield"] = int(target["shield"]) - blocked
 		target["hp"] = maxi(0, int(target["hp"]) - (amount - blocked))
 		dealt += amount
+		landed_hits += int(amount > 0)
+		total_blocked += blocked
 		budget -= amount
 	if school == "blade":
 		actor["hp"] = mini(int(actor["max_hp"]), int(actor["hp"]) + roundi(dealt * (0.20 if card.slot_code == "D1" else 0.10)))
@@ -148,6 +152,8 @@ static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef) ->
 	if school == "sword" and hits >= 3 and not bool(actor["school_passive_used"]):
 		actor["school_passive_used"] = true
 		add(actor, "intent", 1, 6)
+	report["hits"] = landed_hits
+	report["blocked"] = total_blocked
 	return dealt
 
 
