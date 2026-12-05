@@ -9,4 +9,10 @@
 7. **Stage Breakthrough Bottleneck & Failure**: Reaching stage max XP sets `bottleneck = true` and stalls further XP gain. Attempting a stage breakthrough costs Spirit Stones plus 1 `stage_pill`. Failure adds +10% to future attempt chance and subtracts 10% of stage max XP, clearing `bottleneck` so the player refills the bar before retrying.
 8. **Realm Breakthrough Flow**: At Late Qi Gathering (`realm == 0, stage == 2`), passing the Tribulation Hall barrier and defeating the Foundation Tribulation Boss consumes 1 `foundation_seal` (only on victory) and promotes the player to Foundation Early (`realm = 1, stage = 0`). Losing sets a 1-day retry cooldown (`total_days + 1`) and respawns the player at the last inn with full HP.
 9. **Turn Card Limit & Basic Strike / Meditate**: `Basic Strike` and `Meditate` are always-available battle actions rather than deck cards, so they do not consume `min(6, hand_size)` card plays. Played deck cards are constrained by `cards_played_this_turn < min(6, max_plays_cap)` and card availability in hand.
-10. **Headless Test Isolation**: `res://tests/run_tests.gd` extends `SceneTree` and constructs `CardDatabase`, `BattleEngine`, `DamagePipeline`, `BattleState`, and `RandomAgent` directly without relying on scene-tree autoload singletons so `godot --headless --script res://tests/run_tests.gd` executes cleanly.
+10. **Headless Test Isolation**: Run `godot --headless --path . --script res://tests/run_tests.gd`. The SceneTree runner preloads `res://services/cardDatabase.gd` to build its default cards.
+11. **Test Commands**:
+    - `godot --headless --path . --script res://tests/run_tests.gd`
+    - `godot --headless --path . --script res://tests/testMaps.gd`
+    - `godot --headless --fixed-fps 60 --path . res://tests/smokeRunner.tscn`
+
+    Map dimensions use the accessors on MapDef. The connectivity flood treats NPC and pickup tiles as required destinations. The smoke test avoids trainer sight to exercise a grass encounter, accepts either battle result if the game returns to the overworld, and restores the save slot after the round trip.

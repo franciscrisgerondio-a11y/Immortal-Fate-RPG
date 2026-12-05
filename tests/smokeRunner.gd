@@ -1,0 +1,290 @@
+extends Node
+
+const MOVE_ACTIONS: Dictionary = {
+	Vector2i.UP: &"move_up",
+	Vector2i.DOWN: &"move_down",
+	Vector2i.LEFT: &"move_left",
+	Vector2i.RIGHT: &"move_right",
+}
+const INVALID_TILE: Vector2i = Vector2i(-1, -1)
+const STEP_FRAMES: int = 180
+const WARP_FRAMES: int = 180
+const ENCOUNTER_STEPS: int = 300
+const BATTLE_FRAMES: int = 18000
+const DIALOGUE_ADVANCES: int = 64
+const BREAKTHROUGH_ATTEMPTS: int = 32
+const MEDITATION_LIMIT: int = 1000
+const TEST_SEED: int = 42
+
+var _game: GameController
+
+
+func _ready() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_game = GameController.new()
+	add_child(_game)
+	_game._rng.seed = TEST_SEED
+	_game._title_screen.new_game_requested.emit()
+	if not _report("a", "new game starts in Hamlet", (
+		_game._state == GameController.GameState.OVERWORLD
+		and _game._current_map != null
+		and _game._current_map.id == "hamlet"
+	)):
+		return
+	if not _report("b", "east warp reaches Route One", await _walk_to_route_one()):
+		return
+	if not _report("c", "grass starts a wild battle", await _find_encounter()):
+		return
+	if not _report("d", "battle and dialogue return to the overworld", await _finish_battle()):
+		return
+	if not _report("e", "meditation and breakthrough advance the stage", _advance_stage()):
+		return
+	if not _report("f", "save and load preserve the profile fields", _check_save()):
+		return
+	get_tree().quit(0)
+
+
+func _report(check: String, description: String, passed: bool) -> bool:
+	print("%s %s: %s" % ["PASS" if passed else "FAIL", check, description])
+	if not passed:
+		get_tree().quit(1)
+	return passed
+
+
+func _walk_to_route_one() -> bool:
+	var map: MapDef = _game._current_map
+	var east_warp: Vector2i = INVALID_TILE
+	for y: int in range(map.get_height()):
+		for x: int in range(map.rows[y].length()):
+			var tile: Vector2i = Vector2i(x, y)
+			var warp: Dictionary = map.warps.get(map.pos_key(tile), {})
+			if warp.get("target_map") == "route_one" and tile.x > east_warp.x:
+				east_warp = tile
+	if east_warp == INVALID_TILE or not await walk_to(east_warp):
+		return false
+	for frame: int in range(WARP_FRAMES):
+		if _game._current_map.id == "route_one" and not _game._input_locked:
+			return _game._state == GameController.GameState.OVERWORLD
+		await get_tree().process_frame
+	return false
+
+
+func walk_to(target: Vector2i) -> bool:
+	var map: MapDef = _game._current_map
+	var goal: Callable = func(tile: Vector2i) -> bool: return tile == target
+	var path: Array[Vector2i] = _find_path(goal)
+	if path.is_empty():
+		return false
+	for index: int in range(1, path.size()):
+		if _game._current_map != map or _game._state != GameController.GameState.OVERWORLD:
+			return false
+		if not await _step_to(path[index]):
+			return false
+	return true
+
+
+func _find_path(goal: Callable) -> Array[Vector2i]:
+	var map: MapDef = _game._current_map
+	var start: Vector2i = _game._player_actor.tile_pos
+	var previous: Dictionary = {start: start}
+	var queue: Array[Vector2i] = [start]
+	var index: int = 0
+	while index < queue.size():
+		var tile: Vector2i = queue[index]
+		index += 1
+		if goal.call(tile):
+			var path: Array[Vector2i] = [tile]
+			while tile != start:
+				tile = previous[tile]
+				path.append(tile)
+			path.reverse()
+			return path
+		if tile != start and map.warps.has(map.pos_key(tile)):
+			continue
+		for direction: Vector2i in MOVE_ACTIONS:
+			var next: Vector2i = _landing(tile, direction)
+			if next == INVALID_TILE or previous.has(next):
+				continue
+			previous[next] = tile
+			queue.append(next)
+	return []
+
+
+func _landing(from: Vector2i, direction: Vector2i) -> Vector2i:
+	var map: MapDef = _game._current_map
+	var tile: Vector2i = from + direction
+	if map.get_tile_char(tile) == "L":
+		if direction != Vector2i.DOWN:
+			return INVALID_TILE
+		tile += direction
+	if not _game._is_tile_walkable(tile) or _in_trainer_sight(tile):
+		return INVALID_TILE
+	return tile
+
+
+func _in_trainer_sight(tile: Vector2i) -> bool:
+	var map: MapDef = _game._current_map
+	for npc: NpcActor in _game._npcs:
+		if not npc.is_trainer or _game._profile.is_defeated(npc.flag_id):
+			continue
+		for distance: int in range(1, Config.TRAINER_LOS_TILES + 1):
+			var watched: Vector2i = npc.tile_pos + npc.facing_dir * distance
+			if map.get_tile_char(watched) in ["#", "T", "~", "B", "I", "M"]:
+				break
+			if watched == tile:
+				return true
+	return false
+
+
+func _step_to(target: Vector2i) -> bool:
+	var player: PlayerActor = _game._player_actor
+	var direction: Vector2i = (target - player.tile_pos).sign()
+	var action: StringName = MOVE_ACTIONS.get(direction, &"")
+	if action.is_empty():
+		return false
+	Input.action_press(action)
+	var reached: bool = false
+	for frame: int in range(STEP_FRAMES):
+		if player.tile_pos == target:
+			reached = true
+			break
+		await get_tree().process_frame
+	Input.action_release(action)
+	if not reached:
+		return false
+	# ActorBase assigns tile_pos before its tween ends. Wait for step effects.
+	for frame: int in range(STEP_FRAMES):
+		if not player.is_moving:
+			return true
+		await get_tree().process_frame
+	return false
+
+
+func _grass_neighbor(tile: Vector2i) -> Vector2i:
+	var map: MapDef = _game._current_map
+	if map.get_tile_char(tile) != "g" or map.warps.has(map.pos_key(tile)):
+		return INVALID_TILE
+	for direction: Vector2i in MOVE_ACTIONS:
+		var neighbor: Vector2i = tile + direction
+		if map.warps.has(map.pos_key(neighbor)):
+			continue
+		if _landing(tile, direction) == neighbor and _landing(neighbor, -direction) == tile:
+			return neighbor
+	return INVALID_TILE
+
+
+func _find_encounter() -> bool:
+	var goal: Callable = func(tile: Vector2i) -> bool: return _grass_neighbor(tile) != INVALID_TILE
+	var path: Array[Vector2i] = _find_path(goal)
+	if path.is_empty():
+		return false
+	var grass: Vector2i = path.back()
+	var neighbor: Vector2i = _grass_neighbor(grass)
+	if not await walk_to(grass):
+		return false
+	for steps: int in range(ENCOUNTER_STEPS + 1):
+		if _game._state == GameController.GameState.BATTLE:
+			return true
+		if steps == ENCOUNTER_STEPS or _game._state != GameController.GameState.OVERWORLD:
+			return false
+		var target: Vector2i = neighbor if _game._player_actor.tile_pos == grass else grass
+		if not await _step_to(target):
+			return false
+	return false
+
+
+func _finish_battle() -> bool:
+	var battle: BattleController = _game._battle_controller
+	var cards: Dictionary = CardDatabase.get_all_cards()
+	for frame: int in range(BATTLE_FRAMES):
+		if _game._state != GameController.GameState.BATTLE:
+			if battle._state == null or not battle._state.battle_over or not battle._flag_id.is_empty():
+				return false
+			return _advance_dialogue()
+		var state: BattleState = battle._state
+		if not _game._input_locked and not battle._busy and state != null and not state.battle_over:
+			var hand: Array = state.combatants[0]["hand"]
+			var playable: int = -1
+			for index: int in range(hand.size()):
+				if BattleEngine.can_play_card(state, 0, index, cards):
+					playable = index
+					break
+			if playable >= 0:
+				battle._on_card_play_requested(playable)
+			else:
+				battle._on_end_turn_requested()
+		await get_tree().process_frame
+	return false
+
+
+func _advance_dialogue() -> bool:
+	for advance: int in range(DIALOGUE_ADVANCES):
+		if _game._state != GameController.GameState.DIALOGUE:
+			break
+		_game._dialogue_box.advance()
+	return _game._state == GameController.GameState.OVERWORLD
+
+
+func _advance_stage() -> bool:
+	var cultivation: CultivationController = _game._cultivation
+	var profile: PlayerProfile = _game._profile
+	var initial_stage: int = profile.stage
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = TEST_SEED
+	for attempt: int in range(BREAKTHROUGH_ATTEMPTS):
+		for meditation: int in range(MEDITATION_LIMIT):
+			if profile.bottleneck:
+				break
+			cultivation.meditate()
+		if not profile.bottleneck:
+			return false
+		profile.stones = maxi(profile.stones, cultivation.get_stage_breakthrough_stone_cost())
+		var pill_shortfall: int = Config.BREAKTHROUGH_PILL_COST - profile.get_item_count("stage_pill")
+		if pill_shortfall > 0:
+			profile.add_item("stage_pill", pill_shortfall)
+		cultivation.attempt_stage_breakthrough(rng)
+		if profile.stage > initial_stage:
+			return true
+	return false
+
+
+func _check_save() -> bool:
+	var previous_save: bool = SaveService.has_save()
+	var original_bytes: PackedByteArray = []
+	if previous_save:
+		var original: FileAccess = FileAccess.open(Config.SAVE_PATH, FileAccess.READ)
+		if original == null:
+			return false
+		var length: int = original.get_length()
+		original_bytes = original.get_buffer(length)
+		original.close()
+		if original_bytes.size() != length:
+			return false
+
+	var profile: PlayerProfile = _game._profile
+	var loaded: PlayerProfile = PlayerProfile.new()
+	var round_trip: bool = SaveService.save_game(profile) and SaveService.load_game(loaded)
+	var cleaned_up: bool = _restore_save(previous_save, original_bytes)
+	return (
+		round_trip and cleaned_up
+		and loaded.map_id == profile.map_id
+		and loaded.tile_pos == profile.tile_pos
+		and loaded.realm == profile.realm
+		and loaded.stage == profile.stage
+		and loaded.defeated_flags == profile.defeated_flags
+	)
+
+
+func _restore_save(previous_save: bool, original_bytes: PackedByteArray) -> bool:
+	if not previous_save:
+		return not SaveService.has_save() or DirAccess.remove_absolute(Config.SAVE_PATH) == OK
+	var original: FileAccess = FileAccess.open(Config.SAVE_PATH, FileAccess.WRITE)
+	if original == null:
+		return false
+	original.store_buffer(original_bytes)
+	var restored: bool = original.get_error() == OK
+	original.close()
+	return restored
