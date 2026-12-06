@@ -27,7 +27,14 @@ func configure(data: Dictionary) -> void:
 	npc_id = str(data.get("id", ""))
 	npc_name = str(data.get("name", "Cultivator"))
 	role = str(data.get("role", ""))
-	fallback_asset_id = "sprite_" + npc_id
+	match role:
+		"world_notice":
+			fallback_asset_id = "notice_board"
+		"world_lantern":
+			fallback_asset_id = "lantern_tower"
+		_:
+			fallback_asset_id = AssetRegistry.disciple_sprite(npc_id, role)
+	portrait = AssetRegistry.sprite_preview(fallback_asset_id)
 	is_trainer = bool(data.get("is_trainer", false))
 	is_tribulation_boss = bool(data.get("is_tribulation_boss", false))
 	flag_id = str(data.get("flag_id", ""))

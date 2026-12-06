@@ -342,9 +342,39 @@ func settlement(id: String) -> MapDef:
 		map.npcs.append(_npc("lantern", "Lantern Tower", half + Vector2i(5, -5), "world_lantern"))
 	else:
 		_village_lots(map, grid)
+	_place_settlement_props(map, grid, half, city)
 	_populate(map, grid, school, city)
 	map.rows = MapBuilder.to_rows(grid)
 	return map
+
+
+func _place_settlement_props(map: MapDef, grid: Array[PackedStringArray], center: Vector2i, city: bool) -> void:
+	var fixtures: Dictionary = {
+		"lotus_sword_shrine": Vector2i(-7, -3) if city else Vector2i(-3, -2),
+		"bagua_stele": Vector2i(7, 4) if city else Vector2i(3, 2),
+		"fountain": Vector2i(-5, 5) if city else Vector2i(-3, 3),
+		"wayside_shrine": Vector2i(10, -3) if city else Vector2i(4, -3),
+	}
+	for asset: String in fixtures:
+		var tile: Vector2i = center + Vector2i(fixtures[asset])
+		if grid[tile.y][tile.x] not in [".", ":"]:
+			continue
+		MapBuilder.set_tile(grid, tile, "O")
+		map.props.append({"asset": asset, "tile": tile})
+	var bridge: Vector2i = center + Vector2i(-10 if city else -7, -5)
+	# The bridge deck remains walkable between the two banks.
+	for y: int in [-1, 1]:
+		for x: int in range(-1, 2):
+			if grid[bridge.y + y][bridge.x + x] != ".":
+				return
+	for x: int in range(-1, 2):
+		if grid[bridge.y][bridge.x + x] != ".":
+			return
+	for y: int in [-1, 1]:
+		for x: int in range(-1, 2):
+			MapBuilder.set_tile(grid, bridge + Vector2i(x, y), "~")
+	MapBuilder.fill_rect(grid, Rect2i(bridge + Vector2i.LEFT, Vector2i(3, 1)), "=")
+	map.props.append({"asset": "arched_bridge", "tile": bridge})
 
 
 func _city_lots(map: MapDef, grid: Array[PackedStringArray]) -> void:
@@ -371,9 +401,18 @@ func _village_lots(map: MapDef, grid: Array[PackedStringArray]) -> void:
 
 
 func _lot(map: MapDef, grid: Array[PackedStringArray], start: Vector2i, size: Vector2i, index: int, building: String) -> void:
-	MapBuilder.fill_rect(grid, Rect2i(start, size), "#")
-	var tile: Vector2i = start + Vector2i(floori(size.x / 2.0), size.y - 1)
+	var tile: Vector2i = start + Vector2i(size.x / 2, size.y - 1)
 	var interior_id: String = "%s@%d" % [map.id, index]
+	var shop: bool = building in ["Village Shop", "General Shop", "Alchemist"]
+	var width: int = 3 if shop or building.begins_with("House") else mini(size.x, 6)
+	var depth: int = 2 if shop else 3
+	var footprint: Rect2i = Rect2i(tile - Vector2i(width / 2, depth - 1), Vector2i(width, depth))
+	MapBuilder.fill_rect(grid, footprint, "#")
+	MapBuilder.set_tile(grid, tile + Vector2i.DOWN, ":")
+	map.landmarks.append({
+		"asset": "herb_stall" if shop else "sect_hall", "tile": tile, "lot": footprint,
+		"width": width,
+	})
 	map.locations[interior_id] = {"name": building, "outside": tile + Vector2i.DOWN}
 	_door(map, grid, tile, interior_id, "arrival")
 
@@ -386,9 +425,16 @@ func _populate(map: MapDef, grid: Array[PackedStringArray], school: String, city
 		used[entry["pos"]] = true
 	var family: Array[String] = ["Luo", "Fang", "Xu", "Ren", "Wei", "Xie", "Zhou", "He", "Yan", "Su", "Yu", "Gao"]
 	var names: Array[String] = ["Jin", "Ning", "An", "Hua", "Ming", "Luo", "Chen", "Lan", "Yun", "Bai", "Qiu", "Heng", "Shao", "Xi", "Zhen", "Rui", "Ying", "Ping", "Fei", "Qing"]
-	var district: int = TianxuWorld.GRID.find(school) * 4 + int(places[map.id]["index"])
+	var school_index: int = TianxuWorld.GRID.find(school)
+	var place_index: int = int(places[map.id]["index"])
+	var district: int = school_index * 4 + place_index
+	var resident_start: int = map.npcs.size()
+	var center: Vector2i = Vector2i(grid[0].size(), grid.size()) / 2
+	var near_plaza: Vector2i = center + (Vector2i(9, 4) if city else Vector2i(5, 4))
 	while map.npcs.size() < target:
 		var tile: Vector2i = Vector2i(rng.randi_range(2, grid[0].size() - 3), rng.randi_range(2, grid.size() - 3))
+		if map.npcs.size() == resident_start and grid[near_plaza.y][near_plaza.x] == "." and not used.has(near_plaza):
+			tile = near_plaza
 		if grid[tile.y][tile.x] != "." or used.has(tile):
 			continue
 		used[tile] = true
@@ -396,6 +442,16 @@ func _populate(map: MapDef, grid: Array[PackedStringArray], school: String, city
 		var serial: int = district * 56 + n
 		var name_text: String = "%s %s%s" % [family[serial % 12], names[floori(serial / 12.0) % 12], names[floori(serial / 144.0)]]
 		var entry: Dictionary = _npc("%s_npc_%d" % [map.id, n], name_text, tile, "")
+		# Each school has 38 guaranteed city residents and at least two per village.
+		# Reserve those slots so every portrait appears regardless of the world seed.
+		var roster_start: int = school_index * 44
+		var resident_index: int = n - resident_start
+		if city and resident_index < 38:
+			entry["portrait_serial"] = roster_start + resident_index
+		elif not city and resident_index < 2:
+			entry["portrait_serial"] = roster_start + 38 + (place_index - 1) * 2 + resident_index
+		else:
+			entry["portrait_serial"] = serial
 		entry["dialogue"] = ["The roads are clear near %s." % map.display_name, "%s holds the Lanterns with the other schools." % TianxuWorld.DOMINIONS[school][0]]
 		map.npcs.append(entry)
 
@@ -432,9 +488,11 @@ func interior(id: String, outside: MapDef) -> MapDef:
 		elif name_text == "Pillar Hall":
 			person = TianxuWorld.DOMINIONS[outside.biome][5]
 		map.npcs.append(_npc("service", person, Vector2i(door.x, 3), roles[name_text]))
-	var rng: RandomNumberGenerator = _rng(id + "/furniture")
-	for index: int in range(3):
-		MapBuilder.set_tile(grid, Vector2i(rng.randi_range(1, 3), 2 + index), "#")
+	if name_text in ["School Hall", "Pillar Hall", "Alchemy House", "Breakthrough Altar", "Meditation Hall"]:
+		for x: int in [door.x - 3, door.x + 3]:
+			var fixture: Vector2i = Vector2i(x, 2)
+			MapBuilder.set_tile(grid, fixture, "O")
+			map.props.append({"asset": "incense_censer", "tile": fixture})
 	map.rows = MapBuilder.to_rows(grid)
 	return map
 
@@ -446,9 +504,17 @@ func border_pass(id: String) -> MapDef:
 	map.id = id
 	map.display_name = "%s–%s Pass" % [str(schools[0]).capitalize(), str(schools[1]).capitalize()]
 	map.biome = schools[0]
+	map.exit_biome = schools[1]
 	var grid: Array[PackedStringArray] = MapBuilder.blank(BORDER_SIZE, ".")
 	MapBuilder.outline_rect(grid, Rect2i(Vector2i.ZERO, BORDER_SIZE), "#")
-	MapBuilder.fill_rect(grid, Rect2i(8, 1, 4, 38), ":")
+	for y: int in range(1, BORDER_SIZE.y - 1):
+		var left_cliff: int = 2 + roundi(sin(float(y) * 0.36) + 1.0)
+		var right_cliff: int = 2 + roundi(cos(float(y) * 0.41) + 1.0)
+		MapBuilder.fill_rect(grid, Rect2i(0, y, left_cliff, 1), "#")
+		MapBuilder.fill_rect(grid, Rect2i(BORDER_SIZE.x - right_cliff, y, right_cliff, 1), "#")
+		var road_width: int = mini(4, 1 + mini(y, BORDER_SIZE.y - 1 - y))
+		var road_start: int = 10 - road_width / 2
+		MapBuilder.fill_rect(grid, Rect2i(road_start, y, road_width, 1), ":")
 	_door(map, grid, Vector2i(10, 0), WORLD_ID, "pass_b")
 	_door(map, grid, Vector2i(10, 39), WORLD_ID, "pass_a")
 	map.spawns = {"arrival_a": Vector2i(10, 37), "arrival_b": Vector2i(10, 2)}

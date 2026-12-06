@@ -2,6 +2,7 @@
 
 | Document | Purpose |
 |---|---|
+| [Changelog](CHANGELOG.md) | Chronological record of project changes |
 | [Current game design](game_design.md) | Testing branch plan, implemented scope, and remaining work |
 | [Original corrected design notes](original_design_notes.md) | Markdown conversion of the original design PDF |
 | [Tale of Immortal reference](tale_of_immortal_reference.md) | Markdown conversion of the external genre reference |

@@ -60,7 +60,10 @@ func _ready() -> void:
 	vbox.add_child(_continue_button)
 
 
-func start_dialogue(lines: Array[String], speaker: String = "", listener: String = "") -> void:
+func start_dialogue(lines: Array[String], speaker: String = "", listener: String = "",
+	speaker_art: Texture2D = null, listener_art: Texture2D = null) -> void:
+	StoryUi.set_portrait_art(_speaker_portrait, speaker_art)
+	StoryUi.set_portrait_art(_listener_portrait, listener_art)
 	_listener_portrait.get_parent().visible = not listener.is_empty() and not speaker.is_empty()
 	_speaker_portrait.get_parent().visible = not speaker.is_empty()
 	_listener_portrait.text = listener

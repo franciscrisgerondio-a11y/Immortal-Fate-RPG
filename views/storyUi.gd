@@ -55,10 +55,24 @@ static func portrait(parent: Control, anchors: Vector4, tint: Color) -> Label:
 	parent.add_child(frame)
 	bounds(frame, anchors)
 
+	var art: TextureRect = TextureRect.new()
+	art.name = "PortraitArt"
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	frame.add_child(art)
+
 	var caption: Label = Label.new()
+	caption.add_theme_color_override("font_shadow_color", Color.BLACK)
+	caption.add_theme_constant_override("shadow_offset_y", 2)
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caption.add_theme_font_size_override("font_size", 30)
 	frame.add_child(caption)
 	return caption
+
+
+static func set_portrait_art(caption: Label, texture: Texture2D) -> void:
+	var art: TextureRect = caption.get_parent().get_node("PortraitArt")
+	art.texture = texture

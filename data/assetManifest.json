@@ -1,1 +1,20 @@
-{}
+{
+	"tileset_sword_jian": "res://assets/tilesets/sword_jian/sword_jian.tres",
+	"sprite_player": "res://assets/characters/jian_qingxuan/jian_qingxuan.tres",
+	"sword_disciple_elder": "res://assets/characters/sword_disciple_elder/sword_disciple_elder.tres",
+	"sword_disciple_middle_aged": "res://assets/characters/sword_disciple_middle_aged/sword_disciple_middle_aged.tres",
+	"sword_disciple_young_adult": "res://assets/characters/sword_disciple_young_adult/sword_disciple_young_adult.tres",
+	"sword_disciple_youth": "res://assets/characters/sword_disciple_youth/sword_disciple_youth.tres",
+	"arched_bridge": "res://assets/props/sect_and_shrine/arched_bridge.png",
+	"bagua_stele": "res://assets/props/sect_and_shrine/bagua_stele.png",
+	"fountain": "res://assets/props/sect_and_shrine/fountain.png",
+	"herb_stall": "res://assets/props/sect_and_shrine/herb_stall.png",
+	"incense_censer": "res://assets/props/sect_and_shrine/incense_censer.png",
+	"lantern_tower": "res://assets/props/sect_and_shrine/lantern_tower.png",
+	"lotus_sword_shrine": "res://assets/props/sect_and_shrine/lotus_sword_shrine.png",
+	"notice_board": "res://assets/props/sect_and_shrine/notice_board.png",
+	"rift_gate": "res://assets/props/sect_and_shrine/rift_gate.png",
+	"sect_hall": "res://assets/props/sect_and_shrine/sect_hall.png",
+	"stone_paifang": "res://assets/props/sect_and_shrine/stone_paifang.png",
+	"wayside_shrine": "res://assets/props/sect_and_shrine/wayside_shrine.png"
+}

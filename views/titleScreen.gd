@@ -20,7 +20,6 @@ var _preset_choice: OptionButton
 var _preview_choice: OptionButton
 var _story_name: LineEdit
 var _world_seed: LineEdit
-var _appearance_choice: OptionButton
 
 
 func _ready() -> void:
@@ -90,10 +89,6 @@ func _ready() -> void:
 	_world_seed.custom_minimum_size.y = 52
 	_world_seed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	choices.add_child(_world_seed)
-	_appearance_choice = OptionButton.new()
-	for appearance: String in ["Jade robes", "Indigo robes", "Crimson robes"]:
-		_appearance_choice.add_item(appearance)
-	_add_choice(choices, "Appearance", _appearance_choice)
 	_school_choice = OptionButton.new()
 	for school: String in SchoolCards.NAMES:
 		_school_choice.add_item(school.capitalize())
@@ -159,7 +154,7 @@ func story_name() -> String:
 
 
 func story_appearance() -> int:
-	return _appearance_choice.selected
+	return 0
 
 
 func selected_school() -> String:

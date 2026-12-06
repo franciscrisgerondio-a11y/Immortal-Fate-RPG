@@ -431,6 +431,12 @@ func _max_zone() -> int:
 
 
 func _rift_gate() -> void:
+	if _at_rift_gate:
+		_zone = clampi(_zone, 0, _max_zone())
+		var entry_zone: int = _zone
+		_button("Enter %s, Depth 1" % TianxuWorld.MAW_NAMES[entry_zone],
+			func() -> void: maw_requested.emit(entry_zone, 1))
+		_line("Choose a different region or a deeper floor below.")
 	_line("Hollow Maw · Gate entry is free")
 	if not _at_rift_gate:
 		_line("Approach a settlement Rift Gate to enter or start a Quick Hunt.")

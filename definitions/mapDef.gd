@@ -4,6 +4,9 @@ extends Resource
 var world_origin: Vector2i = Vector2i.ZERO
 var locations: Dictionary = {}
 var biome: String = ""
+var exit_biome: String = ""
+var props: Array[Dictionary] = []
+var landmarks: Array[Dictionary] = []
 
 @export var id: String = ""
 @export var display_name: String = ""

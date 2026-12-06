@@ -45,7 +45,8 @@ func _ready() -> void:
 	options.add_child(dismiss)
 
 
-func show_npc(npc_name: String, can_attack: bool) -> void:
+func show_npc(npc_name: String, can_attack: bool, art: Texture2D = null) -> void:
+	StoryUi.set_portrait_art(_npc_name, art)
 	_npc_name.text = npc_name
 	_attack.disabled = not can_attack
 	_attack.tooltip_text = "" if can_attack else "This NPC is unavailable for battle."

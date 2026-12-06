@@ -29,6 +29,10 @@ var _world_viewport: SubViewport
 var _world_root: Node2D = null
 var _map_view: MapView = null
 var _debug_overlay: DebugGridOverlay = null
+var _location_hud: PanelContainer
+var _location_name: Label
+var _location_details: Label
+var _interact_prompt: Label
 var _player_actor: PlayerActor = null
 var _camera: Camera2D = null
 var _npcs: Array[NpcActor] = []
@@ -114,6 +118,7 @@ func _build_world() -> void:
 	_player_actor = PlayerActor.new()
 	_world_root.add_child(_player_actor)
 	_player_actor.step_finished.connect(_on_player_step_finished)
+	_player_actor.turned.connect(func(_direction: Vector2i) -> void: _update_interact_prompt())
 
 	_camera = Camera2D.new()
 	_camera.enabled = true
@@ -127,6 +132,33 @@ func _build_ui() -> void:
 
 	_quest_tracker = QuestTracker.new()
 	_ui_layer.add_child(_quest_tracker)
+
+	_location_hud = PanelContainer.new()
+	_location_hud.hide()
+	_location_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_location_hud.theme = StoryUi.menu_theme()
+	_location_hud.add_theme_stylebox_override("panel", StoryUi.box(Color("#14252ce8"), Color("#759385"), 14))
+	_ui_layer.add_child(_location_hud)
+	StoryUi.bounds(_location_hud, Vector4(0.015, 0.025, 0.015, 0.025))
+	var location_lines: VBoxContainer = VBoxContainer.new()
+	_location_hud.add_child(location_lines)
+	_location_name = Label.new()
+	_location_name.add_theme_color_override("font_color", Color("#e6c794"))
+	_location_name.add_theme_font_size_override("font_size", 28)
+	location_lines.add_child(_location_name)
+	_location_details = Label.new()
+	_location_details.add_theme_font_size_override("font_size", 20)
+	location_lines.add_child(_location_details)
+
+	_interact_prompt = Label.new()
+	_interact_prompt.hide()
+	_interact_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_interact_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_interact_prompt.theme = StoryUi.menu_theme()
+	_interact_prompt.add_theme_stylebox_override("normal", StoryUi.box(Color("#14252cf2"), Color("#759385"), 12))
+	_interact_prompt.add_theme_font_size_override("font_size", 24)
+	_ui_layer.add_child(_interact_prompt)
+	StoryUi.bounds(_interact_prompt, Vector4(0.31, 0.87, 0.69, 0.87))
 
 	_title_screen = TitleScreen.new()
 	_ui_layer.add_child(_title_screen)
@@ -323,7 +355,8 @@ func _walk_into_maw(zone: int, depth: int) -> void:
 	var map: MapDef = _campaign_map("maw_%d_%d" % [zone, depth])
 	_maw_steps = 0
 	_load_campaign_map(map.id, map.spawns["arrival"])
-	_resume_campaign_walk()
+	_campaign.hide()
+	_enter_overworld()
 
 
 func _saved_world_tile() -> Vector2i:
@@ -401,7 +434,7 @@ func _on_continue_game() -> void:
 func _enter_overworld() -> void:
 	_state = GameState.OVERWORLD
 	_world_root.visible = true
-	_touch_controls.visible = _campaign == null
+	_touch_controls.visible = DisplayServer.is_touchscreen_available()
 	if _campaign != null:
 		_quest_tracker.present(_campaign.main_objective(), _campaign.side_objectives())
 	_update_debug_overlay()
@@ -433,12 +466,13 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 		npc.configure(npc_data)
 		_npcs.append(npc)
 
+	_player_actor.portrait = AssetRegistry.sprite_preview("sprite_player")
 	_player_actor.place_at_tile(spawn_tile)
 	_player_actor.refresh_sprite_frames()
 
 	var map_size: Vector2 = Vector2(_current_map.get_width(), _current_map.get_height()) * Config.TILE_SIZE
 	_camera.position = Vector2.ONE * Config.TILE_SIZE * 0.5
-	_camera.zoom = Vector2.ONE
+	_camera.zoom = Vector2.ONE * Config.WORLD_CAMERA_ZOOM
 	_camera.limit_left = 0
 	_camera.limit_top = 0
 	_camera.limit_right = int(map_size.x)
@@ -447,9 +481,35 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	_update_debug_overlay()
 
 
+func _process(_delta: float) -> void:
+	if _location_hud != null:
+		_location_hud.visible = _campaign != null and _state == GameState.OVERWORLD
+		_interact_prompt.visible = _location_hud.visible and not _interact_prompt.text.is_empty()
+
+
+func _update_interact_prompt() -> void:
+	if _interact_prompt == null or _current_map == null:
+		return
+	var faced: Vector2i = _player_actor.tile_pos + _player_actor.facing_dir
+	var target: String = ""
+	match _current_map.get_tile_char(faced):
+		"R":
+			target = "Return to settlement" if _current_map.biome == "maw" else "Rift Gate"
+		"h":
+			target = "Gather spirit herb"
+	for npc: NpcActor in _npcs:
+		if npc.tile_pos == faced:
+			target = npc.npc_name
+			break
+	var control: String = "Interact" if DisplayServer.is_touchscreen_available() else "Space"
+	_interact_prompt.text = "" if target.is_empty() else "%s   |   %s" % [control, target]
+
+
 func _update_debug_overlay() -> void:
 	if _debug_overlay == null or _current_map == null:
 		return
+	_map_view.update_pickups(_profile.picked_up_flags)
+	_update_interact_prompt()
 	var npc_tiles: Array[Vector2i] = []
 	for npc: NpcActor in _npcs:
 		npc_tiles.append(npc.tile_pos)
@@ -485,10 +545,10 @@ func _update_debug_overlay() -> void:
 			weather = "Clear"
 		if school == "water" and season == "Winter" and weather == "Rain":
 			weather = "Snow"
-		_debug_overlay.set_campaign_caption("%s | %s %s | %s | Slots %d/3 | M Map" % [
-			_current_map.display_name if _current_map.id != TianxuMaps.WORLD_ID else school.capitalize(),
+		_location_name.text = _current_map.display_name if _current_map.id != TianxuMaps.WORLD_ID else school.capitalize()
+		_location_details.text = "%s %s  |  %s  |  %d/3 slots  |  M Map" % [
 			season, weather, hours[_profile.time_slot], 3 - _profile.time_slot,
-		])
+		]
 
 
 
@@ -582,6 +642,14 @@ func _begin_approach(tile: Vector2i) -> void:
 	_cancel_approach()
 	if not _current_map.is_in_bounds(tile):
 		return
+	# The gate art extends above its tile. Accept a click on the arch as well.
+	if _current_map.get_tile_char(tile) in [".", ":"] and _current_map.get_tile_char(tile + Vector2i.DOWN) == "R":
+		tile += Vector2i.DOWN
+	for landmark: Dictionary in _current_map.landmarks:
+		var lot: Rect2i = landmark["lot"]
+		if lot.has_point(tile):
+			tile = landmark["tile"]
+			break
 	var code: String = _current_map.get_tile_char(tile)
 	var usable: bool = code in ["D", "R", "h"] or TianxuMaps.FIELD_ARTS.has(code) or code == "~"
 	for npc: NpcActor in _npcs:
@@ -593,6 +661,8 @@ func _begin_approach(tile: Vector2i) -> void:
 	if not usable:
 		return
 	if _player_actor.tile_pos == tile:
+		if code == "R":
+			_enter_rift_gate()
 		return
 	var start: Vector2i = _player_actor.tile_pos
 	var goals: Array[Vector2i] = []
@@ -710,7 +780,7 @@ func _is_tile_walkable(pos: Vector2i) -> bool:
 	if _current_map == null or not _current_map.is_in_bounds(pos):
 		return false
 	var ch: String = _current_map.get_tile_char(pos)
-	if ch in ["#", "T", "I", "M", "L", "W"] or (ch == "~" and _campaign == null):
+	if ch in ["#", "T", "I", "M", "L", "W", "O"] or (ch == "~" and _campaign == null):
 		return false
 	if _campaign != null:
 		var art_key: String = _obstacle_key(pos)
@@ -936,7 +1006,20 @@ func _check_trainer_los() -> bool:
 	return false
 
 
+func _enter_rift_gate() -> void:
+	if _campaign == null:
+		return
+	if _current_map.biome == "maw":
+		var settlement: MapDef = _campaign_map(_profile.map_id)
+		_load_campaign_map(settlement.id, settlement.spawns["rift"])
+	else:
+		_show_campaign_panel("Rift Gate")
+
+
 func _try_interact() -> void:
+	if _campaign != null and _current_map.get_tile_char(_player_actor.tile_pos) == "R":
+		_enter_rift_gate()
+		return
 	var faced: Vector2i = _player_actor.tile_pos + _player_actor.facing_dir
 	if not _current_map.is_in_bounds(faced):
 		return
@@ -957,11 +1040,7 @@ func _try_interact() -> void:
 
 	var ch: String = _current_map.get_tile_char(faced)
 	if ch == "R" and _campaign != null:
-		if _current_map.id.begins_with("maw_"):
-			var settlement: MapDef = _campaign_map(_profile.map_id)
-			_load_campaign_map(settlement.id, settlement.spawns["rift"])
-		else:
-			_show_campaign_panel("Rift Gate")
+		_enter_rift_gate()
 	elif _campaign != null and (TianxuMaps.FIELD_ARTS.has(ch) or ch == "~"):
 		_use_field_art(faced, ch)
 	elif _campaign != null and ch == "h":
@@ -1071,7 +1150,7 @@ func _open_npc_interaction(npc: NpcActor) -> void:
 	_selected_npc = npc
 	_state = GameState.NPC_INTERACTION
 	_touch_controls.hide()
-	_npc_interaction.show_npc(npc.npc_name, _can_attack_npc(npc))
+	_npc_interaction.show_npc(npc.npc_name, _can_attack_npc(npc), npc.portrait if npc.portrait != null else npc.field_art)
 
 
 func _can_attack_npc(npc: NpcActor) -> bool:
@@ -1155,7 +1234,12 @@ func _show_dialogue(
 	_dialogue_return_state = return_state
 	_state = GameState.DIALOGUE
 	_touch_controls.visible = false
-	_dialogue_box.start_dialogue(lines, speaker, _profile.given_name if _campaign != null else "")
+	var speaker_art: Texture2D
+	for npc: NpcActor in _npcs:
+		if npc.npc_name == speaker:
+			speaker_art = npc.portrait if npc.portrait != null else npc.field_art
+			break
+	_dialogue_box.start_dialogue(lines, speaker, _profile.given_name if _campaign != null else "", speaker_art, _player_actor.portrait)
 
 
 func _on_dialogue_finished() -> void:
@@ -1174,7 +1258,7 @@ func _on_dialogue_finished() -> void:
 		await _start_battle_with_fade(e_id, f_id, is_trib)
 		return
 	_state = _dialogue_return_state
-	_touch_controls.visible = (_state == GameState.OVERWORLD)
+	_touch_controls.visible = _state == GameState.OVERWORLD and DisplayServer.is_touchscreen_available()
 
 
 func _start_battle_with_fade(

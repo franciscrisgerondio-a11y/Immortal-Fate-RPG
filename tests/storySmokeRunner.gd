@@ -78,7 +78,13 @@ func _run() -> void:
 	game._walk_into_maw(1, 1)
 	game._walk_into_maw(0, 2)
 	_check("higher Maw zones and uncleared depths stay locked", game._current_map.id == "fist_village1")
-	game._walk_into_maw(0, 1)
+	var village_gate: Vector2i = game._current_map.spawns["rift"]
+	game._load_campaign_map("fist_village1", village_gate)
+	game._player_actor.face_direction(Vector2i.UP, false)
+	game._try_interact()
+	var enter_depth: Button = campaign._list.get_child(0) as Button
+	if enter_depth != null and not enter_depth.disabled:
+		enter_depth.pressed.emit()
 	_check("Rift Gates open separate 45 × 45 depths for free", game._current_map.id == "maw_0_1"
 		and game._current_map.get_width() == 45 and game._current_map.get_height() == 45 and profile.time_slot == 2)
 	game._visit_campaign_settlement("fist_village1")

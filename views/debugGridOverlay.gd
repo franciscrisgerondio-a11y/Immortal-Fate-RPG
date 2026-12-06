@@ -40,6 +40,7 @@ func update_state(
 	defeated_flags: Dictionary
 ) -> void:
 	_map_def = map_def
+	_hud_layer.visible = visible
 	_player_tile = player_tile
 	_npc_tiles = npc_tiles.duplicate()
 	_pickup_tiles = pickup_tiles.duplicate()
@@ -54,16 +55,12 @@ func update_state(
 	queue_redraw()
 
 
-func set_campaign_caption(caption: String) -> void:
-	_info_label.text = caption
-
-
 func _draw() -> void:
 	if not visible or _map_def == null:
 		return
 
 	var ts: float = float(Config.TILE_SIZE)
-	var half_view: Vector2i = Vector2i((get_viewport_rect().size / (ts * 2.0)).ceil())
+	var half_view: Vector2i = Vector2i((get_viewport_rect().size / (ts * 2.0 * Config.WORLD_CAMERA_ZOOM)).ceil())
 	var margin: Vector2i = half_view * 2 + Vector2i(3, 3)
 	var first: Vector2i = (_player_tile - margin).clamp(Vector2i.ZERO, Vector2i(_map_def.get_width(), _map_def.get_height()))
 	var last: Vector2i = (_player_tile + margin).clamp(Vector2i.ZERO, Vector2i(_map_def.get_width(), _map_def.get_height()))

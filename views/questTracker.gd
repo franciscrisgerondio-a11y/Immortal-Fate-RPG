@@ -7,7 +7,7 @@ var _side: Label
 
 func _ready() -> void:
 	hide()
-	StoryUi.bounds(self, Vector4(0.77, 0.15, 0.985, 0.15))
+	StoryUi.bounds(self, Vector4(0.77, 0.025, 0.985, 0.025))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = StoryUi.menu_theme()
 	add_theme_stylebox_override("panel", StoryUi.box(Color("#14252ce8"), Color("#759385"), 16))
