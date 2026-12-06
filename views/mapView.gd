@@ -49,6 +49,10 @@ func render_map(map: MapDef) -> bool:
 	if map == null or tileset == null:
 		_render_props()
 		return false
+	# Keep terrain cells aligned with actors, doors, and props on the gameplay grid.
+	var terrain_scale: Vector2 = Vector2.ONE * Config.TILE_SIZE / Vector2(tileset.tile_size)
+	ground_layer.scale = terrain_scale
+	_miasma_layer.scale = terrain_scale
 	ground_layer.modulate = Color("#a2a5bb") if map.biome == "maw" else Color.WHITE
 	if _terrain_tiles.is_empty():
 		_index_terrain(tileset.get_source(0) as TileSetAtlasSource)

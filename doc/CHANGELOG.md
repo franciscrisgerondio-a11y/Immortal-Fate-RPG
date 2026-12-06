@@ -4,6 +4,7 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Integrated the higher-resolution Sword Jian terrain atlas and character sheets while preserving the overworld movement grid. The Azure Cloud variants appear in the Azure Hamlet playtest, and Su Lanqing's sprite and portrait are used for the Azure Innkeeper.
 - Removed the floating Play label from battle cards and centered the Qi, cooldown, and realm values in their frame medallions. Mulligan keeps its Swap and Selected labels.
 - Added descriptions to status tooltips. The hand slides down and straightens during skill animations and enemy turns. During enemy turns, clicking a card raises the hand for inspection and clicking it again lowers the hand.
 - Added 28 combat status icons with live stack counts and tooltips for both fighters.

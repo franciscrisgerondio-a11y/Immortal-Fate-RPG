@@ -463,7 +463,7 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 			continue
 		var npc: NpcActor = NpcActor.new()
 		_world_root.add_child(npc)
-		npc.configure(npc_data)
+		npc.configure(npc_data, _campaign == null)
 		_npcs.append(npc)
 
 	_player_actor.portrait = AssetRegistry.sprite_preview("sprite_player")

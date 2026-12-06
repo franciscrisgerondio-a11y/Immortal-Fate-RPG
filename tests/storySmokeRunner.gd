@@ -49,6 +49,18 @@ func _run() -> void:
 		and TianxuWorld.trip_cost(campaign._settlements["wind_city"], campaign._settlements["fire_city"], false) == 5)
 	_check("campaign starts in a 64 × 64 walkable city", game._state == GameController.GameState.OVERWORLD
 		and game._current_map.id == "sword_city" and game._current_map.get_width() == 64 and game._current_map.get_height() == 64)
+	var ground: TileMapLayer = game._map_view.ground_layer
+	var cell_size: Vector2 = Vector2(ground.tile_set.tile_size) * ground.scale
+	var player_sprite: AnimatedSprite2D = game._player_actor.sprite
+	var player_frame: Texture2D = player_sprite.sprite_frames.get_frame_texture(&"idle_down", 0)
+	_check("high-resolution terrain and characters fit the movement grid",
+		cell_size.is_equal_approx(Vector2.ONE * Config.TILE_SIZE)
+		and game._map_view._miasma_layer.scale == ground.scale
+		and is_equal_approx(player_frame.get_height() * player_sprite.scale.y, Config.TILE_SIZE * 2.0))
+	var new_character_art: bool = AssetRegistry.sprite_preview("su_lanqing") != null
+	for id: String in AssetRegistry.AZURE_DISCIPLES:
+		new_character_art = new_character_art and AssetRegistry.sprite_preview(id) != null
+	_check("Azure Cloud characters and Su Lanqing have loaded portraits", new_character_art)
 	_check("overworld shows a separate Main Quest and Side Quests tracker", game._quest_tracker.visible
 		and "Foundation" in game._quest_tracker._main.text and game._quest_tracker._side.text == "No active side quests.")
 	_check_world_area(game._world_generator)

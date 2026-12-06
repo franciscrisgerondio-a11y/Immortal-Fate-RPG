@@ -1,6 +1,11 @@
 {
 	"tileset_sword_jian": "res://assets/tilesets/sword_jian/sword_jian.tres",
 	"sprite_player": "res://assets/characters/jian_qingxuan/jian_qingxuan.tres",
+	"su_lanqing": "res://assets/characters/su_lanqing/su_lanqing.tres",
+	"azure_cloud_elder": "res://assets/characters/azure_cloud_elder/azure_cloud_elder.tres",
+	"azure_cloud_middle_aged": "res://assets/characters/azure_cloud_middle_aged/azure_cloud_middle_aged.tres",
+	"azure_cloud_young_adult": "res://assets/characters/azure_cloud_young_adult/azure_cloud_young_adult.tres",
+	"azure_cloud_youth": "res://assets/characters/azure_cloud_youth/azure_cloud_youth.tres",
 	"sword_disciple_elder": "res://assets/characters/sword_disciple_elder/sword_disciple_elder.tres",
 	"sword_disciple_middle_aged": "res://assets/characters/sword_disciple_middle_aged/sword_disciple_middle_aged.tres",
 	"sword_disciple_young_adult": "res://assets/characters/sword_disciple_young_adult/sword_disciple_young_adult.tres",

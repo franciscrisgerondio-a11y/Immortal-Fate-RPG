@@ -153,6 +153,7 @@ static func _build_hamlet() -> MapDef:
 	m.npcs = [
 		{
 			"id": "elder_shen",
+			"asset_id": "azure_cloud_elder",
 			"name": "Elder Shen",
 			"pos": Vector2i(10, 6),
 			"facing": Vector2i(0, 1),
@@ -315,6 +316,7 @@ static func _build_interior(
 	map.warps = {map.pos_key(door): {"target_map": "hamlet", "target_spawn": return_spawn}}
 	map.npcs = [{
 		"id": role,
+		"asset_id": "su_lanqing" if role == "innkeeper" else "",
 		"name": npc_name,
 		"role": role,
 		"pos": Vector2i(9, 8),

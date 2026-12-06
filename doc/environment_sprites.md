@@ -4,6 +4,8 @@ The environment needs **21 biome tilesets** across 12 mainland dominions and 9 H
 
 The Sword Jian atlas and shared props currently cover the playable overworld. This checklist tracks additional biome-specific overworld sheets. Battle backgrounds are already integrated from the separate battle backdrop pack.
 
+The Sword Jian atlas uses 32 × 32 px source tiles at half scale on the 16 × 16 gameplay grid. The new directional character sheets use 256 × 256 px frames, scaled to a 32 px world height and aligned to the actor's tile.
+
 ## Shared terrain
 
 | Sheet | Sprites needed |

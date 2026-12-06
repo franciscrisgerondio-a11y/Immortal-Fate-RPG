@@ -23,18 +23,19 @@ func _ready() -> void:
 	add_child(alert_label)
 
 
-func configure(data: Dictionary) -> void:
+func configure(data: Dictionary, azure: bool = false) -> void:
 	npc_id = str(data.get("id", ""))
 	npc_name = str(data.get("name", "Cultivator"))
 	role = str(data.get("role", ""))
+	asset_id = str(data.get("asset_id", ""))
 	match role:
 		"world_notice":
 			fallback_asset_id = "notice_board"
 		"world_lantern":
 			fallback_asset_id = "lantern_tower"
 		_:
-			fallback_asset_id = AssetRegistry.disciple_sprite(npc_id, role)
-	portrait = AssetRegistry.sprite_preview(fallback_asset_id)
+			fallback_asset_id = AssetRegistry.disciple_sprite(npc_id, role, azure)
+	portrait = AssetRegistry.sprite_preview(asset_id if not asset_id.is_empty() else fallback_asset_id)
 	is_trainer = bool(data.get("is_trainer", false))
 	is_tribulation_boss = bool(data.get("is_tribulation_boss", false))
 	flag_id = str(data.get("flag_id", ""))

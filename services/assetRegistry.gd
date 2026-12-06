@@ -226,16 +226,21 @@ const DISCIPLES: Array[String] = [
 	"sword_disciple_youth", "sword_disciple_young_adult",
 	"sword_disciple_middle_aged", "sword_disciple_elder",
 ]
+const AZURE_DISCIPLES: Array[String] = [
+	"azure_cloud_youth", "azure_cloud_young_adult",
+	"azure_cloud_middle_aged", "azure_cloud_elder",
+]
 const PROP_FRAME_COUNTS: Dictionary = {
 	"rift_gate": 6, "lantern_tower": 4, "fountain": 4, "incense_censer": 4,
 }
 var _prop_frames: Dictionary = {}
 
 
-func disciple_sprite(identity: String, role: String) -> String:
+func disciple_sprite(identity: String, role: String, azure: bool = false) -> String:
+	var lineup: Array[String] = AZURE_DISCIPLES if azure else DISCIPLES
 	if role in ["campaign_pillar", "campaign_instructor", "campaign_meditation"]:
-		return DISCIPLES[3]
-	return DISCIPLES[posmod(identity.hash(), DISCIPLES.size())]
+		return lineup[3]
+	return lineup[posmod(identity.hash(), lineup.size())]
 
 
 func sprite_preview(id: String) -> Texture2D:

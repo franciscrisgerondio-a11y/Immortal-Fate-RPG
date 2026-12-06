@@ -45,7 +45,11 @@ func refresh_sprite_frames() -> void:
 	if frames != null:
 		var animation: StringName = &"idle_down" if frames.has_animation(&"idle_down") else &"default"
 		var extent: Vector2 = frames.get_frame_texture(animation, 0).get_size()
-		sprite.position.y = Config.TILE_SIZE - extent.y * 0.5
+		var render_scale: float = 1.0
+		if animation == &"idle_down":
+			render_scale = minf(1.0, Config.TILE_SIZE * 2.0 / extent.y)
+		sprite.scale = Vector2.ONE * render_scale
+		sprite.position.y = Config.TILE_SIZE - extent.y * render_scale * 0.5
 		# Landmark art may extend above its interaction tile.
 		if animation == &"default":
 			sprite.position.y += 2.0

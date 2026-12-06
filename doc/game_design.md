@@ -26,6 +26,7 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 - Walking and building doors cost no action slots. Entering a Border Pass costs one slot and entering a different settlement costs another. Days have three action slots.
 - The Hollow Maw uses separate depth maps reached through settlement Rift Gates. Gate menus offer exploration and Quick Hunts. Zone access follows cultivation, depths unlock through clears, and the ninth zone is reserved for the final act.
 - The 16 × 16 overworld tiles render at 480 × 270 inside the 1920 × 1080 interface. The default window is 1440 × 810. The overworld uses the Sword Jian terrain atlas, animated characters, and shared settlement props. Battle combatants still use placeholders.
+- The Azure Hamlet playtest uses Azure Cloud variants for its human NPCs and Su Lanqing's art for the Azure Innkeeper. The Tianxu campaign uses the Sword disciple variants.
 
 ## Cultivation, quests, and story
 
