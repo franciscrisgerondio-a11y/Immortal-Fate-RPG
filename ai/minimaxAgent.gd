@@ -92,7 +92,6 @@ func _describe_plans(
 					var card: CardDef = _cards[hand[int(move["index"])]]
 					descriptions.append(card.display_name)
 				"basic_strike": descriptions.append("Basic Strike")
-				"meditate": descriptions.append("Meditate")
 				_: descriptions.append("End Turn")
 			BattleEngine.apply_agent_action(replay, side, move, _cards, rng)
 		var label: String = "Chosen" if index == ranked[0] else "Alternative"
@@ -156,7 +155,6 @@ func _turns(
 			if _out_of_time():
 				break
 			finished.append(_apply(line, side, {"type": "end_turn"}))
-			finished.append(_apply(line, side, {"type": "meditate"}))
 			var hand: Array = board.combatants[side]["hand"]
 			var seen: Dictionary = {}
 			for index: int in range(hand.size()):
@@ -195,8 +193,7 @@ func _apply(line: Dictionary, side: int, move: Dictionary) -> Dictionary:
 	match str(move["type"]):
 		"card": BattleEngine.play_card(state, side, int(move["index"]), _cards, rng)
 		"basic_strike": BattleEngine.play_basic_strike(state, side)
-		"meditate": BattleEngine.play_meditate(state, side, rng)
-		_: BattleEngine.end_turn(state, side)
+		_: BattleEngine.end_turn(state, side, rng)
 	var previous: Array[Dictionary] = line["moves"]
 	var moves: Array[Dictionary] = previous.duplicate()
 	moves.append(move)

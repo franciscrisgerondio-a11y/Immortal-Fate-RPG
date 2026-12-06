@@ -24,6 +24,12 @@ func _run() -> void:
 	first_boss.pressed.emit()
 	_check("boss trial opens every boss and starts a fixed duel", boss_count == 19 and all_available
 		and duels._battle._state.combatants[1]["name"] == TianxuWorld.ECHOES[0])
+	var altar_backdrop: Texture2D = duels._battle._screen._backdrop.texture
+	_check("the Echo trial uses its altar backdrop",
+		altar_backdrop != null and altar_backdrop.resource_path.contains("BB04-02"))
+	_check("all 28 status medallions render with live stacks", _check_status_icons(duels._battle._screen))
+	_check("enemy-turn hand can be inspected and tucked without playing a card",
+		await _check_enemy_hand(duels._battle._state.clone()))
 	duels._leave_duel()
 	duels.closed.emit()
 	game._title_screen._story_name.text = "Aster"
@@ -109,6 +115,11 @@ func _run() -> void:
 			break
 		await get_tree().process_frame
 	_check("Rift Gate starts a card battle", campaign._screen.visible and campaign._battle._state != null)
+	var maw_backdrop: Texture2D = campaign._screen._backdrop.texture
+	_check("the Hollow Maw hunt uses its zone backdrop",
+		maw_backdrop != null and maw_backdrop.resource_path.contains(
+			BattleBackdrops.for_maw(int(campaign._encounter["zone"]))
+		))
 	campaign._screen.basic_strike_requested.emit()
 	for frame: int in range(FRAME_LIMIT):
 		if not campaign._screen.visible:
@@ -209,3 +220,51 @@ func _check_world_area(generator: TianxuMaps) -> void:
 func _check(label: String, passed: bool) -> void:
 	print("%s: %s" % ["PASS" if passed else "FAIL", label])
 	_failed = _failed or not passed
+
+func _check_enemy_hand(state: BattleState) -> bool:
+	var screen := BattleScreen.new()
+	add_child(screen)
+	screen.show()
+	var played: Array[int] = []
+	screen.card_play_requested.connect(func(index: int) -> void: played.append(index))
+	state.active_side = 1
+	screen.render_state(state, false)
+	await screen._hand_tween.finished
+	var card: CardView = screen._hand_box.get_child(0)
+	var tucked: bool = is_zero_approx(card.rotation) and is_equal_approx(screen._hand_pose, 1.0)
+	card._play_button.pressed.emit()
+	await screen._hand_tween.finished
+	var inspected: bool = is_zero_approx(screen._hand_pose) and not is_zero_approx(card.rotation)
+	screen.render_state(state, false)
+	card._play_button.pressed.emit()
+	await screen._hand_tween.finished
+	var retucked: bool = is_equal_approx(screen._hand_pose, 1.0)
+	state.active_side = 0
+	screen.render_state(state, true)
+	await screen._hand_tween.finished
+	var restored: bool = is_zero_approx(screen._hand_pose)
+	screen.queue_free()
+	return tucked and inspected and retucked and restored and played.is_empty()
+
+
+func _check_status_icons(screen: BattleScreen) -> bool:
+	var fighter: Dictionary = {"statuses": {}, "shield": 50, "bleed_stacks": 2}
+	for school: String in SchoolCombat.RULES:
+		SchoolCombat.add(fighter, SchoolCombat.enemy_status(school), 1, 8)
+		SchoolCombat.add(fighter, SchoolCombat.self_status(school), 1, 8)
+	for key: String in ["evade", "freeze", "freeze_immunity"]:
+		SchoolCombat.add(fighter, key, 1, 1)
+	screen._render_statuses(screen._player_statuses, fighter, Config.WRATH_START_ROUND)
+	var paths: Dictionary = {}
+	var bleed_count: String = ""
+	for child: Node in screen._player_statuses.get_children():
+		var icon: TextureRect = child as TextureRect
+		if icon == null or icon.texture == null:
+			return false
+		paths[icon.texture.resource_path] = true
+		if not icon.tooltip_text.contains("\n"):
+			return false
+		if icon.texture.resource_path.ends_with("/bleed.png"):
+			bleed_count = (icon.get_child(0) as Label).text
+	screen._render_statuses(screen._enemy_statuses, {"statuses": {}, "shield": 0}, 1)
+	return paths.size() == 28 and bleed_count == "3" and not screen._enemy_statuses.visible

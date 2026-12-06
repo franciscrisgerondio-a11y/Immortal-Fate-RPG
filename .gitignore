@@ -3,3 +3,5 @@ export_credentials.cfg
 *.apk
 *.aab
 build/
+assets/Background/all_battlebacks.csv.import
+assets/Background/all_battlebacks.*.translation

@@ -587,12 +587,24 @@ func _begin_battle() -> void:
 	_hub.hide()
 	var kind: String = _encounter["kind"]
 	var location: String = str(_settlements[profile.map_id]["name"])
+	var backdrop: String = BattleBackdrops.TRAINING
 	if kind == "echo":
 		location = TianxuWorld.ALTARS[profile.realm]
+		backdrop = BattleBackdrops.ALTARS[profile.realm]
 	elif kind == "final":
 		location = "Harvest Gate · " + str(profile.campaign["path"])
+		backdrop = BattleBackdrops.HARVEST_GATE
 	elif _encounter.has("zone"):
 		location = "%s · Depth %d" % [TianxuWorld.MAW_NAMES[int(_encounter["zone"])], _encounter["depth"]]
+		backdrop = BattleBackdrops.for_maw(int(_encounter["zone"]))
+	elif kind == "tide":
+		backdrop = "BB10-07"
+	elif kind == "tournament":
+		backdrop = BattleBackdrops.ARENA
+	elif kind == "village":
+		backdrop = BattleBackdrops.SETTLEMENT
+	elif kind == "world_duel":
+		backdrop = _encounter.get("backdrop", BattleBackdrops.WILDS)
 	_screen.set_location(location)
 	var assist_cards: Array[String] = []
 	if kind == "final" and profile.campaign["path"] == "Defy" and not bool(_encounter.get("assist_used", false)):
@@ -601,7 +613,7 @@ func _begin_battle() -> void:
 				for slot: String in ["s1", "s2", "s3", "s4", "s5", "s6"]:
 					assist_cards.append(school + "_" + slot)
 	_battle.configure_campaign_assist(assist_cards, maxi(1, 7 - int(_encounter.get("round_offset", 0))))
-	_battle.start_battle(enemy, "", false)
+	_battle.start_battle(enemy, "", false, backdrop)
 
 
 func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) -> void:

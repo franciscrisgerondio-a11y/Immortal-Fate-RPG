@@ -137,6 +137,7 @@ func render(profile: PlayerProfile, realms: Array[RealmDef], items: Dictionary, 
 			var card_cost: int = card.qi_cost if card != null else 0
 			var row: HBoxContainer = HBoxContainer.new()
 			_body_box.add_child(row)
+			_add_card_icon(row, card)
 			var lbl: Label = Label.new()
 			lbl.text = "%d. %s (Qi %d)" % [i + 1, card_name, card_cost]
 			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -160,6 +161,7 @@ func render(profile: PlayerProfile, realms: Array[RealmDef], items: Dictionary, 
 				continue
 			var row2: HBoxContainer = HBoxContainer.new()
 			_body_box.add_child(row2)
+			_add_card_icon(row2, card)
 			var lbl2: Label = Label.new()
 			lbl2.text = "[%s] %s +%d ×%d · %s" % [card.slot_code, card.display_name, int(profile.upgrades.get(card.id, 0)), owned, card.effect_text]
 			lbl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -254,6 +256,19 @@ func _add_school_slots(profile: PlayerProfile) -> void:
 			school_requested.emit(slot, str(selector.get_item_metadata(index)))
 		)
 		_body_box.add_child(selector)
+
+
+func _add_card_icon(row: HBoxContainer, card: CardDef) -> void:
+	var texture: Texture2D = AssetRegistry.get_card_texture(card)
+	if texture == null:
+		return
+	var icon: TextureRect = TextureRect.new()
+	icon.texture = texture
+	icon.custom_minimum_size = Vector2(44, 44)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
 
 
 func _add_cooldown_slot(profile: PlayerProfile) -> void:

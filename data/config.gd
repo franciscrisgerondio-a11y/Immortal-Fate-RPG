@@ -55,8 +55,8 @@ const DECK_SIZE_REALM_1: int = 8
 const MAX_COPIES_PER_CARD: int = 2
 
 const BASIC_STRIKE_POWER: float = 0.40
-const MEDITATE_QI_GAIN: int = 2
-const MEDITATE_DRAW_GAIN: int = 1
+const END_TURN_QI_GAIN: int = 2
+const END_TURN_DRAW_GAIN: int = 1
 
 const SHIELD_DECAY_RATIO: float = 0.50
 const DR_CAP: float = 0.60

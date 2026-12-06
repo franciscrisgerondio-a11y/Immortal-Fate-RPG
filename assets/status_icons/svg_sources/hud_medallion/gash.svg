@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+    <defs>
+      <radialGradient id="bg-gash-gash" cx="50%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#FB7185" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#231017" stop-opacity="0.96"/>
+      </radialGradient>
+      <linearGradient id="sg-gash-gash" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FECDD3"/>
+        <stop offset="50%" stop-color="#FB7185"/>
+        <stop offset="100%" stop-color="#881337"/>
+      </linearGradient>
+      <linearGradient id="sh-gash-gash" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="45%" stop-color="#FECDD3"/>
+        <stop offset="100%" stop-color="#FB7185"/>
+      </linearGradient>
+    </defs>
+    
+      <rect x="4" y="4" width="56" height="56" rx="14" fill="#231017" stroke="#881337" stroke-width="2.4"/>
+      <rect x="6" y="6" width="52" height="52" rx="12" fill="url(#bg-gash-gash)" stroke="#FB7185" stroke-width="1.5" stroke-opacity="0.85"/>
+      <circle cx="32" cy="32" r="21" fill="#FB7185" fill-opacity="0.12"/>
+    
+    <g transform="translate(-1, -1)">
+      
+        <path d="M16 14 L50 48 L45 51 L13 18 Z" fill="#1D060B"/>
+        <path d="M15 15 L48 48 L39 45 L33 49 L29 40 L20 35 L23 26 Z" fill="url(#sg-gash-gash)" stroke="#2A050C" stroke-width="1.4"/>
+        <path d="M17 16 L46 46" stroke="#FECDD3" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M23 14 L27 22 M39 29 L48 27 M17 34 L25 36 M32 45 L30 52" stroke="#FB7185" stroke-width="2" stroke-linecap="round"/>
+      
+    </g>
+    
+          <rect x="38" y="39" width="22" height="21" rx="6.5" fill="#4C0519" stroke="#FB7185" stroke-width="1.6"/>
+          <text x="49" y="53.8" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, JetBrains Mono, sans-serif">6</text>
+        
+  </svg>

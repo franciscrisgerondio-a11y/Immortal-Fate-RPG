@@ -80,7 +80,7 @@ const OBJECTIVES: Dictionary = {
 	"wind_s4": ["deliver a message across 5 dominions using trips", 5, "field"],
 	"wind_d1": ["defeat a Zone 5 Depth Lord in 6 rounds or fewer", 1, "field"],
 	"wind_s5": ["catch 3 Wind Spirits in Zone 6", 3, "field"],
-	"wind_s6": ["win 5 battles without playing Meditate", 5, "field"],
+	"wind_s6": ["win 5 battles in 4 rounds or fewer", 5, "field"],
 	"wind_d2": ["defeat a Zone 8 Depth Lord while being hit 3 times or fewer", 1, "field"],
 	"earth_s3": ["win 3 battles with Stone Skin at 3 or more", 3, "field"],
 	"earth_s1": ["win a battle after losing under 20 percent of max HP", 1, "field"],
@@ -129,7 +129,6 @@ static func progress(
 	var shielded_damage: int = 0
 	var previous_foe_shield: int = 0
 	var basic: bool = false
-	var meditated: bool = false
 	var shield_card: bool = false
 	var only_school: bool = true
 	var first_three_hurt: bool = false
@@ -203,7 +202,6 @@ static func progress(
 					shielded_damage += event.amount
 				hits += int(event.details.get("hits", 1))
 				best_hits = maxi(best_hits, hits)
-			"meditate": meditated = true
 			"card_drawn": draw_count += 1
 	var low_ratio: float = float(minimum_hp) / maxi(1, max_hp)
 	var end_shield: float = float(own["shield"]) / maxi(1, max_hp)
@@ -291,7 +289,7 @@ static func progress(
 		"wind_s4": return 0
 		"wind_d1": return int(zone == 5 and lord and rounds <= 6)
 		"wind_s5": return int(zone == 6 and depth >= 4)
-		"wind_s6": return int(not meditated)
+		"wind_s6": return int(rounds <= 4)
 		"wind_d2": return int(zone == 8 and lord and incoming_hits <= 3)
 		"earth_s3": return int(peak_stance >= 3)
 		"earth_s1": return int(low_ratio > 0.80)

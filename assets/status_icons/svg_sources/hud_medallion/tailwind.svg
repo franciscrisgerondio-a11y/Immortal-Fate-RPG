@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+    <defs>
+      <radialGradient id="bg-tailwind-tailwind" cx="50%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#0E241E" stop-opacity="0.96"/>
+      </radialGradient>
+      <linearGradient id="sg-tailwind-tailwind" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ECFDF5"/>
+        <stop offset="50%" stop-color="#6EE7B7"/>
+        <stop offset="100%" stop-color="#059669"/>
+      </linearGradient>
+      <linearGradient id="sh-tailwind-tailwind" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="45%" stop-color="#ECFDF5"/>
+        <stop offset="100%" stop-color="#6EE7B7"/>
+      </linearGradient>
+    </defs>
+    
+      <rect x="4" y="4" width="56" height="56" rx="14" fill="#0E241E" stroke="#065F46" stroke-width="2.4"/>
+      <rect x="6" y="6" width="52" height="52" rx="12" fill="url(#bg-tailwind-tailwind)" stroke="#34D399" stroke-width="1.5" stroke-opacity="0.85"/>
+      <circle cx="32" cy="32" r="21" fill="#6EE7B7" fill-opacity="0.12"/>
+    
+    <g transform="translate(-1, -1)">
+      
+        <path d="M12 22 C24 22 33 14 43 16 C47 17 48 22 44 24 C40 26 37 22 40 20" fill="none" stroke="#ECFDF5" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M11 32 H47 C51 32 52 38 47 39 C43 40 41 36 44 35" fill="none" stroke="url(#sg-tailwind-tailwind)" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M15 43 C27 43 34 49 43 47 C47 46 47 41 43 41" fill="none" stroke="#6EE7B7" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="52,32 44,27 44,37" fill="#ECFDF5"/>
+      
+    </g>
+    
+          <rect x="38" y="39" width="22" height="21" rx="6.5" fill="#064E3B" stroke="#34D399" stroke-width="1.6"/>
+          <text x="49" y="53.8" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, JetBrains Mono, sans-serif">4</text>
+        
+  </svg>

@@ -2,6 +2,19 @@
 
 Record player-facing changes and significant implementation updates here, newest first.
 
+## Unreleased
+
+- Removed the floating Play label from battle cards and centered the Qi, cooldown, and realm values in their frame medallions. Mulligan keeps its Swap and Selected labels.
+- Added descriptions to status tooltips. The hand slides down and straightens during skill animations and enemy turns. During enemy turns, clicking a card raises the hand for inspection and clicking it again lowers the hand.
+- Added 28 combat status icons with live stack counts and tooltips for both fighters.
+- Enlarged skill illustrations within battle cards by 18%.
+- Battles now use backgrounds matched to their map, dominion, Hollow Maw zone, altar, or arena.
+- Battle cards combine skill illustrations, scene backgrounds, and realm frames with live card stats. The battle hand fans out, and hovering or focusing a card brings it forward. The deck menu shows skill icons.
+- Enlarged battle cards and placed Basic Strike and End Turn on either side of the hand. End Turn now grants 2 Qi and draws a card, subject to the usual caps and Clear Spirit bonus.
+- Tempest Cage now requires five wins in four rounds or fewer, since battle Meditate was removed.
+- Added regression checks for End Turn recovery, the card catalog, biome backdrops, status icons, and hand interaction during enemy turns.
+- Added repository instructions for keeping the changelog and affected Markdown files current. Ignored Godot's generated translations from the battle backdrop catalog CSV.
+
 ## 2026-12-06 · Tianxu overworld art and interactions
 
 - Replaced placeholder terrain in the overworld with the Sword Jian tileset. Terrain edges connect across neighboring tiles, and Maw maps use a separate miasma layer.

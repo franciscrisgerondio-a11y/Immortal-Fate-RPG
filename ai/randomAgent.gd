@@ -32,12 +32,6 @@ func chooseTurn(state: BattleState, rng: RandomNumberGenerator) -> Array[Diction
 			options.append({"type": "basic_strike"})
 
 		if options.is_empty():
-			if int(actor["qi"]) <= 1 and decisions.randf() < 0.5:
-				actions.append({"type": "meditate"})
-				BattleEngine.play_meditate(sim, side, draws)
-			else:
-				actions.append({"type": "end_turn"})
-				BattleEngine.end_turn(sim, side)
 			break
 
 		var pick_idx: int = decisions.randi_range(0, options.size() - 1)

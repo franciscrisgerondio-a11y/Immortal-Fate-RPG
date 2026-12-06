@@ -132,7 +132,9 @@ func _start_duel(enemy: EnemyGenome, previous_hp: int = 0, opener: EnemyGenome =
 				var hp: int = maxi(1, int(battle._state.combatants[0]["hp"]))
 				_start_duel.call_deferred(phase, hp, enemy)
 		)
-	_battle.start_battle(enemy, "", false)
+	var is_final: bool = opener != null or enemy.display_name in FINAL_NAMES
+	var backdrop: String = BattleBackdrops.HARVEST_GATE if is_final else BattleBackdrops.for_boss(enemy)
+	_battle.start_battle(enemy, "", false, backdrop)
 
 
 func _leave_duel() -> void:

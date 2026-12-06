@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+    <defs>
+      <radialGradient id="bg-heavens_wrath-heavens_wrath" cx="50%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#C084FC" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#1E112B" stop-opacity="0.96"/>
+      </radialGradient>
+      <linearGradient id="sg-heavens_wrath-heavens_wrath" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F3E8FF"/>
+        <stop offset="50%" stop-color="#C084FC"/>
+        <stop offset="100%" stop-color="#6B21A8"/>
+      </linearGradient>
+      <linearGradient id="sh-heavens_wrath-heavens_wrath" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="45%" stop-color="#F3E8FF"/>
+        <stop offset="100%" stop-color="#C084FC"/>
+      </linearGradient>
+    </defs>
+    
+      <rect x="4" y="4" width="56" height="56" rx="14" fill="#1E112B" stroke="#78350F" stroke-width="2.4"/>
+      <rect x="6" y="6" width="52" height="52" rx="12" fill="url(#bg-heavens_wrath-heavens_wrath)" stroke="#FBBF24" stroke-width="1.5" stroke-opacity="0.85"/>
+      <circle cx="32" cy="32" r="21" fill="#C084FC" fill-opacity="0.12"/>
+    
+    <g transform="translate(-1, -1)">
+      
+        <path d="M16 22 Q32 11 48 22 Q32 32 16 22 Z" fill="#6B21A8" stroke="#F3E8FF" stroke-width="1.6"/>
+        <circle cx="32" cy="22" r="4.5" fill="#F43F5E" stroke="#FFF" stroke-width="1.1"/>
+        <polygon points="35,24 23,39 31,39 27,54 43,35 34,35" fill="url(#sh-heavens_wrath-heavens_wrath)" stroke="#3B0764" stroke-width="1.5" stroke-linejoin="round"/>
+      
+    </g>
+    
+          <rect x="38" y="39" width="22" height="21" rx="6.5" fill="#451A03" stroke="#FBBF24" stroke-width="1.6"/>
+          <text x="49" y="53.8" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, JetBrains Mono, sans-serif">4</text>
+        
+  </svg>

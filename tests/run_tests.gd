@@ -61,6 +61,8 @@ func _test_cooldown_counter() -> bool:
 
 	var state: BattleState = BattleEngine.create_initial_state(profile, enemy, cards, rng)
 	BattleEngine.start_turn(state, 0, rng)
+	if not _test_end_turn_recovery(state.clone(), rng):
+		return false
 
 	var hand_idx: int = (state.combatants[0]["hand"] as Array).find("sword_m")
 	if hand_idx == -1:
@@ -72,13 +74,13 @@ func _test_cooldown_counter() -> bool:
 	var next_idx: int = (state.combatants[0]["hand"] as Array).find("sword_m")
 	var blocked_same_turn: bool = not BattleEngine.can_play_card(state, 0, next_idx, cards)
 
-	BattleEngine.end_turn(state, 0)
+	BattleEngine.end_turn(state, 0, rng)
 	BattleEngine.start_turn(state, 0, rng)
 	var cd_after_turn_1: int = int((state.combatants[0]["cooldowns"] as Dictionary).get("sword_m", 0))
 	next_idx = (state.combatants[0]["hand"] as Array).find("sword_m")
 	var blocked_turn_1: bool = not BattleEngine.can_play_card(state, 0, next_idx, cards)
 
-	BattleEngine.end_turn(state, 0)
+	BattleEngine.end_turn(state, 0, rng)
 	BattleEngine.start_turn(state, 0, rng)
 	var cd_after_turn_2: int = int((state.combatants[0]["cooldowns"] as Dictionary).get("sword_m", 0))
 	next_idx = (state.combatants[0]["hand"] as Array).find("sword_m")
@@ -99,6 +101,24 @@ func _test_cooldown_counter() -> bool:
 		cd_after_turn_1,
 		cd_after_turn_2,
 	])
+	return passed
+
+
+func _test_end_turn_recovery(state: BattleState, rng: RandomNumberGenerator) -> bool:
+	var actor: Dictionary = state.combatants[0]
+	actor["qi"] = 0
+	actor["spirit"] = ""
+	actor["hand"] = []
+	actor["draw_pile"] = ["sword_m"]
+	var events: Array[BattleEvent] = BattleEngine.end_turn(state, 0, rng)
+	var passed: bool = (
+		state.active_side == 1
+		and actor["qi"] == Config.END_TURN_QI_GAIN
+		and actor["hand"] == ["sword_m"]
+		and events.back().type == "turn_ended"
+		and BattleEngine.end_turn(state, 0, rng).is_empty()
+	)
+	print("%s: test_end_turn_recovery" % ("PASS" if passed else "FAIL"))
 	return passed
 
 
@@ -150,12 +170,10 @@ func _run_simulated_battle(seed_value: int) -> Array[Dictionary]:
 				_append_events(log, BattleEngine.play_card(state, side, int(act["index"]), cards, rng))
 			elif act_type == "basic_strike":
 				_append_events(log, BattleEngine.play_basic_strike(state, side))
-			elif act_type == "meditate":
-				_append_events(log, BattleEngine.play_meditate(state, side, rng))
 			else:
-				_append_events(log, BattleEngine.end_turn(state, side))
+				_append_events(log, BattleEngine.end_turn(state, side, rng))
 		if not state.battle_over and state.active_side == side:
-			_append_events(log, BattleEngine.end_turn(state, side))
+			_append_events(log, BattleEngine.end_turn(state, side, rng))
 
 	return log
 

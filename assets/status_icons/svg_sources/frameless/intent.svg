@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+    <defs>
+      <radialGradient id="bg-intent-intent-raw" cx="50%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#0D2224" stop-opacity="0.96"/>
+      </radialGradient>
+      <linearGradient id="sg-intent-intent-raw" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#99F6E4"/>
+        <stop offset="50%" stop-color="#2DD4BF"/>
+        <stop offset="100%" stop-color="#0F766E"/>
+      </linearGradient>
+      <linearGradient id="sh-intent-intent-raw" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="45%" stop-color="#99F6E4"/>
+        <stop offset="100%" stop-color="#2DD4BF"/>
+      </linearGradient>
+    </defs>
+    
+      <circle cx="32" cy="32" r="24" fill="#2DD4BF" fill-opacity="0.16"/>
+    
+    <g transform="">
+      
+        <path d="M12 31 Q22 20 26 24 Q20 31 26 38 Q22 42 12 31 Z" fill="#2DD4BF" opacity="0.55"/>
+        <path d="M52 31 Q42 20 38 24 Q44 31 38 38 Q42 42 52 31 Z" fill="#2DD4BF" opacity="0.55"/>
+        <polygon points="32,10 38,24 35,44 29,44 26,24" fill="url(#sh-intent-intent-raw)" stroke="#083330" stroke-width="1.5"/>
+        <line x1="32" y1="12" x2="32" y2="42" stroke="#FFFFFF" stroke-width="1.4" opacity="0.85"/>
+        <path d="M21 43 Q32 47 43 43 L40 47 L24 47 Z" fill="#EBD7A0" stroke="#423115" stroke-width="1.2"/>
+        <rect x="30" y="47" width="4" height="6" rx="1" fill="#B99B5E" stroke="#423115" stroke-width="1"/>
+        <circle cx="32" cy="54" r="2.2" fill="#99F6E4"/>
+      
+    </g>
+    
+  </svg>

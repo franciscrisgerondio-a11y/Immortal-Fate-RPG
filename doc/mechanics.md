@@ -11,6 +11,14 @@ This file defines the world, progression and quest layer to implement. All comba
 5. At each new realm, finish NPC quests to unlock stronger cards.
 6. Reach the Half Step (Realm 9 Late) before the 30 year Harvest Clock runs out.
 
+### Current battle rules and controls
+
+This section records the current playtest rules where they supersede the original design notes.
+
+- End Turn replaces the battle Meditate action. Both fighters recover 2 Qi up to their maximum and draw one card if the hand has fewer than seven cards and a draw is available. Clear Spirit grants an extra Qi in round one. Overworld cultivation meditation still spends an action slot and grants XP.
+- Click a playable card to use it. The remaining hand lowers and straightens during skill animations, then fans out when control returns to the player. During the enemy turn, click a card to raise the hand for inspection and click that same card again to lower it.
+- Hover a status icon for its description and, where applicable, its stack count and remaining turns.
+
 ## 2. World Map Data
 
 Total map: 1,620 area units. The Twelve Dominions cover 1,200 units (12 regions of 100). The Hollow Maw covers 420 units, which is 35 percent of the dominions combined and inside the 30 to 40 percent target.
@@ -313,7 +321,7 @@ Wind (Xiao Yu, Galehaven)
 * S4 Razor Storm: deliver a message across 5 dominions using trips.
 * D1 Storm Dragon Descent: defeat a Zone 5 Depth Lord in 6 rounds or fewer.
 * S5 Eye of the Storm: catch 3 Wind Spirits in Zone 6.
-* S6 Tempest Cage: win 5 battles without playing Meditate.
+* S6 Tempest Cage: win 5 battles in 4 rounds or fewer.
 * D2 Skyfall Typhoon: defeat a Zone 8 Depth Lord while being hit 3 times or fewer.
 
 Earth (Old Shan, Stonehearth)

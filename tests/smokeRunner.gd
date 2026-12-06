@@ -34,6 +34,8 @@ func _run() -> void:
 		and _game._title_screen._preset_choice.size.x > 0.0
 	)):
 		return
+	if not _report("card art", "all school cards load distinct skill icons", _check_card_art()):
+		return
 	if not _report("arena", "tutorial, history, spectator match, rematch and AI comparison", await _check_arena()):
 		return
 	_game._rng.seed = TEST_SEED
@@ -53,6 +55,14 @@ func _run() -> void:
 		return
 	if not _report("c", "grass starts a wild battle", await _find_encounter()):
 		return
+	for frame: int in range(STEP_FRAMES):
+		if _game._battle_screen.visible:
+			break
+		await get_tree().process_frame
+	var wild_backdrop: Texture2D = _game._battle_screen._backdrop.texture
+	if not _report("battle background", "Route One uses the bamboo grove",
+		wild_backdrop != null and wild_backdrop.resource_path.contains("BB02-01")):
+		return
 	if not _report("d", "battle and dialogue return to the overworld", await _finish_battle()):
 		return
 	if not _report("e", "meditation and breakthrough advance the stage", _advance_stage()):
@@ -66,6 +76,18 @@ func _run() -> void:
 	if not _report("i", "Attack starts a trainer battle", await _check_npc_attack()):
 		return
 	get_tree().quit(0)
+
+
+func _check_card_art() -> bool:
+	var seen: Dictionary = {}
+	for school: String in SchoolCards.NAMES:
+		for slot: String in SchoolCards.SLOTS:
+			var card: CardDef = CardDatabase.get_card(school + "_" + slot)
+			var texture: Texture2D = AssetRegistry.get_card_texture(card)
+			if texture == null or seen.has(texture.resource_path):
+				return false
+			seen[texture.resource_path] = true
+	return true
 
 
 func _check_arena() -> bool:
@@ -83,27 +105,36 @@ func _check_arena() -> bool:
 	if not await _wait_for_arena_turn(battle) or screen._tutorial_card != "universal_qi_shield":
 		return false
 	var hand: Array = battle._state.combatants[0]["hand"]
-	screen.card_play_requested.emit(hand.find("universal_qi_shield"))
+	_click_hand_card(screen, hand.find("universal_qi_shield"))
+	if not screen._hand_lowered:
+		print("FAIL: a played card must lower the hand during its animation")
+		return false
 	if not await _wait_for_arena_turn(battle) or screen._tutorial_card != "sword_a3":
 		return false
-	screen.card_play_requested.emit(hand.find("sword_a3"))
+	_click_hand_card(screen, hand.find("sword_a3"))
 	if not await _wait_for_arena_turn(battle) or not screen._tutorial_end_only:
 		return false
-	await get_tree().process_frame
+	if screen._hand_tween != null and screen._hand_tween.is_running():
+		await screen._hand_tween.finished
 	var card: CardView = screen._hand_box.get_child(0)
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
-	if card.size.x < 230.0 or card._name_label.get_theme_font_size("font_size") < 24:
-		print("FAIL: battle cards must use the scaled layout")
+	var next_card: CardView = screen._hand_box.get_child(1)
+	if card.scale.x <= 0.0 or card.rotation >= next_card.rotation or next_card.position.x - card.position.x >= card.size.x:
+		print("FAIL: battle cards must overlap and fan out")
 		return false
 	if not viewport_rect.encloses(card._play_button.get_global_rect()):
 		print("FAIL: the card action must fit inside the viewport")
 		return false
-	card.custom_minimum_size.y = get_viewport().get_visible_rect().size.y
+	var hand_rect: Rect2 = screen._hand_box.get_global_rect()
+	if screen._strike_btn.get_global_rect().end.x > hand_rect.position.x or screen._end_turn_btn.get_global_rect().position.x < hand_rect.end.x:
+		print("FAIL: Basic Strike and End Turn must flank the hand")
+		return false
+	screen._log_label.custom_minimum_size.y = get_viewport().get_visible_rect().size.y
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var end_turn: Button = screen._end_turn_btn
 	if end_turn.disabled or not get_viewport().get_visible_rect().encloses(end_turn.get_global_rect()):
-		print("FAIL: End Turn must remain visible with a tall card")
+		print("FAIL: End Turn must remain visible when the battle log grows")
 		return false
 	var click: InputEventMouseButton = InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -164,6 +195,18 @@ func _check_arena() -> bool:
 	arena.closed.emit()
 	await get_tree().process_frame
 	return _game._title_screen.visible
+
+
+func _click_hand_card(screen: BattleScreen, index: int) -> void:
+	var card: CardView = screen._hand_box.get_child(index)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = card.get_global_transform() * Vector2(24.0, 105.0)
+	click.pressed = true
+	get_viewport().push_input(click, true)
+	click = click.duplicate() as InputEventMouseButton
+	click.pressed = false
+	get_viewport().push_input(click, true)
 
 
 func _wait_for_arena_turn(battle: BattleController) -> bool:

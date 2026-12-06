@@ -198,7 +198,7 @@ func _spar(first: EnemyGenome, second: EnemyGenome, cards: Dictionary, seed_valu
 		if BattleEngine.can_basic_strike(board, side):
 			BattleEngine.play_basic_strike(board, side)
 		if not board.battle_over:
-			BattleEngine.play_meditate(board, side, rng)
+			BattleEngine.end_turn(board, side, rng)
 	return board
 
 

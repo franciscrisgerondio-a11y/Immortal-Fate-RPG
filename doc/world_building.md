@@ -23,6 +23,7 @@ Overworld playfield:
 
 Other scenes:
 * Card battles, the deck builder, quest log and big menus use a 16:9 canvas of 1920 by 1080, scaled to fit the window.
+* Battle backdrops follow the encounter location. Mainland duels use the dominion, settlement, or pass. Hollow Maw battles use the zone, and Echoes and the Harvest Gate use their own scenery.
 * Dialogue boxes and small menus in the overworld are drawn on the pixel grid so they match the art.
 * Scene changes (overworld to battle) use a 0.4 second swirl wipe. Entering a building uses a 0.25 second fade.
 

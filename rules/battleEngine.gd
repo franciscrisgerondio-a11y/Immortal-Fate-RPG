@@ -538,28 +538,28 @@ static func play_basic_strike(state: BattleState, side: int) -> Array[BattleEven
 	return events
 
 
-static func play_meditate(state: BattleState, side: int, rng: RandomNumberGenerator) -> Array[BattleEvent]:
+static func end_turn(state: BattleState, side: int, rng: RandomNumberGenerator) -> Array[BattleEvent]:
 	var events: Array[BattleEvent] = []
 	if state.battle_over or state.active_side != side:
 		return events
 
 	var actor: Dictionary = state.combatants[side]
 	var old_qi: int = int(actor["qi"])
-	var new_qi: int = mini(int(actor["max_qi"]), old_qi + Config.MEDITATE_QI_GAIN)
+	var new_qi: int = mini(int(actor["max_qi"]), old_qi + Config.END_TURN_QI_GAIN)
 	if state.round_number == 1 and actor["spirit"] == "Clear Spirit":
 		new_qi = mini(int(actor["max_qi"]), new_qi + 1)
 	actor["qi"] = new_qi
 	events.append(BattleEvent.new(
-		"meditate",
+		"turn_recovery",
 		side,
 		side,
-		"meditate",
+		"",
 		new_qi - old_qi,
-		"%s meditates (+%d Qi)." % [str(actor["name"]), new_qi - old_qi],
+		"%s recovers %d Qi." % [str(actor["name"]), new_qi - old_qi],
 		Config.EVENT_ANIM_MEDIUM_MS
 	))
 
-	for i: int in range(Config.MEDITATE_DRAW_GAIN):
+	for i: int in range(Config.END_TURN_DRAW_GAIN):
 		var drawn_id: String = _draw_one_card(actor, rng)
 		if not drawn_id.is_empty():
 			events.append(BattleEvent.new(
@@ -568,36 +568,10 @@ static func play_meditate(state: BattleState, side: int, rng: RandomNumberGenera
 				side,
 				drawn_id,
 				1,
-				"%s draws a card from meditation." % str(actor["name"]),
+				"%s draws a card before ending their turn." % str(actor["name"]),
 				Config.EVENT_ANIM_SHORT_MS
 			))
 
-	var end_events: Array[BattleEvent] = end_turn(state, side)
-	for ev: BattleEvent in end_events:
-		events.append(ev)
-	return events
-
-
-static func apply_agent_action(
-	state: BattleState, side: int, action: Dictionary, cards: Dictionary, rng: RandomNumberGenerator
-) -> Array[BattleEvent]:
-	match str(action["type"]):
-		"card":
-			return play_card(state, side, int(action["index"]), cards, rng)
-		"basic_strike":
-			return play_basic_strike(state, side)
-		"meditate":
-			return play_meditate(state, side, rng)
-		_:
-			return end_turn(state, side)
-
-
-static func end_turn(state: BattleState, side: int) -> Array[BattleEvent]:
-	var events: Array[BattleEvent] = []
-	if state.battle_over or state.active_side != side:
-		return events
-
-	var actor: Dictionary = state.combatants[side]
 	events.append(BattleEvent.new(
 		"turn_ended",
 		side,
@@ -614,6 +588,18 @@ static func end_turn(state: BattleState, side: int) -> Array[BattleEvent]:
 	if next_side == 0:
 		state.turn_number += 1
 	return events
+
+
+static func apply_agent_action(
+	state: BattleState, side: int, action: Dictionary, cards: Dictionary, rng: RandomNumberGenerator
+) -> Array[BattleEvent]:
+	match str(action["type"]):
+		"card":
+			return play_card(state, side, int(action["index"]), cards, rng)
+		"basic_strike":
+			return play_basic_strike(state, side)
+		_:
+			return end_turn(state, side, rng)
 
 
 static func _draw_one_card(actor: Dictionary, rng: RandomNumberGenerator) -> String:

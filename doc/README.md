@@ -11,3 +11,5 @@
 | [World building](world_building.md) | Generation, exploration, and overworld systems |
 | [Environment sprites](environment_sprites.md) | Terrain, buildings, props, and effects checklist |
 | [Decisions](DECISIONS.md) | Historical implementation decisions |
+
+Record each repository change in [Unreleased](CHANGELOG.md#unreleased) and update the Markdown files it affects. See the [repository instructions](../AGENTS.md).

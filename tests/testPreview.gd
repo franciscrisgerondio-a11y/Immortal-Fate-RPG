@@ -97,8 +97,6 @@ func _replay(
 				if not BattleEngine.can_basic_strike(state, 1):
 					return false
 				BattleEngine.play_basic_strike(state, 1)
-			"meditate":
-				BattleEngine.play_meditate(state, 1, rng)
 			"end_turn":
-				BattleEngine.end_turn(state, 1)
+				BattleEngine.end_turn(state, 1, rng)
 	return state.battle_over or state.active_side == 0

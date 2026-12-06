@@ -935,7 +935,10 @@ func _start_world_duel(npc: NpcActor) -> void:
 	var enemy: EnemyGenome = GeneticAlgorithm.new().campaign_genome(school, realm, rng)
 	enemy.stage = level % 3
 	enemy.display_name = npc.npc_name
-	_campaign._encounter = {"kind": "world_duel", "enemy": enemy, "npc": npc.npc_id}
+	_campaign._encounter = {
+		"kind": "world_duel", "enemy": enemy, "npc": npc.npc_id,
+		"backdrop": BattleBackdrops.for_map(_current_map, npc.tile_pos),
+	}
 	_campaign._begin_battle()
 
 
@@ -1274,7 +1277,10 @@ func _start_battle_with_fade(
 		enemy = enemy.duplicate() as EnemyGenome
 		enemy.realm = _profile.realm
 		enemy.stage = _profile.stage
-	_battle_controller.start_battle(enemy, flag_id, is_tribulation)
+	var backdrop: String = BattleBackdrops.TRIBULATION if is_tribulation else BattleBackdrops.for_map(
+		_current_map, _player_actor.tile_pos
+	)
+	_battle_controller.start_battle(enemy, flag_id, is_tribulation, backdrop)
 	await _fade(0.0)
 	_input_locked = false
 

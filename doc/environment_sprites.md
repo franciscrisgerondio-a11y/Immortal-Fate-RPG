@@ -2,6 +2,8 @@
 
 The environment needs **21 biome tilesets** across 12 mainland dominions and 9 Hollow Maw zones. It also needs shared sheets for buildings, interiors, interactive objects, and weather effects. The base tile is **16 × 16 px**. Trees, towers, gates, and other large objects can span multiple tiles.
 
+The Sword Jian atlas and shared props currently cover the playable overworld. This checklist tracks additional biome-specific overworld sheets. Battle backgrounds are already integrated from the separate battle backdrop pack.
+
 ## Shared terrain
 
 | Sheet | Sprites needed |

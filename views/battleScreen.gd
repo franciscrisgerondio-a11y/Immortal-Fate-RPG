@@ -3,13 +3,15 @@ extends Control
 
 signal card_play_requested(hand_index: int)
 signal basic_strike_requested()
-signal meditate_requested()
 signal end_turn_requested()
 signal mulligan_requested(indices: Array[int])
 signal arena_back_requested()
 signal rematch_requested()
 signal arena_pause_changed(paused: bool)
 signal assist_requested(card_id: String)
+
+const HAND_CARD_SCALE: float = 1.16
+const HAND_BOTTOM_MARGIN: float = 52.0
 
 var _enemy_name_label: Label = null
 var _enemy_hp_bar: ProgressBar = null
@@ -18,7 +20,7 @@ var _enemy_shield_bar: ProgressBar = null
 var _enemy_shield_label: Label = null
 var _enemy_qi_bar: ProgressBar = null
 var _enemy_qi_label: Label = null
-var _enemy_status_label: Label = null
+var _enemy_statuses: HFlowContainer
 
 var _player_name_label: Label = null
 var _player_hp_bar: ProgressBar = null
@@ -27,7 +29,8 @@ var _player_shield_bar: ProgressBar = null
 var _player_shield_label: Label = null
 var _player_qi_bar: ProgressBar = null
 var _player_qi_label: Label = null
-var _player_status_label: Label = null
+var _player_plays_label: Label
+var _player_statuses: HFlowContainer
 
 var _history_dialog: AcceptDialog
 var _history_text: TextEdit
@@ -39,13 +42,21 @@ var _assist_button: MenuButton
 var _assist_cards: Array[String] = []
 var _assist_ready_round: int
 var _location_label: Label
+var _backdrop: TextureRect
 var _tutorial_label: Label
 var _tutorial_card: String
 var _tutorial_end_only: bool
 var _log_label: Label = null
-var _hand_box: HBoxContainer = null
+var _hand_box: Control = null
+var _hand_pose: float = 0.0
+var _hand_tween: Tween
+var _hand_lowered: bool = false
+var _skill_animating: bool = false
+var _enemy_hand: bool = false
+var _spectating: bool = false
+var _inspected_card: int = -1
+var _hand_entries: Array[Array] = []
 var _strike_btn: Button = null
-var _meditate_btn: Button = null
 var _end_turn_btn: Button = null
 var _mulligan_btn: Button
 var _mulligan_mode: bool = false
@@ -62,6 +73,19 @@ func _ready() -> void:
 	bg.color = Color("#151c22")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+
+	_backdrop = TextureRect.new()
+	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_backdrop)
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shade := ColorRect.new()
+	shade.color = Color("#10182070")
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var margins: MarginContainer = MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
@@ -122,7 +146,8 @@ func _ready() -> void:
 	top_hbox.add_theme_constant_override("separation", 40)
 	root_vbox.add_child(top_hbox)
 
-	var player_panel: VBoxContainer = _make_combatant_panel(top_hbox, Color("#72bfa7"))
+	_player_statuses = _make_status_row()
+	var player_panel: VBoxContainer = _make_combatant_panel(top_hbox, Color("#72bfa7"), _player_statuses)
 	_player_name_label = Label.new()
 	_player_name_label.add_theme_font_size_override("font_size", 32)
 	player_panel.add_child(_player_name_label)
@@ -138,11 +163,11 @@ func _ready() -> void:
 	_player_qi_bar = p_qi["bar"]
 	_player_qi_label = p_qi["label"]
 	_player_qi_bar.modulate = Color("#e5bf79")
-	_player_status_label = Label.new()
-	_player_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	player_panel.add_child(_player_status_label)
+	_player_plays_label = Label.new()
+	player_panel.add_child(_player_plays_label)
 
-	var enemy_panel: VBoxContainer = _make_combatant_panel(top_hbox, Color("#d88579"))
+	_enemy_statuses = _make_status_row()
+	var enemy_panel: VBoxContainer = _make_combatant_panel(top_hbox, Color("#d88579"), _enemy_statuses)
 	_enemy_name_label = Label.new()
 	_enemy_name_label.add_theme_font_size_override("font_size", 32)
 	enemy_panel.add_child(_enemy_name_label)
@@ -158,9 +183,6 @@ func _ready() -> void:
 	_enemy_qi_bar = e_qi["bar"]
 	_enemy_qi_label = e_qi["label"]
 	_enemy_qi_bar.modulate = Color("#e5bf79")
-	_enemy_status_label = Label.new()
-	_enemy_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	enemy_panel.add_child(_enemy_status_label)
 
 	_log_label = Label.new()
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -174,53 +196,54 @@ func _ready() -> void:
 	_tutorial_label.hide()
 	root_vbox.add_child(_tutorial_label)
 
-	var hand_scroll: ScrollContainer = ScrollContainer.new()
-	hand_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	hand_scroll.custom_minimum_size.y = 326
-	root_vbox.add_child(hand_scroll)
-	_hand_box = HBoxContainer.new()
-	_hand_box.add_theme_constant_override("separation", 12)
-	_hand_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hand_box.size_flags_vertical = Control.SIZE_SHRINK_END
-	_hand_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	hand_scroll.add_child(_hand_box)
+	var hand_row := HBoxContainer.new()
+	hand_row.add_theme_constant_override("separation", 10)
+	layout.add_child(hand_row)
 
-	var action_hbox: HBoxContainer = HBoxContainer.new()
-	action_hbox.add_theme_constant_override("separation", 10)
-	var command_panel: PanelContainer = PanelContainer.new()
-	command_panel.add_theme_stylebox_override("panel", StoryUi.box(Color("#20292e"), Color("#586965"), 12))
-	layout.add_child(command_panel)
-	command_panel.add_child(action_hbox)
+	var left_actions := VBoxContainer.new()
+	left_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	left_actions.custom_minimum_size.x = 220
+	hand_row.add_child(left_actions)
 
 	_strike_btn = Button.new()
 	_strike_btn.text = "Basic Strike (0 Qi)"
 	_strike_btn.pressed.connect(func() -> void: basic_strike_requested.emit())
-	action_hbox.add_child(_strike_btn)
-
-	_meditate_btn = Button.new()
-	_meditate_btn.text = "Meditate"
-	_meditate_btn.tooltip_text = "Gain 2 Qi, draw one card, and end your turn."
-	_meditate_btn.pressed.connect(func() -> void: meditate_requested.emit())
-	action_hbox.add_child(_meditate_btn)
+	left_actions.add_child(_strike_btn)
 
 	_mulligan_btn = Button.new()
+	_mulligan_btn.hide()
 	_mulligan_btn.pressed.connect(_toggle_mulligan)
-	action_hbox.add_child(_mulligan_btn)
+	left_actions.add_child(_mulligan_btn)
 	_assist_button = MenuButton.new()
 	_assist_button.text = "Pillar Assist"
 	_assist_button.hide()
 	_assist_button.get_popup().id_pressed.connect(func(id: int) -> void: assist_requested.emit(_assist_cards[id]))
-	action_hbox.add_child(_assist_button)
-	var action_space: Control = Control.new()
-	action_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	action_hbox.add_child(action_space)
+	left_actions.add_child(_assist_button)
+
+	_hand_box = Control.new()
+	_hand_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hand_box.custom_minimum_size.y = ceilf((CardView.HAND_SIZE.y + HAND_BOTTOM_MARGIN) * HAND_CARD_SCALE + 24.0)
+	_hand_box.clip_contents = true
+	_hand_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hand_box.resized.connect(_layout_hand)
+	hand_row.add_child(_hand_box)
 
 	_end_turn_btn = Button.new()
 	_end_turn_btn.text = "End Turn"
+	_end_turn_btn.tooltip_text = "Gain %d Qi, draw %d card, and end your turn." % [
+		Config.END_TURN_QI_GAIN, Config.END_TURN_DRAW_GAIN,
+	]
 	_end_turn_btn.custom_minimum_size.x = 220
+	_end_turn_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	StoryUi.style_button(_end_turn_btn)
 	_end_turn_btn.pressed.connect(func() -> void: end_turn_requested.emit())
-	action_hbox.add_child(_end_turn_btn)
+	hand_row.add_child(_end_turn_btn)
+
+
+func set_background(id: String) -> void:
+	_backdrop.texture = AssetRegistry.get_battleback(id)
+	if _backdrop.texture == null:
+		_backdrop.texture = AssetRegistry.get_battleback(BattleBackdrops.ARENA)
 
 
 func set_location(location: String) -> void:
@@ -240,6 +263,7 @@ func configure_assist(cards: Array[String], ready_round: int) -> void:
 
 
 func configure_arena(spectating: bool) -> void:
+	_spectating = spectating
 	_arena_toolbar.show()
 	_pause_button.visible = spectating
 
@@ -324,10 +348,10 @@ func _append_history(round_number: int, message: String, diagnostic: bool) -> vo
 		_history_text.insert_text_at_caret(("\n" if not _history_text.text.is_empty() else "") + _history.back()["message"])
 
 
-func _make_combatant_panel(row: HBoxContainer, accent: Color) -> VBoxContainer:
+func _make_combatant_panel(row: HBoxContainer, accent: Color, statuses: HFlowContainer) -> VBoxContainer:
 	var field: PanelContainer = PanelContainer.new()
 	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	field.add_theme_stylebox_override("panel", StoryUi.box(Color("#202b31"), accent.darkened(0.36), 16))
+	field.add_theme_stylebox_override("panel", StoryUi.box(Color("#182127bb"), accent.darkened(0.36), 16))
 	row.add_child(field)
 
 	var stack: VBoxContainer = VBoxContainer.new()
@@ -336,17 +360,18 @@ func _make_combatant_panel(row: HBoxContainer, accent: Color) -> VBoxContainer:
 	var stage: PanelContainer = PanelContainer.new()
 	stage.custom_minimum_size.y = 180
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage.add_theme_stylebox_override("panel", StoryUi.box(Color("#151e24"), accent.darkened(0.62), 0))
+	stage.add_theme_stylebox_override("panel", StoryUi.box(Color("#151e241f"), accent.darkened(0.62), 6))
 	stack.add_child(stage)
 
 	var center: CenterContainer = CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.add_child(center)
 	var marker: Panel = Panel.new()
-	marker.custom_minimum_size = Vector2(92, 116)
+	marker.custom_minimum_size = Vector2(92, 92)
 	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marker.add_theme_stylebox_override("panel", StoryUi.box(accent.darkened(0.73), accent.darkened(0.16), 0))
 	center.add_child(marker)
+	stage.add_child(statuses)
 	return stack
 
 
@@ -384,6 +409,12 @@ func _toggle_mulligan() -> void:
 
 
 func _on_hand_card(index: int) -> void:
+	if _enemy_hand:
+		_inspected_card = -1 if _inspected_card == index else index
+		_update_hand_pose()
+		return
+	if _skill_animating:
+		return
 	if not _mulligan_mode:
 		card_play_requested.emit(index)
 		return
@@ -394,23 +425,182 @@ func _on_hand_card(index: int) -> void:
 	render_state(_rendered_state, true)
 
 
-func _format_statuses(fighter: Dictionary) -> String:
-	var entries: Array[String] = []
-	var stacks_map: Dictionary = fighter["statuses"]
-	for key: String in stacks_map:
-		entries.append("%s %d" % [key.replace("_", " ").capitalize(), SchoolCombat.stacks(fighter, key)])
-	for key: String in ["intent", "bleed"]:
-		var count: int = int(fighter[key + "_stacks"])
-		if count > 0:
-			entries.append("%s %d" % [key.capitalize(), count])
-	return " · ".join(entries)
+func set_skill_animating(active: bool) -> void:
+	_skill_animating = active
+	_update_hand_pose()
+
+
+func _update_hand_pose() -> void:
+	var lowered: bool = _skill_animating or (_enemy_hand and _inspected_card < 0)
+	if lowered == _hand_lowered:
+		return
+	_hand_lowered = lowered
+	if _hand_tween != null:
+		_hand_tween.kill()
+	_hand_tween = create_tween()
+	_hand_tween.tween_method(_apply_hand_pose, _hand_pose, 1.0 if lowered else 0.0, 0.20) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _apply_hand_pose(pose: float) -> void:
+	_hand_pose = pose
+	_layout_hand()
+
+
+func _render_hand(state: BattleState, input_enabled: bool) -> void:
+	var p: Dictionary = state.combatants[0]
+	var hand: Array = p["hand"]
+	var cooldowns: Dictionary = p["cooldowns"]
+	var cards: Dictionary = CardDatabase.get_all_cards()
+	var entries: Array[Array] = []
+	for index: int in range(hand.size()):
+		var id: String = hand[index]
+		var playable: bool = input_enabled and BattleEngine.can_play_card(state, 0, index, cards)
+		playable = playable and not _tutorial_end_only and (_tutorial_card.is_empty() or _tutorial_card == id)
+		var label: String = ""
+		if _mulligan_mode:
+			label = "Selected" if index in _mulligan_indices else "Swap"
+		entries.append([id, int(cooldowns.get(id, 0)), playable or _mulligan_mode, _enemy_hand, label])
+	if entries == _hand_entries:
+		return
+	_hand_entries = entries
+	for child: Node in _hand_box.get_children():
+		_hand_box.remove_child(child)
+		child.queue_free()
+	for index: int in range(entries.size()):
+		var entry: Array = entries[index]
+		var card_view := CardView.new()
+		_hand_box.add_child(card_view)
+		card_view.bind_card(CardDatabase.get_card(entry[0]), index, entry[1], entry[2], entry[3])
+		if not entry[4].is_empty():
+			card_view.set_play_text(entry[4])
+		card_view.card_clicked.connect(_on_hand_card)
+	_layout_hand()
+
+
+func _layout_hand() -> void:
+	var count: int = _hand_box.get_child_count()
+	if count == 0:
+		return
+	var card_size: Vector2 = CardView.HAND_SIZE
+	var card_scale: float = minf(HAND_CARD_SCALE, _hand_box.size.x / (card_size.x + 80.0))
+	var width: float = card_size.x * card_scale
+	var steps: int = count - 1
+	var spread: float = minf(_hand_box.size.x * 0.8, _hand_box.size.x - 100.0 * card_scale)
+	var spacing: float = clampf((spread - width) / maxi(1, steps), 0.0, width * 0.66)
+	var left: float = (_hand_box.size.x - width - spacing * steps) * 0.5
+	var top: float = _hand_box.size.y - (card_size.y + HAND_BOTTOM_MARGIN) * card_scale
+	var lowered_top: float = _hand_box.size.y - CardView.FACE_SIZE.y * card_scale * 0.5
+	for index: int in range(count):
+		var card: CardView = _hand_box.get_child(index)
+		var angle: float = 0.0 if steps == 0 else (2.0 * index / steps - 1.0)
+		card.rotation_degrees = angle * minf(9.0, steps * 2.8) * (1.0 - _hand_pose)
+		card.set_highlight_enabled(not _hand_lowered and _hand_pose <= 0.0)
+		card.scale = Vector2.ONE * card_scale
+		# Scaling a Control also scales the distance from its pivot to its top-left.
+		var raised_top: float = top + angle * angle * 28.0 * card_scale
+		card.position = Vector2(left + index * spacing, lerpf(raised_top, lowered_top, _hand_pose))
+		card.position -= card.pivot_offset * (1.0 - card_scale)
+
+
+func _make_status_row() -> HFlowContainer:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 4)
+	row.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.hide()
+	return row
+
+
+func _render_statuses(row: HFlowContainer, fighter: Dictionary, round_number: int) -> void:
+	var wrath_active: bool = Config.WRATH_ENABLED and round_number >= Config.WRATH_START_ROUND
+	var status_snapshot: Array = [
+		fighter["statuses"].duplicate(true), fighter.get("bleed_stacks", 0),
+		fighter.get("intent_stacks", 0), fighter["shield"], wrath_active,
+	]
+	if row.get_meta("status_snapshot", []) == status_snapshot:
+		return
+	row.set_meta("status_snapshot", status_snapshot)
+	for child: Node in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+
+	var statuses: Dictionary = fighter["statuses"]
+	var keys: Array = statuses.keys()
+	for legacy: String in ["bleed", "intent"]:
+		if not keys.has(legacy):
+			keys.append(legacy)
+	keys.sort()
+	for key: String in keys:
+		var count: int = SchoolCombat.stacks(fighter, key)
+		var legacy_count: int = int(fighter.get(key + "_stacks", 0))
+		if count + legacy_count <= 0:
+			continue
+		var turns: int = int(statuses.get(key, {}).get("turns", 0))
+		var icon_id: String = {"injury": "internal_injury", "meridian": "open_meridian"}.get(key, key)
+		var caption: String = "%s ×%d" % [icon_id.capitalize(), count + legacy_count]
+		if turns > 0:
+			caption += " · %d turns left" % turns
+		if legacy_count > 0 and count > 0:
+			caption += "\n%d timed and %d classic stacks" % [count, legacy_count]
+		_add_status_icon(row, icon_id, caption, count + legacy_count)
+
+	var shield: int = int(fighter["shield"])
+	if shield > 0:
+		_add_status_icon(row, "shield", "Shield: %d" % shield)
+	if wrath_active:
+		_add_status_icon(row, "heavens_wrath", "Heaven's Wrath")
+	row.visible = row.get_child_count() > 0
+
+
+func _add_status_icon(row: HFlowContainer, id: String, caption: String, count: int = 0) -> void:
+	var description: String = AssetRegistry.get_status_description(id)
+	if not description.is_empty():
+		caption += "\n" + description
+	var texture: Texture2D = AssetRegistry.get_texture("status_" + id)
+	if texture == null:
+		var fallback := Label.new()
+		fallback.text = id.capitalize() + (" ×%d" % count if count > 0 else "")
+		fallback.tooltip_text = caption
+		fallback.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(fallback)
+		return
+
+	var icon := TextureRect.new()
+	icon.texture = texture
+	icon.custom_minimum_size = Vector2(42, 42)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	icon.tooltip_text = caption
+	icon.accessibility_name = caption
+	row.add_child(icon)
+	if count > 0:
+		var badge := Label.new()
+		badge.text = str(count)
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		badge.add_theme_font_size_override("font_size", 16)
+		badge.add_theme_color_override("font_outline_color", Color.BLACK)
+		badge.add_theme_constant_override("outline_size", 6)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.add_child(badge)
+		badge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func render_state(state: BattleState, input_enabled: bool) -> void:
 	if _rendered_state != state:
 		_mulligan_indices.clear()
 		_mulligan_mode = false
+		_inspected_card = -1
+		_enemy_hand = false
 	_rendered_state = state
+	if state.battle_over or (state.active_side == 0 and (input_enabled or _spectating)):
+		_enemy_hand = false
+		_inspected_card = -1
+	elif state.active_side == 1:
+		_enemy_hand = true
+	_update_hand_pose()
 	var p: Dictionary = state.combatants[0]
 	var e: Dictionary = state.combatants[1]
 
@@ -424,10 +614,8 @@ func render_state(state: BattleState, input_enabled: bool) -> void:
 	_player_qi_bar.max_value = int(p["max_qi"])
 	_player_qi_bar.value = int(p["qi"])
 	_player_qi_label.text = "Qi: %d/%d" % [int(p["qi"]), int(p["max_qi"])]
-	_player_status_label.text = "Plays %d/%d" % [state.cards_played_this_turn, int(p["play_limit"])]
-	var statuses: String = _format_statuses(p)
-	if not statuses.is_empty():
-		_player_status_label.text += " · " + statuses
+	_player_plays_label.text = "Plays %d/%d" % [state.cards_played_this_turn, int(p["play_limit"])]
+	_render_statuses(_player_statuses, p, state.round_number)
 
 	_enemy_name_label.text = str(e["name"])
 	_enemy_hp_bar.max_value = int(e["max_hp"])
@@ -439,35 +627,14 @@ func render_state(state: BattleState, input_enabled: bool) -> void:
 	_enemy_qi_bar.max_value = int(e["max_qi"])
 	_enemy_qi_bar.value = int(e["qi"])
 	_enemy_qi_label.text = "Qi: %d/%d" % [int(e["qi"]), int(e["max_qi"])]
-	_enemy_status_label.text = _format_statuses(e)
-	_player_status_label.tooltip_text = _player_status_label.text
-	_enemy_status_label.tooltip_text = _enemy_status_label.text
+	_render_statuses(_enemy_statuses, e, state.round_number)
 
-	for child: Node in _hand_box.get_children():
-		_hand_box.remove_child(child)
-		child.queue_free()
-
-	var p_hand: Array = p["hand"]
-	var cooldowns: Dictionary = p["cooldowns"]
-	var cards: Dictionary = CardDatabase.get_all_cards()
-	for i: int in range(p_hand.size()):
-		var cid: String = str(p_hand[i])
-		var card_def: CardDef = CardDatabase.get_card(cid)
-		var card_view: CardView = CardView.new()
-		_hand_box.add_child(card_view)
-		var cd_rem: int = int(cooldowns.get(cid, 0))
-		var playable: bool = input_enabled and BattleEngine.can_play_card(state, 0, i, cards)
-		playable = playable and not _tutorial_end_only and (_tutorial_card.is_empty() or _tutorial_card == cid)
-		card_view.bind_card(card_def, i, cd_rem, playable or _mulligan_mode)
-		if _mulligan_mode:
-			card_view.set_play_text("Selected" if i in _mulligan_indices else "Swap")
-		card_view.card_clicked.connect(_on_hand_card)
+	_render_hand(state, input_enabled)
 
 	var guided: bool = not _tutorial_card.is_empty() or _tutorial_end_only
 	_mulligan_btn.visible = input_enabled and not guided and BattleEngine.can_mulligan(state, 0)
 	_mulligan_btn.text = "Confirm %d" % _mulligan_indices.size() if _mulligan_mode else "Mulligan"
 	input_enabled = input_enabled and not _mulligan_mode
 	_strike_btn.disabled = not (input_enabled and not guided and BattleEngine.can_basic_strike(state, 0))
-	_meditate_btn.disabled = not (input_enabled and not guided and not state.battle_over and state.active_side == 0)
 	_assist_button.disabled = not input_enabled or state.round_number < _assist_ready_round or state.battle_over
 	_end_turn_btn.disabled = not (input_enabled and _tutorial_card.is_empty() and not state.battle_over and state.active_side == 0)

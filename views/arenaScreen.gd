@@ -284,7 +284,7 @@ func _compare_agents() -> void:
 				if state.battle_over:
 					break
 				if state.active_side == side:
-					BattleEngine.end_turn(state, side)
+					BattleEngine.end_turn(state, side, rng)
 				await get_tree().process_frame
 			if state.battle_over:
 				completed += 1

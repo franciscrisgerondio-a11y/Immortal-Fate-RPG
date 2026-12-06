@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+    <defs>
+      <radialGradient id="bg-freeze_immunity-freeze_immunity" cx="50%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#94A3B8" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#131A22" stop-opacity="0.96"/>
+      </radialGradient>
+      <linearGradient id="sg-freeze_immunity-freeze_immunity" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F1F5F9"/>
+        <stop offset="50%" stop-color="#94A3B8"/>
+        <stop offset="100%" stop-color="#334155"/>
+      </linearGradient>
+      <linearGradient id="sh-freeze_immunity-freeze_immunity" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="45%" stop-color="#F1F5F9"/>
+        <stop offset="100%" stop-color="#94A3B8"/>
+      </linearGradient>
+    </defs>
+    
+      <rect x="4" y="4" width="56" height="56" rx="14" fill="#131A22" stroke="#78350F" stroke-width="2.4"/>
+      <rect x="6" y="6" width="52" height="52" rx="12" fill="url(#bg-freeze_immunity-freeze_immunity)" stroke="#FBBF24" stroke-width="1.5" stroke-opacity="0.85"/>
+      <circle cx="32" cy="32" r="21" fill="#94A3B8" fill-opacity="0.12"/>
+    
+    <g transform="translate(-1, -1)">
+      
+        <path d="M32 11 L49 18 L47 35 C45 44 39 49 32 53 C25 49 19 44 17 35 L15 18 Z" fill="url(#sg-freeze_immunity-freeze_immunity)" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
+        <g stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round">
+          <line x1="32" y1="21" x2="32" y2="41"/>
+          <line x1="23.5" y1="26" x2="40.5" y2="36"/>
+          <line x1="40.5" y1="26" x2="23.5" y2="36"/>
+        </g>
+        <circle cx="32" cy="31" r="10.5" fill="none" stroke="#F1F5F9" stroke-width="2"/>
+        <line x1="25" y1="38" x2="39" y2="24" stroke="#F1F5F9" stroke-width="2.2" stroke-linecap="round"/>
+      
+    </g>
+    
+          <rect x="38" y="39" width="22" height="21" rx="6.5" fill="#451A03" stroke="#FBBF24" stroke-width="1.6"/>
+          <text x="49" y="53.8" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800" font-family="Plus Jakarta Sans, JetBrains Mono, sans-serif">3</text>
+        
+  </svg>

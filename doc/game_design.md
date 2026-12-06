@@ -25,7 +25,7 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 - Move with WASD or arrows and hold Shift to run. Left-click an NPC or object to approach and interact. Manual movement or right-click cancels the approach. The NPC interaction menu offers Talk, Attack where available, and Nevermind.
 - Walking and building doors cost no action slots. Entering a Border Pass costs one slot and entering a different settlement costs another. Days have three action slots.
 - The Hollow Maw uses separate depth maps reached through settlement Rift Gates. Gate menus offer exploration and Quick Hunts. Zone access follows cultivation, depths unlock through clears, and the ninth zone is reserved for the final act.
-- The 16 × 16 overworld tiles render at 480 × 270 inside the 1920 × 1080 interface. The default window is 1440 × 810. Current environments and fighter displays use placeholders.
+- The 16 × 16 overworld tiles render at 480 × 270 inside the 1920 × 1080 interface. The default window is 1440 × 810. The overworld uses the Sword Jian terrain atlas, animated characters, and shared settlement props. Battle combatants still use placeholders.
 
 ## Cultivation, quests, and story
 
@@ -38,12 +38,13 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 
 - Duels use the twelve-school card system, with Qi, Shield, cooldowns, deck construction, and school effects. Implementation choices for card effects and tuning are recorded in [DECISIONS.md](DECISIONS.md).
 - Heaven’s Wrath starts in round 12 and applies true damage at each fighter’s own turn start. Round 20 is the backstop.
-- Minimax samples hidden hands and searches the current turn, a reply, and a follow-up within its budget. Random is an Arena comparison baseline. The battle interface places opposing fighters and their stats above a centered hand with End Turn in a fixed footer.
+- Minimax samples hidden hands and searches the current turn, a reply, and a follow-up within its budget. Random is an Arena comparison baseline. Both agents use the same End Turn recovery as the player.
+- Battles use location-specific backgrounds, layered card artwork, and 28 status icons with live counts and hover descriptions. Basic Strike and End Turn flank the card fan. The hand lowers during skill animations and enemy turns, with click-to-inspect during the enemy turn.
 - Campaign battles use configured enemies and genomes derived from the Genetic Algorithm. Offline evolution exists in code. A pretrained hall of fame and full balance validation remain open.
 
 ## Remaining work and verification
 
-- Integrate the [environment sprite sheets](environment_sprites.md), character portraits, and battle artwork.
+- Expand the [overworld sprite coverage](environment_sprites.md). Add battle-ready combatant sprites and animations, combat effects, and battle audio.
 - Complete detailed NPC schedules, beast behavior and spawn tiers, seasonal event presentation, and bespoke encounters where the campaign uses representative battles.
 - Use side-swapped AI matches and the original verification checklist to measure search performance, pacing, and school balance before final tuning.
 

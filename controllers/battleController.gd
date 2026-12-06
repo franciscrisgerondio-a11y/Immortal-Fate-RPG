@@ -47,7 +47,6 @@ func setup(
 
 	_screen.card_play_requested.connect(_on_card_play_requested)
 	_screen.basic_strike_requested.connect(_on_basic_strike_requested)
-	_screen.meditate_requested.connect(_on_meditate_requested)
 	_screen.end_turn_requested.connect(_on_end_turn_requested)
 	_screen.mulligan_requested.connect(_on_mulligan_requested)
 	_screen.assist_requested.connect(_on_pillar_assist)
@@ -62,7 +61,9 @@ func configure_arena(first: String, second: String, tutorial: bool, fixed_boss_d
 	_screen.arena_pause_changed.connect(func(paused: bool) -> void: _paused = paused)
 
 
-func start_battle(enemy: EnemyGenome, flag_id: String, is_tribulation: bool) -> void:
+func start_battle(
+	enemy: EnemyGenome, flag_id: String, is_tribulation: bool, backdrop: String = BattleBackdrops.ARENA
+) -> void:
 	_enemy = enemy
 	_flag_id = flag_id
 	_is_tribulation = is_tribulation
@@ -91,6 +92,7 @@ func start_battle(enemy: EnemyGenome, flag_id: String, is_tribulation: bool) -> 
 			draw_pile.erase(id)
 			draw_pile.append(id)
 	_update_tutorial()
+	_screen.set_background(backdrop)
 	_screen.visible = true
 	var start_events: Array[BattleEvent] = BattleEngine.start_turn(_state, 0, _rng)
 	await _play_events(start_events)
@@ -114,7 +116,7 @@ func _update_tutorial() -> void:
 		1:
 			_screen.set_tutorial("Play Twin Gleam. It costs 2 Qi and hits twice.", "sword_a3")
 		2:
-			_screen.set_tutorial("Twin Gleam's cooldown blocks another copy this turn. Choose End Turn.", "", true)
+			_screen.set_tutorial("Twin Gleam's cooldown blocks another copy this turn. Choose End Turn to recover Qi and draw a card.", "", true)
 		3:
 			_screen.set_tutorial("Watch the enemy turn, then check how your Qi, cooldowns, and Shield change.")
 
@@ -194,19 +196,6 @@ func _on_basic_strike_requested() -> void:
 	_screen.render_state(_state, true)
 
 
-func _on_meditate_requested() -> void:
-	if _busy or _state == null or _state.battle_over:
-		return
-	_busy = true
-	_screen.render_state(_state, false)
-	var events: Array[BattleEvent] = BattleEngine.play_meditate(_state, 0, _rng)
-	await _play_events(events)
-	if _state.battle_over:
-		await _finish_battle()
-		return
-	await _run_enemy_turn()
-
-
 func _on_end_turn_requested() -> void:
 	if _busy or _state == null or _state.battle_over:
 		return
@@ -215,7 +204,7 @@ func _on_end_turn_requested() -> void:
 		_update_tutorial()
 	_busy = true
 	_screen.render_state(_state, false)
-	var events: Array[BattleEvent] = BattleEngine.end_turn(_state, 0)
+	var events: Array[BattleEvent] = BattleEngine.end_turn(_state, 0, _rng)
 	await _play_events(events)
 	await _run_enemy_turn()
 
@@ -281,10 +270,15 @@ func _run_agent_actions(side: int, agent: Agent) -> void:
 			break
 		await _play_events(BattleEngine.apply_agent_action(_state, side, act, _base_cards, _rng))
 	if not _state.battle_over and _state.active_side == side:
-		await _play_events(BattleEngine.end_turn(_state, side))
+		await _play_events(BattleEngine.end_turn(_state, side, _rng))
 
 
 func _play_events(events: Array[BattleEvent]) -> void:
+	var animates_hand: bool = events.any(func(ev: BattleEvent) -> bool:
+		return ev.type == "card_played" and ev.actor_side == 0
+	)
+	if animates_hand:
+		_screen.set_skill_animating(true)
 	if _profile.is_campaign():
 		_campaign_events.append_array(events)
 		if not events.is_empty():
@@ -298,6 +292,8 @@ func _play_events(events: Array[BattleEvent]) -> void:
 			sec *= 0.35
 		var timer: SceneTreeTimer = get_tree().create_timer(sec)
 		await timer.timeout
+	if animates_hand:
+		_screen.set_skill_animating(false)
 
 
 func _snapshot_campaign_combat() -> void:
