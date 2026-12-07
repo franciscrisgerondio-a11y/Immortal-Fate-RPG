@@ -2,6 +2,7 @@ class_name TianxuCampaign
 extends Control
 
 signal closed()
+signal reload_requested()
 signal walk_requested()
 signal maw_requested(zone: int, depth: int)
 signal settlement_reached(id: String)
@@ -209,6 +210,9 @@ func _after_action(previous_days: int) -> void:
 		elif str(profile.campaign["path"]).is_empty():
 			_section = "Quests"
 			_message = "The Harvest Bell is ringing. Choose your path now."
+			_at_settlement = true
+			panel_required.emit()
+			show()
 		else:
 			_start_final()
 			return
@@ -242,9 +246,7 @@ func _render() -> void:
 		_button("Load Last Save", func() -> void:
 			var saved: PlayerProfile = PlayerProfile.new()
 			if SaveService.load_game(saved) and saved.is_campaign():
-				profile.from_dict(saved.to_dict())
-				_message = "Loaded last save."
-				_render()
+				reload_requested.emit()
 			else:
 				_news.text = "No story save is available."
 		, SaveService.has_save())
@@ -675,7 +677,7 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 		_encounter.clear()
 	else:
 		_encounter.clear()
-		if before == 0:
+		if _days_left() == 0:
 			_end_story("Harvested", "The Harvest Gate closes. Load your last save to try again.")
 	_hub.show()
 	_after_action(before)
@@ -983,7 +985,8 @@ func _win_echo() -> void:
 	for id: String in starter:
 		if profile.deck.size() >= Config.deck_size(profile.realm):
 			break
-		if profile.deck.count(id) < starter.count(id):
+		var owned: int = int(profile.collection.get(id, 0))
+		if profile.deck.count(id) < mini(owned, starter.count(id)):
 			profile.deck.append(id)
 	while profile.deck.size() < Config.deck_size(profile.realm):
 		var filled: bool = false

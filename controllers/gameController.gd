@@ -264,6 +264,7 @@ func _open_campaign() -> void:
 	_campaign = TianxuCampaign.new()
 	_campaign.profile = _profile
 	_campaign.closed.connect(_close_campaign)
+	_campaign.reload_requested.connect(_reload_campaign)
 	_campaign.walk_requested.connect(_resume_campaign_walk)
 	_campaign.maw_requested.connect(_walk_into_maw)
 	_campaign.settlement_reached.connect(_visit_campaign_settlement)
@@ -311,9 +312,22 @@ func _campaign_has_ended() -> bool:
 
 
 func _close_campaign() -> void:
+	_campaign.hide()
 	_campaign.queue_free()
 	_campaign = null
 	_enter_title()
+
+
+func _reload_campaign() -> void:
+	if not SaveService.load_game(_profile):
+		return
+	_close_campaign()
+	_cancel_approach()
+	_frozen_tiles.clear()
+	_pending_world_duelist = null
+	_maw_steps = 0
+	_input_locked = false
+	_open_campaign()
 
 
 func _cover_campaign_walk() -> void:
@@ -329,6 +343,9 @@ func _show_campaign_panel(section: String, zone: int = -1) -> void:
 
 func _resume_campaign_walk() -> void:
 	if _campaign_has_ended() or _campaign._screen.visible:
+		return
+	if _campaign._days_left() == 0 and _campaign._half_step() and _profile.campaign["path"] == "":
+		_campaign.present("Quests", true)
 		return
 	var saved_map: String = str(_profile.campaign.get("walk_map", _profile.map_id))
 	if _current_map == null or _current_map.id != saved_map or _player_actor.tile_pos != _profile.tile_pos or saved_map.begins_with("maw_"):
@@ -1261,6 +1278,8 @@ func _on_dialogue_finished() -> void:
 		await _start_battle_with_fade(e_id, f_id, is_trib)
 		return
 	_state = _dialogue_return_state
+	if _campaign != null and _state == GameState.OVERWORLD:
+		_quest_tracker.present(_campaign.main_objective(), _campaign.side_objectives())
 	_touch_controls.visible = _state == GameState.OVERWORLD and DisplayServer.is_touchscreen_available()
 
 

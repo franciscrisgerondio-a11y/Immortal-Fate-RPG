@@ -560,6 +560,11 @@ func depth_map(zone: int, depth: int) -> MapDef:
 			_shape_islands(grid, rng)
 		8:
 			_shape_throne(grid)
+	if zone in [3, 5]:
+		for y: int in range(1, size - 1):
+			for x: int in range(1, size - 1):
+				if grid[y][x] == "." and noise.get_noise_2dv(Vector2(x, y)) > 0.25:
+					grid[y][x] = "m"
 	MapBuilder.outline_rect(grid, Rect2i(Vector2i.ZERO, dims), "#")
 	var stem: int = floori(size / 2.0)
 	MapBuilder.fill_rect(grid, Rect2i(stem - 1, 2, 3, size - 4), ".")
@@ -567,17 +572,24 @@ func depth_map(zone: int, depth: int) -> MapDef:
 	var anchor: Vector2i = Vector2i(stem, size - 5)
 	MapBuilder.set_tile(grid, anchor, "R")
 	map.spawns["arrival"] = anchor + Vector2i.UP
-	var walkable: int = 0
-	for row: PackedStringArray in grid:
-		for code: String in row:
-			if code in [".", "m"]:
-				walkable += 1
-	var count: int = clampi(floori(walkable / 150.0), 8, 60)
+	var arrival: Vector2i = map.spawns["arrival"]
+	var reachable: Dictionary = {arrival: true}
+	var frontier: Array[Vector2i] = [arrival]
+	var cursor: int = 0
+	while cursor < frontier.size():
+		var current: Vector2i = frontier[cursor]
+		cursor += 1
+		for direction: Vector2i in CARDINAL:
+			var next: Vector2i = current + direction
+			if not reachable.has(next) and grid[next.y][next.x] in [".", "m", "R"]:
+				reachable[next] = true
+				frontier.append(next)
+	var count: int = clampi(floori(reachable.size() / 150.0), 8, 60)
 	var placed: Dictionary = {}
 	for index: int in range(count):
 		for attempt: int in range(30):
 			var pos: Vector2i = Vector2i(rng.randi_range(2, size - 3), rng.randi_range(2, size - 11))
-			if grid[pos.y][pos.x] not in [".", "m"] or placed.has(pos) or pos.x == stem:
+			if not reachable.has(pos) or placed.has(pos) or pos.x == stem:
 				continue
 			placed[pos] = true
 			var roll: int = index % 3

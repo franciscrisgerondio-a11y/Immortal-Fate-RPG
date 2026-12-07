@@ -294,6 +294,8 @@ Steps for each depth map:
 
 Layouts are fixed by the world seed. Beasts, nodes and chests refresh at each day change (section 17).
 
+The playtest applies cave miasma after shaping the cave and reserves the entry corridor. Regular beast spawn tiles are chosen from the Rift Anchor's reachable component.
+
 Entering the Maw: clicking a Rift Gate opens the zone and depth list from mechanics.md section 6. The player picks one and arrives on its Rift Anchor. Leaving is free.
 
 Quick Hunt: the Rift Gate list also has a Quick Hunt button for each depth. It skips walking and starts one battle against a random beast of that depth, using the same slot cost.

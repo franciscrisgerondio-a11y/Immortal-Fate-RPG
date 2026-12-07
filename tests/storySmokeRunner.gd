@@ -168,6 +168,20 @@ func _run() -> void:
 	profile.total_days += TianxuWorld.HARVEST_DAYS
 	campaign._after_action(1)
 	_check("Harvested ending", profile.ending == "Harvested" and campaign._save_button.disabled)
+	TianxuCampaign.begin_profile(profile, "sword", "Balanced", "Aster", 0)
+	profile.realm = 8
+	profile.stage = 2
+	profile.campaign["harvest_start"] = 1
+	profile.total_days = TianxuWorld.HARVEST_DAYS + 1
+	campaign.hide()
+	campaign._after_action(1)
+	_check("Harvest Day opens the required path choice", campaign.visible and campaign._section == "Quests")
+	profile.total_days -= 1
+	profile.time_slot = 2
+	profile.campaign["path"] = "Bind"
+	campaign._encounter = {"kind": "final", "enemy": TianxuWorld.hunt_enemy(8, 10, 0)}
+	campaign._resolve_battle(false, BattleState.new(), [])
+	_check("final defeat on the deadline ends the story", profile.ending == "Harvested" and campaign._encounter.is_empty())
 	for path: String in ["Bind", "Obey", "Defy"]:
 		TianxuCampaign.begin_profile(profile, "sword", "Balanced", "Aster", 0)
 		profile.realm = 8

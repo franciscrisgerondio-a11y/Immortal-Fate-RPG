@@ -4,6 +4,13 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Fixed ending recovery to rebuild the campaign from the saved world seed and location. Harvest Day now opens the required path choice, and losing a final duel on the deadline ends the run.
+- Refreshed dispatch progress when dialogue closes, enabled Thunder's Judgment Echo challenge, and counted evaded Basic Strikes for quests that forbid the action.
+- Restored cave miasma and limited Maw beast placements to terrain reachable from the Rift Anchor. Earth now loses 25% of its Shield at turn start, and advanced Sword arts can spend stacks from starter cards.
+- Limited breakthrough deck autofill to cards the player owns.
+
+- Added a game logic audit covering overworld generation, quests, cultivation, story, combat, saves, interface, and AI. The report includes reproduced failures, proposed fixes, and acceptance checks for all 96 school card quests. Updated the current mode description to reflect the fixed player appearance in New Story.
+
 - Integrated the higher-resolution Sword Jian terrain atlas and character sheets while preserving the overworld movement grid. The Azure Cloud variants appear in the Azure Hamlet playtest, and Su Lanqing's sprite and portrait are used for the Azure Innkeeper.
 - Removed the floating Play label from battle cards and centered the Qi, cooldown, and realm values in their frame medallions. Mulligan keeps its Swap and Selected labels.
 - Added descriptions to status tooltips. The hand slides down and straightens during skill animations and enemy turns. During enemy turns, clicking a card raises the hand for inspection and clicking it again lowers the hand.

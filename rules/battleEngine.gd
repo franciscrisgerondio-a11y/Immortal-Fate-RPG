@@ -153,7 +153,7 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 	actor["dao_used"] = false
 	actor["wind_cards"] = 0
 	var old_shield: int = int(actor["shield"])
-	var decay: float = 0.25 if actor["main_school"] == "earth" else Config.SHIELD_DECAY_RATIO
+	var decay: float = 0.75 if actor["main_school"] == "earth" else Config.SHIELD_DECAY_RATIO
 	var decayed_shield: int = floori(old_shield * decay)
 	if state.round_number == 1 and actor["spirit"] == "Iron Spirit":
 		decayed_shield += roundi(int(actor["max_hp"]) * 0.08)

@@ -13,7 +13,7 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 
 | Mode | What it provides |
 |---|---|
-| New Story | Starts in the selected school’s capital. Choose name, robe color, school, build, and an optional world seed. |
+| New Story | Starts in the selected school’s capital. Choose a name, school, build, and optional world seed. This build uses a fixed player appearance. |
 | Continue | Loads the existing save slot. Campaign saves retain the world seed, location, cultivation, cards, and quest progress. |
 | AI Arena | Offers a tutorial, human and AI matches, starter deck editing, spectator play, match comparisons, battle history, and same-seed rematches. |
 | Boss Duels | Replays saved campaign victories against Tribulation Echoes and Depth Lords. Completed endings unlock their final bosses immediately. Trial opens the entire roster and supplies a realm-matched starter deck. Exhibition battles grant no campaign rewards or progression. |
@@ -34,6 +34,7 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 - The right-side overworld tracker shows the main objective and up to two active side quests. Q opens the quest log. Main quests cover breakthroughs and the Harvest. School Hall Instructors offer card unlock quests.
 - Village Task Givers start dispatch quests. Deliver each dispatch to the capital Notice Board in the same dominion to earn 15 spirit stones once. Acceptance and turn-in are free. Standard travel costs apply.
 - The Harvest Clock drives the campaign deadline. The final paths are Bind, Obey, and Defy. The campaign includes the Harvested outcome and Sovereign free roam.
+- On Harvest Day, the Half-Step player must choose a path if one is still pending. Losing the final duel on the deadline ends the run. Loading the last save from an ending restores its world seed and location.
 
 ## Combat and AI
 
@@ -44,6 +45,8 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 - Campaign battles use configured enemies and genomes derived from the Genetic Algorithm. Offline evolution exists in code. A pretrained hall of fame and full balance validation remain open.
 
 ## Remaining work and verification
+
+The [game logic audit](game_logic_audit.md) records findings from this branch, with proposed fixes, a review of all 96 school quests, and acceptance checks for each system.
 
 - Expand the [overworld sprite coverage](environment_sprites.md). Add battle-ready combatant sprites and animations, combat effects, and battle audio.
 - Complete detailed NPC schedules, beast behavior and spawn tiers, seasonal event presentation, and bespoke encounters where the campaign uses representative battles.

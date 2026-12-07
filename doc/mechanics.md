@@ -18,6 +18,7 @@ This section records the current playtest rules where they supersede the origina
 - End Turn replaces the battle Meditate action. Both fighters recover 2 Qi up to their maximum and draw one card if the hand has fewer than seven cards and a draw is available. Clear Spirit grants an extra Qi in round one. Overworld cultivation meditation still spends an action slot and grants XP.
 - Click a playable card to use it. The remaining hand lowers and straightens during skill animations, then fans out when control returns to the player. During the enemy turn, click a card to raise the hand for inspection and click that same card again to lower it.
 - Hover a status icon for its description and, where applicable, its stack count and remaining turns.
+- Earth retains 75% of its Shield at turn start. Sword detonators and Intent Release can spend the Bleed and Intent applied by starter techniques.
 
 ## 2. World Map Data
 
@@ -71,6 +72,7 @@ The Harvest Clock:
 * Warning events fire at 10 years, 5 years and 1 year left.
 * On Harvest Day, if Realm 9 Late is not reached, trigger the Harvested ending (game over, load the last save).
 * If Realm 9 Late is reached, the Harvest Gate quest is open. If the final battle has not started by Harvest Day, it starts automatically along your chosen path.
+* If no path is chosen at the Half Step on Harvest Day, the path choice opens immediately. A final defeat that reaches the deadline ends the run.
 
 Pacing target (playtest): the median player reaches the Half Step in about 6 to 10 years of clock. The 95th percentile player in about 20 years.
 

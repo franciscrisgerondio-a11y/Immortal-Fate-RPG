@@ -73,7 +73,7 @@ const OBJECTIVES: Dictionary = {
 	"thunder_d1": ["climb Judge Peak and win 5 battles in a row without healing", 5, "field"],
 	"thunder_s5": ["bring 3 Lightning Stones from Zone 6", 3, "field"],
 	"thunder_s6": ["win a battle that reaches round 12", 1, "field"],
-	"thunder_d2": ["win a duel against Zhao Dian's Judgment Echo", 1, "field"],
+	"thunder_d2": ["win a duel against Zhao Dian's Judgment Echo", 1, "duel"],
 	"wind_s3": ["win 3 battles drawing 2 extra cards each", 3, "field"],
 	"wind_s1": ["make the enemy's first card cost more for 3 turns in one battle", 1, "field"],
 	"wind_s2": ["consume 3 Tailwind at once, twice", 2, "field"],
@@ -182,6 +182,7 @@ static func progress(
 				absorbed += int(event.details.get("blocked", 0))
 				incoming_hits += int(event.details.get("hits", 1))
 			continue
+		basic = basic or event.card_id == "basic_strike"
 		match event.type:
 			"card_played":
 				var card: CardDef = CardDatabase.get_card(event.card_id)
@@ -194,7 +195,6 @@ static func progress(
 						only_school = false
 					shield_card = shield_card or card.shield_power > 0.0
 			"damage":
-				basic = basic or event.card_id == "basic_strike"
 				damage += event.amount
 				turn_damage += event.amount
 				max_turn_damage = maxi(max_turn_damage, turn_damage)

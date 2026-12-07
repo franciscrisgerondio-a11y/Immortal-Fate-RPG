@@ -93,9 +93,15 @@ static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef, re
 	var enemy_key: String = enemy_status(school)
 	var own_key: String = self_status(school)
 	var own_count: int = stacks(actor, own_key)
+	if school == "sword":
+		own_count += int(actor["intent_stacks"])
 	if card.consume_enemy > 0:
 		var used: int = mini(card.consume_enemy, stacks(target, enemy_key))
 		_reduce(target, enemy_key, used)
+		if school == "sword":
+			var starter_bleed: int = mini(card.consume_enemy - used, int(target["bleed_stacks"]))
+			target["bleed_stacks"] -= starter_bleed
+			used += starter_bleed
 		if school == "finger" and card.slot_code == "S1":
 			target["qi"] = maxi(0, int(target["qi"]) - mini(used, 3))
 			power = 0.20
@@ -110,6 +116,8 @@ static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef, re
 				_gain_qi(actor, 1)
 	if card.consume_self:
 		clear(actor, own_key)
+		if school == "sword":
+			actor["intent_stacks"] = 0
 		power += own_count * 0.25
 		if school == "fist":
 			var shield: int = int(actor["shield"])
