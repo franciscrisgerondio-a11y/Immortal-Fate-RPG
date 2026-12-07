@@ -15,6 +15,8 @@ This file defines the world, progression and quest layer to implement. All comba
 
 This section records the current playtest rules where they supersede the original design notes.
 
+- The second fighter begins with Shield equal to 10% of max HP, rounded to the nearest point. This is added to any encounter-specific opening Shield before either fighter acts. Normal Shield decay applies on the fighter’s first turn, and their opening Qi recovery grants +1 Qi up to the usual cap.
+- In an Arena two-game set, the fighters keep their decks and seed and each opens one game. A 1–1 set is a draw. In an individual duel that reaches the round-20 backstop, the higher remaining HP percentage wins. An exact tie goes to the fighter who opened second.
 - End Turn replaces the battle Meditate action. Both fighters recover 2 Qi up to their maximum and draw one card if the hand has fewer than seven cards and a draw is available. Clear Spirit grants an extra Qi in round one. Overworld cultivation meditation still spends an action slot and grants XP.
 - Click a playable card to use it. The remaining hand lowers and straightens during skill animations, then fans out when control returns to the player. During the enemy turn, click a card to raise the hand for inspection and click that same card again to lower it.
 - Each school art has a dedicated combat effect. The battle event sequence drives the fighter poses, the effect's target, and the impact reactions. Individual hits in a multi-hit card retain their existing battle timing and resolution rules.

@@ -164,6 +164,8 @@ func _run() -> void:
 		maw_backdrop != null and maw_backdrop.resource_path.contains(
 			BattleBackdrops.for_maw(int(campaign._encounter["zone"]))
 		))
+	# This fixture verifies post-battle flow with a single finishing strike.
+	campaign._battle._state.combatants[1]["shield"] = 0
 	campaign._screen.basic_strike_requested.emit()
 	for frame: int in range(FRAME_LIMIT):
 		if not campaign._screen.visible:
@@ -189,7 +191,7 @@ func _run() -> void:
 	restored.from_dict(JSON.parse_string(JSON.stringify(profile.to_dict())))
 	_check("campaign save round trip", restored.is_campaign() and restored.given_name == "Aster"
 		and restored.map_id == profile.map_id and restored.campaign["world_seed"] == "740234"
-		and restored.campaign["clears"]["0:1"] == 1)
+		and restored.campaign["clears"].get("0:1", 0) == 1)
 	await _check_route_duel_return(game, campaign)
 	profile.stones += 100
 	profile.add_item("stage_pill", 1)
@@ -282,6 +284,7 @@ func _check_route_duel_return(game: GameController, campaign: TianxuCampaign) ->
 			break
 		await get_tree().process_frame
 	campaign._battle._state.combatants[1]["hp"] = 1
+	campaign._battle._state.combatants[1]["shield"] = 0
 	campaign._screen.basic_strike_requested.emit()
 	for frame: int in range(FRAME_LIMIT):
 		if not campaign._screen.visible:

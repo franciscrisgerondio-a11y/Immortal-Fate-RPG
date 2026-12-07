@@ -8,6 +8,10 @@ Use seamless base cells for continuous lawns, paved streets and water. Garden be
 
 The [asset manifest](../assets/assetManifest.json) records texture paths, frame dimensions and frame counts. Hero movement uses 300 × 300 px source frames and mirrors side art in the opposite direction. Humans, beasts, and bosses use their own field and battle art where available. Y-sorted buildings and fixtures sit on their existing interaction tiles. The separate battle backdrop pack supplies the scenery behind fighters.
 
+All 144 school cards and the universal Qi Shield use clean illustrations from `assets/card_assets/unified_card_art/`. Each manifest entry gives the illustration path, deck icon, realm frame, and optional fallback battle backdrop. Battle cards compose the illustration and SVG frame with the live name, rules, Qi, cooldown, and required realm. Deck lists use `icons_transparent/`. Qi Shield’s illustration and icon live in the `00_universal/` subfolders and are linked to `universal_qi_shield` in the manifest. [Card art manifest](../assets/card_assets/cards_144_manifest.json)
+
+For a card art replacement, update the image at its `illustrationPath`, update its transparent icon if the deck icon changes, and run the card art smoke check. The project needs only the clean illustration, the transparent icon, and the shared SVG frame. The renderer composes the full face in game.
+
 Combat placement uses the visible bounds of the standing frame to size each fighter and align their feet. The battle backdrop's ground line and side insets are measured in normalized source-image coordinates. A shared placement covers open floors. Scene overrides keep feet on solid ground around bridges, cliffs and raised platforms. Contact shadows sit beneath the standing frame. Keep poses registered consistently within each combat sheet so attacks and reactions start from the same stance. [Battle backdrop placement](../data/battleBackdrops.gd)
 
 Portrait previews can use an optional `previewRegion` in the asset manifest, expressed as x, y, width and height in source pixels. The male hero's neutral portrait uses this crop to exclude the stray strip above the character.

@@ -7,10 +7,15 @@ const FACE_SIZE := Vector2(236, 341)
 const HAND_SIZE := Vector2(236, 366)
 const PARCHMENT := Color("#e8dcc0")
 const INK := Color("#261d14")
-const ART_WINDOW := Rect2(0.064, 0.157, 0.872, 0.465)
-const SKILL_ICON_SIZE := Vector2(0.58, 0.38) * 1.18
 const FRAME_VIEWBOX := Vector2(360, 520)
-const MEDALLION_Y: float = 472.0
+const ART_WINDOW := Rect2(0.066667, 0.05, 0.866666, 0.484615)
+const TITLE_BAND := Rect2(0.066667, 0.534615, 0.866666, 0.126923)
+const RULES_BOX := Rect2(0.066667, 0.661538, 0.866666, 0.203847)
+const STAT_BAND := Rect2(0.066667, 0.865385, 0.866666, 0.084615)
+const SKILL_ICON_SIZE := Vector2(0.58, 0.38) * 1.18
+const FRAME_COLORS: Dictionary[String, Color] = {
+	"dark": Color("#3c2329"), "righteous": Color("#265d5c"), "spirit": Color("#355d41"),
+}
 
 var _hand_index: int = -1
 var _face: Control
@@ -57,52 +62,42 @@ func bind_card(card: CardDef, hand_index: int, cooldown_remaining: int, playable
 		child.queue_free()
 
 	var art: Dictionary = AssetRegistry.get_card_art(card)
-	var frame: Texture2D = AssetRegistry.get_texture("card_frame_" + str(art.get("realm", "spirit")))
-	var background: Texture2D = AssetRegistry.get_card_art_texture(art, "backgroundPath")
-	var icon: Texture2D = AssetRegistry.get_card_texture(card)
-	if icon == null:
-		icon = AssetRegistry.get_card_art_texture(art, "iconTransparentPath")
-	if icon == null:
-		icon = AssetRegistry.get_card_art_texture(art, "iconFramelessPath")
+	var realm: String = art.get("realm", "spirit")
+	var frame: Texture2D = AssetRegistry.get_texture("card_frame_" + realm)
+	var enamel: Color = FRAME_COLORS.get(realm, FRAME_COLORS["spirit"])
 
-	_panel(Rect2(0.0, 0.0, 1.0, 1.0), Color("#211b18"), Color("#ad8f58"), 8)
+	_panel(Rect2(0.005, 0.005, 0.99, 0.99), enamel.darkened(0.6), Color("#ad8f58"), 11)
 	_panel(ART_WINDOW, Color("#283839"))
-	if background != null:
-		_texture(background, ART_WINDOW, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
-	if background == null or icon == null:
-		var composed: Texture2D = AssetRegistry.get_card_art_texture(art, "cardPngPath")
-		if composed != null:
-			var crop := AtlasTexture.new()
-			crop.atlas = composed
-			crop.region = Rect2(ART_WINDOW.position * composed.get_size(), ART_WINDOW.size * composed.get_size())
-			crop.filter_clip = true
-			_texture(crop, ART_WINDOW, TextureRect.STRETCH_SCALE)
-		elif icon != null:
-			_draw_skill_icon(icon)
+	var illustration: Texture2D = AssetRegistry.get_card_illustration(art)
+	if illustration != null:
+		_texture(illustration, ART_WINDOW, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
 	else:
-		_draw_skill_icon(icon)
-	_panel(Rect2(0.065, 0.623, 0.87, 0.222), PARCHMENT, Color("#b59660"), 4)
+		_draw_fallback_art(card, art.get("backgroundId", ""))
+	_panel(TITLE_BAND, enamel)
+	_panel(RULES_BOX, PARCHMENT)
+	_panel(STAT_BAND, enamel.darkened(0.64))
 	if frame != null:
 		_texture(frame, Rect2(0.0, 0.0, 1.0, 1.0), TextureRect.STRETCH_SCALE)
-	else:
-		_panel(Rect2(0.1, 0.047, 0.8, 0.067), PARCHMENT, Color("#b59660"), 4)
 
-	_label(card.display_name, Rect2(0.13, 0.052, 0.74, 0.057), 17, INK, true)
+	var name_size: int = 15 if card.display_name.length() > 23 else 18
+	_label(card.display_name, Rect2(0.105, 0.548, 0.79, 0.053), name_size, PARCHMENT, true)
 	var category: String = str(CardDef.CardType.keys()[card.card_type]).capitalize()
 	var subtitle: String = "%s · %s · %s" % [card.school_id, card.slot_code, category]
-	_label(subtitle.to_upper(), Rect2(0.12, 0.115, 0.76, 0.036), 10, PARCHMENT)
+	_panel(Rect2(0.25, 0.610, 0.50, 0.033), enamel.darkened(0.55), Color("#806841"), 4)
+	_label(subtitle.to_upper(), Rect2(0.14, 0.603, 0.72, 0.046), 10, PARCHMENT)
 	var tier: String = str(art.get("tier", ""))
 	var details: String = "Realm %d · CD %d" % [card.required_realm, card.cooldown]
 	if not tier.is_empty():
 		details = "%s · %s" % [tier, details]
-	_label(details, Rect2(0.08, 0.64, 0.84, 0.043), 13, INK, true)
-	_label(card.effect_text, Rect2(0.105, 0.685, 0.79, 0.145), 12, INK, false, true)
+	_label(details, Rect2(0.09, 0.673, 0.82, 0.042), 13, INK, true)
+	_label(card.effect_text, Rect2(0.105, 0.720, 0.79, 0.132), 12, INK, false, true)
 
-	_stat("QI", card.qi_cost, 94.0, frame == null)
-	_stat("CD", cooldown_remaining, 180.0, frame == null)
-	_stat("RLM", card.required_realm, 266.0, frame == null)
-	_panel(Rect2(0.025, 0.025, 0.11, 0.071), Color("#211b18"), Color("#ad8f58"), 5)
-	_label(str(card.qi_cost), Rect2(0.025, 0.025, 0.11, 0.071), 17, PARCHMENT, true)
+	_stat("QI", card.qi_cost, 100.0)
+	_stat("CD", cooldown_remaining, 180.0)
+	_stat("RLM", card.required_realm, 260.0)
+	var cost_badge := Rect2(0.080, 0.065, 0.105, 0.064)
+	_panel(cost_badge, Color("#211b18"), Color("#ad8f58"), 5)
+	_label(str(card.qi_cost), cost_badge, 17, PARCHMENT, true)
 	_outline = _panel(Rect2(0.005, 0.005, 0.99, 0.99), Color.TRANSPARENT, Color("#a2e7ed"), 8)
 
 	_action_label = _label("", Rect2(0.08, 1.002, 0.84, 0.065), 14, Color("#c9e9e1"))
@@ -168,9 +163,14 @@ func _texture(texture: Texture2D, bounds: Rect2, stretch: TextureRect.StretchMod
 	_place(image, bounds)
 
 
-func _draw_skill_icon(icon: Texture2D) -> void:
-	var bounds := Rect2(ART_WINDOW.get_center() - SKILL_ICON_SIZE * 0.5, SKILL_ICON_SIZE)
-	_texture(icon, bounds, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+func _draw_fallback_art(card: CardDef, backdrop_id: String) -> void:
+	var background: Texture2D = AssetRegistry.get_battleback(backdrop_id)
+	if background != null:
+		_texture(background, ART_WINDOW, TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	var icon: Texture2D = AssetRegistry.get_card_texture(card)
+	if icon != null:
+		var bounds := Rect2(ART_WINDOW.get_center() - SKILL_ICON_SIZE * 0.5, SKILL_ICON_SIZE)
+		_texture(icon, bounds, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 
 
 func _label(text: String, bounds: Rect2, font_size: int, color: Color, serif: bool = false, wrap: bool = false) -> Label:
@@ -190,15 +190,13 @@ func _label(text: String, bounds: Rect2, font_size: int, color: Color, serif: bo
 	return label
 
 
-func _stat(caption: String, value: int, center_x: float, fallback: bool) -> void:
-	var center: Vector2 = Vector2(center_x, MEDALLION_Y) / FRAME_VIEWBOX
-	if fallback:
-		var diameter: Vector2 = Vector2(48, 48) / FRAME_VIEWBOX
-		_panel(Rect2(center - diameter * 0.5, diameter), PARCHMENT, Color("#b59660"), 15)
-	# Leave room for the font's full line height so Godot does not expand the labels downward.
-	var caption_size := Vector2(36, 19) / FRAME_VIEWBOX
-	var number_size := Vector2(36, 36) / FRAME_VIEWBOX
-	var caption_center: Vector2 = center - Vector2(0, 10.0 / FRAME_VIEWBOX.y)
-	var number_center: Vector2 = center + Vector2(0, 8.0 / FRAME_VIEWBOX.y)
-	_label(caption, Rect2(caption_center - caption_size * 0.5, caption_size), 8, INK)
-	_label(str(value), Rect2(number_center - number_size * 0.5, number_size), 16, INK, true)
+func _stat(caption: String, value: int, center_x: float) -> void:
+	var center: Vector2 = Vector2(center_x, 472.0) / FRAME_VIEWBOX
+	var chip: Vector2 = Vector2(66, 24) / FRAME_VIEWBOX
+	_panel(Rect2(center - chip * 0.5, chip), Color("#16181a"), Color("#a48a5a"), 5)
+	var caption_size := Vector2(28, 22) / FRAME_VIEWBOX
+	var number_size := Vector2(30, 33) / FRAME_VIEWBOX
+	var caption_center: Vector2 = center - Vector2(11.0 / FRAME_VIEWBOX.x, 0)
+	var number_center: Vector2 = center + Vector2(12.0 / FRAME_VIEWBOX.x, 0)
+	_label(caption, Rect2(caption_center - caption_size * 0.5, caption_size), 9, PARCHMENT)
+	_label(str(value), Rect2(number_center - number_size * 0.5, number_size), 16, PARCHMENT, true)

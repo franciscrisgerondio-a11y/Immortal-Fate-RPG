@@ -6,9 +6,12 @@ static func create_initial_state(
 	profile: PlayerProfile,
 	enemy: EnemyGenome,
 	cards: Dictionary,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	opening_side: int = 0
 ) -> BattleState:
 	var state: BattleState = BattleState.new()
+	state.opening_side = opening_side
+	state.active_side = opening_side
 	var costs: Dictionary = {}
 	for cid: Variant in cards.keys():
 		var cdef: CardDef = cards[cid]
@@ -107,6 +110,8 @@ static func create_initial_state(
 			if card != null and card.school_effects and card.exhaust:
 				cooldowns[id] = maxi(0, card.cooldown - int(id == fighter["cooldown_card"]))
 	state.combatants = [p_combatant, e_combatant]
+	var defender: Dictionary = state.combatants[1 - opening_side]
+	defender["shield"] += roundi(int(defender["max_hp"]) * Config.SECOND_PLAYER_OPENING_SHIELD)
 	return state
 
 
@@ -115,7 +120,7 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 	if state.battle_over:
 		return events
 
-	if side == 0:
+	if side == state.opening_side:
 		state.round_number += 1
 	state.active_side = side
 	state.cards_played_this_turn = 0
@@ -160,7 +165,8 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 	actor["shield"] = decayed_shield
 
 	var old_qi: int = int(actor["qi"])
-	var new_qi: int = mini(int(actor["max_qi"]), old_qi + int(actor["qi_regen"]) + (1 if side == 1 and state.round_number == 1 else 0))
+	var opening_qi_bonus: int = int(side != state.opening_side and state.round_number == 1)
+	var new_qi: int = mini(int(actor["max_qi"]), old_qi + int(actor["qi_regen"]) + opening_qi_bonus)
 	if state.round_number == 1 and actor["spirit"] == "Clear Spirit":
 		new_qi = mini(int(actor["max_qi"]), new_qi + 1)
 	actor["qi"] = new_qi
@@ -233,11 +239,14 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 static func _apply_wrath(state: BattleState, side: int, events: Array[BattleEvent]) -> bool:
 	var first: Dictionary = state.combatants[0]
 	var second: Dictionary = state.combatants[1]
-	if side == 0 and state.round_number == Config.WRATH_BACKSTOP_ROUND:
+	if side == state.opening_side and state.round_number == Config.WRATH_BACKSTOP_ROUND:
 		if int(first["hp"]) > 0 and int(second["hp"]) > 0:
 			var first_ratio: int = int(first["hp"]) * int(second["max_hp"])
 			var second_ratio: int = int(second["hp"]) * int(first["max_hp"])
-			_mark_victory(state, 0 if first_ratio > second_ratio else 1, events)
+			var winner: int = 1 - state.opening_side
+			if first_ratio != second_ratio:
+				winner = int(second_ratio > first_ratio)
+			_mark_victory(state, winner, events)
 			return true
 	if state.round_number < Config.WRATH_START_ROUND:
 		return false
@@ -585,7 +594,7 @@ static func end_turn(state: BattleState, side: int, rng: RandomNumberGenerator) 
 	SchoolCombat.expire(actor)
 	var next_side: int = 1 - side
 	state.active_side = next_side
-	if next_side == 0:
+	if next_side == state.opening_side:
 		state.turn_number += 1
 	return events
 

@@ -4,6 +4,10 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Integrated all 144 replacement school card illustrations, including Crescent Cut, with the realm frames and live card rules. Removed duplicate full-card renders, separate frameless icons, copied backdrops, and the old raster card frames and back.
+- Added Qi Shield’s dedicated illustration and deck icon. Its battle card uses the Spirit frame and live card rules.
+- Gave the second fighter opening Shield equal to 10% of max HP while retaining the first-turn +1 Qi. Added Arena two-game sets with alternating openers and a seeded balance report by school and realm.
+- Isolated AI search from the live hidden draw order and battle RNG. Both policies replan from the actual hand when a mid-turn draw resolves.
 - Grounded duel sprites on the painted foreground across the 100 battle backgrounds. Added contact shadows and moved fighters inward on narrow platforms and the rope bridge.
 - Reworked paths and settlement districts across all 12 capitals and 36 villages. Added connected canal bridges, public gardens, markets and work yards, furnished interiors, and moved residents to the street edges. The notice board and Lantern Tower interact directly from the map.
 - Calibrated crop, scale and ground contact for 45 static overworld assets. Replaced the angled village gate with a front-facing open arch with level stone feet. Removed neighboring sprite fragments from prop crops, added contact shadows, and aligned actor depth sorting with fixture bases.

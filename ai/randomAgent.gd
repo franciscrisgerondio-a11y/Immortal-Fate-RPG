@@ -8,14 +8,15 @@ func _init(p_cards: Dictionary = {}) -> void:
 	_cards = p_cards
 
 
-func chooseTurn(state: BattleState, rng: RandomNumberGenerator) -> Array[Dictionary]:
+func chooseTurn(state: BattleState, _rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var actions: Array[Dictionary] = []
 	var sim: BattleState = state.clone()
 	var decisions: RandomNumberGenerator = RandomNumberGenerator.new()
-	decisions.state = rng.state
+	decisions.seed = observation_seed(state)
 	var draws: RandomNumberGenerator = RandomNumberGenerator.new()
-	draws.state = rng.state
+	draws.seed = decisions.seed
 	var side: int = sim.active_side
+	sim.combatants[side]["draw_pile"].sort()
 	var guard: int = 0
 
 	while not sim.battle_over and sim.active_side == side and guard < Config.AI_MAX_TURN_SAFETY:
@@ -38,10 +39,8 @@ func chooseTurn(state: BattleState, rng: RandomNumberGenerator) -> Array[Diction
 		var chosen: Dictionary = options[pick_idx]
 		actions.append(chosen)
 
-		if str(chosen["type"]) == "card":
-			BattleEngine.play_card(sim, side, int(chosen["index"]), _cards, draws)
-		elif str(chosen["type"]) == "basic_strike":
-			BattleEngine.play_basic_strike(sim, side)
+		if drew_card(BattleEngine.apply_agent_action(sim, side, chosen, _cards, draws)):
+			return actions
 
 	if not sim.battle_over and sim.active_side == side:
 		actions.append({"type": "end_turn"})

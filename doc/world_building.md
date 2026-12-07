@@ -316,6 +316,7 @@ Overworld behavior:
 * Chase speed equals the player's walking speed, so running escapes it. A beast gives up after 12 tiles and returns.
 * Contact starts a battle. The beast acts first and the player gets the second player Qi bonus.
 * Ambush: left clicking a sleeping or back turned beast that stands next to the player starts a battle where the player acts first and the beast gets the Qi bonus. This is my Decision.
+* The fighter who goes second also starts with the Shield defined in the [current battle rules](mechanics.md#current-battle-rules-and-controls). The current hunt flow still uses the player as opener while contact and ambush priority are pending.
 
 Miasma encounters (like tall grass):
 * After 4 steps on Miasma, each step has an 8 percent chance of starting a battle against a random beast of the depth. It is guaranteed by 20 steps.

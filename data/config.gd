@@ -58,6 +58,7 @@ const BASIC_STRIKE_POWER: float = 0.40
 const END_TURN_QI_GAIN: int = 2
 const END_TURN_DRAW_GAIN: int = 1
 
+const SECOND_PLAYER_OPENING_SHIELD: float = 0.10
 const SHIELD_DECAY_RATIO: float = 0.50
 const DR_CAP: float = 0.60
 const DR_DENOM_B_MULT: float = 10.0

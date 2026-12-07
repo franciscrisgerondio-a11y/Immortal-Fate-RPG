@@ -15,7 +15,7 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 |---|---|
 | New Story | Starts in the selected school’s capital on the fixed campaign map. Choose a name, school, build, hero appearance, and optional encounter seed. |
 | Continue | Loads the existing save slot. Campaign saves retain the encounter seed, location, cultivation, cards, and quest progress. |
-| AI Arena | Offers a tutorial, human and AI matches, starter deck editing, spectator play, match comparisons, battle history, and same-seed rematches. |
+| AI Arena | Offers a tutorial, human and AI matches, starter deck editing, spectator play, same-seed rematches, two-game sets with alternating openers, match comparisons, and battle history. |
 | Boss Duels | Replays saved campaign victories against Tribulation Echoes and Depth Lords. Completed endings unlock their final bosses immediately. Trial opens the entire roster and supplies a realm-matched starter deck. Exhibition battles grant no campaign rewards or progression. |
 | Playtest | Opens the legacy Hamlet prototype with selectable realm previews. |
 
@@ -45,9 +45,11 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 ## Combat and AI
 
 - Duels use the twelve-school card system, with Qi, Shield, cooldowns, deck construction, and school effects. Implementation choices for card effects and tuning are recorded in [DECISIONS.md](DECISIONS.md).
-- Heaven’s Wrath starts in round 12 and applies true damage at each fighter’s own turn start. Round 20 is the backstop.
-- Minimax samples hidden hands and searches the current turn, a reply, and a follow-up within its budget. Random is an Arena comparison baseline. Both agents use the same End Turn recovery as the player.
-- Battles use location-specific backgrounds, layered card artwork, and 28 status icons with live counts and hover descriptions. Basic Strike and End Turn flank the card fan. The hand lowers during skill animations and enemy turns, with click-to-inspect during the enemy turn.
+- The second fighter gains Shield equal to 10% of max HP before the opening attack and gets +1 Qi at the start of their first turn. Encounter-specific Shield adds to the opening bonus.
+- Heaven’s Wrath starts in round 12 and applies true damage at each fighter’s own turn start. Round 20 is the backstop, and an exact HP-percentage tie favors the fighter who went second.
+- Minimax samples the acting fighter’s undrawn cards and the opponent’s hidden hand and pile independently of the live battle RNG. It searches the current turn, one reply and one follow-up within its budget. Minimax and Random replan when a real mid-turn draw changes the hand. Both use the same End Turn recovery as the player.
+- Enable **Two-game set** in the Arena to play both opening orders with the same decks and deal seed. A player can win 2–0 or draw 1–1. Compare AIs also alternates the opener for each seed.
+- Battles use location-specific backgrounds, all 144 school card illustrations, and 28 status icons with live counts and hover descriptions. Card faces place the illustration above the name and display live rules, Qi, cooldown, and realm values in the corresponding SVG frame. Basic Strike and End Turn flank the card fan. The hand lowers during skill animations and enemy turns, with click-to-inspect during the enemy turn.
 - Story, Arena, Boss Duels, and legacy encounters place fighters on the painted foreground beside the card fan. Narrow platforms pull fighters inward. Contact shadows and skill effects follow the fighters when the scene or window changes. All 144 school arts use their own effect sheets. Basic Strike and Qi Shield have separate effects.
 - Campaign battles use configured enemies and genomes derived from the Genetic Algorithm. Offline evolution exists in code. A pretrained hall of fame and full balance validation remain open.
 
@@ -57,7 +59,7 @@ The [game logic audit](game_logic_audit.md) records findings from this branch, w
 
 - Expand the [overworld sprite coverage](environment_sprites.md) with terrain transitions, more prop states, and weather art. Add battle audio.
 - Complete detailed NPC schedules, beast behavior and spawn tiers, seasonal event presentation, and bespoke encounters where the campaign uses representative battles.
-- Use side-swapped AI matches and the original verification checklist to measure search performance, pacing, and school balance before final tuning.
+- The single-duel balance target is 47–53% first-player wins for equal-strength school and realm mirrors. Check each school and realm as its own group before tuning.
 
 From the project root, import the assets and run the four regression suites.
 
@@ -69,9 +71,19 @@ godot --headless --fixed-fps 60 --path . res://tests/smokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 ```
 
+Use the same policy on both sides to check opening balance. This command runs 60 seed pairs per school in Realms 1, 4, and 7. Omit `--realms` to cover all nine realms, use `--school=sword` to focus on one school, and choose `--policy=search` for one-turn search or `--policy=minimax` for fixed-budget three-turn search. The report also counts distinct opening sequences and full action sequences that repeat for the same fighter later in a duel.
+
+```powershell
+godot --headless --path . --script res://tests/seatBalance.gd -- --policy=random --pairs=60 --realms=1,4,7
+```
+
+In the Arena, play Game 1 of a two-game set and select **Next Game**. The other fighter acts first in Game 2. Verify that the final set score includes both results. The unit runner verifies the opening Shield and Qi on either side and checks that changing hidden draws leaves the AI’s current plan intact.
+
 In New Story, choose each appearance and check both horizontal directions and the dialogue portrait. Enter a school building, cross a pass, and explore a Maw depth to check that art lines up with doors, terrain and beast positions. In the Arena tutorial, play Qi Shield and Twin Gleam to see a self-effect and two damage reactions. Open Boss Duels to check that the Echo and Maw bosses use their own fighter art.
 
 Check a rope bridge, an open courtyard, and a narrow ice arena. The feet and contact shadows should stay on the painted platform while the hand lowers and rises. Story smoke checks the foreground anchors for these types of scenes and for the fallback backdrop.
+
+Hover or inspect a card to check that the illustration fills the upper window and the live effect text and stat values are legible below it. The smoke suite checks all 144 school illustrations, including Crescent Cut, their separate deck icons and realm frames, and Qi Shield’s dedicated illustration and icon. [Card asset layout](environment_sprites.md)
 
 The map runner checks a walkable path from each settlement center to its four gates, building doorsteps and interactive fixtures. Story smoke verifies all 45 static crop profiles, the frontal gate's open center, sign interaction, the local gate round trip, and selecting a dominion on the atlas. The [overworld walkthrough checks](overworld_review.md#walkthrough-checks) cover placement and readability in the renderer.
 

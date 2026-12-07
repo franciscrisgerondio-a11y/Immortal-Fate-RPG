@@ -159,6 +159,15 @@
   ],
   "cards": [
     {
+      "cardId": "universal_qi_shield",
+      "title": "Qi Shield",
+      "school": "universal",
+      "slot": "U1",
+      "realm": "spirit",
+      "illustrationPath": "unified_card_art/00_universal/000_S5_qi_shield.png",
+      "iconTransparentPath": "icons_transparent/00_universal/000_S5_qi_shield.png"
+    },
+    {
       "id": "blade-a1-crescent-cut",
       "number": 1,
       "globalId": "XW_0451",
@@ -179,10 +188,8 @@
       "skillDescription": "70% damage + apply 1 Gash.",
       "backgroundId": "BB10-10",
       "backgroundName": "Sunset Life-or-Death Duel Cliff Edge",
-      "cardPngPath": "cards/01_blade/001_A1_crescent_cut.png",
-      "iconTransparentPath": "icons_transparent/01_blade/001_A1_crescent_cut.png",
-      "iconFramelessPath": "icons_frameless/01_blade/001_A1_crescent_cut.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-10_Sunset_Life_or_Death_Duel_Cliff_Edge.png"
+      "illustrationPath": "unified_card_art/01_blade/001_A1_crescent_cut.png",
+      "iconTransparentPath": "icons_transparent/01_blade/001_A1_crescent_cut.png"
     },
     {
       "id": "blade-a2-rending-edge",
@@ -205,10 +212,8 @@
       "skillDescription": "55% damage + 1 Ferocity.\nHeal 3% max HP.",
       "backgroundId": "BB06-01",
       "backgroundName": "Crimson Blood-Sect Grand Hall",
-      "cardPngPath": "cards/01_blade/002_A2_rending_edge.png",
-      "iconTransparentPath": "icons_transparent/01_blade/002_A2_rending_edge.png",
-      "iconFramelessPath": "icons_frameless/01_blade/002_A2_rending_edge.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-01_Crimson_Blood_Sect_Grand_Hall.png"
+      "illustrationPath": "unified_card_art/01_blade/002_A2_rending_edge.png",
+      "iconTransparentPath": "icons_transparent/01_blade/002_A2_rending_edge.png"
     },
     {
       "id": "blade-a3-triple-draw",
@@ -231,10 +236,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Gash.",
       "backgroundId": "BB10-01",
       "backgroundName": "Smoke-Filled Torn-Banner Ancient Battlefield",
-      "cardPngPath": "cards/01_blade/003_A3_triple_draw.png",
-      "iconTransparentPath": "icons_transparent/01_blade/003_A3_triple_draw.png",
-      "iconFramelessPath": "icons_frameless/01_blade/003_A3_triple_draw.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-01_Smoke_Filled_Torn_Banner_Ancient_Battlefield.png"
+      "illustrationPath": "unified_card_art/01_blade/003_A3_triple_draw.png",
+      "iconTransparentPath": "icons_transparent/01_blade/003_A3_triple_draw.png"
     },
     {
       "id": "blade-m-shadow-step",
@@ -257,10 +260,8 @@
       "skillDescription": "Evade 1 hit (2 turns) + gain 1 Ferocity.",
       "backgroundId": "BB02-08",
       "backgroundName": "Wooden Palisade Bandit Stronghold",
-      "cardPngPath": "cards/01_blade/004_M_shadow_step.png",
-      "iconTransparentPath": "icons_transparent/01_blade/004_M_shadow_step.png",
-      "iconFramelessPath": "icons_frameless/01_blade/004_M_shadow_step.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-08_Wooden_Palisade_Bandit_Stronghold.png"
+      "illustrationPath": "unified_card_art/01_blade/004_M_shadow_step.png",
+      "iconTransparentPath": "icons_transparent/01_blade/004_M_shadow_step.png"
     },
     {
       "id": "blade-s3-notch-and-slice",
@@ -283,10 +284,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Gash at +50% each.",
       "backgroundId": "BB06-04",
       "backgroundName": "Iron-Chained Withered Forest",
-      "cardPngPath": "cards/01_blade/005_S3_notch_and_slice.png",
-      "iconTransparentPath": "icons_transparent/01_blade/005_S3_notch_and_slice.png",
-      "iconFramelessPath": "icons_frameless/01_blade/005_S3_notch_and_slice.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-04_Iron_Chained_Withered_Forest.png"
+      "illustrationPath": "unified_card_art/01_blade/005_S3_notch_and_slice.png",
+      "iconTransparentPath": "icons_transparent/01_blade/005_S3_notch_and_slice.png"
     },
     {
       "id": "blade-s1-butchers-reckoning",
@@ -309,10 +308,8 @@
       "skillDescription": "Detonate all Gash at 55% each.\nAt 0 stacks: 30% & refund 1 Qi.",
       "backgroundId": "BB06-03",
       "backgroundName": "Blood-Moon Sacrifice Obsidian Altar",
-      "cardPngPath": "cards/01_blade/006_S1_butcher_s_reckoning.png",
-      "iconTransparentPath": "icons_transparent/01_blade/006_S1_butcher_s_reckoning.png",
-      "iconFramelessPath": "icons_frameless/01_blade/006_S1_butcher_s_reckoning.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-03_Blood_Moon_Sacrifice_Obsidian_Altar.png"
+      "illustrationPath": "unified_card_art/01_blade/006_S1_butcher_s_reckoning.png",
+      "iconTransparentPath": "icons_transparent/01_blade/006_S1_butcher_s_reckoning.png"
     },
     {
       "id": "blade-s2-bloodrage-cleave",
@@ -335,10 +332,8 @@
       "skillDescription": "Pay 5% max HP. Consume all Ferocity:\n120% + 25% per stack.",
       "backgroundId": "BB06-02",
       "backgroundName": "Obsidian Magma Fissure Gorge",
-      "cardPngPath": "cards/01_blade/007_S2_bloodrage_cleave.png",
-      "iconTransparentPath": "icons_transparent/01_blade/007_S2_bloodrage_cleave.png",
-      "iconFramelessPath": "icons_frameless/01_blade/007_S2_bloodrage_cleave.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-02_Obsidian_Magma_Fissure_Gorge.png"
+      "illustrationPath": "unified_card_art/01_blade/007_S2_bloodrage_cleave.png",
+      "iconTransparentPath": "icons_transparent/01_blade/007_S2_bloodrage_cleave.png"
     },
     {
       "id": "blade-s4-thousand-cuts",
@@ -361,10 +356,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Gash\nconsumed (up to 4).",
       "backgroundId": "BB06-08",
       "backgroundName": "Shattered Dark Fortress Ruins",
-      "cardPngPath": "cards/01_blade/008_S4_thousand_cuts.png",
-      "iconTransparentPath": "icons_transparent/01_blade/008_S4_thousand_cuts.png",
-      "iconFramelessPath": "icons_frameless/01_blade/008_S4_thousand_cuts.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-08_Shattered_Dark_Fortress_Ruins.png"
+      "illustrationPath": "unified_card_art/01_blade/008_S4_thousand_cuts.png",
+      "iconTransparentPath": "icons_transparent/01_blade/008_S4_thousand_cuts.png"
     },
     {
       "id": "blade-d1-sky-splitting-slash",
@@ -387,10 +380,8 @@
       "skillDescription": "Exhaust. 320% damage.\nHeal 10% of damage dealt.",
       "backgroundId": "BB06-09",
       "backgroundName": "Ghost-Fire Soul-Refining Furnace",
-      "cardPngPath": "cards/01_blade/009_D1_sky_splitting_slash.png",
-      "iconTransparentPath": "icons_transparent/01_blade/009_D1_sky_splitting_slash.png",
-      "iconFramelessPath": "icons_frameless/01_blade/009_D1_sky_splitting_slash.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-09_Ghost_Fire_Soul_Refining_Furnace.png"
+      "illustrationPath": "unified_card_art/01_blade/009_D1_sky_splitting_slash.png",
+      "iconTransparentPath": "icons_transparent/01_blade/009_D1_sky_splitting_slash.png"
     },
     {
       "id": "blade-s5-crimson-guard",
@@ -413,10 +404,8 @@
       "skillDescription": "Pay 5% max HP.\nGain 60% Shield + 1 Ferocity.",
       "backgroundId": "BB05-08",
       "backgroundName": "Iron-Grate Jinyiwei Dungeon Hall",
-      "cardPngPath": "cards/01_blade/010_S5_crimson_guard.png",
-      "iconTransparentPath": "icons_transparent/01_blade/010_S5_crimson_guard.png",
-      "iconFramelessPath": "icons_frameless/01_blade/010_S5_crimson_guard.png",
-      "backgroundPath": "backgrounds/05_Imperial_Court_Palaces/BB05-08_Iron_Grate_Jinyiwei_Dungeon_Hall.png"
+      "illustrationPath": "unified_card_art/01_blade/010_S5_crimson_guard.png",
+      "iconTransparentPath": "icons_transparent/01_blade/010_S5_crimson_guard.png"
     },
     {
       "id": "blade-s6-blood-oath",
@@ -439,10 +428,8 @@
       "skillDescription": "Apply 3 Gash & +2 Ferocity,\nthen deal 40% per total Gash.",
       "backgroundId": "BB07-05",
       "backgroundName": "Iron-Horned Ghost Gate Entrance",
-      "cardPngPath": "cards/01_blade/011_S6_blood_oath.png",
-      "iconTransparentPath": "icons_transparent/01_blade/011_S6_blood_oath.png",
-      "iconFramelessPath": "icons_frameless/01_blade/011_S6_blood_oath.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-05_Iron_Horned_Ghost_Gate_Entrance.png"
+      "illustrationPath": "unified_card_art/01_blade/011_S6_blood_oath.png",
+      "iconTransparentPath": "icons_transparent/01_blade/011_S6_blood_oath.png"
     },
     {
       "id": "blade-d2-hundred-demon-blade",
@@ -465,10 +452,8 @@
       "skillDescription": "Exhaust. 400% damage. Consume all\nFerocity for +15% damage each.",
       "backgroundId": "BB06-10",
       "backgroundName": "Demon Sovereign Skull Throne Platform",
-      "cardPngPath": "cards/01_blade/012_D2_hundred_demon_blade.png",
-      "iconTransparentPath": "icons_transparent/01_blade/012_D2_hundred_demon_blade.png",
-      "iconFramelessPath": "icons_frameless/01_blade/012_D2_hundred_demon_blade.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-10_Demon_Sovereign_Skull_Throne_Platform.png"
+      "illustrationPath": "unified_card_art/01_blade/012_D2_hundred_demon_blade.png",
+      "iconTransparentPath": "icons_transparent/01_blade/012_D2_hundred_demon_blade.png"
     },
     {
       "id": "spear-a1-thrusting-spear",
@@ -491,10 +476,8 @@
       "skillDescription": "70% damage + apply 1 Rend.",
       "backgroundId": "BB05-09",
       "backgroundName": "Grand Imperial Parade Grounds",
-      "cardPngPath": "cards/02_spear/013_A1_thrusting_spear.png",
-      "iconTransparentPath": "icons_transparent/02_spear/013_A1_thrusting_spear.png",
-      "iconFramelessPath": "icons_frameless/02_spear/013_A1_thrusting_spear.png",
-      "backgroundPath": "backgrounds/05_Imperial_Court_Palaces/BB05-09_Grand_Imperial_Parade_Grounds.png"
+      "illustrationPath": "unified_card_art/02_spear/013_A1_thrusting_spear.png",
+      "iconTransparentPath": "icons_transparent/02_spear/013_A1_thrusting_spear.png"
     },
     {
       "id": "spear-a2-coiled-stance",
@@ -517,10 +500,8 @@
       "skillDescription": "60% damage + gain 1 Momentum.",
       "backgroundId": "BB03-02",
       "backgroundName": "Grand Martial Hall Training Plaza",
-      "cardPngPath": "cards/02_spear/014_A2_coiled_stance.png",
-      "iconTransparentPath": "icons_transparent/02_spear/014_A2_coiled_stance.png",
-      "iconFramelessPath": "icons_frameless/02_spear/014_A2_coiled_stance.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-02_Grand_Martial_Hall_Training_Plaza.png"
+      "illustrationPath": "unified_card_art/02_spear/014_A2_coiled_stance.png",
+      "iconTransparentPath": "icons_transparent/02_spear/014_A2_coiled_stance.png"
     },
     {
       "id": "spear-a3-triple-lunge",
@@ -543,10 +524,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Rend.",
       "backgroundId": "BB01-04",
       "backgroundName": "Red-Banner Martial Dojo Lei Tai",
-      "cardPngPath": "cards/02_spear/015_A3_triple_lunge.png",
-      "iconTransparentPath": "icons_transparent/02_spear/015_A3_triple_lunge.png",
-      "iconFramelessPath": "icons_frameless/02_spear/015_A3_triple_lunge.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-04_Red_Banner_Martial_Dojo_Lei_Tai.png"
+      "illustrationPath": "unified_card_art/02_spear/015_A3_triple_lunge.png",
+      "iconTransparentPath": "icons_transparent/02_spear/015_A3_triple_lunge.png"
     },
     {
       "id": "spear-m-skirmishers-hop",
@@ -569,10 +548,8 @@
       "skillDescription": "Evade 1 hit (2 turns) + gain 1 Momentum.",
       "backgroundId": "BB09-09",
       "backgroundName": "Snowbound Frontier Watchtower Camp",
-      "cardPngPath": "cards/02_spear/016_M_skirmisher_s_hop.png",
-      "iconTransparentPath": "icons_transparent/02_spear/016_M_skirmisher_s_hop.png",
-      "iconFramelessPath": "icons_frameless/02_spear/016_M_skirmisher_s_hop.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-09_Snowbound_Frontier_Watchtower_Camp.png"
+      "illustrationPath": "unified_card_art/02_spear/016_M_skirmisher_s_hop.png",
+      "iconTransparentPath": "icons_transparent/02_spear/016_M_skirmisher_s_hop.png"
     },
     {
       "id": "spear-s3-quick-pierce",
@@ -595,10 +572,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Rend at +50% each.",
       "backgroundId": "BB05-03",
       "backgroundName": "Vermilion Fortress Moat Gate",
-      "cardPngPath": "cards/02_spear/017_S3_quick_pierce.png",
-      "iconTransparentPath": "icons_transparent/02_spear/017_S3_quick_pierce.png",
-      "iconFramelessPath": "icons_frameless/02_spear/017_S3_quick_pierce.png",
-      "backgroundPath": "backgrounds/05_Imperial_Court_Palaces/BB05-03_Vermilion_Fortress_Moat_Gate.png"
+      "illustrationPath": "unified_card_art/02_spear/017_S3_quick_pierce.png",
+      "iconTransparentPath": "icons_transparent/02_spear/017_S3_quick_pierce.png"
     },
     {
       "id": "spear-s1-armor-shatter-impale",
@@ -621,10 +596,8 @@
       "skillDescription": "Detonate all Rend: 35% + extra 20% hit\nper stack. At 0: 30% & refund 1 Qi.",
       "backgroundId": "BB10-07",
       "backgroundName": "Burning Siege-Night City Battlements",
-      "cardPngPath": "cards/02_spear/018_S1_armor_shatter_impale.png",
-      "iconTransparentPath": "icons_transparent/02_spear/018_S1_armor_shatter_impale.png",
-      "iconFramelessPath": "icons_frameless/02_spear/018_S1_armor_shatter_impale.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-07_Burning_Siege_Night_City_Battlements.png"
+      "illustrationPath": "unified_card_art/02_spear/018_S1_armor_shatter_impale.png",
+      "iconTransparentPath": "icons_transparent/02_spear/018_S1_armor_shatter_impale.png"
     },
     {
       "id": "spear-s2-charging-dragon",
@@ -647,10 +620,8 @@
       "skillDescription": "Consume all Momentum:\n120% + 25% damage per stack.",
       "backgroundId": "BB08-02",
       "backgroundName": "Ancient Flood-Dragon Grotto Cavern",
-      "cardPngPath": "cards/02_spear/019_S2_charging_dragon.png",
-      "iconTransparentPath": "icons_transparent/02_spear/019_S2_charging_dragon.png",
-      "iconFramelessPath": "icons_frameless/02_spear/019_S2_charging_dragon.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-02_Ancient_Flood_Dragon_Grotto_Cavern.png"
+      "illustrationPath": "unified_card_art/02_spear/019_S2_charging_dragon.png",
+      "iconTransparentPath": "icons_transparent/02_spear/019_S2_charging_dragon.png"
     },
     {
       "id": "spear-s4-barrage-of-thorns",
@@ -673,10 +644,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Rend\nconsumed (up to 4).",
       "backgroundId": "BB01-07",
       "backgroundName": "Bustling Festival Market Square",
-      "cardPngPath": "cards/02_spear/020_S4_barrage_of_thorns.png",
-      "iconTransparentPath": "icons_transparent/02_spear/020_S4_barrage_of_thorns.png",
-      "iconFramelessPath": "icons_frameless/02_spear/020_S4_barrage_of_thorns.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-07_Bustling_Festival_Market_Square.png"
+      "illustrationPath": "unified_card_art/02_spear/020_S4_barrage_of_thorns.png",
+      "iconTransparentPath": "icons_transparent/02_spear/020_S4_barrage_of_thorns.png"
     },
     {
       "id": "spear-d1-dragon-impale",
@@ -699,10 +668,8 @@
       "skillDescription": "Exhaust. 320% damage\n+ apply Rend ×2.",
       "backgroundId": "BB04-09",
       "backgroundName": "South Heaven Golden Archway",
-      "cardPngPath": "cards/02_spear/021_D1_dragon_impale.png",
-      "iconTransparentPath": "icons_transparent/02_spear/021_D1_dragon_impale.png",
-      "iconFramelessPath": "icons_frameless/02_spear/021_D1_dragon_impale.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-09_South_Heaven_Golden_Archway.png"
+      "illustrationPath": "unified_card_art/02_spear/021_D1_dragon_impale.png",
+      "iconTransparentPath": "icons_transparent/02_spear/021_D1_dragon_impale.png"
     },
     {
       "id": "spear-s5-planted-bulwark",
@@ -725,10 +692,8 @@
       "skillDescription": "Gain 50% Shield + 1 Momentum.",
       "backgroundId": "BB09-10",
       "backgroundName": "Cliffside Ice-Carved Frontier Bastion",
-      "cardPngPath": "cards/02_spear/022_S5_planted_bulwark.png",
-      "iconTransparentPath": "icons_transparent/02_spear/022_S5_planted_bulwark.png",
-      "iconFramelessPath": "icons_frameless/02_spear/022_S5_planted_bulwark.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-10_Cliffside_Ice_Carved_Frontier_Bastion.png"
+      "illustrationPath": "unified_card_art/02_spear/022_S5_planted_bulwark.png",
+      "iconTransparentPath": "icons_transparent/02_spear/022_S5_planted_bulwark.png"
     },
     {
       "id": "spear-s6-siege-breaker",
@@ -751,10 +716,8 @@
       "skillDescription": "Apply 3 Rend, then deal 40% per total\nRend (not consumed).",
       "backgroundId": "BB05-01",
       "backgroundName": "Golden Dragon Throne Grand Hall",
-      "cardPngPath": "cards/02_spear/023_S6_siege_breaker.png",
-      "iconTransparentPath": "icons_transparent/02_spear/023_S6_siege_breaker.png",
-      "iconFramelessPath": "icons_frameless/02_spear/023_S6_siege_breaker.png",
-      "backgroundPath": "backgrounds/05_Imperial_Court_Palaces/BB05-01_Golden_Dragon_Throne_Grand_Hall.png"
+      "illustrationPath": "unified_card_art/02_spear/023_S6_siege_breaker.png",
+      "iconTransparentPath": "icons_transparent/02_spear/023_S6_siege_breaker.png"
     },
     {
       "id": "spear-d2-heaven-piercer",
@@ -777,10 +740,8 @@
       "skillDescription": "Exhaust. 400% damage.\nIgnores 50% of target DR.",
       "backgroundId": "BB10-02",
       "backgroundName": "Storm-Tossed War Junk Wooden Deck",
-      "cardPngPath": "cards/02_spear/024_D2_heaven_piercer.png",
-      "iconTransparentPath": "icons_transparent/02_spear/024_D2_heaven_piercer.png",
-      "iconFramelessPath": "icons_frameless/02_spear/024_D2_heaven_piercer.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-02_Storm_Tossed_War_Junk_Wooden_Deck.png"
+      "illustrationPath": "unified_card_art/02_spear/024_D2_heaven_piercer.png",
+      "iconTransparentPath": "icons_transparent/02_spear/024_D2_heaven_piercer.png"
     },
     {
       "id": "sword-a1-dawn-edge",
@@ -803,10 +764,8 @@
       "skillDescription": "70% damage + apply 1 Bleed.",
       "backgroundId": "BB03-01",
       "backgroundName": "Thousand-Step Mountain Sect Gate",
-      "cardPngPath": "cards/03_sword/025_A1_dawn_edge.png",
-      "iconTransparentPath": "icons_transparent/03_sword/025_A1_dawn_edge.png",
-      "iconFramelessPath": "icons_frameless/03_sword/025_A1_dawn_edge.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-01_Thousand_Step_Mountain_Sect_Gate.png"
+      "illustrationPath": "unified_card_art/03_sword/025_A1_dawn_edge.png",
+      "iconTransparentPath": "icons_transparent/03_sword/025_A1_dawn_edge.png"
     },
     {
       "id": "sword-a2-poised-stance",
@@ -829,10 +788,8 @@
       "skillDescription": "60% damage + gain 1 Intent.",
       "backgroundId": "BB03-05",
       "backgroundName": "Cliffside Daoist Cloud Observatory",
-      "cardPngPath": "cards/03_sword/026_A2_poised_stance.png",
-      "iconTransparentPath": "icons_transparent/03_sword/026_A2_poised_stance.png",
-      "iconFramelessPath": "icons_frameless/03_sword/026_A2_poised_stance.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-05_Cliffside_Daoist_Cloud_Observatory.png"
+      "illustrationPath": "unified_card_art/03_sword/026_A2_poised_stance.png",
+      "iconTransparentPath": "icons_transparent/03_sword/026_A2_poised_stance.png"
     },
     {
       "id": "sword-a3-twin-gleam",
@@ -855,10 +812,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Bleed.",
       "backgroundId": "BB03-08",
       "backgroundName": "Ancient Sword Mound Graveyard",
-      "cardPngPath": "cards/03_sword/027_A3_twin_gleam.png",
-      "iconTransparentPath": "icons_transparent/03_sword/027_A3_twin_gleam.png",
-      "iconFramelessPath": "icons_frameless/03_sword/027_A3_twin_gleam.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-08_Ancient_Sword_Mound_Graveyard.png"
+      "illustrationPath": "unified_card_art/03_sword/027_A3_twin_gleam.png",
+      "iconTransparentPath": "icons_transparent/03_sword/027_A3_twin_gleam.png"
     },
     {
       "id": "sword-m-gleam-dash",
@@ -881,10 +836,8 @@
       "skillDescription": "Evade 1 hit (2 turns). Your next\nSword card deals +20% damage.",
       "backgroundId": "BB01-05",
       "backgroundName": "Rain-Slicked Bamboo Alleyway",
-      "cardPngPath": "cards/03_sword/028_M_gleam_dash.png",
-      "iconTransparentPath": "icons_transparent/03_sword/028_M_gleam_dash.png",
-      "iconFramelessPath": "icons_frameless/03_sword/028_M_gleam_dash.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-05_Rain_Slicked_Bamboo_Alleyway.png"
+      "illustrationPath": "unified_card_art/03_sword/028_M_gleam_dash.png",
+      "iconTransparentPath": "icons_transparent/03_sword/028_M_gleam_dash.png"
     },
     {
       "id": "sword-s3-quick-reaping",
@@ -907,10 +860,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Bleed at +50% each.",
       "backgroundId": "BB02-02",
       "backgroundName": "Night Rain Bamboo Ambush Trail",
-      "cardPngPath": "cards/03_sword/029_S3_quick_reaping.png",
-      "iconTransparentPath": "icons_transparent/03_sword/029_S3_quick_reaping.png",
-      "iconFramelessPath": "icons_frameless/03_sword/029_S3_quick_reaping.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-02_Night_Rain_Bamboo_Ambush_Trail.png"
+      "illustrationPath": "unified_card_art/03_sword/029_S3_quick_reaping.png",
+      "iconTransparentPath": "icons_transparent/03_sword/029_S3_quick_reaping.png"
     },
     {
       "id": "sword-s1-phantom-blade-rain",
@@ -933,10 +884,8 @@
       "skillDescription": "Detonate all Bleed at 55% each\n(100ms hits). At 0: 30% + refund 1 Qi.",
       "backgroundId": "BB10-05",
       "backgroundName": "Myriad-Swords Returning Formation Array",
-      "cardPngPath": "cards/03_sword/030_S1_phantom_blade_rain.png",
-      "iconTransparentPath": "icons_transparent/03_sword/030_S1_phantom_blade_rain.png",
-      "iconFramelessPath": "icons_frameless/03_sword/030_S1_phantom_blade_rain.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-05_Myriad_Swords_Returning_Formation_Array.png"
+      "illustrationPath": "unified_card_art/03_sword/030_S1_phantom_blade_rain.png",
+      "iconTransparentPath": "icons_transparent/03_sword/030_S1_phantom_blade_rain.png"
     },
     {
       "id": "sword-s2-intent-release",
@@ -959,10 +908,8 @@
       "skillDescription": "Consume all Intent:\n120% + 25% damage per stack.",
       "backgroundId": "BB03-09",
       "backgroundName": "Stone Arch Bridge Linking Twin Peaks",
-      "cardPngPath": "cards/03_sword/031_S2_intent_release.png",
-      "iconTransparentPath": "icons_transparent/03_sword/031_S2_intent_release.png",
-      "iconFramelessPath": "icons_frameless/03_sword/031_S2_intent_release.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-09_Stone_Arch_Bridge_Linking_Twin_Peaks.png"
+      "illustrationPath": "unified_card_art/03_sword/031_S2_intent_release.png",
+      "iconTransparentPath": "icons_transparent/03_sword/031_S2_intent_release.png"
     },
     {
       "id": "sword-s4-orbiting-swords",
@@ -985,10 +932,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Bleed\nconsumed (up to 4).",
       "backgroundId": "BB03-10",
       "backgroundName": "Grand Wulin Alliance Tournament Stage",
-      "cardPngPath": "cards/03_sword/032_S4_orbiting_swords.png",
-      "iconTransparentPath": "icons_transparent/03_sword/032_S4_orbiting_swords.png",
-      "iconFramelessPath": "icons_frameless/03_sword/032_S4_orbiting_swords.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-10_Grand_Wulin_Alliance_Tournament_Stage.png"
+      "illustrationPath": "unified_card_art/03_sword/032_S4_orbiting_swords.png",
+      "iconTransparentPath": "icons_transparent/03_sword/032_S4_orbiting_swords.png"
     },
     {
       "id": "sword-d1-falling-star-sword",
@@ -1011,10 +956,8 @@
       "skillDescription": "Exhaust. 320% damage\n+ apply Bleed ×2.",
       "backgroundId": "BB04-03",
       "backgroundName": "Starlight Constellation Sky Bridge",
-      "cardPngPath": "cards/03_sword/033_D1_falling_star_sword.png",
-      "iconTransparentPath": "icons_transparent/03_sword/033_D1_falling_star_sword.png",
-      "iconFramelessPath": "icons_frameless/03_sword/033_D1_falling_star_sword.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-03_Starlight_Constellation_Sky_Bridge.png"
+      "illustrationPath": "unified_card_art/03_sword/033_D1_falling_star_sword.png",
+      "iconTransparentPath": "icons_transparent/03_sword/033_D1_falling_star_sword.png"
     },
     {
       "id": "sword-s5-sword-heart-guard",
@@ -1037,10 +980,8 @@
       "skillDescription": "Gain 50% Shield + 1 Intent.",
       "backgroundId": "BB03-03",
       "backgroundName": "Tiered Scripture Library Terrace",
-      "cardPngPath": "cards/03_sword/034_S5_sword_heart_guard.png",
-      "iconTransparentPath": "icons_transparent/03_sword/034_S5_sword_heart_guard.png",
-      "iconFramelessPath": "icons_frameless/03_sword/034_S5_sword_heart_guard.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-03_Tiered_Scripture_Library_Terrace.png"
+      "illustrationPath": "unified_card_art/03_sword/034_S5_sword_heart_guard.png",
+      "iconTransparentPath": "icons_transparent/03_sword/034_S5_sword_heart_guard.png"
     },
     {
       "id": "sword-s6-sword-tide",
@@ -1063,10 +1004,8 @@
       "skillDescription": "Apply 3 Bleed, then deal 40% per total\nBleed (not consumed).",
       "backgroundId": "BB04-02",
       "backgroundName": "White-Jade Celestial Pavilion Plaza",
-      "cardPngPath": "cards/03_sword/035_S6_sword_tide.png",
-      "iconTransparentPath": "icons_transparent/03_sword/035_S6_sword_tide.png",
-      "iconFramelessPath": "icons_frameless/03_sword/035_S6_sword_tide.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-02_White_Jade_Celestial_Pavilion_Plaza.png"
+      "illustrationPath": "unified_card_art/03_sword/035_S6_sword_tide.png",
+      "iconTransparentPath": "icons_transparent/03_sword/035_S6_sword_tide.png"
     },
     {
       "id": "sword-d2-heaven-sundering-array",
@@ -1089,10 +1028,8 @@
       "skillDescription": "Exhaust. 400% across 7 hits.\nConsume Intent for +10% each.",
       "backgroundId": "BB04-01",
       "backgroundName": "Floating Cloud-Sea Immortal Isle",
-      "cardPngPath": "cards/03_sword/036_D2_heaven_sundering_array.png",
-      "iconTransparentPath": "icons_transparent/03_sword/036_D2_heaven_sundering_array.png",
-      "iconFramelessPath": "icons_frameless/03_sword/036_D2_heaven_sundering_array.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-01_Floating_Cloud_Sea_Immortal_Isle.png"
+      "illustrationPath": "unified_card_art/03_sword/036_D2_heaven_sundering_array.png",
+      "iconTransparentPath": "icons_transparent/03_sword/036_D2_heaven_sundering_array.png"
     },
     {
       "id": "fist-a1-iron-knuckle",
@@ -1115,10 +1052,8 @@
       "skillDescription": "50% damage + 30% Shield\n+ apply 1 Fracture.",
       "backgroundId": "BB01-02",
       "backgroundName": "Timber Dragon-Gate Inn Courtyard",
-      "cardPngPath": "cards/04_fist/037_A1_iron_knuckle.png",
-      "iconTransparentPath": "icons_transparent/04_fist/037_A1_iron_knuckle.png",
-      "iconFramelessPath": "icons_frameless/04_fist/037_A1_iron_knuckle.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-02_Timber_Dragon_Gate_Inn_Courtyard.png"
+      "illustrationPath": "unified_card_art/04_fist/037_A1_iron_knuckle.png",
+      "iconTransparentPath": "icons_transparent/04_fist/037_A1_iron_knuckle.png"
     },
     {
       "id": "fist-a2-stone-stance",
@@ -1141,10 +1076,8 @@
       "skillDescription": "45% damage + 60% Shield\n(replaces self stack).",
       "backgroundId": "BB03-04",
       "backgroundName": "Ancient Buddhist Pagoda Courtyard",
-      "cardPngPath": "cards/04_fist/038_A2_stone_stance.png",
-      "iconTransparentPath": "icons_transparent/04_fist/038_A2_stone_stance.png",
-      "iconFramelessPath": "icons_frameless/04_fist/038_A2_stone_stance.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-04_Ancient_Buddhist_Pagoda_Courtyard.png"
+      "illustrationPath": "unified_card_art/04_fist/038_A2_stone_stance.png",
+      "iconTransparentPath": "icons_transparent/04_fist/038_A2_stone_stance.png"
     },
     {
       "id": "fist-a3-rapid-barrage",
@@ -1167,10 +1100,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Fracture.",
       "backgroundId": "BB01-01",
       "backgroundName": "Lantern-Lit Jianghu Street",
-      "cardPngPath": "cards/04_fist/039_A3_rapid_barrage.png",
-      "iconTransparentPath": "icons_transparent/04_fist/039_A3_rapid_barrage.png",
-      "iconFramelessPath": "icons_frameless/04_fist/039_A3_rapid_barrage.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-01_Lantern_Lit_Jianghu_Street.png"
+      "illustrationPath": "unified_card_art/04_fist/039_A3_rapid_barrage.png",
+      "iconTransparentPath": "icons_transparent/04_fist/039_A3_rapid_barrage.png"
     },
     {
       "id": "fist-m-stone-footwork",
@@ -1193,10 +1124,8 @@
       "skillDescription": "Evade 1 hit (2 turns) + gain 30% Shield.",
       "backgroundId": "BB09-05",
       "backgroundName": "Northern Steppe Nomadic Yurt Camp",
-      "cardPngPath": "cards/04_fist/040_M_stone_footwork.png",
-      "iconTransparentPath": "icons_transparent/04_fist/040_M_stone_footwork.png",
-      "iconFramelessPath": "icons_frameless/04_fist/040_M_stone_footwork.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-05_Northern_Steppe_Nomadic_Yurt_Camp.png"
+      "illustrationPath": "unified_card_art/04_fist/040_M_stone_footwork.png",
+      "iconTransparentPath": "icons_transparent/04_fist/040_M_stone_footwork.png"
     },
     {
       "id": "fist-s3-quick-break",
@@ -1219,10 +1148,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Fracture at +50% each.",
       "backgroundId": "BB07-07",
       "backgroundName": "Fog-Bound Stone Stele Forest",
-      "cardPngPath": "cards/04_fist/041_S3_quick_break.png",
-      "iconTransparentPath": "icons_transparent/04_fist/041_S3_quick_break.png",
-      "iconFramelessPath": "icons_frameless/04_fist/041_S3_quick_break.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-07_Fog_Bound_Stone_Stele_Forest.png"
+      "illustrationPath": "unified_card_art/04_fist/041_S3_quick_break.png",
+      "iconTransparentPath": "icons_transparent/04_fist/041_S3_quick_break.png"
     },
     {
       "id": "fist-s1-bone-cracking-blow",
@@ -1245,10 +1172,8 @@
       "skillDescription": "Detonate all Fracture at 55% each.\nAt 0 stacks: 30% & refund 1 Qi.",
       "backgroundId": "BB08-05",
       "backgroundName": "Mossy Primordial Rune Ruin Plaza",
-      "cardPngPath": "cards/04_fist/042_S1_bone_cracking_blow.png",
-      "iconTransparentPath": "icons_transparent/04_fist/042_S1_bone_cracking_blow.png",
-      "iconFramelessPath": "icons_frameless/04_fist/042_S1_bone_cracking_blow.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-05_Mossy_Primordial_Rune_Ruin_Plaza.png"
+      "illustrationPath": "unified_card_art/04_fist/042_S1_bone_cracking_blow.png",
+      "iconTransparentPath": "icons_transparent/04_fist/042_S1_bone_cracking_blow.png"
     },
     {
       "id": "fist-s2-shield-burst",
@@ -1271,10 +1196,8 @@
       "skillDescription": "120% + convert all Shield to damage 1:1\n(max 25% of target HP).",
       "backgroundId": "BB08-08",
       "backgroundName": "Leviathan Ribcage Fossil Canyon",
-      "cardPngPath": "cards/04_fist/043_S2_shield_burst.png",
-      "iconTransparentPath": "icons_transparent/04_fist/043_S2_shield_burst.png",
-      "iconFramelessPath": "icons_frameless/04_fist/043_S2_shield_burst.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-08_Leviathan_Ribcage_Fossil_Canyon.png"
+      "illustrationPath": "unified_card_art/04_fist/043_S2_shield_burst.png",
+      "iconTransparentPath": "icons_transparent/04_fist/043_S2_shield_burst.png"
     },
     {
       "id": "fist-s4-meteor-fists",
@@ -1297,10 +1220,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Fracture\nconsumed (up to 4).",
       "backgroundId": "BB02-09",
       "backgroundName": "Abandoned Forest Courier Post",
-      "cardPngPath": "cards/04_fist/044_S4_meteor_fists.png",
-      "iconTransparentPath": "icons_transparent/04_fist/044_S4_meteor_fists.png",
-      "iconFramelessPath": "icons_frameless/04_fist/044_S4_meteor_fists.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-09_Abandoned_Forest_Courier_Post.png"
+      "illustrationPath": "unified_card_art/04_fist/044_S4_meteor_fists.png",
+      "iconTransparentPath": "icons_transparent/04_fist/044_S4_meteor_fists.png"
     },
     {
       "id": "fist-d1-sky-rattling-fist",
@@ -1323,10 +1244,8 @@
       "skillDescription": "Exhaust. 320% damage\n+ gain 100% Shield.",
       "backgroundId": "BB09-03",
       "backgroundName": "Sunken Loulan Sandstone City Ruins",
-      "cardPngPath": "cards/04_fist/045_D1_sky_rattling_fist.png",
-      "iconTransparentPath": "icons_transparent/04_fist/045_D1_sky_rattling_fist.png",
-      "iconFramelessPath": "icons_frameless/04_fist/045_D1_sky_rattling_fist.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-03_Sunken_Loulan_Sandstone_City_Ruins.png"
+      "illustrationPath": "unified_card_art/04_fist/045_D1_sky_rattling_fist.png",
+      "iconTransparentPath": "icons_transparent/04_fist/045_D1_sky_rattling_fist.png"
     },
     {
       "id": "fist-s5-immovable-guard",
@@ -1349,10 +1268,8 @@
       "skillDescription": "Gain 90% Shield (deals no damage).",
       "backgroundId": "BB05-04",
       "backgroundName": "Snow-Covered Meridian Gate Square",
-      "cardPngPath": "cards/04_fist/046_S5_immovable_guard.png",
-      "iconTransparentPath": "icons_transparent/04_fist/046_S5_immovable_guard.png",
-      "iconFramelessPath": "icons_frameless/04_fist/046_S5_immovable_guard.png",
-      "backgroundPath": "backgrounds/05_Imperial_Court_Palaces/BB05-04_Snow_Covered_Meridian_Gate_Square.png"
+      "illustrationPath": "unified_card_art/04_fist/046_S5_immovable_guard.png",
+      "iconTransparentPath": "icons_transparent/04_fist/046_S5_immovable_guard.png"
     },
     {
       "id": "fist-s6-titans-tempering",
@@ -1375,10 +1292,8 @@
       "skillDescription": "Apply 3 Fracture, 40% per stack,\n+ convert 50% Shield to damage.",
       "backgroundId": "BB08-04",
       "backgroundName": "Four Sacred Beasts Totem Temple",
-      "cardPngPath": "cards/04_fist/047_S6_titan_s_tempering.png",
-      "iconTransparentPath": "icons_transparent/04_fist/047_S6_titan_s_tempering.png",
-      "iconFramelessPath": "icons_frameless/04_fist/047_S6_titan_s_tempering.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-04_Four_Sacred_Beasts_Totem_Temple.png"
+      "illustrationPath": "unified_card_art/04_fist/047_S6_titan_s_tempering.png",
+      "iconTransparentPath": "icons_transparent/04_fist/047_S6_titan_s_tempering.png"
     },
     {
       "id": "fist-d2-mountain-fall-fist",
@@ -1401,10 +1316,8 @@
       "skillDescription": "Exhaust. 400% + convert Shield 1:1.5\n(max 30% of target HP).",
       "backgroundId": "BB10-09",
       "backgroundName": "Summit of the Demon-Suppressing Pagoda",
-      "cardPngPath": "cards/04_fist/048_D2_mountain_fall_fist.png",
-      "iconTransparentPath": "icons_transparent/04_fist/048_D2_mountain_fall_fist.png",
-      "iconFramelessPath": "icons_frameless/04_fist/048_D2_mountain_fall_fist.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-09_Summit_of_the_Demon_Suppressing_Pagoda.png"
+      "illustrationPath": "unified_card_art/04_fist/048_D2_mountain_fall_fist.png",
+      "iconTransparentPath": "icons_transparent/04_fist/048_D2_mountain_fall_fist.png"
     },
     {
       "id": "palm-a1-gentle-wave-palm",
@@ -1427,10 +1340,8 @@
       "skillDescription": "70% damage + apply 1 Internal Injury.",
       "backgroundId": "BB01-06",
       "backgroundName": "Roadside Riverside Tea Pavilion",
-      "cardPngPath": "cards/05_palm/049_A1_gentle_wave_palm.png",
-      "iconTransparentPath": "icons_transparent/05_palm/049_A1_gentle_wave_palm.png",
-      "iconFramelessPath": "icons_frameless/05_palm/049_A1_gentle_wave_palm.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-06_Roadside_Riverside_Tea_Pavilion.png"
+      "illustrationPath": "unified_card_art/05_palm/049_A1_gentle_wave_palm.png",
+      "iconTransparentPath": "icons_transparent/05_palm/049_A1_gentle_wave_palm.png"
     },
     {
       "id": "palm-a2-gather-breath",
@@ -1453,10 +1364,8 @@
       "skillDescription": "60% damage + gain 1 Inner Force.",
       "backgroundId": "BB03-06",
       "backgroundName": "Lotus Pond Chess Pavilion",
-      "cardPngPath": "cards/05_palm/050_A2_gather_breath.png",
-      "iconTransparentPath": "icons_transparent/05_palm/050_A2_gather_breath.png",
-      "iconFramelessPath": "icons_frameless/05_palm/050_A2_gather_breath.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-06_Lotus_Pond_Chess_Pavilion.png"
+      "illustrationPath": "unified_card_art/05_palm/050_A2_gather_breath.png",
+      "iconTransparentPath": "icons_transparent/05_palm/050_A2_gather_breath.png"
     },
     {
       "id": "palm-a3-triple-wave",
@@ -1479,10 +1388,8 @@
       "skillDescription": "3 hits of 40% damage + 1 Internal Injury.",
       "backgroundId": "BB02-04",
       "backgroundName": "Emerald Gorge Twin Waterfalls",
-      "cardPngPath": "cards/05_palm/051_A3_triple_wave.png",
-      "iconTransparentPath": "icons_transparent/05_palm/051_A3_triple_wave.png",
-      "iconFramelessPath": "icons_frameless/05_palm/051_A3_triple_wave.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-04_Emerald_Gorge_Twin_Waterfalls.png"
+      "illustrationPath": "unified_card_art/05_palm/051_A3_triple_wave.png",
+      "iconTransparentPath": "icons_transparent/05_palm/051_A3_triple_wave.png"
     },
     {
       "id": "palm-m-floating-cloud-step",
@@ -1505,10 +1412,8 @@
       "skillDescription": "Evade 1 hit (2 turns) + 1 Inner Force.",
       "backgroundId": "BB04-04",
       "backgroundName": "Ascending Rainbow Stone Stairway",
-      "cardPngPath": "cards/05_palm/052_M_floating_cloud_step.png",
-      "iconTransparentPath": "icons_transparent/05_palm/052_M_floating_cloud_step.png",
-      "iconFramelessPath": "icons_frameless/05_palm/052_M_floating_cloud_step.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-04_Ascending_Rainbow_Stone_Stairway.png"
+      "illustrationPath": "unified_card_art/05_palm/052_M_floating_cloud_step.png",
+      "iconTransparentPath": "icons_transparent/05_palm/052_M_floating_cloud_step.png"
     },
     {
       "id": "palm-s3-echo-palm",
@@ -1531,10 +1436,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Internal Injury at +50% each.",
       "backgroundId": "BB05-02",
       "backgroundName": "Imperial Marble Garden Bridge",
-      "cardPngPath": "cards/05_palm/053_S3_echo_palm.png",
-      "iconTransparentPath": "icons_transparent/05_palm/053_S3_echo_palm.png",
-      "iconFramelessPath": "icons_frameless/05_palm/053_S3_echo_palm.png",
-      "backgroundPath": "backgrounds/05_Imperial_Court_Palaces/BB05-02_Imperial_Marble_Garden_Bridge.png"
+      "illustrationPath": "unified_card_art/05_palm/053_S3_echo_palm.png",
+      "iconTransparentPath": "icons_transparent/05_palm/053_S3_echo_palm.png"
     },
     {
       "id": "palm-s1-organ-rattling-strike",
@@ -1557,10 +1460,8 @@
       "skillDescription": "Detonate all Internal Injury at 55% each.\nAt 0: 30% & refund 1 Qi.",
       "backgroundId": "BB05-05",
       "backgroundName": "Lacquer Pillar Imperial Corridor",
-      "cardPngPath": "cards/05_palm/054_S1_organ_rattling_strike.png",
-      "iconTransparentPath": "icons_transparent/05_palm/054_S1_organ_rattling_strike.png",
-      "iconFramelessPath": "icons_frameless/05_palm/054_S1_organ_rattling_strike.png",
-      "backgroundPath": "backgrounds/05_Imperial_Court_Palaces/BB05-05_Lacquer_Pillar_Imperial_Corridor.png"
+      "illustrationPath": "unified_card_art/05_palm/054_S1_organ_rattling_strike.png",
+      "iconTransparentPath": "icons_transparent/05_palm/054_S1_organ_rattling_strike.png"
     },
     {
       "id": "palm-s2-surge-release",
@@ -1583,10 +1484,8 @@
       "skillDescription": "Consume all Inner Force:\n120% + 25% damage per stack.",
       "backgroundId": "BB05-06",
       "backgroundName": "Silk-Draped Inner Palace Courtyard",
-      "cardPngPath": "cards/05_palm/055_S2_surge_release.png",
-      "iconTransparentPath": "icons_transparent/05_palm/055_S2_surge_release.png",
-      "iconFramelessPath": "icons_frameless/05_palm/055_S2_surge_release.png",
-      "backgroundPath": "backgrounds/05_Imperial_Court_Palaces/BB05-06_Silk_Draped_Inner_Palace_Courtyard.png"
+      "illustrationPath": "unified_card_art/05_palm/055_S2_surge_release.png",
+      "iconTransparentPath": "icons_transparent/05_palm/055_S2_surge_release.png"
     },
     {
       "id": "palm-s4-cascading-palms",
@@ -1609,10 +1508,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Internal\nInjury consumed (up to 4).",
       "backgroundId": "BB01-08",
       "backgroundName": "Morning Mist Ferry Dock",
-      "cardPngPath": "cards/05_palm/056_S4_cascading_palms.png",
-      "iconTransparentPath": "icons_transparent/05_palm/056_S4_cascading_palms.png",
-      "iconFramelessPath": "icons_frameless/05_palm/056_S4_cascading_palms.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-08_Morning_Mist_Ferry_Dock.png"
+      "illustrationPath": "unified_card_art/05_palm/056_S4_cascading_palms.png",
+      "iconTransparentPath": "icons_transparent/05_palm/056_S4_cascading_palms.png"
     },
     {
       "id": "palm-d1-ocean-churning-palm",
@@ -1635,10 +1532,8 @@
       "skillDescription": "Exhaust. 320% damage;\n50% of damage ignores Shield.",
       "backgroundId": "BB10-06",
       "backgroundName": "Coral-Pillared Dragon King Abyssal Palace",
-      "cardPngPath": "cards/05_palm/057_D1_ocean_churning_palm.png",
-      "iconTransparentPath": "icons_transparent/05_palm/057_D1_ocean_churning_palm.png",
-      "iconFramelessPath": "icons_frameless/05_palm/057_D1_ocean_churning_palm.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-06_Coral_Pillared_Dragon_King_Abyssal_Palace.png"
+      "illustrationPath": "unified_card_art/05_palm/057_D1_ocean_churning_palm.png",
+      "iconTransparentPath": "icons_transparent/05_palm/057_D1_ocean_churning_palm.png"
     },
     {
       "id": "palm-s5-calming-breath",
@@ -1661,10 +1556,8 @@
       "skillDescription": "Heal 6% max HP + gain 1 Inner Force.",
       "backgroundId": "BB04-05",
       "backgroundName": "Luminous Jade-Lotus Sacred Lake",
-      "cardPngPath": "cards/05_palm/058_S5_calming_breath.png",
-      "iconTransparentPath": "icons_transparent/05_palm/058_S5_calming_breath.png",
-      "iconFramelessPath": "icons_frameless/05_palm/058_S5_calming_breath.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-05_Luminous_Jade_Lotus_Sacred_Lake.png"
+      "illustrationPath": "unified_card_art/05_palm/058_S5_calming_breath.png",
+      "iconTransparentPath": "icons_transparent/05_palm/058_S5_calming_breath.png"
     },
     {
       "id": "palm-s6-hidden-seven-wounds",
@@ -1687,10 +1580,8 @@
       "skillDescription": "Apply 3 Internal Injury, then 40%\nper total stack (not consumed).",
       "backgroundId": "BB07-04",
       "backgroundName": "Bridge of Helplessness Over Forget-River",
-      "cardPngPath": "cards/05_palm/059_S6_hidden_seven_wounds.png",
-      "iconTransparentPath": "icons_transparent/05_palm/059_S6_hidden_seven_wounds.png",
-      "iconFramelessPath": "icons_frameless/05_palm/059_S6_hidden_seven_wounds.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-04_Bridge_of_Helplessness_Over_Forget_River.png"
+      "illustrationPath": "unified_card_art/05_palm/059_S6_hidden_seven_wounds.png",
+      "iconTransparentPath": "icons_transparent/05_palm/059_S6_hidden_seven_wounds.png"
     },
     {
       "id": "palm-d2-heaven-collapsing-palm",
@@ -1713,10 +1604,8 @@
       "skillDescription": "Exhaust. 400% damage. Consume Inner\nForce for +15% damage each.",
       "backgroundId": "BB04-10",
       "backgroundName": "Taiji Bagua Mirror Sanctuary",
-      "cardPngPath": "cards/05_palm/060_D2_heaven_collapsing_palm.png",
-      "iconTransparentPath": "icons_transparent/05_palm/060_D2_heaven_collapsing_palm.png",
-      "iconFramelessPath": "icons_frameless/05_palm/060_D2_heaven_collapsing_palm.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-10_Taiji_Bagua_Mirror_Sanctuary.png"
+      "illustrationPath": "unified_card_art/05_palm/060_D2_heaven_collapsing_palm.png",
+      "iconTransparentPath": "icons_transparent/05_palm/060_D2_heaven_collapsing_palm.png"
     },
     {
       "id": "finger-a1-piercing-point",
@@ -1739,10 +1628,8 @@
       "skillDescription": "70% damage + apply 1 Seal.",
       "backgroundId": "BB01-03",
       "backgroundName": "Arch Stone Canal Bridge at Dusk",
-      "cardPngPath": "cards/06_finger/061_A1_piercing_point.png",
-      "iconTransparentPath": "icons_transparent/06_finger/061_A1_piercing_point.png",
-      "iconFramelessPath": "icons_frameless/06_finger/061_A1_piercing_point.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-03_Arch_Stone_Canal_Bridge_at_Dusk.png"
+      "illustrationPath": "unified_card_art/06_finger/061_A1_piercing_point.png",
+      "iconTransparentPath": "icons_transparent/06_finger/061_A1_piercing_point.png"
     },
     {
       "id": "finger-a2-open-the-gate",
@@ -1765,10 +1652,8 @@
       "skillDescription": "60% damage + gain 1 Open Meridian.",
       "backgroundId": "BB01-09",
       "backgroundName": "County Yamen Magistrate Courtyard",
-      "cardPngPath": "cards/06_finger/062_A2_open_the_gate.png",
-      "iconTransparentPath": "icons_transparent/06_finger/062_A2_open_the_gate.png",
-      "iconFramelessPath": "icons_frameless/06_finger/062_A2_open_the_gate.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-09_County_Yamen_Magistrate_Courtyard.png"
+      "illustrationPath": "unified_card_art/06_finger/062_A2_open_the_gate.png",
+      "iconTransparentPath": "icons_transparent/06_finger/062_A2_open_the_gate.png"
     },
     {
       "id": "finger-a3-triple-jab",
@@ -1791,10 +1676,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Seal.",
       "backgroundId": "BB05-07",
       "backgroundName": "Jade & Gold Royal Treasury Vault",
-      "cardPngPath": "cards/06_finger/063_A3_triple_jab.png",
-      "iconTransparentPath": "icons_transparent/06_finger/063_A3_triple_jab.png",
-      "iconFramelessPath": "icons_frameless/06_finger/063_A3_triple_jab.png",
-      "backgroundPath": "backgrounds/05_Imperial_Court_Palaces/BB05-07_Jade_Gold_Royal_Treasury_Vault.png"
+      "illustrationPath": "unified_card_art/06_finger/063_A3_triple_jab.png",
+      "iconTransparentPath": "icons_transparent/06_finger/063_A3_triple_jab.png"
     },
     {
       "id": "finger-m-phantom-point-step",
@@ -1817,10 +1700,8 @@
       "skillDescription": "Evade 1 hit (2 turns)\n+ drain 1 Qi from enemy.",
       "backgroundId": "BB07-08",
       "backgroundName": "Talisman-Sealed Haunted Mansion Hall",
-      "cardPngPath": "cards/06_finger/064_M_phantom_point_step.png",
-      "iconTransparentPath": "icons_transparent/06_finger/064_M_phantom_point_step.png",
-      "iconFramelessPath": "icons_frameless/06_finger/064_M_phantom_point_step.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-08_Talisman_Sealed_Haunted_Mansion_Hall.png"
+      "illustrationPath": "unified_card_art/06_finger/064_M_phantom_point_step.png",
+      "iconTransparentPath": "icons_transparent/06_finger/064_M_phantom_point_step.png"
     },
     {
       "id": "finger-s3-quick-seal",
@@ -1843,10 +1724,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Seal at +50% each.",
       "backgroundId": "BB07-06",
       "backgroundName": "King Yama Underworld Judgment Court",
-      "cardPngPath": "cards/06_finger/065_S3_quick_seal.png",
-      "iconTransparentPath": "icons_transparent/06_finger/065_S3_quick_seal.png",
-      "iconFramelessPath": "icons_frameless/06_finger/065_S3_quick_seal.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-06_King_Yama_Underworld_Judgment_Court.png"
+      "illustrationPath": "unified_card_art/06_finger/065_S3_quick_seal.png",
+      "iconTransparentPath": "icons_transparent/06_finger/065_S3_quick_seal.png"
     },
     {
       "id": "finger-s1-void-burst-strike",
@@ -1869,10 +1748,8 @@
       "skillDescription": "Detonate all Seal: 20% & drain 1 Qi each\n(max 3). At 0: 30% & refund 1 Qi.",
       "backgroundId": "BB07-03",
       "backgroundName": "Subterranean Imperial Tomb Chamber",
-      "cardPngPath": "cards/06_finger/066_S1_void_burst_strike.png",
-      "iconTransparentPath": "icons_transparent/06_finger/066_S1_void_burst_strike.png",
-      "iconFramelessPath": "icons_frameless/06_finger/066_S1_void_burst_strike.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-03_Subterranean_Imperial_Tomb_Chamber.png"
+      "illustrationPath": "unified_card_art/06_finger/066_S1_void_burst_strike.png",
+      "iconTransparentPath": "icons_transparent/06_finger/066_S1_void_burst_strike.png"
     },
     {
       "id": "finger-s2-meridian-cascade",
@@ -1895,10 +1772,8 @@
       "skillDescription": "Consume all Open Meridian:\n120% + 25% damage per stack.",
       "backgroundId": "BB07-01",
       "backgroundName": "Will-o'-the-Wisp Ancient Graveyard",
-      "cardPngPath": "cards/06_finger/067_S2_meridian_cascade.png",
-      "iconTransparentPath": "icons_transparent/06_finger/067_S2_meridian_cascade.png",
-      "iconFramelessPath": "icons_frameless/06_finger/067_S2_meridian_cascade.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-01_Will_o_the_Wisp_Ancient_Graveyard.png"
+      "illustrationPath": "unified_card_art/06_finger/067_S2_meridian_cascade.png",
+      "iconTransparentPath": "icons_transparent/06_finger/067_S2_meridian_cascade.png"
     },
     {
       "id": "finger-s4-flurry-of-points",
@@ -1921,10 +1796,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Seal\nconsumed (up to 4).",
       "backgroundId": "BB07-09",
       "backgroundName": "Jiangshi Cursed Coffin Crypt",
-      "cardPngPath": "cards/06_finger/068_S4_flurry_of_points.png",
-      "iconTransparentPath": "icons_transparent/06_finger/068_S4_flurry_of_points.png",
-      "iconFramelessPath": "icons_frameless/06_finger/068_S4_flurry_of_points.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-09_Jiangshi_Cursed_Coffin_Crypt.png"
+      "illustrationPath": "unified_card_art/06_finger/068_S4_flurry_of_points.png",
+      "iconTransparentPath": "icons_transparent/06_finger/068_S4_flurry_of_points.png"
     },
     {
       "id": "finger-d1-heavenly-seal-strike",
@@ -1947,10 +1820,8 @@
       "skillDescription": "Exhaust. 320% damage\n+ apply Seal ×2.",
       "backgroundId": "BB09-04",
       "backgroundName": "Dunhuang Painted Cliffside Buddha Grottoes",
-      "cardPngPath": "cards/06_finger/069_D1_heavenly_seal_strike.png",
-      "iconTransparentPath": "icons_transparent/06_finger/069_D1_heavenly_seal_strike.png",
-      "iconFramelessPath": "icons_frameless/06_finger/069_D1_heavenly_seal_strike.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-04_Dunhuang_Painted_Cliffside_Buddha_Grottoes.png"
+      "illustrationPath": "unified_card_art/06_finger/069_D1_heavenly_seal_strike.png",
+      "iconTransparentPath": "icons_transparent/06_finger/069_D1_heavenly_seal_strike.png"
     },
     {
       "id": "finger-s5-qi-circulation",
@@ -1973,10 +1844,8 @@
       "skillDescription": "Gain 3 Qi (deals no damage).",
       "backgroundId": "BB07-02",
       "backgroundName": "Ruined Forest Shrine Under Full Moon",
-      "cardPngPath": "cards/06_finger/070_S5_qi_circulation.png",
-      "iconTransparentPath": "icons_transparent/06_finger/070_S5_qi_circulation.png",
-      "iconFramelessPath": "icons_frameless/06_finger/070_S5_qi_circulation.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-02_Ruined_Forest_Shrine_Under_Full_Moon.png"
+      "illustrationPath": "unified_card_art/06_finger/070_S5_qi_circulation.png",
+      "iconTransparentPath": "icons_transparent/06_finger/070_S5_qi_circulation.png"
     },
     {
       "id": "finger-s6-soul-locking-technique",
@@ -1999,10 +1868,8 @@
       "skillDescription": "Apply 3 Seal, then deal 40% per total\nSeal (not consumed).",
       "backgroundId": "BB08-09",
       "backgroundName": "Prismatic Spirit-Stone Crystal Cave",
-      "cardPngPath": "cards/06_finger/071_S6_soul_locking_technique.png",
-      "iconTransparentPath": "icons_transparent/06_finger/071_S6_soul_locking_technique.png",
-      "iconFramelessPath": "icons_frameless/06_finger/071_S6_soul_locking_technique.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-09_Prismatic_Spirit_Stone_Crystal_Cave.png"
+      "illustrationPath": "unified_card_art/06_finger/071_S6_soul_locking_technique.png",
+      "iconTransparentPath": "icons_transparent/06_finger/071_S6_soul_locking_technique.png"
     },
     {
       "id": "finger-d2-void-sundering-finger",
@@ -2025,10 +1892,8 @@
       "skillDescription": "Exhaust. 400% damage + drain 3 Qi\n(+20% damage if Seal ≥ 4).",
       "backgroundId": "BB10-08",
       "backgroundName": "Shattered Celestial Void Rift Platform",
-      "cardPngPath": "cards/06_finger/072_D2_void_sundering_finger.png",
-      "iconTransparentPath": "icons_transparent/06_finger/072_D2_void_sundering_finger.png",
-      "iconFramelessPath": "icons_frameless/06_finger/072_D2_void_sundering_finger.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-08_Shattered_Celestial_Void_Rift_Platform.png"
+      "illustrationPath": "unified_card_art/06_finger/072_D2_void_sundering_finger.png",
+      "iconTransparentPath": "icons_transparent/06_finger/072_D2_void_sundering_finger.png"
     },
     {
       "id": "fire-a1-ember-dart",
@@ -2051,10 +1916,8 @@
       "skillDescription": "70% damage + apply 1 Burn.",
       "backgroundId": "BB01-10",
       "backgroundName": "Hanging Flower-Lantern Brocade Lane",
-      "cardPngPath": "cards/07_fire/073_A1_ember_dart.png",
-      "iconTransparentPath": "icons_transparent/07_fire/073_A1_ember_dart.png",
-      "iconFramelessPath": "icons_frameless/07_fire/073_A1_ember_dart.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-10_Hanging_Flower_Lantern_Brocade_Lane.png"
+      "illustrationPath": "unified_card_art/07_fire/073_A1_ember_dart.png",
+      "iconTransparentPath": "icons_transparent/07_fire/073_A1_ember_dart.png"
     },
     {
       "id": "fire-a2-kindle-flame",
@@ -2077,10 +1940,8 @@
       "skillDescription": "60% damage + gain 1 Kindle.",
       "backgroundId": "BB06-09",
       "backgroundName": "Ghost-Fire Soul-Refining Furnace",
-      "cardPngPath": "cards/07_fire/074_A2_kindle_flame.png",
-      "iconTransparentPath": "icons_transparent/07_fire/074_A2_kindle_flame.png",
-      "iconFramelessPath": "icons_frameless/07_fire/074_A2_kindle_flame.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-09_Ghost_Fire_Soul_Refining_Furnace.png"
+      "illustrationPath": "unified_card_art/07_fire/074_A2_kindle_flame.png",
+      "iconTransparentPath": "icons_transparent/07_fire/074_A2_kindle_flame.png"
     },
     {
       "id": "fire-a3-triple-spark",
@@ -2103,10 +1964,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Burn.",
       "backgroundId": "BB06-02",
       "backgroundName": "Obsidian Magma Fissure Gorge",
-      "cardPngPath": "cards/07_fire/075_A3_triple_spark.png",
-      "iconTransparentPath": "icons_transparent/07_fire/075_A3_triple_spark.png",
-      "iconFramelessPath": "icons_frameless/07_fire/075_A3_triple_spark.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-02_Obsidian_Magma_Fissure_Gorge.png"
+      "illustrationPath": "unified_card_art/07_fire/075_A3_triple_spark.png",
+      "iconTransparentPath": "icons_transparent/07_fire/075_A3_triple_spark.png"
     },
     {
       "id": "fire-m-flame-leap",
@@ -2129,10 +1988,8 @@
       "skillDescription": "Evade 1 hit (2 turns) + gain 1 Kindle.",
       "backgroundId": "BB06-03",
       "backgroundName": "Blood-Moon Sacrifice Obsidian Altar",
-      "cardPngPath": "cards/07_fire/076_M_flame_leap.png",
-      "iconTransparentPath": "icons_transparent/07_fire/076_M_flame_leap.png",
-      "iconFramelessPath": "icons_frameless/07_fire/076_M_flame_leap.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-03_Blood_Moon_Sacrifice_Obsidian_Altar.png"
+      "illustrationPath": "unified_card_art/07_fire/076_M_flame_leap.png",
+      "iconTransparentPath": "icons_transparent/07_fire/076_M_flame_leap.png"
     },
     {
       "id": "fire-s3-flicker-burst",
@@ -2155,10 +2012,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Burn at +50% each.",
       "backgroundId": "BB02-03",
       "backgroundName": "Crimson Autumn Maple Valley",
-      "cardPngPath": "cards/07_fire/077_S3_flicker_burst.png",
-      "iconTransparentPath": "icons_transparent/07_fire/077_S3_flicker_burst.png",
-      "iconFramelessPath": "icons_frameless/07_fire/077_S3_flicker_burst.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-03_Crimson_Autumn_Maple_Valley.png"
+      "illustrationPath": "unified_card_art/07_fire/077_S3_flicker_burst.png",
+      "iconTransparentPath": "icons_transparent/07_fire/077_S3_flicker_burst.png"
     },
     {
       "id": "fire-s1-ember-detonation",
@@ -2181,10 +2036,8 @@
       "skillDescription": "Detonate all Burn at 55% each.\nAt 0 stacks: 30% & refund 1 Qi.",
       "backgroundId": "BB06-01",
       "backgroundName": "Crimson Blood-Sect Grand Hall",
-      "cardPngPath": "cards/07_fire/078_S1_ember_detonation.png",
-      "iconTransparentPath": "icons_transparent/07_fire/078_S1_ember_detonation.png",
-      "iconFramelessPath": "icons_frameless/07_fire/078_S1_ember_detonation.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-01_Crimson_Blood_Sect_Grand_Hall.png"
+      "illustrationPath": "unified_card_art/07_fire/078_S1_ember_detonation.png",
+      "iconTransparentPath": "icons_transparent/07_fire/078_S1_ember_detonation.png"
     },
     {
       "id": "fire-s2-furnace-roar",
@@ -2207,10 +2060,8 @@
       "skillDescription": "Consume all Kindle:\n120% + 25% Fire damage per stack.",
       "backgroundId": "BB10-07",
       "backgroundName": "Burning Siege-Night City Battlements",
-      "cardPngPath": "cards/07_fire/079_S2_furnace_roar.png",
-      "iconTransparentPath": "icons_transparent/07_fire/079_S2_furnace_roar.png",
-      "iconFramelessPath": "icons_frameless/07_fire/079_S2_furnace_roar.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-07_Burning_Siege_Night_City_Battlements.png"
+      "illustrationPath": "unified_card_art/07_fire/079_S2_furnace_roar.png",
+      "iconTransparentPath": "icons_transparent/07_fire/079_S2_furnace_roar.png"
     },
     {
       "id": "fire-s4-meteor-shower",
@@ -2233,10 +2084,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Burn\nconsumed (up to 4).",
       "backgroundId": "BB06-10",
       "backgroundName": "Demon Sovereign Skull Throne Platform",
-      "cardPngPath": "cards/07_fire/080_S4_meteor_shower.png",
-      "iconTransparentPath": "icons_transparent/07_fire/080_S4_meteor_shower.png",
-      "iconFramelessPath": "icons_frameless/07_fire/080_S4_meteor_shower.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-10_Demon_Sovereign_Skull_Throne_Platform.png"
+      "illustrationPath": "unified_card_art/07_fire/080_S4_meteor_shower.png",
+      "iconTransparentPath": "icons_transparent/07_fire/080_S4_meteor_shower.png"
     },
     {
       "id": "fire-d1-crimson-lotus-fire",
@@ -2259,10 +2108,8 @@
       "skillDescription": "Exhaust. 320% damage\n+ apply Burn ×3.",
       "backgroundId": "BB08-01",
       "backgroundName": "Qingqiu Nine-Tail Fox Blossom Valley",
-      "cardPngPath": "cards/07_fire/081_D1_crimson_lotus_fire.png",
-      "iconTransparentPath": "icons_transparent/07_fire/081_D1_crimson_lotus_fire.png",
-      "iconFramelessPath": "icons_frameless/07_fire/081_D1_crimson_lotus_fire.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-01_Qingqiu_Nine_Tail_Fox_Blossom_Valley.png"
+      "illustrationPath": "unified_card_art/07_fire/081_D1_crimson_lotus_fire.png",
+      "iconTransparentPath": "icons_transparent/07_fire/081_D1_crimson_lotus_fire.png"
     },
     {
       "id": "fire-s5-heat-haze",
@@ -2285,10 +2132,8 @@
       "skillDescription": "Gain 50% Shield + 1 Kindle.",
       "backgroundId": "BB09-01",
       "backgroundName": "Windswept Desert Sandstorm Dunes",
-      "cardPngPath": "cards/07_fire/082_S5_heat_haze.png",
-      "iconTransparentPath": "icons_transparent/07_fire/082_S5_heat_haze.png",
-      "iconFramelessPath": "icons_frameless/07_fire/082_S5_heat_haze.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-01_Windswept_Desert_Sandstorm_Dunes.png"
+      "illustrationPath": "unified_card_art/07_fire/082_S5_heat_haze.png",
+      "iconTransparentPath": "icons_transparent/07_fire/082_S5_heat_haze.png"
     },
     {
       "id": "fire-s6-wildfire-sweep",
@@ -2311,10 +2156,8 @@
       "skillDescription": "Apply 3 Burn, then deal 40% per total\nBurn (not consumed).",
       "backgroundId": "BB06-08",
       "backgroundName": "Shattered Dark Fortress Ruins",
-      "cardPngPath": "cards/07_fire/083_S6_wildfire_sweep.png",
-      "iconTransparentPath": "icons_transparent/07_fire/083_S6_wildfire_sweep.png",
-      "iconFramelessPath": "icons_frameless/07_fire/083_S6_wildfire_sweep.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-08_Shattered_Dark_Fortress_Ruins.png"
+      "illustrationPath": "unified_card_art/07_fire/083_S6_wildfire_sweep.png",
+      "iconTransparentPath": "icons_transparent/07_fire/083_S6_wildfire_sweep.png"
     },
     {
       "id": "fire-d2-sun-scorching-pillar",
@@ -2337,10 +2180,8 @@
       "skillDescription": "Exhaust. 400% damage + double enemy\nBurn stacks (max 6).",
       "backgroundId": "BB04-09",
       "backgroundName": "South Heaven Golden Archway",
-      "cardPngPath": "cards/07_fire/084_D2_sun_scorching_pillar.png",
-      "iconTransparentPath": "icons_transparent/07_fire/084_D2_sun_scorching_pillar.png",
-      "iconFramelessPath": "icons_frameless/07_fire/084_D2_sun_scorching_pillar.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-09_South_Heaven_Golden_Archway.png"
+      "illustrationPath": "unified_card_art/07_fire/084_D2_sun_scorching_pillar.png",
+      "iconTransparentPath": "icons_transparent/07_fire/084_D2_sun_scorching_pillar.png"
     },
     {
       "id": "water-a1-ice-needle",
@@ -2363,10 +2204,8 @@
       "skillDescription": "70% damage + apply 1 Frost.",
       "backgroundId": "BB09-06",
       "backgroundName": "Frozen Tianshan Snowy Summit Ridge",
-      "cardPngPath": "cards/08_water/085_A1_ice_needle.png",
-      "iconTransparentPath": "icons_transparent/08_water/085_A1_ice_needle.png",
-      "iconFramelessPath": "icons_frameless/08_water/085_A1_ice_needle.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-06_Frozen_Tianshan_Snowy_Summit_Ridge.png"
+      "illustrationPath": "unified_card_art/08_water/085_A1_ice_needle.png",
+      "iconTransparentPath": "icons_transparent/08_water/085_A1_ice_needle.png"
     },
     {
       "id": "water-a2-gathering-tide",
@@ -2389,10 +2228,8 @@
       "skillDescription": "60% damage + gain 1 Tide.",
       "backgroundId": "BB05-10",
       "backgroundName": "Dragon-Prow Imperial Barge Deck",
-      "cardPngPath": "cards/08_water/086_A2_gathering_tide.png",
-      "iconTransparentPath": "icons_transparent/08_water/086_A2_gathering_tide.png",
-      "iconFramelessPath": "icons_frameless/08_water/086_A2_gathering_tide.png",
-      "backgroundPath": "backgrounds/05_Imperial_Court_Palaces/BB05-10_Dragon_Prow_Imperial_Barge_Deck.png"
+      "illustrationPath": "unified_card_art/08_water/086_A2_gathering_tide.png",
+      "iconTransparentPath": "icons_transparent/08_water/086_A2_gathering_tide.png"
     },
     {
       "id": "water-a3-triple-droplet",
@@ -2415,10 +2252,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Frost.",
       "backgroundId": "BB10-03",
       "backgroundName": "East Sea Crashing-Wave Reef Island",
-      "cardPngPath": "cards/08_water/087_A3_triple_droplet.png",
-      "iconTransparentPath": "icons_transparent/08_water/087_A3_triple_droplet.png",
-      "iconFramelessPath": "icons_frameless/08_water/087_A3_triple_droplet.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-03_East_Sea_Crashing_Wave_Reef_Island.png"
+      "illustrationPath": "unified_card_art/08_water/087_A3_triple_droplet.png",
+      "iconTransparentPath": "icons_transparent/08_water/087_A3_triple_droplet.png"
     },
     {
       "id": "water-m-ripple-slip",
@@ -2441,10 +2276,8 @@
       "skillDescription": "Evade 1 hit (2 turns) + gain 1 Tide.",
       "backgroundId": "BB01-08",
       "backgroundName": "Morning Mist Ferry Dock",
-      "cardPngPath": "cards/08_water/088_M_ripple_slip.png",
-      "iconTransparentPath": "icons_transparent/08_water/088_M_ripple_slip.png",
-      "iconFramelessPath": "icons_frameless/08_water/088_M_ripple_slip.png",
-      "backgroundPath": "backgrounds/01_Jianghu_Towns_Inns/BB01-08_Morning_Mist_Ferry_Dock.png"
+      "illustrationPath": "unified_card_art/08_water/088_M_ripple_slip.png",
+      "iconTransparentPath": "icons_transparent/08_water/088_M_ripple_slip.png"
     },
     {
       "id": "water-s3-shatter-chip",
@@ -2467,10 +2300,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Frost at +50% each.",
       "backgroundId": "BB09-07",
       "backgroundName": "Crystal Glacier Gorge Ice Bridge",
-      "cardPngPath": "cards/08_water/089_S3_shatter_chip.png",
-      "iconTransparentPath": "icons_transparent/08_water/089_S3_shatter_chip.png",
-      "iconFramelessPath": "icons_frameless/08_water/089_S3_shatter_chip.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-07_Crystal_Glacier_Gorge_Ice_Bridge.png"
+      "illustrationPath": "unified_card_art/08_water/089_S3_shatter_chip.png",
+      "iconTransparentPath": "icons_transparent/08_water/089_S3_shatter_chip.png"
     },
     {
       "id": "water-s1-glacier-crash",
@@ -2493,10 +2324,8 @@
       "skillDescription": "Detonate all Frost at 55% each.\nAt 0 stacks: 30% & refund 1 Qi.",
       "backgroundId": "BB09-10",
       "backgroundName": "Cliffside Ice-Carved Frontier Bastion",
-      "cardPngPath": "cards/08_water/090_S1_glacier_crash.png",
-      "iconTransparentPath": "icons_transparent/08_water/090_S1_glacier_crash.png",
-      "iconFramelessPath": "icons_frameless/08_water/090_S1_glacier_crash.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-10_Cliffside_Ice_Carved_Frontier_Bastion.png"
+      "illustrationPath": "unified_card_art/08_water/090_S1_glacier_crash.png",
+      "iconTransparentPath": "icons_transparent/08_water/090_S1_glacier_crash.png"
     },
     {
       "id": "water-s2-tidal-surge",
@@ -2519,10 +2348,8 @@
       "skillDescription": "Consume all Tide:\n120% + 25% Water damage per stack.",
       "backgroundId": "BB04-05",
       "backgroundName": "Luminous Jade-Lotus Sacred Lake",
-      "cardPngPath": "cards/08_water/091_S2_tidal_surge.png",
-      "iconTransparentPath": "icons_transparent/08_water/091_S2_tidal_surge.png",
-      "iconFramelessPath": "icons_frameless/08_water/091_S2_tidal_surge.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-05_Luminous_Jade_Lotus_Sacred_Lake.png"
+      "illustrationPath": "unified_card_art/08_water/091_S2_tidal_surge.png",
+      "iconTransparentPath": "icons_transparent/08_water/091_S2_tidal_surge.png"
     },
     {
       "id": "water-s4-hail-barrage",
@@ -2545,10 +2372,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Frost\nconsumed (up to 4).",
       "backgroundId": "BB09-08",
       "backgroundName": "Aurora Borealis Frozen Mirror Lake",
-      "cardPngPath": "cards/08_water/092_S4_hail_barrage.png",
-      "iconTransparentPath": "icons_transparent/08_water/092_S4_hail_barrage.png",
-      "iconFramelessPath": "icons_frameless/08_water/092_S4_hail_barrage.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-08_Aurora_Borealis_Frozen_Mirror_Lake.png"
+      "illustrationPath": "unified_card_art/08_water/092_S4_hail_barrage.png",
+      "iconTransparentPath": "icons_transparent/08_water/092_S4_hail_barrage.png"
     },
     {
       "id": "water-d1-nine-springs-torrent",
@@ -2571,10 +2396,8 @@
       "skillDescription": "Exhaust. 320% damage\n+ apply Frost ×2.",
       "backgroundId": "BB07-04",
       "backgroundName": "Bridge of Helplessness Over Forget-River",
-      "cardPngPath": "cards/08_water/093_D1_nine_springs_torrent.png",
-      "iconTransparentPath": "icons_transparent/08_water/093_D1_nine_springs_torrent.png",
-      "iconFramelessPath": "icons_frameless/08_water/093_D1_nine_springs_torrent.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-04_Bridge_of_Helplessness_Over_Forget_River.png"
+      "illustrationPath": "unified_card_art/08_water/093_D1_nine_springs_torrent.png",
+      "iconTransparentPath": "icons_transparent/08_water/093_D1_nine_springs_torrent.png"
     },
     {
       "id": "water-s5-mist-veil",
@@ -2597,10 +2420,8 @@
       "skillDescription": "Gain 60% Shield + cleanse 1 DoT stack\non yourself.",
       "backgroundId": "BB02-04",
       "backgroundName": "Emerald Gorge Twin Waterfalls",
-      "cardPngPath": "cards/08_water/094_S5_mist_veil.png",
-      "iconTransparentPath": "icons_transparent/08_water/094_S5_mist_veil.png",
-      "iconFramelessPath": "icons_frameless/08_water/094_S5_mist_veil.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-04_Emerald_Gorge_Twin_Waterfalls.png"
+      "illustrationPath": "unified_card_art/08_water/094_S5_mist_veil.png",
+      "iconTransparentPath": "icons_transparent/08_water/094_S5_mist_veil.png"
     },
     {
       "id": "water-s6-frozen-domain",
@@ -2623,10 +2444,8 @@
       "skillDescription": "Apply 3 Frost, then deal 40% per total\nFrost (not consumed).",
       "backgroundId": "BB09-02",
       "backgroundName": "Crescent Moon Starry Desert Oasis",
-      "cardPngPath": "cards/08_water/095_S6_frozen_domain.png",
-      "iconTransparentPath": "icons_transparent/08_water/095_S6_frozen_domain.png",
-      "iconFramelessPath": "icons_frameless/08_water/095_S6_frozen_domain.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-02_Crescent_Moon_Starry_Desert_Oasis.png"
+      "illustrationPath": "unified_card_art/08_water/095_S6_frozen_domain.png",
+      "iconTransparentPath": "icons_transparent/08_water/095_S6_frozen_domain.png"
     },
     {
       "id": "water-d2-absolute-zero",
@@ -2649,10 +2468,8 @@
       "skillDescription": "Exhaust. 400% damage. If Frost ≥ 4,\nforce Freeze (immunity applies).",
       "backgroundId": "BB09-06",
       "backgroundName": "Frozen Tianshan Snowy Summit Ridge",
-      "cardPngPath": "cards/08_water/096_D2_absolute_zero.png",
-      "iconTransparentPath": "icons_transparent/08_water/096_D2_absolute_zero.png",
-      "iconFramelessPath": "icons_frameless/08_water/096_D2_absolute_zero.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-06_Frozen_Tianshan_Snowy_Summit_Ridge.png"
+      "illustrationPath": "unified_card_art/08_water/096_D2_absolute_zero.png",
+      "iconTransparentPath": "icons_transparent/08_water/096_D2_absolute_zero.png"
     },
     {
       "id": "thunder-a1-spark-bolt",
@@ -2675,10 +2492,8 @@
       "skillDescription": "70% damage + apply 1 Shock.",
       "backgroundId": "BB04-08",
       "backgroundName": "Thunder Tribulation Cloud Altar",
-      "cardPngPath": "cards/09_thunder/097_A1_spark_bolt.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/097_A1_spark_bolt.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/097_A1_spark_bolt.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-08_Thunder_Tribulation_Cloud_Altar.png"
+      "illustrationPath": "unified_card_art/09_thunder/097_A1_spark_bolt.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/097_A1_spark_bolt.png"
     },
     {
       "id": "thunder-a2-charge-up",
@@ -2701,10 +2516,8 @@
       "skillDescription": "60% damage + gain 1 Static.",
       "backgroundId": "BB10-04",
       "backgroundName": "Heavenly Tribulation Lightning Peak",
-      "cardPngPath": "cards/09_thunder/098_A2_charge_up.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/098_A2_charge_up.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/098_A2_charge_up.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-04_Heavenly_Tribulation_Lightning_Peak.png"
+      "illustrationPath": "unified_card_art/09_thunder/098_A2_charge_up.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/098_A2_charge_up.png"
     },
     {
       "id": "thunder-a3-triple-arc",
@@ -2727,10 +2540,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Shock.",
       "backgroundId": "BB04-03",
       "backgroundName": "Starlight Constellation Sky Bridge",
-      "cardPngPath": "cards/09_thunder/099_A3_triple_arc.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/099_A3_triple_arc.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/099_A3_triple_arc.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-03_Starlight_Constellation_Sky_Bridge.png"
+      "illustrationPath": "unified_card_art/09_thunder/099_A3_triple_arc.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/099_A3_triple_arc.png"
     },
     {
       "id": "thunder-m-lightning-step",
@@ -2753,10 +2564,8 @@
       "skillDescription": "Evade 1 hit (2 turns) + gain 1 Static.",
       "backgroundId": "BB02-06",
       "backgroundName": "Swaying Rope Bridge Over Chasm",
-      "cardPngPath": "cards/09_thunder/100_M_lightning_step.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/100_M_lightning_step.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/100_M_lightning_step.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-06_Swaying_Rope_Bridge_Over_Chasm.png"
+      "illustrationPath": "unified_card_art/09_thunder/100_M_lightning_step.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/100_M_lightning_step.png"
     },
     {
       "id": "thunder-s3-quick-crackle",
@@ -2779,10 +2588,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Shock at +50% each.",
       "backgroundId": "BB10-08",
       "backgroundName": "Shattered Celestial Void Rift Platform",
-      "cardPngPath": "cards/09_thunder/101_S3_quick_crackle.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/101_S3_quick_crackle.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/101_S3_quick_crackle.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-08_Shattered_Celestial_Void_Rift_Platform.png"
+      "illustrationPath": "unified_card_art/09_thunder/101_S3_quick_crackle.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/101_S3_quick_crackle.png"
     },
     {
       "id": "thunder-s1-storm-discharge",
@@ -2805,10 +2612,8 @@
       "skillDescription": "Detonate all Shock at 55% each.\nAt 0 stacks: 30% & refund 1 Qi.",
       "backgroundId": "BB04-08",
       "backgroundName": "Thunder Tribulation Cloud Altar",
-      "cardPngPath": "cards/09_thunder/102_S1_storm_discharge.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/102_S1_storm_discharge.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/102_S1_storm_discharge.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-08_Thunder_Tribulation_Cloud_Altar.png"
+      "illustrationPath": "unified_card_art/09_thunder/102_S1_storm_discharge.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/102_S1_storm_discharge.png"
     },
     {
       "id": "thunder-s2-overload",
@@ -2831,10 +2636,8 @@
       "skillDescription": "Consume all Static:\n120% + 25% Thunder damage per stack.",
       "backgroundId": "BB10-04",
       "backgroundName": "Heavenly Tribulation Lightning Peak",
-      "cardPngPath": "cards/09_thunder/103_S2_overload.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/103_S2_overload.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/103_S2_overload.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-04_Heavenly_Tribulation_Lightning_Peak.png"
+      "illustrationPath": "unified_card_art/09_thunder/103_S2_overload.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/103_S2_overload.png"
     },
     {
       "id": "thunder-s4-chain-lightning",
@@ -2857,10 +2660,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Shock\nconsumed (up to 4).",
       "backgroundId": "BB02-10",
       "backgroundName": "Wind-Swept Highland Crag Meadow",
-      "cardPngPath": "cards/09_thunder/104_S4_chain_lightning.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/104_S4_chain_lightning.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/104_S4_chain_lightning.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-10_Wind_Swept_Highland_Crag_Meadow.png"
+      "illustrationPath": "unified_card_art/09_thunder/104_S4_chain_lightning.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/104_S4_chain_lightning.png"
     },
     {
       "id": "thunder-d1-wrath-bolt",
@@ -2883,10 +2684,8 @@
       "skillDescription": "Exhaust. 320% damage\n+ apply Shock ×2.",
       "backgroundId": "BB04-01",
       "backgroundName": "Floating Cloud-Sea Immortal Isle",
-      "cardPngPath": "cards/09_thunder/105_D1_wrath_bolt.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/105_D1_wrath_bolt.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/105_D1_wrath_bolt.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-01_Floating_Cloud_Sea_Immortal_Isle.png"
+      "illustrationPath": "unified_card_art/09_thunder/105_D1_wrath_bolt.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/105_D1_wrath_bolt.png"
     },
     {
       "id": "thunder-s5-grounding-aura",
@@ -2909,10 +2708,8 @@
       "skillDescription": "Gain 50% Shield + remove Shock\nfrom yourself.",
       "backgroundId": "BB04-10",
       "backgroundName": "Taiji Bagua Mirror Sanctuary",
-      "cardPngPath": "cards/09_thunder/106_S5_grounding_aura.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/106_S5_grounding_aura.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/106_S5_grounding_aura.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-10_Taiji_Bagua_Mirror_Sanctuary.png"
+      "illustrationPath": "unified_card_art/09_thunder/106_S5_grounding_aura.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/106_S5_grounding_aura.png"
     },
     {
       "id": "thunder-s6-tempest-call",
@@ -2935,10 +2732,8 @@
       "skillDescription": "Apply 3 Shock, then deal 40% per total\nShock (not consumed).",
       "backgroundId": "BB08-10",
       "backgroundName": "Primordial Beast Summoning Sanctuary",
-      "cardPngPath": "cards/09_thunder/107_S6_tempest_call.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/107_S6_tempest_call.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/107_S6_tempest_call.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-10_Primordial_Beast_Summoning_Sanctuary.png"
+      "illustrationPath": "unified_card_art/09_thunder/107_S6_tempest_call.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/107_S6_tempest_call.png"
     },
     {
       "id": "thunder-d2-nine-heavens-bolt",
@@ -2961,10 +2756,8 @@
       "skillDescription": "Exhaust. 400% true damage\n(skips DR/M/Ring; 40% cap still applies).",
       "backgroundId": "BB10-04",
       "backgroundName": "Heavenly Tribulation Lightning Peak",
-      "cardPngPath": "cards/09_thunder/108_D2_nine_heavens_bolt.png",
-      "iconTransparentPath": "icons_transparent/09_thunder/108_D2_nine_heavens_bolt.png",
-      "iconFramelessPath": "icons_frameless/09_thunder/108_D2_nine_heavens_bolt.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-04_Heavenly_Tribulation_Lightning_Peak.png"
+      "illustrationPath": "unified_card_art/09_thunder/108_D2_nine_heavens_bolt.png",
+      "iconTransparentPath": "icons_transparent/09_thunder/108_D2_nine_heavens_bolt.png"
     },
     {
       "id": "wind-a1-cutting-gust",
@@ -2987,10 +2780,8 @@
       "skillDescription": "70% damage + apply 1 Buffet.",
       "backgroundId": "BB02-10",
       "backgroundName": "Wind-Swept Highland Crag Meadow",
-      "cardPngPath": "cards/10_wind/109_A1_cutting_gust.png",
-      "iconTransparentPath": "icons_transparent/10_wind/109_A1_cutting_gust.png",
-      "iconFramelessPath": "icons_frameless/10_wind/109_A1_cutting_gust.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-10_Wind_Swept_Highland_Crag_Meadow.png"
+      "illustrationPath": "unified_card_art/10_wind/109_A1_cutting_gust.png",
+      "iconTransparentPath": "icons_transparent/10_wind/109_A1_cutting_gust.png"
     },
     {
       "id": "wind-a2-rising-breeze",
@@ -3013,10 +2804,8 @@
       "skillDescription": "60% damage + gain 1 Tailwind.",
       "backgroundId": "BB02-07",
       "backgroundName": "Golden Sunset Reed Marsh",
-      "cardPngPath": "cards/10_wind/110_A2_rising_breeze.png",
-      "iconTransparentPath": "icons_transparent/10_wind/110_A2_rising_breeze.png",
-      "iconFramelessPath": "icons_frameless/10_wind/110_A2_rising_breeze.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-07_Golden_Sunset_Reed_Marsh.png"
+      "illustrationPath": "unified_card_art/10_wind/110_A2_rising_breeze.png",
+      "iconTransparentPath": "icons_transparent/10_wind/110_A2_rising_breeze.png"
     },
     {
       "id": "wind-a3-triple-squall",
@@ -3039,10 +2828,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Buffet.",
       "backgroundId": "BB02-06",
       "backgroundName": "Swaying Rope Bridge Over Chasm",
-      "cardPngPath": "cards/10_wind/111_A3_triple_squall.png",
-      "iconTransparentPath": "icons_transparent/10_wind/111_A3_triple_squall.png",
-      "iconFramelessPath": "icons_frameless/10_wind/111_A3_triple_squall.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-06_Swaying_Rope_Bridge_Over_Chasm.png"
+      "illustrationPath": "unified_card_art/10_wind/111_A3_triple_squall.png",
+      "iconTransparentPath": "icons_transparent/10_wind/111_A3_triple_squall.png"
     },
     {
       "id": "wind-m-wind-walk",
@@ -3065,10 +2852,8 @@
       "skillDescription": "Evade 1 hit (2 turns) + draw 1 card.",
       "backgroundId": "BB04-04",
       "backgroundName": "Ascending Rainbow Stone Stairway",
-      "cardPngPath": "cards/10_wind/112_M_wind_walk.png",
-      "iconTransparentPath": "icons_transparent/10_wind/112_M_wind_walk.png",
-      "iconFramelessPath": "icons_frameless/10_wind/112_M_wind_walk.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-04_Ascending_Rainbow_Stone_Stairway.png"
+      "illustrationPath": "unified_card_art/10_wind/112_M_wind_walk.png",
+      "iconTransparentPath": "icons_transparent/10_wind/112_M_wind_walk.png"
     },
     {
       "id": "wind-s3-quick-gust",
@@ -3091,10 +2876,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Buffet at +50% each.",
       "backgroundId": "BB09-01",
       "backgroundName": "Windswept Desert Sandstorm Dunes",
-      "cardPngPath": "cards/10_wind/113_S3_quick_gust.png",
-      "iconTransparentPath": "icons_transparent/10_wind/113_S3_quick_gust.png",
-      "iconFramelessPath": "icons_frameless/10_wind/113_S3_quick_gust.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-01_Windswept_Desert_Sandstorm_Dunes.png"
+      "illustrationPath": "unified_card_art/10_wind/113_S3_quick_gust.png",
+      "iconTransparentPath": "icons_transparent/10_wind/113_S3_quick_gust.png"
     },
     {
       "id": "wind-s1-cyclone-rupture",
@@ -3117,10 +2900,8 @@
       "skillDescription": "Detonate all Buffet at 55% each.\nAt 0 stacks: 30% & refund 1 Qi.",
       "backgroundId": "BB03-09",
       "backgroundName": "Stone Arch Bridge Linking Twin Peaks",
-      "cardPngPath": "cards/10_wind/114_S1_cyclone_rupture.png",
-      "iconTransparentPath": "icons_transparent/10_wind/114_S1_cyclone_rupture.png",
-      "iconFramelessPath": "icons_frameless/10_wind/114_S1_cyclone_rupture.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-09_Stone_Arch_Bridge_Linking_Twin_Peaks.png"
+      "illustrationPath": "unified_card_art/10_wind/114_S1_cyclone_rupture.png",
+      "iconTransparentPath": "icons_transparent/10_wind/114_S1_cyclone_rupture.png"
     },
     {
       "id": "wind-s2-hurricane-release",
@@ -3143,10 +2924,8 @@
       "skillDescription": "Consume all Tailwind: 95% + 25% each.\n≥3 consumed draws 1 next turn.",
       "backgroundId": "BB04-01",
       "backgroundName": "Floating Cloud-Sea Immortal Isle",
-      "cardPngPath": "cards/10_wind/115_S2_hurricane_release.png",
-      "iconTransparentPath": "icons_transparent/10_wind/115_S2_hurricane_release.png",
-      "iconFramelessPath": "icons_frameless/10_wind/115_S2_hurricane_release.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-01_Floating_Cloud_Sea_Immortal_Isle.png"
+      "illustrationPath": "unified_card_art/10_wind/115_S2_hurricane_release.png",
+      "iconTransparentPath": "icons_transparent/10_wind/115_S2_hurricane_release.png"
     },
     {
       "id": "wind-s4-razor-storm",
@@ -3169,10 +2948,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Buffet\nconsumed (up to 4).",
       "backgroundId": "BB08-07",
       "backgroundName": "Mist-Veiled Dragon Sovereign Marsh",
-      "cardPngPath": "cards/10_wind/116_S4_razor_storm.png",
-      "iconTransparentPath": "icons_transparent/10_wind/116_S4_razor_storm.png",
-      "iconFramelessPath": "icons_frameless/10_wind/116_S4_razor_storm.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-07_Mist_Veiled_Dragon_Sovereign_Marsh.png"
+      "illustrationPath": "unified_card_art/10_wind/116_S4_razor_storm.png",
+      "iconTransparentPath": "icons_transparent/10_wind/116_S4_razor_storm.png"
     },
     {
       "id": "wind-d1-storm-dragon-descent",
@@ -3195,10 +2972,8 @@
       "skillDescription": "Exhaust. 320% damage\n+ apply Buffet ×2.",
       "backgroundId": "BB10-02",
       "backgroundName": "Storm-Tossed War Junk Wooden Deck",
-      "cardPngPath": "cards/10_wind/117_D1_storm_dragon_descent.png",
-      "iconTransparentPath": "icons_transparent/10_wind/117_D1_storm_dragon_descent.png",
-      "iconFramelessPath": "icons_frameless/10_wind/117_D1_storm_dragon_descent.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-02_Storm_Tossed_War_Junk_Wooden_Deck.png"
+      "illustrationPath": "unified_card_art/10_wind/117_D1_storm_dragon_descent.png",
+      "iconTransparentPath": "icons_transparent/10_wind/117_D1_storm_dragon_descent.png"
     },
     {
       "id": "wind-s5-eye-of-the-storm",
@@ -3221,10 +2996,8 @@
       "skillDescription": "Gain 40% Shield + draw 1 card.",
       "backgroundId": "BB03-05",
       "backgroundName": "Cliffside Daoist Cloud Observatory",
-      "cardPngPath": "cards/10_wind/118_S5_eye_of_the_storm.png",
-      "iconTransparentPath": "icons_transparent/10_wind/118_S5_eye_of_the_storm.png",
-      "iconFramelessPath": "icons_frameless/10_wind/118_S5_eye_of_the_storm.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-05_Cliffside_Daoist_Cloud_Observatory.png"
+      "illustrationPath": "unified_card_art/10_wind/118_S5_eye_of_the_storm.png",
+      "iconTransparentPath": "icons_transparent/10_wind/118_S5_eye_of_the_storm.png"
     },
     {
       "id": "wind-s6-tempest-cage",
@@ -3247,10 +3020,8 @@
       "skillDescription": "Apply 3 Buffet, then deal 40% per total\nBuffet (not consumed).",
       "backgroundId": "BB08-10",
       "backgroundName": "Primordial Beast Summoning Sanctuary",
-      "cardPngPath": "cards/10_wind/119_S6_tempest_cage.png",
-      "iconTransparentPath": "icons_transparent/10_wind/119_S6_tempest_cage.png",
-      "iconFramelessPath": "icons_frameless/10_wind/119_S6_tempest_cage.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-10_Primordial_Beast_Summoning_Sanctuary.png"
+      "illustrationPath": "unified_card_art/10_wind/119_S6_tempest_cage.png",
+      "iconTransparentPath": "icons_transparent/10_wind/119_S6_tempest_cage.png"
     },
     {
       "id": "wind-d2-skyfall-typhoon",
@@ -3273,10 +3044,8 @@
       "skillDescription": "Exhaust. 400% damage + refund 2 Qi.",
       "backgroundId": "BB04-02",
       "backgroundName": "White-Jade Celestial Pavilion Plaza",
-      "cardPngPath": "cards/10_wind/120_D2_skyfall_typhoon.png",
-      "iconTransparentPath": "icons_transparent/10_wind/120_D2_skyfall_typhoon.png",
-      "iconFramelessPath": "icons_frameless/10_wind/120_D2_skyfall_typhoon.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-02_White_Jade_Celestial_Pavilion_Plaza.png"
+      "illustrationPath": "unified_card_art/10_wind/120_D2_skyfall_typhoon.png",
+      "iconTransparentPath": "icons_transparent/10_wind/120_D2_skyfall_typhoon.png"
     },
     {
       "id": "earth-a1-pebble-shot",
@@ -3299,10 +3068,8 @@
       "skillDescription": "70% damage + apply 1 Sluggish.",
       "backgroundId": "BB04-06",
       "backgroundName": "Spirit-Vein Jade Crystal Cavern",
-      "cardPngPath": "cards/11_earth/121_A1_pebble_shot.png",
-      "iconTransparentPath": "icons_transparent/11_earth/121_A1_pebble_shot.png",
-      "iconFramelessPath": "icons_frameless/11_earth/121_A1_pebble_shot.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-06_Spirit_Vein_Jade_Crystal_Cavern.png"
+      "illustrationPath": "unified_card_art/11_earth/121_A1_pebble_shot.png",
+      "iconTransparentPath": "icons_transparent/11_earth/121_A1_pebble_shot.png"
     },
     {
       "id": "earth-a2-harden-skin",
@@ -3325,10 +3092,8 @@
       "skillDescription": "60% damage + gain 1 Stone Skin.",
       "backgroundId": "BB08-05",
       "backgroundName": "Mossy Primordial Rune Ruin Plaza",
-      "cardPngPath": "cards/11_earth/122_A2_harden_skin.png",
-      "iconTransparentPath": "icons_transparent/11_earth/122_A2_harden_skin.png",
-      "iconFramelessPath": "icons_frameless/11_earth/122_A2_harden_skin.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-05_Mossy_Primordial_Rune_Ruin_Plaza.png"
+      "illustrationPath": "unified_card_art/11_earth/122_A2_harden_skin.png",
+      "iconTransparentPath": "icons_transparent/11_earth/122_A2_harden_skin.png"
     },
     {
       "id": "earth-a3-triple-boulder",
@@ -3351,10 +3116,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Sluggish.",
       "backgroundId": "BB08-08",
       "backgroundName": "Leviathan Ribcage Fossil Canyon",
-      "cardPngPath": "cards/11_earth/123_A3_triple_boulder.png",
-      "iconTransparentPath": "icons_transparent/11_earth/123_A3_triple_boulder.png",
-      "iconFramelessPath": "icons_frameless/11_earth/123_A3_triple_boulder.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-08_Leviathan_Ribcage_Fossil_Canyon.png"
+      "illustrationPath": "unified_card_art/11_earth/123_A3_triple_boulder.png",
+      "iconTransparentPath": "icons_transparent/11_earth/123_A3_triple_boulder.png"
     },
     {
       "id": "earth-m-burrow-slip",
@@ -3377,10 +3140,8 @@
       "skillDescription": "Evade 1 hit (2 turns) + gain 1 Stone Skin.",
       "backgroundId": "BB06-07",
       "backgroundName": "Spine-Bone Bridge Over Abyss",
-      "cardPngPath": "cards/11_earth/124_M_burrow_slip.png",
-      "iconTransparentPath": "icons_transparent/11_earth/124_M_burrow_slip.png",
-      "iconFramelessPath": "icons_frameless/11_earth/124_M_burrow_slip.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-07_Spine_Bone_Bridge_Over_Abyss.png"
+      "illustrationPath": "unified_card_art/11_earth/124_M_burrow_slip.png",
+      "iconTransparentPath": "icons_transparent/11_earth/124_M_burrow_slip.png"
     },
     {
       "id": "earth-s3-tremor-chip",
@@ -3403,10 +3164,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Sluggish at +50% each.",
       "backgroundId": "BB07-03",
       "backgroundName": "Subterranean Imperial Tomb Chamber",
-      "cardPngPath": "cards/11_earth/125_S3_tremor_chip.png",
-      "iconTransparentPath": "icons_transparent/11_earth/125_S3_tremor_chip.png",
-      "iconFramelessPath": "icons_frameless/11_earth/125_S3_tremor_chip.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-03_Subterranean_Imperial_Tomb_Chamber.png"
+      "illustrationPath": "unified_card_art/11_earth/125_S3_tremor_chip.png",
+      "iconTransparentPath": "icons_transparent/11_earth/125_S3_tremor_chip.png"
     },
     {
       "id": "earth-s1-quake-rupture",
@@ -3429,10 +3188,8 @@
       "skillDescription": "Detonate all Sluggish at 55% each.\nAt 0 stacks: 30% & refund 1 Qi.",
       "backgroundId": "BB09-03",
       "backgroundName": "Sunken Loulan Sandstone City Ruins",
-      "cardPngPath": "cards/11_earth/126_S1_quake_rupture.png",
-      "iconTransparentPath": "icons_transparent/11_earth/126_S1_quake_rupture.png",
-      "iconFramelessPath": "icons_frameless/11_earth/126_S1_quake_rupture.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-03_Sunken_Loulan_Sandstone_City_Ruins.png"
+      "illustrationPath": "unified_card_art/11_earth/126_S1_quake_rupture.png",
+      "iconTransparentPath": "icons_transparent/11_earth/126_S1_quake_rupture.png"
     },
     {
       "id": "earth-s2-avalanche",
@@ -3455,10 +3212,8 @@
       "skillDescription": "Consume all Stone Skin:\n120% + 25% damage per stack.",
       "backgroundId": "BB08-09",
       "backgroundName": "Prismatic Spirit-Stone Crystal Cave",
-      "cardPngPath": "cards/11_earth/127_S2_avalanche.png",
-      "iconTransparentPath": "icons_transparent/11_earth/127_S2_avalanche.png",
-      "iconFramelessPath": "icons_frameless/11_earth/127_S2_avalanche.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-09_Prismatic_Spirit_Stone_Crystal_Cave.png"
+      "illustrationPath": "unified_card_art/11_earth/127_S2_avalanche.png",
+      "iconTransparentPath": "icons_transparent/11_earth/127_S2_avalanche.png"
     },
     {
       "id": "earth-s4-landslide",
@@ -3481,10 +3236,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Sluggish\nconsumed (up to 4).",
       "backgroundId": "BB06-07",
       "backgroundName": "Spine-Bone Bridge Over Abyss",
-      "cardPngPath": "cards/11_earth/128_S4_landslide.png",
-      "iconTransparentPath": "icons_transparent/11_earth/128_S4_landslide.png",
-      "iconFramelessPath": "icons_frameless/11_earth/128_S4_landslide.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-07_Spine_Bone_Bridge_Over_Abyss.png"
+      "illustrationPath": "unified_card_art/11_earth/128_S4_landslide.png",
+      "iconTransparentPath": "icons_transparent/11_earth/128_S4_landslide.png"
     },
     {
       "id": "earth-d1-mountain-crusher",
@@ -3507,10 +3260,8 @@
       "skillDescription": "Exhaust. 320% damage\n+ gain 60% Shield.",
       "backgroundId": "BB09-04",
       "backgroundName": "Dunhuang Painted Cliffside Buddha Grottoes",
-      "cardPngPath": "cards/11_earth/129_D1_mountain_crusher.png",
-      "iconTransparentPath": "icons_transparent/11_earth/129_D1_mountain_crusher.png",
-      "iconFramelessPath": "icons_frameless/11_earth/129_D1_mountain_crusher.png",
-      "backgroundPath": "backgrounds/09_Silk_Road_Steppe_Snow/BB09-04_Dunhuang_Painted_Cliffside_Buddha_Grottoes.png"
+      "illustrationPath": "unified_card_art/11_earth/129_D1_mountain_crusher.png",
+      "iconTransparentPath": "icons_transparent/11_earth/129_D1_mountain_crusher.png"
     },
     {
       "id": "earth-s5-mountain-bastion",
@@ -3533,10 +3284,8 @@
       "skillDescription": "Gain 70% Shield + 1 Stone Skin.",
       "backgroundId": "BB08-04",
       "backgroundName": "Four Sacred Beasts Totem Temple",
-      "cardPngPath": "cards/11_earth/130_S5_mountain_bastion.png",
-      "iconTransparentPath": "icons_transparent/11_earth/130_S5_mountain_bastion.png",
-      "iconFramelessPath": "icons_frameless/11_earth/130_S5_mountain_bastion.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-04_Four_Sacred_Beasts_Totem_Temple.png"
+      "illustrationPath": "unified_card_art/11_earth/130_S5_mountain_bastion.png",
+      "iconTransparentPath": "icons_transparent/11_earth/130_S5_mountain_bastion.png"
     },
     {
       "id": "earth-s6-sinking-ground",
@@ -3559,10 +3308,8 @@
       "skillDescription": "Apply 3 Sluggish, then deal 40% per\ntotal Sluggish (not consumed).",
       "backgroundId": "BB07-07",
       "backgroundName": "Fog-Bound Stone Stele Forest",
-      "cardPngPath": "cards/11_earth/131_S6_sinking_ground.png",
-      "iconTransparentPath": "icons_transparent/11_earth/131_S6_sinking_ground.png",
-      "iconFramelessPath": "icons_frameless/11_earth/131_S6_sinking_ground.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-07_Fog_Bound_Stone_Stele_Forest.png"
+      "illustrationPath": "unified_card_art/11_earth/131_S6_sinking_ground.png",
+      "iconTransparentPath": "icons_transparent/11_earth/131_S6_sinking_ground.png"
     },
     {
       "id": "earth-d2-world-shaker",
@@ -3585,10 +3332,8 @@
       "skillDescription": "Exhaust. 400% damage\n+ apply Sluggish ×2.",
       "backgroundId": "BB10-09",
       "backgroundName": "Summit of the Demon-Suppressing Pagoda",
-      "cardPngPath": "cards/11_earth/132_D2_world_shaker.png",
-      "iconTransparentPath": "icons_transparent/11_earth/132_D2_world_shaker.png",
-      "iconFramelessPath": "icons_frameless/11_earth/132_D2_world_shaker.png",
-      "backgroundPath": "backgrounds/10_Battlefields_Boss_Arenas/BB10-09_Summit_of_the_Demon_Suppressing_Pagoda.png"
+      "illustrationPath": "unified_card_art/11_earth/132_D2_world_shaker.png",
+      "iconTransparentPath": "icons_transparent/11_earth/132_D2_world_shaker.png"
     },
     {
       "id": "wood-a1-thorn-seed",
@@ -3611,10 +3356,8 @@
       "skillDescription": "70% damage + apply 1 Poison.",
       "backgroundId": "BB02-01",
       "backgroundName": "Mist-Shrouded Bamboo Grove",
-      "cardPngPath": "cards/12_wood/133_A1_thorn_seed.png",
-      "iconTransparentPath": "icons_transparent/12_wood/133_A1_thorn_seed.png",
-      "iconFramelessPath": "icons_frameless/12_wood/133_A1_thorn_seed.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-01_Mist_Shrouded_Bamboo_Grove.png"
+      "illustrationPath": "unified_card_art/12_wood/133_A1_thorn_seed.png",
+      "iconTransparentPath": "icons_transparent/12_wood/133_A1_thorn_seed.png"
     },
     {
       "id": "wood-a2-sprout",
@@ -3637,10 +3380,8 @@
       "skillDescription": "60% damage + gain 1 Bloom.",
       "backgroundId": "BB03-07",
       "backgroundName": "Terraced Spirit-Herb Alchemy Garden",
-      "cardPngPath": "cards/12_wood/134_A2_sprout.png",
-      "iconTransparentPath": "icons_transparent/12_wood/134_A2_sprout.png",
-      "iconFramelessPath": "icons_frameless/12_wood/134_A2_sprout.png",
-      "backgroundPath": "backgrounds/03_Orthodox_Sects_Temples/BB03-07_Terraced_Spirit_Herb_Alchemy_Garden.png"
+      "illustrationPath": "unified_card_art/12_wood/134_A2_sprout.png",
+      "iconTransparentPath": "icons_transparent/12_wood/134_A2_sprout.png"
     },
     {
       "id": "wood-a3-triple-seedling",
@@ -3663,10 +3404,8 @@
       "skillDescription": "3 hits of 40% damage + apply 1 Poison.",
       "backgroundId": "BB08-03",
       "backgroundName": "Bioluminescent Spirit Mushroom Woods",
-      "cardPngPath": "cards/12_wood/135_A3_triple_seedling.png",
-      "iconTransparentPath": "icons_transparent/12_wood/135_A3_triple_seedling.png",
-      "iconFramelessPath": "icons_frameless/12_wood/135_A3_triple_seedling.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-03_Bioluminescent_Spirit_Mushroom_Woods.png"
+      "illustrationPath": "unified_card_art/12_wood/135_A3_triple_seedling.png",
+      "iconTransparentPath": "icons_transparent/12_wood/135_A3_triple_seedling.png"
     },
     {
       "id": "wood-m-vine-sway",
@@ -3689,10 +3428,8 @@
       "skillDescription": "Evade 1 hit (2 turns) + gain 1 Bloom.",
       "backgroundId": "BB02-05",
       "backgroundName": "Pink Peach-Blossom Mountain Grove",
-      "cardPngPath": "cards/12_wood/136_M_vine_sway.png",
-      "iconTransparentPath": "icons_transparent/12_wood/136_M_vine_sway.png",
-      "iconFramelessPath": "icons_frameless/12_wood/136_M_vine_sway.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-05_Pink_Peach_Blossom_Mountain_Grove.png"
+      "illustrationPath": "unified_card_art/12_wood/136_M_vine_sway.png",
+      "iconTransparentPath": "icons_transparent/12_wood/136_M_vine_sway.png"
     },
     {
       "id": "wood-s3-quick-wilt",
@@ -3715,10 +3452,8 @@
       "skillDescription": "Base 40% damage. Detonate up to\n2 Poison at +50% each.",
       "backgroundId": "BB06-05",
       "backgroundName": "Miao Venom & Gu-Poison Cavern",
-      "cardPngPath": "cards/12_wood/137_S3_quick_wilt.png",
-      "iconTransparentPath": "icons_transparent/12_wood/137_S3_quick_wilt.png",
-      "iconFramelessPath": "icons_frameless/12_wood/137_S3_quick_wilt.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-05_Miao_Venom_Gu_Poison_Cavern.png"
+      "illustrationPath": "unified_card_art/12_wood/137_S3_quick_wilt.png",
+      "iconTransparentPath": "icons_transparent/12_wood/137_S3_quick_wilt.png"
     },
     {
       "id": "wood-s1-withering-bloom",
@@ -3741,10 +3476,8 @@
       "skillDescription": "Detonate all Poison at 55% each.\nAt 0 stacks: 30% & refund 1 Qi.",
       "backgroundId": "BB06-06",
       "backgroundName": "Violet Miasma Toxic Valley",
-      "cardPngPath": "cards/12_wood/138_S1_withering_bloom.png",
-      "iconTransparentPath": "icons_transparent/12_wood/138_S1_withering_bloom.png",
-      "iconFramelessPath": "icons_frameless/12_wood/138_S1_withering_bloom.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-06_Violet_Miasma_Toxic_Valley.png"
+      "illustrationPath": "unified_card_art/12_wood/138_S1_withering_bloom.png",
+      "iconTransparentPath": "icons_transparent/12_wood/138_S1_withering_bloom.png"
     },
     {
       "id": "wood-s2-verdant-burst",
@@ -3767,10 +3500,8 @@
       "skillDescription": "Consume all Bloom: 90% + 25% damage\n& heal 2% max HP per stack.",
       "backgroundId": "BB08-06",
       "backgroundName": "Thousand-Year Sacred Spirit Tree",
-      "cardPngPath": "cards/12_wood/139_S2_verdant_burst.png",
-      "iconTransparentPath": "icons_transparent/12_wood/139_S2_verdant_burst.png",
-      "iconFramelessPath": "icons_frameless/12_wood/139_S2_verdant_burst.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-06_Thousand_Year_Sacred_Spirit_Tree.png"
+      "illustrationPath": "unified_card_art/12_wood/139_S2_verdant_burst.png",
+      "iconTransparentPath": "icons_transparent/12_wood/139_S2_verdant_burst.png"
     },
     {
       "id": "wood-s4-briar-storm",
@@ -3793,10 +3524,8 @@
       "skillDescription": "5 hits of 35%, +1 hit per 2 Poison\nconsumed (up to 4).",
       "backgroundId": "BB07-10",
       "backgroundName": "Red Spider-Lily Yellow Springs Path",
-      "cardPngPath": "cards/12_wood/140_S4_briar_storm.png",
-      "iconTransparentPath": "icons_transparent/12_wood/140_S4_briar_storm.png",
-      "iconFramelessPath": "icons_frameless/12_wood/140_S4_briar_storm.png",
-      "backgroundPath": "backgrounds/07_Underworld_Ghosts_Tombs/BB07-10_Red_Spider_Lily_Yellow_Springs_Path.png"
+      "illustrationPath": "unified_card_art/12_wood/140_S4_briar_storm.png",
+      "iconTransparentPath": "icons_transparent/12_wood/140_S4_briar_storm.png"
     },
     {
       "id": "wood-d1-ancient-tree-judgment",
@@ -3819,10 +3548,8 @@
       "skillDescription": "Exhaust. 320% damage\n+ apply Poison ×3.",
       "backgroundId": "BB08-06",
       "backgroundName": "Thousand-Year Sacred Spirit Tree",
-      "cardPngPath": "cards/12_wood/141_D1_ancient_tree_judgment.png",
-      "iconTransparentPath": "icons_transparent/12_wood/141_D1_ancient_tree_judgment.png",
-      "iconFramelessPath": "icons_frameless/12_wood/141_D1_ancient_tree_judgment.png",
-      "backgroundPath": "backgrounds/08_Spirit_Beasts_Ancient_Ruins/BB08-06_Thousand_Year_Sacred_Spirit_Tree.png"
+      "illustrationPath": "unified_card_art/12_wood/141_D1_ancient_tree_judgment.png",
+      "iconTransparentPath": "icons_transparent/12_wood/141_D1_ancient_tree_judgment.png"
     },
     {
       "id": "wood-s5-rebirth-blossom",
@@ -3845,10 +3572,8 @@
       "skillDescription": "Heal 12% max HP (+1 Bloom)\n+ cleanse 3 of your own debuff stacks.",
       "backgroundId": "BB04-07",
       "backgroundName": "Heavenly Immortal Peach Orchard",
-      "cardPngPath": "cards/12_wood/142_S5_rebirth_blossom.png",
-      "iconTransparentPath": "icons_transparent/12_wood/142_S5_rebirth_blossom.png",
-      "iconFramelessPath": "icons_frameless/12_wood/142_S5_rebirth_blossom.png",
-      "backgroundPath": "backgrounds/04_Immortal_Realms_Cloud_Peaks/BB04-07_Heavenly_Immortal_Peach_Orchard.png"
+      "illustrationPath": "unified_card_art/12_wood/142_S5_rebirth_blossom.png",
+      "iconTransparentPath": "icons_transparent/12_wood/142_S5_rebirth_blossom.png"
     },
     {
       "id": "wood-s6-thorn-prison",
@@ -3871,10 +3596,8 @@
       "skillDescription": "Apply 3 Poison, then deal 40% per total\nPoison (not consumed).",
       "backgroundId": "BB06-04",
       "backgroundName": "Iron-Chained Withered Forest",
-      "cardPngPath": "cards/12_wood/143_S6_thorn_prison.png",
-      "iconTransparentPath": "icons_transparent/12_wood/143_S6_thorn_prison.png",
-      "iconFramelessPath": "icons_frameless/12_wood/143_S6_thorn_prison.png",
-      "backgroundPath": "backgrounds/06_Demonic_Cult_Blood_Lands/BB06-04_Iron_Chained_Withered_Forest.png"
+      "illustrationPath": "unified_card_art/12_wood/143_S6_thorn_prison.png",
+      "iconTransparentPath": "icons_transparent/12_wood/143_S6_thorn_prison.png"
     },
     {
       "id": "wood-d2-ten-thousand-flowers",
@@ -3897,10 +3620,8 @@
       "skillDescription": "Exhaust. 380% damage\n+ heal 15% max HP + gain 3 Bloom.",
       "backgroundId": "BB02-05",
       "backgroundName": "Pink Peach-Blossom Mountain Grove",
-      "cardPngPath": "cards/12_wood/144_D2_ten_thousand_flowers.png",
-      "iconTransparentPath": "icons_transparent/12_wood/144_D2_ten_thousand_flowers.png",
-      "iconFramelessPath": "icons_frameless/12_wood/144_D2_ten_thousand_flowers.png",
-      "backgroundPath": "backgrounds/02_Bamboo_Forests_Wilds/BB02-05_Pink_Peach_Blossom_Mountain_Grove.png"
+      "illustrationPath": "unified_card_art/12_wood/144_D2_ten_thousand_flowers.png",
+      "iconTransparentPath": "icons_transparent/12_wood/144_D2_ten_thousand_flowers.png"
     }
   ]
 }

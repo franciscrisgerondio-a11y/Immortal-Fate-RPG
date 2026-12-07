@@ -62,7 +62,8 @@ func configure_arena(first: String, second: String, tutorial: bool, fixed_boss_d
 
 
 func start_battle(
-	enemy: EnemyGenome, flag_id: String, is_tribulation: bool, backdrop: String = BattleBackdrops.ARENA
+	enemy: EnemyGenome, flag_id: String, is_tribulation: bool, backdrop: String = BattleBackdrops.ARENA,
+	opening_side: int = 0
 ) -> void:
 	_enemy = enemy
 	_flag_id = flag_id
@@ -80,7 +81,7 @@ func start_battle(
 	if not bool(deck_result["ok"]):
 		var errors: Array[String] = deck_result["errors"]
 		push_warning("Deck validation: " + "; ".join(errors))
-	_state = BattleEngine.create_initial_state(_profile, enemy, _battle_cards, _rng)
+	_state = BattleEngine.create_initial_state(_profile, enemy, _battle_cards, _rng, opening_side)
 	if _profile.is_campaign():
 		_state.combatants[0]["name"] = _profile.given_name
 	if _arena and not _fixed_boss_duel:
@@ -100,7 +101,10 @@ func start_battle(
 		enemy_art = str(school[5]).to_lower().replace(" ", "_")
 	_screen.battle_stage.configure(player_art, enemy_art)
 	_screen.visible = true
-	var start_events: Array[BattleEvent] = BattleEngine.start_turn(_state, 0, _rng)
+	if _first_agent == null and opening_side == 1:
+		await _run_enemy_turn()
+		return
+	var start_events: Array[BattleEvent] = BattleEngine.start_turn(_state, opening_side, _rng)
 	await _play_events(start_events)
 	if _first_agent != null:
 		await _watch_match()
@@ -263,18 +267,29 @@ func _run_agent_actions(side: int, agent: Agent) -> void:
 	var minimax: MinimaxAgent = agent as MinimaxAgent
 	if minimax != null:
 		minimax.capture_breakdown = true
-	var start_usec: int = Time.get_ticks_usec()
-	var actions: Array[Dictionary] = agent.chooseTurn(_state, _rng)
-	var duration_ms: float = (Time.get_ticks_usec() - start_usec) / 1000.0
-	if minimax != null:
-		_screen.record_ai_decision(_state.round_number, str(_state.combatants[side]["name"]), duration_ms,
-			minimax.plans_evaluated, minimax.states_simulated, minimax.decision_breakdown)
-	else:
-		_screen.record_ai_decision(_state.round_number, str(_state.combatants[side]["name"]), duration_ms)
-	for act: Dictionary in actions:
+	for attempt: int in range(Config.MAX_CARDS_PER_TURN + 2):
 		if _state.battle_over or _state.active_side != side:
 			break
-		await _play_events(BattleEngine.apply_agent_action(_state, side, act, _base_cards, _rng))
+		var start_usec: int = Time.get_ticks_usec()
+		var actions: Array[Dictionary] = agent.chooseTurn(_state, _rng)
+		var duration_ms: float = (Time.get_ticks_usec() - start_usec) / 1000.0
+		var actor: String = _state.combatants[side]["name"]
+		if minimax != null:
+			_screen.record_ai_decision(_state.round_number, actor, duration_ms,
+				minimax.plans_evaluated, minimax.states_simulated, minimax.decision_breakdown)
+		else:
+			_screen.record_ai_decision(_state.round_number, actor, duration_ms)
+		var replan: bool = false
+		for action: Dictionary in actions:
+			var events: Array[BattleEvent] = BattleEngine.apply_agent_action(_state, side, action, _base_cards, _rng)
+			await _play_events(events)
+			if events.is_empty() or _state.battle_over or _state.active_side != side:
+				break
+			if Agent.drew_card(events):
+				replan = true
+				break
+		if not replan:
+			break
 	if not _state.battle_over and _state.active_side == side:
 		await _play_events(BattleEngine.end_turn(_state, side, _rng))
 

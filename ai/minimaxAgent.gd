@@ -27,14 +27,21 @@ func _init(
 	_samples = samples
 
 
-func chooseTurn(state: BattleState, rng: RandomNumberGenerator) -> Array[Dictionary]:
+func chooseTurn(state: BattleState, _rng: RandomNumberGenerator) -> Array[Dictionary]:
 	_deadline = Time.get_ticks_msec() + Config.AI_BUDGET_MSEC
 	_nodes = 0
 	plans_evaluated = 0
 	states_simulated = 0
 	decision_breakdown.clear()
 	var side: int = state.active_side
-	var plans: Array[Dictionary] = _turns(state, side, rng.state, Config.AI_BEAM_WIDTH, Config.AI_ROOT_PLANS)
+	var seed_value: int = observation_seed(state)
+	var sample_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	sample_rng.seed = seed_value
+	var sampled: BattleState = state.clone()
+	_shuffle_hidden(sampled.combatants[side]["draw_pile"], sample_rng)
+	_sample_opponent(sampled.combatants[1 - side], sample_rng)
+	var rng_state: int = sample_rng.state
+	var plans: Array[Dictionary] = _turns(sampled, side, rng_state, Config.AI_BEAM_WIDTH, Config.AI_ROOT_PLANS)
 	if plans.is_empty():
 		var fallback: Array[Dictionary] = [{"type": "end_turn"}]
 		return fallback
@@ -44,7 +51,7 @@ func chooseTurn(state: BattleState, rng: RandomNumberGenerator) -> Array[Diction
 	for sample: int in range(_samples):
 		var evaluated: int = 0
 		for index: int in range(plans.size()):
-			var score: float = _score_three_turns(plans[index], side, rng.state + sample)
+			var score: float = _score_three_turns(plans[index], side, seed_value + sample + 1)
 			if _out_of_time():
 				break
 			scores[index] += score
@@ -62,8 +69,14 @@ func chooseTurn(state: BattleState, rng: RandomNumberGenerator) -> Array[Diction
 			break
 	states_simulated = _nodes
 	if capture_breakdown:
-		_describe_plans(state, plans, ranked, rng.state)
-	return plans[ranked[0]]["moves"]
+		_describe_plans(sampled, plans, ranked, rng_state)
+	return _known_moves(plans[ranked[0]])
+
+
+func _known_moves(plan: Dictionary) -> Array[Dictionary]:
+	var moves: Array[Dictionary] = plan["moves"]
+	var known_count: int = plan["known_count"]
+	return moves if known_count == 0 else moves.slice(0, known_count)
 
 
 func _describe_plans(
@@ -79,7 +92,7 @@ func _describe_plans(
 	var side: int = start.active_side
 	for index: int in shown:
 		var plan: Dictionary = plans[index]
-		var moves: Array[Dictionary] = plan["moves"]
+		var moves: Array[Dictionary] = _known_moves(plan)
 		var after: BattleState = plan["state"]
 		var replay: BattleState = start.clone()
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -94,6 +107,8 @@ func _describe_plans(
 				"basic_strike": descriptions.append("Basic Strike")
 				_: descriptions.append("End Turn")
 			BattleEngine.apply_agent_action(replay, side, move, _cards, rng)
+		if moves.size() < plan["moves"].size():
+			descriptions.append("Replan after draw")
 		var label: String = "Chosen" if index == ranked[0] else "Alternative"
 		if plans_evaluated == 0 or index not in ranked:
 			label += " (current-turn estimate)"
@@ -116,7 +131,7 @@ func _score_three_turns(plan: Dictionary, side: int, sample_seed: int) -> float:
 		return _score(after, side)
 	var hidden: BattleState = after.clone()
 	var simulation_rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	simulation_rng.state = sample_seed
+	simulation_rng.seed = sample_seed
 	_sample_opponent(hidden.combatants[1 - side], simulation_rng)
 	simulation_rng.state = int(plan["rng_state"])
 	BattleEngine.start_turn(hidden, 1 - side, simulation_rng)
@@ -143,7 +158,10 @@ func _turns(
 	state: BattleState, side: int, rng_state: int, beam_width: int, result_limit: int
 ) -> Array[Dictionary]:
 	var initial_moves: Array[Dictionary] = []
-	var open: Array[Dictionary] = [{"state": state, "moves": initial_moves, "rng_state": rng_state, "score": _score(state, side)}]
+	var open: Array[Dictionary] = [{
+		"state": state, "moves": initial_moves, "known_count": 0,
+		"rng_state": rng_state, "score": _score(state, side),
+	}]
 	var finished: Array[Dictionary] = []
 	for depth: int in range(Config.MAX_CARDS_PER_TURN + 2):
 		var expanded: Array[Dictionary] = []
@@ -190,14 +208,17 @@ func _apply(line: Dictionary, side: int, move: Dictionary) -> Dictionary:
 	var state: BattleState = original.clone()
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.state = line["rng_state"]
-	match str(move["type"]):
-		"card": BattleEngine.play_card(state, side, int(move["index"]), _cards, rng)
-		"basic_strike": BattleEngine.play_basic_strike(state, side)
-		_: BattleEngine.end_turn(state, side, rng)
+	var events: Array[BattleEvent] = BattleEngine.apply_agent_action(state, side, move, _cards, rng)
 	var previous: Array[Dictionary] = line["moves"]
 	var moves: Array[Dictionary] = previous.duplicate()
 	moves.append(move)
-	return {"state": state, "moves": moves, "rng_state": rng.state, "score": _score(state, side)}
+	var known_count: int = line["known_count"]
+	if known_count == 0 and move["type"] == "card" and drew_card(events):
+		known_count = moves.size()
+	return {
+		"state": state, "moves": moves, "known_count": known_count,
+		"rng_state": rng.state, "score": _score(state, side),
+	}
 
 
 func _score(state: BattleState, side: int) -> float:
@@ -230,13 +251,19 @@ func _sample_opponent(foe: Dictionary, rng: RandomNumberGenerator) -> void:
 	var draw: Array = foe["draw_pile"]
 	var size: int = hand.size()
 	var pool: Array = hand + draw
+	_shuffle_hidden(pool, rng)
+	foe["hand"] = pool.slice(0, size)
+	foe["draw_pile"] = pool.slice(size)
+
+
+func _shuffle_hidden(pool: Array, rng: RandomNumberGenerator) -> void:
+	# Canonicalize the multiset so a live hidden order cannot affect a sampled world.
+	pool.sort()
 	for i: int in range(pool.size() - 1, 0, -1):
 		var j: int = rng.randi_range(0, i)
 		var first: Variant = pool[i]
 		pool[i] = pool[j]
 		pool[j] = first
-	foe["hand"] = pool.slice(0, size)
-	foe["draw_pile"] = pool.slice(size)
 
 
 func _out_of_time() -> bool:

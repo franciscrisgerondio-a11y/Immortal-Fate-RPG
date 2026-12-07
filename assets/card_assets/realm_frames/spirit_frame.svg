@@ -1,39 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520" width="720" height="1040">
-    <defs>
-      <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#DFCC8E"/>
-        <stop offset="48%" stop-color="#A89457"/>
-        <stop offset="100%" stop-color="#443E22"/>
-      </linearGradient>
-      <linearGradient id="parchment" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#F2EAD5"/>
-        <stop offset="65%" stop-color="#E4D6B5"/>
-        <stop offset="100%" stop-color="#CEBC94"/>
-      </linearGradient>
-      <radialGradient id="gem" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#A7F3D0"/>
-        <stop offset="55%" stop-color="#349C6E"/>
-        <stop offset="100%" stop-color="#103D27"/>
-      </radialGradient>
-    </defs>
-    <path d="M0 0 H360 V520 H0 Z M23 82 V325 H337 V82 Z M25 326 V438 H335 V326 Z" fill="#193122" fill-rule="evenodd"/>
-    <rect x="4" y="4" width="352" height="512" rx="10" fill="none" stroke="url(#metal)" stroke-width="5"/>
-    <rect x="10" y="10" width="340" height="500" rx="7" fill="none" stroke="#355D41" stroke-width="4"/>
-    <rect x="19" y="78" width="322" height="248" rx="4" fill="none" stroke="url(#metal)" stroke-width="3.5"/>
-    <rect x="19" y="324" width="322" height="116" rx="4" fill="none" stroke="url(#metal)" stroke-width="3.2"/>
-    <rect x="11" y="96" width="7" height="214" fill="#355D41" stroke="url(#metal)" stroke-width="1"/>
-    <rect x="342" y="96" width="7" height="214" fill="#355D41" stroke="url(#metal)" stroke-width="1"/>
-    <ellipse cx="14.5" cy="132" rx="3.8" ry="6" fill="url(#gem)" stroke="#DFCC8E" stroke-width="0.9"/><ellipse cx="345.5" cy="132" rx="3.8" ry="6" fill="url(#gem)" stroke="#DFCC8E" stroke-width="0.9"/><ellipse cx="14.5" cy="200" rx="3.8" ry="6" fill="url(#gem)" stroke="#DFCC8E" stroke-width="0.9"/><ellipse cx="345.5" cy="200" rx="3.8" ry="6" fill="url(#gem)" stroke="#DFCC8E" stroke-width="0.9"/><ellipse cx="14.5" cy="268" rx="3.8" ry="6" fill="url(#gem)" stroke="#DFCC8E" stroke-width="0.9"/><ellipse cx="345.5" cy="268" rx="3.8" ry="6" fill="url(#gem)" stroke="#DFCC8E" stroke-width="0.9"/>
-    <g transform="translate(16,18)"><path d="M-6 28 C-4 8, 4 -4, 28 -6 C22 8, 22 18, 12 24 C4 26, 0 32, -6 28 Z" fill="url(#metal)" stroke="#141C16" stroke-width="1.1"/><path d="M2 22 C8 14, 18 14, 26 6" fill="none" stroke="#A7F3D0" stroke-width="1.1" stroke-opacity="0.65"/><circle cx="10" cy="10" r="5.5" fill="url(#gem)" stroke="#DFCC8E" stroke-width="1.1"/></g><g transform="translate(344,18) scale(-1,1)"><path d="M-6 28 C-4 8, 4 -4, 28 -6 C22 8, 22 18, 12 24 C4 26, 0 32, -6 28 Z" fill="url(#metal)" stroke="#141C16" stroke-width="1.1"/><path d="M2 22 C8 14, 18 14, 26 6" fill="none" stroke="#A7F3D0" stroke-width="1.1" stroke-opacity="0.65"/><circle cx="10" cy="10" r="5.5" fill="url(#gem)" stroke="#DFCC8E" stroke-width="1.1"/></g><g transform="translate(16,498) scale(1,-1)"><path d="M-6 28 C-4 8, 4 -4, 28 -6 C22 8, 22 18, 12 24 C4 26, 0 32, -6 28 Z" fill="url(#metal)" stroke="#141C16" stroke-width="1.1"/><path d="M2 22 C8 14, 18 14, 26 6" fill="none" stroke="#A7F3D0" stroke-width="1.1" stroke-opacity="0.65"/><circle cx="10" cy="10" r="5.5" fill="url(#gem)" stroke="#DFCC8E" stroke-width="1.1"/></g><g transform="translate(344,498) scale(-1,-1)"><path d="M-6 28 C-4 8, 4 -4, 28 -6 C22 8, 22 18, 12 24 C4 26, 0 32, -6 28 Z" fill="url(#metal)" stroke="#141C16" stroke-width="1.1"/><path d="M2 22 C8 14, 18 14, 26 6" fill="none" stroke="#A7F3D0" stroke-width="1.1" stroke-opacity="0.65"/><circle cx="10" cy="10" r="5.5" fill="url(#gem)" stroke="#DFCC8E" stroke-width="1.1"/></g><path d="M144 18 C156 4, 204 4, 216 18 L202 28 C186 22, 174 22, 158 28 Z" fill="url(#metal)" stroke="#141C16" stroke-width="1"/><circle cx="180" cy="14" r="5.5" fill="url(#gem)" stroke="#DFCC8E" stroke-width="1.2"/>
-    <path d="M42 26 L318 26 L326 35 L326 51 L318 60 L42 60 L34 51 L34 35 Z" fill="url(#parchment)" stroke="url(#metal)" stroke-width="2.4"/>
-    <path d="M45 30 L315 30 L321 37 L321 49 L315 56 L45 56 L39 49 L39 37 Z" fill="none" stroke="#5C4426" stroke-opacity="0.45" stroke-width="0.9"/>
-    <path d="M52 60 L308 60 L318 69 L308 78 L52 78 L42 69 Z" fill="#211D19" stroke="url(#metal)" stroke-width="1.8"/>
-    <path d="M25 330 L38 330 L25 343 Z" fill="url(#metal)" opacity="0.8"/>
-    <path d="M335 330 L322 330 L335 343 Z" fill="url(#metal)" opacity="0.8"/>
-    <path d="M25 434 L38 434 L25 421 Z" fill="url(#metal)" opacity="0.8"/>
-    <path d="M335 434 L322 434 L335 421 Z" fill="url(#metal)" opacity="0.8"/>
-    <path d="M28 476 Q180 458 332 476" fill="none" stroke="url(#metal)" stroke-width="3"/>
-    <circle cx="137" cy="472" r="4" fill="url(#gem)" stroke="#DFCC8E" stroke-width="1"/>
-    <circle cx="223" cy="472" r="4" fill="url(#gem)" stroke="#DFCC8E" stroke-width="1"/>
-    <g transform="translate(94, 472)"><circle r="27" fill="#193122" stroke="url(#metal)" stroke-width="3.5"/><circle r="22" fill="url(#parchment)" stroke="#5C4426" stroke-width="1.1"/></g><g transform="translate(180, 472)"><circle r="27" fill="#193122" stroke="url(#metal)" stroke-width="3.5"/><circle r="22" fill="url(#parchment)" stroke="#5C4426" stroke-width="1.1"/></g><g transform="translate(266, 472)"><circle r="27" fill="#193122" stroke="url(#metal)" stroke-width="3.5"/><circle r="22" fill="url(#parchment)" stroke="#5C4426" stroke-width="1.1"/></g>
-  </svg>
+  <defs>
+    <mask id="frame-cutout-spirit-49">
+      <rect x="0" y="0" width="360" height="520" fill="#FFFFFF" />
+      <rect x="24" y="26" width="312" height="468" rx="8" fill="#000000" />
+    </mask>
+    <linearGradient id="metal-grad-spirit-49" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFCC8E" />
+      <stop offset="32%" stop-color="#A89457" />
+      <stop offset="68%" stop-color="#443E22" />
+      <stop offset="100%" stop-color="#DFCC8E" />
+    </linearGradient>
+    <linearGradient id="bevel-grad-spirit-49" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#443E22" />
+      <stop offset="50%" stop-color="#A89457" />
+      <stop offset="100%" stop-color="#DFCC8E" />
+    </linearGradient>
+    <linearGradient id="enamel-grad-spirit-49" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#355D41" />
+      <stop offset="50%" stop-color="#193122" />
+      <stop offset="100%" stop-color="#355D41" />
+    </linearGradient>
+    <radialGradient id="gem-grad-spirit-49" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#A7F3D0" />
+      <stop offset="55%" stop-color="#349C6E" />
+      <stop offset="100%" stop-color="#103D27" />
+    </radialGradient>
+  </defs>
+  <g mask="url(#frame-cutout-spirit-49)">
+    <rect x="2" y="2" width="356" height="516" rx="18" fill="url(#metal-grad-spirit-49)" stroke="#443E22" stroke-width="2" />
+    <rect x="10" y="10" width="340" height="500" rx="14" fill="url(#enamel-grad-spirit-49)" stroke="#DFCC8E" stroke-width="1.2" />
+    <rect x="19" y="19" width="322" height="482" rx="10" fill="none" stroke="url(#bevel-grad-spirit-49)" stroke-width="2.4" />
+    <rect x="23" y="25" width="314" height="470" rx="8.5" fill="none" stroke="#DFCC8E" stroke-opacity="0.65" stroke-width="1" />
+  </g>
+  <path d="M 52 14 H 146 M 214 14 H 308 M 52 506 H 146 M 214 506 H 308" stroke="#DFCC8E" stroke-width="1.2" stroke-opacity="0.7" stroke-linecap="round" />
+  <path d="M 14 56 V 230 M 14 290 V 464 M 346 56 V 230 M 346 290 V 464" stroke="#DFCC8E" stroke-width="1.2" stroke-opacity="0.65" stroke-linecap="round" />
+  <g transform="translate(14, 260)">
+    <polygon points="0,-18 7,0 0,18 -7,0" fill="url(#metal-grad-spirit-49)" stroke="#443E22" stroke-width="1.2" />
+    <circle cx="0" cy="0" r="3.2" fill="url(#gem-grad-spirit-49)" />
+  </g>
+  <g transform="translate(346, 260)">
+    <polygon points="0,-18 7,0 0,18 -7,0" fill="url(#metal-grad-spirit-49)" stroke="#443E22" stroke-width="1.2" />
+    <circle cx="0" cy="0" r="3.2" fill="url(#gem-grad-spirit-49)" />
+  </g>
+  <g transform="translate(180, 17)">
+    <path d="M -32,0 L -18,-8 L 0,-11 L 18,-8 L 32,0 L 18,8 L 0,10 L -18,8 Z" fill="url(#metal-grad-spirit-49)" stroke="#443E22" stroke-width="1.4" />
+    <polygon points="0,-7 8,0 0,7 -8,0" fill="url(#gem-grad-spirit-49)" stroke="#DFCC8E" stroke-width="1" />
+  </g>
+  <g transform="translate(180, 503)">
+    <path d="M -26,0 L -14,-7 L 0,-9 L 14,-7 L 26,0 L 14,7 L 0,9 L -14,7 Z" fill="url(#metal-grad-spirit-49)" stroke="#443E22" stroke-width="1.4" />
+    <circle cx="0" cy="0" r="4.5" fill="url(#gem-grad-spirit-49)" stroke="#DFCC8E" stroke-width="0.9" />
+  </g>
+  <g transform="translate(20, 22)">
+    <polygon points="0,-13 13,0 0,13 -13,0" fill="url(#metal-grad-spirit-49)" stroke="#443E22" stroke-width="1.4" />
+    <polygon points="0,-7.5 7.5,0 0,7.5 -7.5,0" fill="url(#gem-grad-spirit-49)" stroke="#DFCC8E" stroke-width="0.9" />
+  </g>
+  <g transform="translate(340, 22)">
+    <polygon points="0,-13 13,0 0,13 -13,0" fill="url(#metal-grad-spirit-49)" stroke="#443E22" stroke-width="1.4" />
+    <polygon points="0,-7.5 7.5,0 0,7.5 -7.5,0" fill="url(#gem-grad-spirit-49)" stroke="#DFCC8E" stroke-width="0.9" />
+  </g>
+  <g transform="translate(20, 498)">
+    <polygon points="0,-13 13,0 0,13 -13,0" fill="url(#metal-grad-spirit-49)" stroke="#443E22" stroke-width="1.4" />
+    <polygon points="0,-7.5 7.5,0 0,7.5 -7.5,0" fill="url(#gem-grad-spirit-49)" stroke="#DFCC8E" stroke-width="0.9" />
+  </g>
+  <g transform="translate(340, 498)">
+    <polygon points="0,-13 13,0 0,13 -13,0" fill="url(#metal-grad-spirit-49)" stroke="#443E22" stroke-width="1.4" />
+    <polygon points="0,-7.5 7.5,0 0,7.5 -7.5,0" fill="url(#gem-grad-spirit-49)" stroke="#DFCC8E" stroke-width="0.9" />
+  </g>
+</svg>

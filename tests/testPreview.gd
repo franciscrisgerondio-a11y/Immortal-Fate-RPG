@@ -27,9 +27,9 @@ func _init() -> void:
 		var state: BattleState = BattleEngine.create_initial_state(profile, guardian, cards, rng)
 		BattleEngine.start_turn(state, 1, rng)
 		var agent: MinimaxAgent = MinimaxAgent.new(cards, guardian.tactics, Config.AI_BOSS_SAMPLES)
-		var actions: Array[Dictionary] = agent.chooseTurn(state, rng)
-		var realm_ok: bool = guardian.is_boss and guardian.realm == realm and bool(valid["ok"]) and not actions.is_empty()
-		realm_ok = realm_ok and _replay(state, cards, actions, rng)
+		var events: Array[BattleEvent] = agent.play_turn(state, cards, rng)
+		var realm_ok: bool = guardian.is_boss and guardian.realm == realm and bool(valid["ok"]) and not events.is_empty()
+		realm_ok = realm_ok and (state.battle_over or state.active_side == 0)
 		print("%s: %s" % ["PASS" if realm_ok else "FAIL", guardian.display_name])
 		if not realm_ok:
 			print(valid["errors"])
@@ -81,22 +81,3 @@ func _check_mulligan(cards: Dictionary) -> bool:
 	var selected: Array[int] = [0, 1]
 	BattleEngine.mulligan(state, 0, selected, rng)
 	return not BattleEngine.can_mulligan(state, 0) and hand.size() == count
-
-
-func _replay(
-	state: BattleState, cards: Dictionary, actions: Array[Dictionary], rng: RandomNumberGenerator
-) -> bool:
-	for action: Dictionary in actions:
-		match str(action["type"]):
-			"card":
-				var index: int = int(action["index"])
-				if not BattleEngine.can_play_card(state, 1, index, cards):
-					return false
-				BattleEngine.play_card(state, 1, index, cards, rng)
-			"basic_strike":
-				if not BattleEngine.can_basic_strike(state, 1):
-					return false
-				BattleEngine.play_basic_strike(state, 1)
-			"end_turn":
-				BattleEngine.end_turn(state, 1, rng)
-	return state.battle_over or state.active_side == 0

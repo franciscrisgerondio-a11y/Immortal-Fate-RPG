@@ -5,6 +5,8 @@ func _init() -> void:
 	var all_passed: bool = true
 	all_passed = _test_damage_pipeline() and all_passed
 	all_passed = _test_cooldown_counter() and all_passed
+	all_passed = _test_opening_order() and all_passed
+	all_passed = _test_unseen_draw_order() and all_passed
 	all_passed = _test_deterministic_seeded_battle() and all_passed
 	quit(0 if all_passed else 1)
 
@@ -140,6 +142,88 @@ func _test_deterministic_seeded_battle() -> bool:
 	return passed
 
 
+func _test_opening_order() -> bool:
+	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
+	var profile: PlayerProfile = PlayerProfile.new()
+	profile.create_default()
+	var enemy: EnemyGenome = EnemyGenome.new()
+	enemy.deck = profile.deck.duplicate()
+	enemy.starting_shield_fraction = 0.05
+	var checks: bool = true
+	for opening_side: int in range(2):
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = 12345
+		var state: BattleState = BattleEngine.create_initial_state(profile, enemy, cards, rng, opening_side)
+		var first: Dictionary = state.combatants[opening_side]
+		var second: Dictionary = state.combatants[1 - opening_side]
+		var enemy_shield: int = roundi(state.combatants[1]["max_hp"] * enemy.starting_shield_fraction)
+		checks = checks and state.active_side == opening_side and state.clone().opening_side == opening_side
+		checks = checks and first["shield"] == (enemy_shield if opening_side == 1 else 0)
+		checks = checks and second["shield"] == roundi(second["max_hp"] * 0.10) + (enemy_shield if opening_side == 0 else 0)
+		BattleEngine.start_turn(state, opening_side, rng)
+		checks = checks and first["qi"] == first["qi_regen"] and state.round_number == 1
+		var before_attack: int = second["shield"]
+		BattleEngine.play_basic_strike(state, opening_side)
+		checks = checks and second["shield"] < before_attack
+		BattleEngine.end_turn(state, opening_side, rng)
+		BattleEngine.start_turn(state, 1 - opening_side, rng)
+		checks = checks and second["qi"] == second["qi_regen"] + 1 and state.round_number == 1 and state.turn_number == 1
+		BattleEngine.end_turn(state, 1 - opening_side, rng)
+		BattleEngine.start_turn(state, opening_side, rng)
+		checks = checks and state.round_number == 2 and state.turn_number == 2
+		if Config.WRATH_ENABLED:
+			state.round_number = Config.WRATH_BACKSTOP_ROUND - 1
+			first["hp"] = first["max_hp"]
+			second["hp"] = second["max_hp"]
+			BattleEngine.start_turn(state, opening_side, rng)
+			checks = checks and state.battle_over and state.winner_side == 1 - opening_side
+	print("%s: test_opening_order" % ("PASS" if checks else "FAIL"))
+	return checks
+
+
+func _test_unseen_draw_order() -> bool:
+	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
+	var profile: PlayerProfile = PlayerProfile.new()
+	profile.create_default()
+	var enemy: EnemyGenome = EnemyGenome.new()
+	enemy.deck = profile.deck.duplicate()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 12345
+	var state: BattleState = BattleEngine.create_initial_state(profile, enemy, cards, rng)
+	BattleEngine.start_turn(state, 0, rng)
+	state.basic_strike_used_this_turn = true
+	state.combatants[0]["hand"] = ["sword_m"]
+	state.combatants[0]["draw_pile"] = ["sword_a1", "sword_a2", "sword_a3"]
+	state.combatants[1]["hand"] = ["sword_a1", "sword_a2"]
+	state.combatants[1]["draw_pile"] = ["sword_a3", "sword_m"]
+	var alternate: BattleState = state.clone()
+	alternate.combatants[0]["draw_pile"].reverse()
+	alternate.combatants[1]["hand"] = ["sword_m", "sword_a3"]
+	alternate.combatants[1]["draw_pile"] = ["sword_a2", "sword_a1"]
+	var other_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	other_rng.seed = 9876
+	var before_plan: int = rng.state
+	var minimax: MinimaxAgent = MinimaxAgent.new(cards, [], 1, true)
+	minimax.capture_breakdown = true
+	var first_plan: Array[Dictionary] = minimax.chooseTurn(state, rng)
+	var first_breakdown: Array[String] = minimax.decision_breakdown.duplicate()
+	var second_plan: Array[Dictionary] = minimax.chooseTurn(alternate, other_rng)
+	var random: RandomAgent = RandomAgent.new(cards)
+	var prefix: Array[Dictionary] = [{"type": "card", "index": 0}]
+	var passed: bool = first_plan == prefix and first_plan == second_plan and first_breakdown == minimax.decision_breakdown
+	passed = passed and random.chooseTurn(state, rng) == prefix and random.chooseTurn(alternate, other_rng) == prefix
+	passed = passed and rng.state == before_plan
+	var first_events: Array[BattleEvent] = random.play_turn(state, cards, rng)
+	var second_events: Array[BattleEvent] = random.play_turn(alternate, cards, other_rng)
+	var first_plays: Array[BattleEvent] = first_events.filter(func(e: BattleEvent) -> bool: return e.type == "card_played")
+	var second_plays: Array[BattleEvent] = second_events.filter(func(e: BattleEvent) -> bool: return e.type == "card_played")
+	passed = passed and first_plays.size() == 2 and second_plays.size() == 2
+	if first_plays.size() == 2 and second_plays.size() == 2:
+		passed = passed and first_plays[1].card_id == "sword_a3" and second_plays[1].card_id == "sword_a1"
+	print("%s: test_unseen_draw_order" % ("PASS" if passed else "FAIL"))
+	return passed
+
+
 func _run_simulated_battle(seed_value: int) -> Array[Dictionary]:
 	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
 	var profile: PlayerProfile = PlayerProfile.new()
@@ -161,19 +245,7 @@ func _run_simulated_battle(seed_value: int) -> Array[Dictionary]:
 		_append_events(log, BattleEngine.start_turn(state, side, rng))
 		if state.battle_over:
 			break
-		var actions: Array[Dictionary] = agent.chooseTurn(state, rng)
-		for act: Dictionary in actions:
-			if state.battle_over or state.active_side != side:
-				break
-			var act_type: String = str(act["type"])
-			if act_type == "card":
-				_append_events(log, BattleEngine.play_card(state, side, int(act["index"]), cards, rng))
-			elif act_type == "basic_strike":
-				_append_events(log, BattleEngine.play_basic_strike(state, side))
-			else:
-				_append_events(log, BattleEngine.end_turn(state, side, rng))
-		if not state.battle_over and state.active_side == side:
-			_append_events(log, BattleEngine.end_turn(state, side, rng))
+		_append_events(log, agent.play_turn(state, cards, rng))
 
 	return log
 

@@ -34,7 +34,7 @@ func _run() -> void:
 		and _game._title_screen._preset_choice.size.x > 0.0
 	)):
 		return
-	if not _report("card art", "all school cards load distinct skill icons", _check_card_art()):
+	if not _report("card art", "all 144 school cards and Qi Shield load their own illustrations and icons", _check_card_art()):
 		return
 	if not _report("arena", "tutorial, history, spectator match, rematch and AI comparison", await _check_arena()):
 		return
@@ -80,6 +80,7 @@ func _run() -> void:
 
 func _check_card_art() -> bool:
 	var seen: Dictionary = {}
+	var illustrations: Dictionary = {}
 	for school: String in SchoolCards.NAMES:
 		for slot: String in SchoolCards.SLOTS:
 			var card: CardDef = CardDatabase.get_card(school + "_" + slot)
@@ -87,7 +88,26 @@ func _check_card_art() -> bool:
 			if texture == null or seen.has(texture.resource_path):
 				return false
 			seen[texture.resource_path] = true
-	return true
+			var art: Dictionary = AssetRegistry.get_card_art(card)
+			var illustration: Texture2D = AssetRegistry.get_card_illustration(art)
+			if illustration == null or illustrations.has(illustration.resource_path):
+				return false
+			if not illustration.resource_path.ends_with(art["illustrationPath"]):
+				return false
+			if AssetRegistry.get_texture("card_frame_" + art["realm"]) == null:
+				return false
+			illustrations[illustration.resource_path] = true
+	var shield: CardDef = CardDatabase.get_card("universal_qi_shield")
+	var shield_art: Dictionary = AssetRegistry.get_card_art(shield)
+	var shield_icon: Texture2D = AssetRegistry.get_card_texture(shield)
+	var shield_illustration: Texture2D = AssetRegistry.get_card_illustration(shield_art)
+	return (
+		shield_icon != null
+		and shield_icon.resource_path.ends_with("icons_transparent/00_universal/000_S5_qi_shield.png")
+		and shield_illustration != null
+		and shield_illustration.resource_path.ends_with("unified_card_art/00_universal/000_S5_qi_shield.png")
+		and shield_art.get("realm") == "spirit"
+	)
 
 
 func _check_arena() -> bool:
@@ -189,12 +209,45 @@ func _check_arena() -> bool:
 	if first_match.is_empty() or first_match != _arena_events(screen):
 		return false
 	screen.arena_back_requested.emit()
+	if not await _check_arena_set(arena):
+		return false
 	await arena._compare_agents()
 	if not arena._feedback.text.contains("/10 completed matches") or not arena._feedback.text.contains("Mean turn decision time"):
 		return false
 	arena.closed.emit()
 	await get_tree().process_frame
 	return _game._title_screen.visible
+
+
+func _check_arena_set(arena: ArenaScreen) -> bool:
+	arena._first_agent.select(2)
+	arena._second_agent.select(1)
+	arena._paired_match.button_pressed = true
+	arena._start_selected()
+	var battle: BattleController = arena._match_root.get_child(1)
+	var screen: BattleScreen = arena._match_root.get_child(0)
+	if battle._state.opening_side != 0 or screen._rematch_button.visible:
+		return false
+	if not await _wait_for_arena_turn(battle) or screen._rematch_button.text != "Next Game":
+		return false
+	var first_winner: int = battle._state.winner_side
+	if arena._score[first_winner] != 1:
+		return false
+	screen.rematch_requested.emit()
+	battle = arena._match_root.get_child(1)
+	screen = arena._match_root.get_child(0)
+	if battle._state.opening_side != 1 or battle._state.active_side != 1:
+		return false
+	if not await _wait_for_arena_turn(battle) or screen._rematch_button.text != "Replay Set":
+		return false
+	var expected: Array[int] = [0, 0]
+	expected[first_winner] += 1
+	expected[battle._state.winner_side] += 1
+	var valid: bool = arena._score == expected and screen._location_label.text.contains("Game 2 of 2")
+	if expected[0] == expected[1]:
+		valid = valid and screen._log_label.text.contains("Set drawn")
+	screen.arena_back_requested.emit()
+	return valid
 
 
 func _click_hand_card(screen: BattleScreen, index: int) -> void:

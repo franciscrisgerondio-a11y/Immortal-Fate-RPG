@@ -3211,78 +3211,6 @@
     "frameHeight": 32,
     "frameCount": 1
   },
-  "sprite_card_frame_realm_1": {
-    "path": "ui/card_frame_realm_1.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "card_card_frame_realm_1": {
-    "path": "ui/card_frame_realm_1.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "sprite_card_frame_realm_2": {
-    "path": "ui/card_frame_realm_2.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "card_card_frame_realm_2": {
-    "path": "ui/card_frame_realm_2.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "sprite_card_frame_realm_3": {
-    "path": "ui/card_frame_realm_3.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "card_card_frame_realm_3": {
-    "path": "ui/card_frame_realm_3.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "sprite_card_back_tianxu": {
-    "path": "ui/card_back_tianxu.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "card_card_back_tianxu": {
-    "path": "ui/card_back_tianxu.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "sprite_card_frame_realm_4": {
-    "path": "ui/card_frame_realm_4.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "card_card_frame_realm_4": {
-    "path": "ui/card_frame_realm_4.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "sprite_card_frame_realm_5": {
-    "path": "ui/card_frame_realm_5.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
-  "card_card_frame_realm_5": {
-    "path": "ui/card_frame_realm_5.png",
-    "frameWidth": 96,
-    "frameHeight": 128,
-    "frameCount": 1
-  },
   "sprite_panel_tooltip": {
     "path": "ui/panel_tooltip.png",
     "frameWidth": 224,
@@ -3432,42 +3360,6 @@
       "path": "ui/qi_bar_frame.png",
       "frameWidth": 200,
       "frameHeight": 32,
-      "frameCount": 1
-    },
-    "card_frame_realm_1": {
-      "path": "ui/card_frame_realm_1.png",
-      "frameWidth": 96,
-      "frameHeight": 128,
-      "frameCount": 1
-    },
-    "card_frame_realm_2": {
-      "path": "ui/card_frame_realm_2.png",
-      "frameWidth": 96,
-      "frameHeight": 128,
-      "frameCount": 1
-    },
-    "card_frame_realm_3": {
-      "path": "ui/card_frame_realm_3.png",
-      "frameWidth": 96,
-      "frameHeight": 128,
-      "frameCount": 1
-    },
-    "card_back_tianxu": {
-      "path": "ui/card_back_tianxu.png",
-      "frameWidth": 96,
-      "frameHeight": 128,
-      "frameCount": 1
-    },
-    "card_frame_realm_4": {
-      "path": "ui/card_frame_realm_4.png",
-      "frameWidth": 96,
-      "frameHeight": 128,
-      "frameCount": 1
-    },
-    "card_frame_realm_5": {
-      "path": "ui/card_frame_realm_5.png",
-      "frameWidth": 96,
-      "frameHeight": 128,
       "frameCount": 1
     },
     "panel_tooltip": {

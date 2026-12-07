@@ -39,6 +39,7 @@ var _history_text: TextEdit
 var _history_diagnostics: CheckBox
 var _history: Array[Dictionary] = []
 var _arena_toolbar: HBoxContainer
+var _rematch_button: Button
 var _pause_button: Button
 var _assist_button: MenuButton
 var _assist_cards: Array[String] = []
@@ -142,10 +143,10 @@ func _ready() -> void:
 	back.text = "Back to Arena"
 	back.pressed.connect(func() -> void: arena_back_requested.emit())
 	_arena_toolbar.add_child(back)
-	var rematch: Button = Button.new()
-	rematch.text = "Same-seed Rematch"
-	rematch.pressed.connect(func() -> void: rematch_requested.emit())
-	_arena_toolbar.add_child(rematch)
+	_rematch_button = Button.new()
+	_rematch_button.text = "Same-seed Rematch"
+	_rematch_button.pressed.connect(func() -> void: rematch_requested.emit())
+	_arena_toolbar.add_child(_rematch_button)
 	_pause_button = Button.new()
 	_pause_button.text = "Pause"
 	_pause_button.toggle_mode = true
@@ -320,6 +321,12 @@ func configure_arena(spectating: bool) -> void:
 	_spectating = spectating
 	_arena_toolbar.show()
 	_pause_button.visible = spectating
+
+
+func set_arena_set_progress(progress: String, next_action: String = "") -> void:
+	set_location(progress)
+	_rematch_button.text = next_action
+	_rematch_button.visible = not next_action.is_empty()
 
 
 func finish_arena(state: BattleState) -> void:

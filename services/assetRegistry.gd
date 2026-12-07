@@ -113,38 +113,36 @@ func _load_card_art() -> void:
 	for entry: Variant in catalog["cards"]:
 		if not entry is Dictionary:
 			continue
-		var school: String = str(entry.get("school", ""))
-		var slot: String = str(entry.get("slot", "")).to_lower()
-		if school.is_empty() or slot.is_empty():
-			continue
+		var card_id: String = entry.get("cardId", "")
+		if card_id.is_empty():
+			var school: String = str(entry.get("school", ""))
+			var slot: String = str(entry.get("slot", "")).to_lower()
+			if school.is_empty() or slot.is_empty():
+				continue
+			card_id = "%s_%s" % [school, slot]
 		var path: String = str(entry.get("iconTransparentPath", ""))
-		var id: String = "card_%s_%s" % [school, slot]
+		var id: String = "card_" + card_id
 		if not path.is_empty() and not _manifest.has(id):
 			_manifest[id] = CARD_ART_ROOT + path
-		_card_art["%s_%s" % [school, slot]] = entry
+		_card_art[card_id] = entry
 	for realm: String in ["dark", "righteous", "spirit"]:
 		var id: String = "card_frame_" + realm
 		_manifest[id] = CARD_ART_ROOT + "realm_frames/%s_frame.svg" % realm
 
 
 func get_card_art(card: CardDef) -> Dictionary:
-	if card.id == "universal_qi_shield":
-		var ward_art: Dictionary = _card_art.get("earth_s1", {})
-		return {
-			"realm": "spirit",
-			"backgroundPath": ward_art.get("backgroundPath", ""),
-			"iconTransparentPath": ward_art.get("iconTransparentPath", ""),
-		}
 	return _card_art.get(card.id, {})
 
 
-func get_card_art_texture(art: Dictionary, field: String) -> Texture2D:
-	var relative_path: String = art.get(field, "")
+func get_card_illustration(art: Dictionary) -> Texture2D:
+	var relative_path: String = art.get("illustrationPath", "")
 	if relative_path.is_empty():
 		return null
 	var path: String = CARD_ART_ROOT + relative_path
-	_manifest[path] = path
-	return get_texture(path)
+	if not ResourceLoader.exists(path, "Texture2D"):
+		return null
+	# Let visible cards hold large illustrations for as long as they use them.
+	return ResourceLoader.load(path, "Texture2D") as Texture2D
 
 
 func get_card_texture(card: CardDef) -> Texture2D:
