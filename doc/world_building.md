@@ -6,7 +6,7 @@ This file defines how the overworld looks, plays and is generated. It builds on 
 
 * The feel of Pokemon Gen 4 and Gen 5: top down view, tile grid movement in four directions, small readable maps, trainers who spot you, routes between towns, ledges, field obstacles that need special moves, day and season changes.
 * Interaction is by left click on objects and people. There are no A or B buttons.
-* The world is generated from a seed, but the layout of the 12 dominions, the Maw and every story place stays fixed so the story always fits.
+* Every story shares one campaign map. The 12 dominions, settlements, story places, and Maw depth layouts occupy the same tiles in every run.
 * Everything the player does in the world connects to a rule in mechanics.md: walking is free, but arriving somewhere, fighting and meditating spend action slots.
 
 ## 2. Screen, Rendering and Camera
@@ -25,7 +25,7 @@ In the playtest, the Tianxu atlas uses 32 × 32 source cells at half scale. Domi
 
 Other scenes:
 * Card battles, the deck builder, quest log and big menus use a 16:9 canvas of 1920 by 1080, scaled to fit the window.
-* Battle backdrops follow the encounter location. Mainland duels use the dominion, settlement, or pass. Hollow Maw battles use the zone, and Echoes and the Harvest Gate use their own scenery.
+* Battle backdrops follow the encounter location. Mainland duels use the dominion, settlement, or pass. Hollow Maw battles use the zone, and Echoes and the Harvest Gate use their own scenery. Fighters stand on the foreground shown in each scene, including the stone approach at the rope bridge.
 * Dialogue boxes and small menus in the overworld are drawn on the pixel grid so they match the art.
 * Scene changes (overworld to battle) use a 0.4 second swirl wipe. Entering a building uses a 0.25 second fade.
 
@@ -54,8 +54,9 @@ Movement:
 
 Left click is the main interact button:
 * Click on an NPC, sign, door, chest, herb node, Rift Gate or beast to interact.
+* Clicking a building door leads to its doorstep. Walking onto the painted threshold or using Interact from the doorstep enters the building. Leaving the interior returns to that doorstep.
 * The target must be on a tile next to the player. If the player is farther, the player walks to the nearest free tile next to the target and then interacts. This works up to 24 tiles of path. Beyond that the game shows the text "Too far."
-* The player turns to face the target automatically. Talking NPCs turn to face the player.
+* The player and NPC face each other when interaction or dialogue starts, and their map sprites hold steady idle poses while talking. Angled dialogue portraits face into the screen.
 * Pressing any move key or right click while auto walking cancels it.
 * Counters, such as shop counters, count as a reach of 2 tiles.
 * Clicking on empty ground does nothing. It does not move the player.
@@ -69,7 +70,7 @@ Right click:
 
 Other keys:
 * Esc opens the pause menu.
-* M opens the Town Map.
+* M opens and closes the mainland atlas. Choose a dominion on the atlas to see its capital, villages, and visited state.
 * Q opens the quest log.
 * C opens the card collection and deck builder.
 * B opens the bag.
@@ -122,40 +123,11 @@ Map types:
 
 ## 6. World Generation Pipeline
 
-The world is made once when a new game starts. It takes a few seconds, with a loading screen that says "The Lanterns are being lit." The result is stored, so the world never changes except for events and the player's actions.
+The mainland uses a fixed landscape plan with grid-aligned lakes, shallows, groves, rock fields, and ridges. Adjacent rectangles form straight edges and stepped corners. Every story uses the same settlement layouts, Border Passes, and routes. Maw depths use a fixed layout seed. The optional signed 64-bit encounter seed is saved as text and controls variation such as route duelist genomes and daily weather.
 
-Seed:
-* A 64 bit world seed. The player can type one in or leave it random.
-* Every part uses a child seed built from the world seed and an id, for example the dominion id, settlement id, chunk id or NPC id. The same seed always gives the same world.
+The mainland builder paints each dominion's 320 by 320 tile region using the coordinates in [TianxuLandscape](../data/tianxuLandscape.gd). It reserves the city and village footprints and connects their entrances to each other and the Border Pass mouths with tile-scale A*. Ground costs 1, forest costs 3, and shallows cost 8. Rock, cliffs, and deep water are blocked in the search. Trails are three tiles wide and pass roads are four tiles wide on dry terrain. The crossing itself uses bridge tiles where the route meets water. A blocked search can fall back to a direct route with a right-angle turn. The map regression checks that every settlement and pass mouth is reachable by road.
 
-Fixed by design (never changes with the seed):
-* The dominion grid and positions
-* Which settlements exist, their names, and the Pillars (story.md section 4)
-* Border Pass positions on shared edges
-* The Seal Wall
-* Quest NPCs and Rift Gate locations
-
-Generated from the seed:
-* Terrain shape inside each dominion
-* Settlement street layouts and building positions
-* Names, looks, schedules and dialogue picks of generated NPCs
-* Duelist placement and genomes
-* Chest, node and hidden item positions
-* Maw depth map layouts
-
-Steps for each dominion:
-1. Reserve the 320 by 320 tile rectangle.
-2. Place anchors. The city anchor sits near the middle (160, 160) with up to 20 tiles of random offset. Three village anchors sit on a circle around the city at radius 85 to 105 tiles, spaced about 120 degrees apart with a random start angle. They stay at least 40 tiles from the dominion edge and 60 tiles from each other. In the east column, no anchor may be within 60 tiles of the Seal Wall.
-3. Place Border Pass mouths on each shared edge, within 40 tiles of the edge midpoint. The matching mouth on the neighbor is at the same position.
-4. Build the terrain fields. Elevation noise uses simplex noise, 3 octaves, feature size about 48 tiles. Moisture noise uses feature size about 64 tiles. Biome settings (section 7) decide the thresholds.
-5. Classify tiles from the two fields: deep water, shallow water, ground, forest, rock, cliff and biome special tiles.
-6. Carve routes. For each route, run A star path finding on a cost map where ground costs 1, forest 3, shallow water 8, and cliffs, rock and deep water are blocked. Connect city to each village, each village to its nearest village, and the city to each Border Pass mouth. Draw the path 3 tiles wide, and 4 wide for city to Border Pass.
-7. Stamp the settlements. Flatten the area (64 by 64 for a city, 32 by 32 for a village) and run the settlement generator (section 9).
-8. Place landmarks: 1 to 3 ruins, shrines, the Qi Spring if the dominion has an element, 3 Treasure Caches, and 2 to 4 hidden hollows (small side areas behind field obstacles).
-9. Place obstacles for Field Arts (section 11).
-10. Place duelists, items, herb nodes and decoration (sections 14 to 16 and 19).
-11. Validate. Flood fill from the city. Every settlement, every Border Pass and the route network must be reachable without any Field Art. If not, widen the route by 2 tiles and try again, up to 5 times. After that, carve a straight 3 wide route.
-12. Cut the result into 32 by 32 tile chunks and save.
+The builder slices the resulting rows into 32 by 32 streamed chunks. Route challengers, herb spots, and Field Art obstacles have fixed positions near settlements. Additional ruins, Qi Springs, Treasure Caches, and hidden hollows remain part of the design targets.
 
 ## 7. Biomes by Dominion
 
@@ -167,14 +139,14 @@ Each dominion has a biome that sets its tileset, plants, weather and music. Name
 * Fist (Titan Gate Temple): granite foothills, boulder fields, snow caps. Weather: wind.
 * Palm (Hollow Lotus Convent): lotus marsh, boardwalks, willows. Weather: rain.
 * Finger (Needle Void Court): tall stone needles, salt flats, dry lakes. Weather: clear.
-* Fire (Ember Throne Sect): volcanic basalt, ash fields, lava rivers (blocked), hot springs. Weather: ash.
+* Fire (Ember Throne Sect): volcanic basalt, ash fields, lava rivers (blocked), hot springs. `~` marks lava, `s` marks hot springs, and `g` marks ash ground. Weather: ash.
 * Water (Nine Springs Hall): lakes, springs, frozen shores. Weather: rain, snow.
 * Thunder (Heavenly Tribulation Peak): copper plateau, lightning pylons. Weather: storm.
 * Wind (Skyfall Gale Court): open grassland, windmills, a desert near Sandwhisper. Weather: wind, sandstorm.
 * Earth (Mountain Bastion Hall): terraced mines, quarries, cave mouths. Weather: dust.
 * Wood (Ten Thousand Flowers Garden): thick forest, flower meadows, giant trees. Weather: pollen.
 
-Each biome has these settings: ground tiles, forest density, water amount, cliff amount, prop list and fallback palette for each season.
+Each biome has placed landscape features, ground tiles, a weather label, and a fallback color. Seasonal palettes and the full prop lists remain design targets.
 
 ## 8. Tile Data and Autotiling
 
@@ -190,47 +162,51 @@ Each tile has these fields:
 
 Rules for terrain types:
 * Shallow water is walkable only with Wave Step. Deep water needs Sword Flight or Frost Bridge.
-* Cliffs block movement. A cliff edge with a ledge direction lets the player hop down.
-* Lava, deep void and thick forest are blocked.
+* Cliffs block movement. The `L` tile code uses the map's ledge direction to hop down across a cliff edge. Legacy ledges face south.
+* Lava, deep void, and tree trunks are blocked. On the mainland `F` marks walkable forest floor and `T` marks a visible trunk. A canopy can cover nearby walkable tiles.
 * Updraft tiles (Wind biome and cliffs) carry the player up one cliff level with Glide.
 
-The target autotile set has 47 tiles for water, cliffs, paths, roads and tall grass. Water has four planned frames at 0.5 seconds each. Flowers and banners have two planned frames. The playtest uses fixed atlas cells for fields, cliffs, water and other tile types. Paths use separate horizontal, vertical, and junction art.
+The target autotile set has 47 tiles for water, cliffs, paths, roads and tall grass. Water has four planned frames at 0.5 seconds each. Flowers and banners have two planned frames. The playtest uses shared atlas cells for fields, cliffs, water, and solid paving. Contiguous settlement surfaces use one atlas cell through the area. Gardens and other deliberate patches use alternate terrain art. Hollow Maw ground and water retain three elevation shades. Tile codes define movement and water depth.
 
 ## 9. Settlement Generation
 
+The playtest uses fixed city and village plans with paved streets connecting the building fronts. Clinic, inn, hall, and house façades use a shared front-facing projection and sit on grid-aligned paved foundations. Their centered steps end on the warp tile. The tile immediately south is the walkable doorstep and the return point from the interior. Actors and props sort by their ground contact. [Art placement profiles](../data/overworldArt.gd) · [Reference review](overworld_review.md)
+
 ### City (64 by 64 tiles)
 
-1. Flatten the area and draw a 4 tile wide cross of main roads with four city gates (north, east, south, west) that connect to routes.
-2. Place the Central Plaza (16 by 16) at the road crossing. It holds the Rift Gate, the Notice Board, a fountain and market stalls.
+1. Draw three-tile main streets with a gate at each cardinal edge. Each gate has a sign and a matching walkable approach tile outside the settlement portal.
+2. Frame a small intersection with a Rift Gate precinct, notice board and fountain court. The two named public districts have separate spaces for their gardens, quays, courts, smithies or markets.
 3. Place the School Campus (section 15) in the half of the city nearest to the Pillar Hall slot, about 40 by 24 tiles.
-4. Place the Lantern Tower on the plaza edge. It shows the Pillar's lantern, lit or dark. In the home dominion after the Prologue it is dark. The player relights it at Realm 9 Early.
-5. Divide the rest of the city into lots by splitting space into rectangles (minimum 8 by 8, maximum 16 by 12).
+4. Place the interactive Lantern Tower beside the Rift Gate precinct. The planned story-driven visual states include a dark home tower after the Prologue and relighting at Realm 9 Early.
+5. Arrange the remaining lots in fixed rows along the four side streets.
 6. Fill lots in this priority order: Alchemist, Meditation Hall, Breakthrough Altar, Clinic, Inn, General Shop, Library, Sparring Ring, then Houses (8 to 12), then gardens.
 7. Add fences, trees, lamps and props from the biome list.
-8. Place NPCs (section 14).
+8. Place residents on walkable tiles beside streets. Keep doorsteps, roads and gate approaches clear.
 
 A city has 20 to 26 buildings.
 
 ### Village (32 by 32 tiles)
 
-1. A crossroad of 3 tile wide paths with two exits that join the routes.
+1. A crossroad of three-tile paths with signed exits on all four sides.
 2. A Gate Shrine in the middle holding the Rift Gate.
 3. A Task Hall, a small shop, a meditation spot (open area with a mat) and a well.
-4. 3 to 5 Houses.
+4. Five houses in fixed lots.
 5. Fields or gardens that fit the biome.
 
-Each village has a theme that changes decoration and NPC jobs: mining hamlet, farm, fishing, shrine, herbalist or guard post. The three villages of a dominion always use three different themes.
+The three villages of each dominion have distinct commons with a pond, canal, grove, herb garden, market, smithy or memorial. Bridges run across water between two banks. The Task Hall, shop and houses keep fixed addresses.
 
 ### Interiors
 
 * Houses: 10 by 8 tiles (small), 14 by 10 (middle) or 18 by 12 (large).
 * Shops, the Alchemist, the Inn and the Clinic: 16 by 12.
 * School Hall and Pillar Hall: 24 by 16.
-* Each interior uses a template with random furniture from the building type. The door is always on the south wall and acts as the exit.
+* Each interior uses a fixed template for its building type. Furnishings follow the service or room type and leave the central aisle free. The door is on the south wall and acts as the exit.
 
 ## 10. Routes, Border Passes and the Seal Wall
 
 Routes:
+* The capital approach and the adjacent roadside landmark have fixed terrain framing. Each dominion has one named sign or monument and one persistent supply chest off the main road.
+* Settlement mouths and Border Pass approaches carry destination signs. Use Interact while facing a sign or click its visible sprite to approach and read it for free.
 * A route is a stretch of overworld between settlements, 30 to 80 tiles long.
 * Per route: 1 duelist per 20 tiles, 1 visible item per 40 tiles, 1 hidden item per 120 tiles, and 30 percent of the route gets a side branch (a hidden hollow behind an obstacle).
 * Signs mark each fork and show the destination name.
@@ -294,7 +270,7 @@ Steps for each depth map:
 6. Spawn beasts (section 13).
 7. For depth 10, find the farthest reachable tile from the anchor and build the Depth Lord arena there.
 
-Layouts are fixed by the world seed. Beasts, nodes and chests refresh at each day change (section 17).
+Depth layouts use the same internal layout seed in every story. Beasts, nodes and chests refresh at each day change (section 17).
 
 The playtest applies cave miasma after shaping the cave and reserves the entry corridor. Regular beast spawn tiles are chosen from the Rift Anchor's reachable component.
 
@@ -426,7 +402,7 @@ Campus layout (inside the city, about 40 by 24 tiles):
 * Pillar Hall at the back of the campus
 * Memorial Garden. In the home school, after the Prologue, it holds the mentor's grave.
 
-The campus uses the school's architecture style. The seed changes the exact positions and the size of each building by up to 4 tiles.
+The campus uses the school's architecture style and a fixed placement grid for building lots.
 
 School data:
 * name, sect syllable, primary and secondary colors, banner icon
@@ -461,9 +437,10 @@ Genome and level:
 
 Rules:
 * Each duelist battle costs 1 slot.
+* Winning a duel on a route or in a Border Pass shows the result and rewards over the same tile. Dismiss the result to resume walking.
 * Rewards follow the XP multiplier from the notes. Elders in Sparring Rings give extra Comprehension chance but no Spirit Stones.
 * Pillars and story NPCs cannot be fought, except at story duels.
-* Losing sends the player to the last visited settlement with no penalty.
+* Losing sends the player to the last visited settlement, where the player recovers and sees the result. The battle still costs its action slot.
 
 ## 17. Time, Day, Seasons and Weather
 
@@ -540,9 +517,9 @@ HUD (top of the screen, small):
 * No minimap. The Town Map replaces it.
 
 Town Map (M key):
-* Shows the 12 dominions in their grid. Visited settlements are drawn. Unvisited ones are hidden.
-* Click a visited city to see a summary. After Realm 4 the Lantern Network lets the player click a visited city and travel there (it costs one trip).
-* A second tab shows the Maw zones with unlocked depths.
+* Shows the 12 dominions, 17 marked Border Passes, all 48 settlement locations, and the player's current mainland position or nearest portal.
+* Select a dominion to see its settlements and visited status. Visit an unlocked Lantern Tower at Realm 4 or later to travel to a previously visited capital for one action slot.
+* Rift Gate menus show the Maw zones and available depths.
 
 ## 22. Audio
 
@@ -557,10 +534,11 @@ Town Map (M key):
 ## 23. Saving, Streaming and Performance
 
 Saving:
-* Save the world seed and only the changes: opened chests, used obstacles, collected nodes, NPC states, rematch timers, beast kill times, quest flags and the day count.
+* Save the encounter seed and only the changes: opened chests, used obstacles, collected nodes, NPC states, rematch timers, beast kill times, quest flags and the day count.
 
 Streaming:
 * Chunks of 32 by 32 tiles. Keep the player's chunk and the 8 around it loaded, and prepare the next ring when the player is within 16 tiles of a chunk edge. Unload chunks that are 3 or more away.
+* The first visit prepares the fixed terrain and route rows for the dominion. Chunk streaming slices the prepared rows. Measure the 5 ms chunk target separately from the first region build.
 * At most 120 active NPCs and beasts are updated at a time. NPCs outside the loaded area only keep their schedule and do not move.
 * Click to interact path finding uses A star limited to 400 nodes.
 * Texture atlas limit: 2048 by 2048 per biome.

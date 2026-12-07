@@ -3,10 +3,17 @@ extends Control
 
 signal dialogue_finished()
 
+const PANEL_HEIGHT: float = 272.0
+const PORTRAIT_LIMIT: Vector2 = Vector2(320, 252)
+const PORTRAIT_INSET: float = 46.0
+
 var _label: Label = null
+var _panel: PanelContainer
 var _speaker: Label
-var _listener_portrait: Label
-var _speaker_portrait: Label
+var _listener: Label
+var _listener_portrait: TextureRect
+var _speaker_portrait: TextureRect
+var _portrait_crops: Dictionary[Texture2D, Texture2D] = {}
 var _continue_button: Button
 var _lines: Array[String] = []
 var _line_index: int = 0
@@ -25,27 +32,40 @@ func _ready() -> void:
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	_listener_portrait = StoryUi.portrait(self, Vector4(0.12, 0.19, 0.36, 0.69), Color("#24403e"))
-	_speaker_portrait = StoryUi.portrait(self, Vector4(0.64, 0.13, 0.88, 0.69), Color("#394159"))
+	var dock: Control = Control.new()
+	dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dock)
+	StoryUi.bounds(dock, Vector4(0.0, 1.0, 1.0, 1.0))
+	dock.offset_top = -PANEL_HEIGHT
+	_listener_portrait = _make_portrait(dock, 0.0)
+	_speaker_portrait = _make_portrait(dock, 1.0)
 
-	var panel: PanelContainer = PanelContainer.new()
-	panel.mouse_filter = Control.MOUSE_FILTER_PASS
-	panel.gui_input.connect(_on_dialogue_input)
-	add_child(panel)
-	StoryUi.bounds(panel, Vector4(0.06, 0.68, 0.94, 0.96))
-	var panel_art: StyleBox = StoryUi.asset_box("dialogue_box", Vector4(30, 36, 30, 30), 32)
+	var fill: ColorRect = ColorRect.new()
+	fill.color = Color("#211821")
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dock.add_child(fill)
+	fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_panel = PanelContainer.new()
+	_panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	_panel.gui_input.connect(_on_dialogue_input)
+	dock.add_child(_panel)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel_art: StyleBoxTexture = StoryUi.asset_box("dialogue_box", Vector4(30, 36, 30, 30), 32)
 	if panel_art == null:
-		panel_art = StoryUi.box(Color("#282029"), Color("#9c7a48"), 28)
-	panel.add_theme_stylebox_override("panel", panel_art)
+		_panel.add_theme_stylebox_override("panel", StoryUi.box(Color("#282029"), Color("#9c7a48"), 28))
+	else:
+		panel_art.region_rect = Rect2(panel_art.texture.get_image().get_used_rect())
+		_panel.add_theme_stylebox_override("panel", panel_art)
 
 	var vbox: VBoxContainer = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 12)
-	panel.add_child(vbox)
+	_panel.add_child(vbox)
 
-	_speaker = Label.new()
-	_speaker.add_theme_font_size_override("font_size", 31)
-	_speaker.add_theme_color_override("font_color", Color("#f0cb86"))
-	vbox.add_child(_speaker)
+	var names: HBoxContainer = HBoxContainer.new()
+	vbox.add_child(names)
+	_listener = _make_name(names)
+	_speaker = _make_name(names)
 	_label = Label.new()
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -63,16 +83,56 @@ func _ready() -> void:
 	vbox.add_child(_continue_button)
 
 
+func _make_name(parent: HBoxContainer) -> Label:
+	var label: Label = Label.new()
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.add_theme_font_size_override("font_size", 31)
+	label.add_theme_color_override("font_color", Color("#f0cb86"))
+	parent.add_child(label)
+	return label
+
+
+func _make_portrait(parent: Control, side: float) -> TextureRect:
+	var portrait: TextureRect = TextureRect.new()
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	parent.add_child(portrait)
+	StoryUi.bounds(portrait, Vector4(side, 0.0, side, 0.0))
+	return portrait
+
+
+func _dock_portrait(portrait: TextureRect, art: Texture2D, on_right: bool) -> void:
+	portrait.visible = art != null
+	if art == null:
+		return
+	portrait.flip_h = AssetRegistry.portrait_faces_left(art) != on_right
+	if not _portrait_crops.has(art):
+		var crop: Rect2 = Rect2(art.get_image().get_used_rect())
+		var texture: AtlasTexture = AtlasTexture.new()
+		texture.atlas = art
+		texture.region = crop if crop.has_area() else Rect2(Vector2.ZERO, art.get_size())
+		texture.filter_clip = true
+		_portrait_crops[art] = texture
+	portrait.texture = _portrait_crops[art]
+	var extent: Vector2 = portrait.texture.get_size()
+	extent *= minf(PORTRAIT_LIMIT.x / extent.x, PORTRAIT_LIMIT.y / extent.y)
+	portrait.offset_left = -PORTRAIT_INSET - extent.x if on_right else PORTRAIT_INSET
+	portrait.offset_right = portrait.offset_left + extent.x
+	portrait.offset_top = -extent.y + 2.0
+	portrait.offset_bottom = 2.0
+
+
 func start_dialogue(lines: Array[String], speaker: String = "", listener: String = "",
 	speaker_art: Texture2D = null, listener_art: Texture2D = null) -> void:
-	StoryUi.set_portrait_art(_speaker_portrait, speaker_art)
-	StoryUi.set_portrait_art(_listener_portrait, listener_art)
-	_listener_portrait.get_parent().visible = not listener.is_empty() and not speaker.is_empty()
-	_speaker_portrait.get_parent().visible = not speaker.is_empty()
-	_listener_portrait.text = listener
-	_speaker_portrait.text = speaker
+	_dock_portrait(_speaker_portrait, speaker_art if not speaker.is_empty() else null, true)
+	_dock_portrait(_listener_portrait, listener_art if not listener.is_empty() and not speaker.is_empty() else null, false)
+	_listener.text = listener
+	_listener.visible = _listener_portrait.visible and _speaker_portrait.visible
 	_speaker.text = speaker
 	_speaker.visible = not speaker.is_empty()
+	_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if _speaker_portrait.visible else HORIZONTAL_ALIGNMENT_LEFT
+	_speaker.get_parent().visible = _speaker.visible or _listener.visible
 	_lines = lines.duplicate()
 	if _lines.is_empty():
 		dialogue_finished.emit()

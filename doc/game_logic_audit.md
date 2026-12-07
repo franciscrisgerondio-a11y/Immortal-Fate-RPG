@@ -2,6 +2,8 @@
 
 Audit of the testing branch at `7ef2c86`, December 7, 2026. This report covers New Story, the generated overworld, the Hollow Maw, all eight realm gates, school quests and decks, the combat engine, save and recovery flows, AI Arena, Boss Duels, and the legacy Hamlet playtest. It compares the running branch with the [current design](game_design.md), [mechanics](mechanics.md), [story](story.md), [world-building specification](world_building.md), and the combat targets in the [original notes](original_design_notes.md#11-verification-checklist-simulate-before-building). Proposed behavior is a backlog for future implementation.
 
+For the updated settlement layouts, directional arrival behavior, art calibration and travel atlas, see the [current overworld reference review](overworld_review.md) and [Town Map rules](world_building.md#21-hud-and-town-map).
+
 The first repair batch addresses the reproduced seed-recovery and deadline failures (P01, S01) and parts of W08, Q02–Q04, C01 and C02. See [Unreleased](CHANGELOG.md#unreleased) for the resulting behavior. The findings and measurements below describe the audited revision.
 
 The asset integration replaces the old terrain mask lookup, uses the generated resident art assignments, connects appearance selection to saved hero art, and renders fighters and skill effects. These changes address parts of W02, the NPC presentation findings, and the interface and presentation findings. [Current implementation and verification](game_design.md)

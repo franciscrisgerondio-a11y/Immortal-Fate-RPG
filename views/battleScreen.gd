@@ -12,6 +12,8 @@ signal assist_requested(card_id: String)
 
 const HAND_CARD_SCALE: float = 0.98
 const HAND_BOTTOM_MARGIN: float = 26.0
+const FIGHTER_STATUS_GAP: float = 14.0
+const FIGHTER_BUTTON_GAP: float = 10.0
 
 var _enemy_name_label: Label = null
 var _enemy_hp_bar: ProgressBar = null
@@ -42,7 +44,10 @@ var _assist_button: MenuButton
 var _assist_cards: Array[String] = []
 var _assist_ready_round: int
 var _location_label: Label
+var _backdrop_clip: Control
 var _backdrop: TextureRect
+var _backdrop_id: String = BattleBackdrops.ARENA
+var _status_panels: HBoxContainer
 var battle_stage: BattleStage
 var _tutorial_label: Label
 var _tutorial_card: String
@@ -75,18 +80,26 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
+	_backdrop_clip = Control.new()
+	_backdrop_clip.clip_contents = true
+	_backdrop_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_backdrop_clip)
+	_backdrop_clip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_backdrop = TextureRect.new()
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_backdrop.stretch_mode = TextureRect.STRETCH_SCALE
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(_backdrop)
-	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_backdrop_clip.add_child(_backdrop)
 	var shade := ColorRect.new()
 	shade.color = Color("#10182070")
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	battle_stage = BattleStage.new()
+	add_child(battle_stage)
+	battle_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var margins: MarginContainer = MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
@@ -185,8 +198,8 @@ func _ready() -> void:
 	_enemy_qi_label = e_qi["label"]
 	_enemy_qi_bar.modulate = Color("#e5bf79")
 
-	battle_stage = BattleStage.new()
-	root_vbox.add_child(battle_stage)
+	var stage_space: Control = root_vbox.add_spacer(false)
+	stage_space.custom_minimum_size.y = 200.0
 
 	_log_label = Label.new()
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -243,12 +256,48 @@ func _ready() -> void:
 	StoryUi.style_gold_button(_end_turn_btn)
 	_end_turn_btn.pressed.connect(func() -> void: end_turn_requested.emit())
 	hand_row.add_child(_end_turn_btn)
+	_status_panels = top_hbox
+	for control: Control in [_backdrop_clip, _status_panels, _strike_btn, _end_turn_btn]:
+		control.item_rect_changed.connect(_align_fighters)
+	_align_fighters.call_deferred()
+
+
+func _align_fighters() -> void:
+	var clip: Rect2 = _backdrop_clip.get_global_rect()
+	if not clip.has_area():
+		return
+	var texture_size: Vector2 = _backdrop.texture.get_size() if _backdrop.texture != null else clip.size
+	var cover: float = maxf(clip.size.x / texture_size.x, clip.size.y / texture_size.y)
+	var painted_size: Vector2 = texture_size * cover
+	var covered_offset: Vector2 = (clip.size - painted_size) * 0.5
+	var ground: Vector2 = BattleBackdrops.ground_placement(_backdrop_id)
+	var strike: Rect2 = _strike_btn.get_global_rect()
+	var end_turn: Rect2 = _end_turn_btn.get_global_rect()
+	var control_top: float = minf(strike.position.y, end_turn.position.y) - clip.position.y
+	# Shift the crop up when a wide window would otherwise push the floor under the controls.
+	var floor_in_texture: float = ground.y * painted_size.y
+	covered_offset.y = clampf(minf(covered_offset.y, control_top - FIGHTER_BUTTON_GAP - floor_in_texture),
+		clip.size.y - painted_size.y, 0.0)
+	_backdrop.position = covered_offset
+	_backdrop.size = painted_size
+
+	var painted_origin: Vector2 = clip.position + covered_offset
+	var floor_y: float = painted_origin.y + floor_in_texture
+	var player_x: float = maxf(strike.get_center().x, painted_origin.x + ground.x * painted_size.x)
+	var enemy_x: float = minf(end_turn.get_center().x, painted_origin.x + (1.0 - ground.x) * painted_size.x)
+	var stage_origin: Vector2 = battle_stage.global_position
+	var height: float = floor_y - _status_panels.get_global_rect().end.y - FIGHTER_STATUS_GAP
+	battle_stage.set_standing_area(Vector2(player_x, floor_y) - stage_origin,
+		Vector2(enemy_x, floor_y) - stage_origin, height)
 
 
 func set_background(id: String) -> void:
+	_backdrop_id = id
 	_backdrop.texture = AssetRegistry.get_battleback(id)
 	if _backdrop.texture == null:
-		_backdrop.texture = AssetRegistry.get_battleback(BattleBackdrops.ARENA)
+		_backdrop_id = BattleBackdrops.ARENA
+		_backdrop.texture = AssetRegistry.get_battleback(_backdrop_id)
+	_align_fighters()
 
 
 func set_location(location: String) -> void:
@@ -477,13 +526,13 @@ func _layout_hand() -> void:
 	if count == 0:
 		return
 	var card_size: Vector2 = CardView.HAND_SIZE
-	var card_scale: float = minf(HAND_CARD_SCALE, _hand_box.size.x / (card_size.x + 80.0))
+	var card_scale: float = _hand_card_scale()
 	var width: float = card_size.x * card_scale
 	var steps: int = count - 1
 	var spread: float = minf(_hand_box.size.x * 0.8, _hand_box.size.x - 100.0 * card_scale)
 	var spacing: float = clampf((spread - width) / maxi(1, steps), 0.0, width * 0.66)
 	var left: float = (_hand_box.size.x - width - spacing * steps) * 0.5
-	var top: float = _hand_box.size.y - (card_size.y + HAND_BOTTOM_MARGIN) * card_scale
+	var top: float = _raised_hand_top(card_scale)
 	var lowered_top: float = _hand_box.size.y - CardView.FACE_SIZE.y * card_scale * 0.5
 	for index: int in range(count):
 		var card: CardView = _hand_box.get_child(index)
@@ -495,6 +544,14 @@ func _layout_hand() -> void:
 		var raised_top: float = top + angle * angle * 28.0 * card_scale
 		card.position = Vector2(left + index * spacing, lerpf(raised_top, lowered_top, _hand_pose))
 		card.position -= card.pivot_offset * (1.0 - card_scale)
+
+
+func _hand_card_scale() -> float:
+	return minf(HAND_CARD_SCALE, _hand_box.size.x / (CardView.HAND_SIZE.x + 80.0))
+
+
+func _raised_hand_top(card_scale: float) -> float:
+	return _hand_box.size.y - (CardView.HAND_SIZE.y + HAND_BOTTOM_MARGIN) * card_scale
 
 
 func _make_status_row() -> HFlowContainer:

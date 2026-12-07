@@ -1,17 +1,24 @@
 class_name BattleStage
 extends Control
 
-const FIGHTER_SIZE: float = 196.0
+const FIGHTER_HEIGHT: float = 286.0
+const SIDE_MARGIN: float = 8.0
+const CONTACT_SHADOW: Array[Vector2] = [
+	Vector2(-1.0, -0.35), Vector2(-0.66, -1.0), Vector2(0.66, -1.0),
+	Vector2(1.0, -0.35), Vector2(1.0, 0.35), Vector2(0.66, 1.0),
+	Vector2(-0.66, 1.0), Vector2(-1.0, 0.35),
+]
 
 var _fighters: Array[AnimatedSprite2D] = []
+var _idle_bounds: Array[Rect2] = [Rect2(), Rect2()]
+var _foot_positions: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+var _standing_height: float
 var _effect: Sprite2D
 var _effect_tween: Tween
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size.y = 200.0
-	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for side: int in range(2):
 		var sprite: AnimatedSprite2D = AnimatedSprite2D.new()
@@ -36,23 +43,57 @@ func configure(player: String, enemy: String) -> void:
 		var sprite: AnimatedSprite2D = _fighters[side]
 		sprite.sprite_frames = AssetRegistry.get_combat_frames(ids[side])
 		sprite.flip_h = AssetRegistry.faces_left(ids[side]) != (side == 1)
+		_idle_bounds[side] = Rect2()
 		if sprite.sprite_frames == null:
 			continue
 		sprite.modulate = Color.WHITE
 		sprite.offset = Vector2.ZERO
 		sprite.play(&"idle")
-		var extent: Vector2 = sprite.sprite_frames.get_frame_texture(&"idle", 0).get_size()
-		sprite.scale = Vector2.ONE * FIGHTER_SIZE / extent.y
+		var frame: Texture2D = sprite.sprite_frames.get_frame_texture(&"idle", 0)
+		var image: Image = frame.get_image()
+		var visible_rect: Rect2 = Rect2(image.get_used_rect()) if image != null else Rect2()
+		if not visible_rect.has_area():
+			visible_rect.size = frame.get_size()
+		_idle_bounds[side] = Rect2(visible_rect.position - frame.get_size() * 0.5, visible_rect.size)
+	_place_fighters()
+
+
+func set_standing_area(player_feet: Vector2, enemy_feet: Vector2, available_height: float) -> void:
+	_foot_positions[0] = player_feet
+	_foot_positions[1] = enemy_feet
+	_standing_height = clampf(available_height, 1.0, FIGHTER_HEIGHT)
 	_place_fighters()
 
 
 func _place_fighters() -> void:
 	for side: int in range(_fighters.size()):
-		_fighters[side].position = _point(side, 0.52)
+		var bounds: Rect2 = _idle_bounds[side]
+		if not bounds.has_area():
+			continue
+		var sprite: AnimatedSprite2D = _fighters[side]
+		var feet: Vector2 = _foot_positions[side]
+		var half_width: float = maxf(1.0, minf(feet.x, size.x - feet.x) - SIDE_MARGIN)
+		var zoom: float = minf(_standing_height / bounds.size.y, 2.0 * half_width / bounds.size.x)
+		var center_x: float = bounds.get_center().x * (-1.0 if sprite.flip_h else 1.0)
+		sprite.scale = Vector2.ONE * zoom
+		sprite.position = feet - Vector2(center_x, bounds.end.y) * zoom
+	queue_redraw()
 
 
-func _point(side: int, height: float) -> Vector2:
-	return size * Vector2(0.28 if side == 0 else 0.72, height)
+func _draw() -> void:
+	for side: int in range(_fighters.size()):
+		var bounds: Rect2 = _idle_bounds[side]
+		if not bounds.has_area():
+			continue
+		var visible_size: Vector2 = bounds.size * _fighters[side].scale
+		var radius: Vector2 = Vector2(minf(visible_size.x * 0.36, 54.0), minf(visible_size.y * 0.033, 9.0))
+		draw_set_transform(_foot_positions[side].round(), 0.0, radius)
+		draw_colored_polygon(PackedVector2Array(CONTACT_SHADOW), Color(0.035, 0.045, 0.055, 0.44))
+
+
+func _effect_point(side: int) -> Vector2:
+	var height: float = _idle_bounds[side].size.y * _fighters[side].scale.y
+	return _foot_positions[side] - Vector2(0.0, (height if height > 0.0 else _standing_height) * 0.58)
 
 
 func play_event(event: BattleEvent, card: CardDef, duration: float) -> void:
@@ -120,13 +161,13 @@ func _play_effect(id: String, origin: int, target: int, duration: float, impact:
 	var start: int = 5 if impact and frames.size() == 8 else 0
 	var count: int = (5 if not impact and frames.size() == 8 else frames.size()) - start
 	_effect.texture = frames[start]
-	_effect.position = _point(origin, 0.43)
+	_effect.position = _effect_point(origin)
 	_effect.show()
 	_effect.flip_h = origin == 1
 	_effect.scale = Vector2.ONE * (156.0 / frames[0].get_height())
 	_effect_tween = create_tween()
 	_effect_tween.tween_method(func(progress: float) -> void:
-		_effect.position = _point(origin, 0.43).lerp(_point(target, 0.43), progress)
+		_effect.position = _effect_point(origin).lerp(_effect_point(target), progress)
 		var cycle: float = fposmod(progress * maxi(1, hits), 1.0) if progress < 1.0 else 1.0
 		_effect.texture = frames[start + mini(floori(cycle * count), count - 1)]
 	, 0.0, 1.0, duration)

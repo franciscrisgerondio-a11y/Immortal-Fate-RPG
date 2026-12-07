@@ -28,7 +28,6 @@ var _faces_left: bool = false
 func _ready() -> void:
 	sprite = AnimatedSprite2D.new()
 	sprite.centered = true
-	sprite.position = Vector2(Config.TILE_SIZE * 0.5, Config.TILE_SIZE * 0.5)
 	add_child(sprite)
 	refresh_sprite_frames()
 
@@ -47,7 +46,7 @@ func refresh_sprite_frames() -> void:
 		var extent: Vector2 = frames.get_frame_texture(animation, 0).get_size()
 		var render_scale: float = minf(Config.TILE_SIZE * 2.0 / extent.y, Config.TILE_SIZE * 2.5 / extent.x)
 		sprite.scale = Vector2.ONE * render_scale
-		sprite.position.y = Config.TILE_SIZE - extent.y * render_scale * 0.5
+		sprite.position.y = Config.TILE_SIZE * (1.0 - OverworldArt.CELL_CONTACT.y) - extent.y * render_scale * 0.5
 	sprite.sprite_frames = frames
 	if frames != null:
 		_update_animation(false)
@@ -59,7 +58,7 @@ func _draw() -> void:
 		return
 	var size: float = float(Config.TILE_SIZE)
 	var tint: Color = Color("#f4e3bb") if self is PlayerActor else Color("#ce765d")
-	draw_rect(Rect2(Vector2.ONE * size * 0.23, Vector2.ONE * size * 0.54), tint)
+	draw_rect(Rect2((Vector2.ONE * 0.23 - OverworldArt.CELL_CONTACT) * size, Vector2.ONE * size * 0.54), tint)
 
 
 func place_at_tile(tile: Vector2i) -> void:
@@ -67,7 +66,7 @@ func place_at_tile(tile: Vector2i) -> void:
 		_move_tween.kill()
 	is_moving = false
 	tile_pos = tile
-	position = Vector2(float(tile.x * Config.TILE_SIZE), float(tile.y * Config.TILE_SIZE))
+	position = (Vector2(tile) + OverworldArt.CELL_CONTACT) * Config.TILE_SIZE
 	_update_animation(false)
 
 
@@ -92,7 +91,7 @@ func step_to_tile(target_tile: Vector2i, duration_sec: float) -> void:
 	step_started.emit(from_tile, target_tile)
 	_update_animation(true)
 	tile_pos = target_tile
-	var target_px: Vector2 = Vector2(float(target_tile.x * Config.TILE_SIZE), float(target_tile.y * Config.TILE_SIZE))
+	var target_px: Vector2 = (Vector2(target_tile) + OverworldArt.CELL_CONTACT) * Config.TILE_SIZE
 	if _move_tween != null and _move_tween.is_running():
 		_move_tween.kill()
 	_move_tween = create_tween()

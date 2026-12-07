@@ -23,9 +23,105 @@ func _init() -> void:
 			print("PASS: ", map_id)
 		else:
 			print("FAIL: ", map_id, " — ", "; ".join(failures))
-	var all_passed: bool = complete and passed == maps.size()
+	var mainland_connected: bool = _validate_mainland_routes()
+	print("%s: all 48 mainland settlements and 17 passes connect by road" % ["PASS" if mainland_connected else "FAIL"])
+	var districts_connected: bool = _validate_districts()
+	print("%s: all settlement gates, fixtures and building entrances are connected" % ["PASS" if districts_connected else "FAIL"])
+	var all_passed: bool = complete and passed == maps.size() and mainland_connected and districts_connected
 	print("%s: %d/%d maps passed" % ["PASS" if all_passed else "FAIL", passed, maps.size()])
 	quit(0 if all_passed else 1)
+
+
+func _validate_mainland_routes() -> bool:
+	var generator: TianxuMaps = TianxuMaps.new(0, TianxuWorld.settlements())
+	for school: String in TianxuWorld.GRID:
+		var city: Vector2i = generator.anchors[school + "_city"]
+		var origin: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(school))
+		var rows: Array[String] = generator._build_region(school)
+		var visited: Dictionary = {city: true}
+		var queue: Array[Vector2i] = [city]
+		var index: int = 0
+		while index < queue.size():
+			var tile: Vector2i = queue[index]
+			index += 1
+			for direction: Vector2i in DIRECTIONS:
+				var next: Vector2i = tile + direction
+				var local: Vector2i = next - origin
+				if not visited.has(next) and Rect2i(Vector2i.ZERO, Vector2i.ONE * TianxuMaps.REGION_SIZE).has_point(local):
+					if rows[local.y][local.x] in [":", "=", "D"]:
+						visited[next] = true
+						queue.append(next)
+		for number: int in range(1, 4):
+			if not visited.has(generator.anchors["%s_village%d" % [school, number]]):
+				return false
+		if not visited.has(city + TianxuDistricts.LANDMARK_OFFSET):
+			print("Unreachable roadside landmark: ", school)
+			return false
+		for pass_data: Dictionary in generator.passes.values():
+			var schools: Array = pass_data["schools"]
+			if school in schools and not visited.has(pass_data["a" if school == schools[0] else "b"]):
+				return false
+	return true
+
+
+func _validate_districts() -> bool:
+	var generator: TianxuMaps = TianxuMaps.new(0, TianxuWorld.settlements())
+	for id: String in generator.places:
+		var town: MapDef = generator.settlement(id)
+		var reachable: Dictionary = _walkable_area(town, town.spawns["start"])
+		var doors: Dictionary = {}
+		for side: String in TianxuMaps.TOWN_GATES:
+			var step: Vector2i = town.spawns[side]
+			var edge: Vector2i = step + (TianxuMaps.TOWN_GATES[side] as Vector2i)
+			var warp: Dictionary = town.warps[town.pos_key(edge)]
+			if not reachable.has(step) or warp["target_spawn"] != side:
+				print("Unreachable town gate: ", id, " ", side)
+				return false
+		for tile: Vector2i in town.interactables:
+			if not _has_reachable_side(tile, reachable):
+				print("Unreachable town fixture: ", id, " ", town.interactables[tile]["name"])
+				return false
+		for room_id: String in town.locations:
+			var building: Dictionary = town.locations[room_id]
+			var door: Vector2i = building["door"]
+			if doors.has(door) or not reachable.has(building["outside"]):
+				print("Overlapping or inaccessible building: ", room_id)
+				return false
+			doors[door] = true
+			var interior: MapDef = generator.interior(room_id, town)
+			var floor: Dictionary = _walkable_area(interior, interior.spawns["arrival"])
+			for person: Dictionary in interior.npcs:
+				if not _has_reachable_side(person["pos"], floor):
+					print("Unreachable interior service: ", room_id)
+					return false
+		if not reachable.has(town.spawns["rift"]):
+			return false
+	return true
+
+
+func _walkable_area(map: MapDef, start: Vector2i) -> Dictionary:
+	var occupied: Dictionary = {}
+	for npc: Dictionary in map.npcs:
+		occupied[npc["pos"]] = true
+	var reachable: Dictionary = {start: true}
+	var queue: Array[Vector2i] = [start]
+	var index: int = 0
+	while index < queue.size():
+		var tile: Vector2i = queue[index]
+		index += 1
+		for direction: Vector2i in DIRECTIONS:
+			var neighbor: Vector2i = tile + direction
+			if not reachable.has(neighbor) and not occupied.has(neighbor) and map.get_tile_char(neighbor) in [".", ":", "g", "R", "="]:
+				reachable[neighbor] = true
+				queue.append(neighbor)
+	return reachable
+
+
+func _has_reachable_side(tile: Vector2i, reachable: Dictionary) -> bool:
+	for direction: Vector2i in DIRECTIONS:
+		if reachable.has(tile + direction):
+			return true
+	return false
 
 
 func _validate_map(map: MapDef, maps: Dictionary) -> Array[String]:

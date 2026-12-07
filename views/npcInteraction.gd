@@ -5,7 +5,7 @@ signal talk_requested()
 signal attack_requested()
 signal dismiss_requested()
 
-var _npc_name: Label
+var _portrait: PanelContainer
 var _talk: Button
 var _attack: Button
 
@@ -20,11 +20,22 @@ func _ready() -> void:
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	_npc_name = StoryUi.portrait(self, Vector4(0.42, 0.12, 0.83, 0.88), Color("#304650"))
+	var center: CenterContainer = CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", StoryUi.box(Color("#1b2b32"), Color("#74847a"), 24))
+	center.add_child(panel)
+	var content: HBoxContainer = HBoxContainer.new()
+	content.add_theme_constant_override("separation", 22)
+	panel.add_child(content)
+
 	var options: VBoxContainer = VBoxContainer.new()
-	options.add_theme_constant_override("separation", 16)
-	add_child(options)
-	StoryUi.bounds(options, Vector4(0.13, 0.38, 0.35, 0.38))
+	options.alignment = BoxContainer.ALIGNMENT_CENTER
+	options.custom_minimum_size.x = 260
+	options.add_theme_constant_override("separation", 10)
+	content.add_child(options)
 
 	_talk = Button.new()
 	_talk.text = "Talk"
@@ -44,10 +55,13 @@ func _ready() -> void:
 	dismiss.pressed.connect(func() -> void: dismiss_requested.emit())
 	options.add_child(dismiss)
 
+	_portrait = StoryUi.portrait(content, Color("#304650"))
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
 
 func show_npc(npc_name: String, can_attack: bool, art: Texture2D = null) -> void:
-	StoryUi.set_portrait_art(_npc_name, art)
-	_npc_name.text = npc_name
+	StoryUi.set_portrait(_portrait, npc_name, art)
+	_portrait.custom_minimum_size = Vector2(324, 350 if art != null else 0)
 	_attack.disabled = not can_attack
 	_attack.tooltip_text = "" if can_attack else "This NPC is unavailable for battle."
 	show()

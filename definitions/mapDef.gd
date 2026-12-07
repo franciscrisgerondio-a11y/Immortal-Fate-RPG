@@ -1,12 +1,19 @@
 class_name MapDef
 extends Resource
 
+enum Elevation { MID, LOW, HIGH }
+const ELEVATION_TINTS: Array[Color] = [Color.WHITE, Color(1.10, 1.10, 1.10), Color(0.77, 0.77, 0.77)]
+
 var world_origin: Vector2i = Vector2i.ZERO
 var locations: Dictionary = {}
 var biome: String = ""
 var exit_biome: String = ""
 var props: Array[Dictionary] = []
+var interactables: Dictionary[Vector2i, Dictionary] = {}
 var landmarks: Array[Dictionary] = []
+var ledges: Dictionary[Vector2i, Vector2i] = {}
+var terrain_underlays: Dictionary[Vector2i, String] = {}
+var elevation_bands: PackedByteArray = []
 
 @export var id: String = ""
 @export var display_name: String = ""
@@ -38,6 +45,16 @@ func get_tile_char(pos: Vector2i) -> String:
 	if not is_in_bounds(pos):
 		return "#"
 	return rows[pos.y].substr(pos.x, 1)
+
+
+func ledge_direction(pos: Vector2i) -> Vector2i:
+	return ledges.get(pos, Vector2i.DOWN)
+
+
+func elevation_band(pos: Vector2i) -> int:
+	if elevation_bands.is_empty() or not is_in_bounds(pos):
+		return Elevation.MID
+	return elevation_bands[pos.y * get_width() + pos.x]
 
 
 func pos_key(pos: Vector2i) -> String:

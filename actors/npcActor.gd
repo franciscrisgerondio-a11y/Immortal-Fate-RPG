@@ -2,7 +2,6 @@ class_name NpcActor
 extends ActorBase
 
 const SERVICE_ART: Dictionary = {
-	"world_notice": "notice_board", "world_lantern": "lantern_tower_lit",
 	"world_guard": "city_guard", "world_duelist": "mentor", "campaign_village": "village_task_giver",
 	"campaign_shop": "general_shop_merchant", "campaign_rest": "inn_keeper",
 	"campaign_instructor": "mentor", "campaign_meditation": "village_elder",
@@ -27,7 +26,7 @@ func _ready() -> void:
 	super._ready()
 	alert_label = Label.new()
 	alert_label.text = "!"
-	alert_label.position = Vector2(12, -20)
+	alert_label.position = Vector2(4, -35)
 	alert_label.visible = false
 	add_child(alert_label)
 

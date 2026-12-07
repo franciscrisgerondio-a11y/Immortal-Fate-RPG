@@ -32,9 +32,10 @@ func _run() -> void:
 		stage._fighters[0].sprite_frames.has_animation(&"attack")
 		and stage._fighters[1].sprite_frames.has_animation(&"cast"))
 	await get_tree().process_frame
-	var battle_body: ScrollContainer = stage.get_parent().get_parent() as ScrollContainer
-	_check("the whole fighter stage fits above the hand",
-		battle_body.get_global_rect().encloses(stage.get_global_rect()))
+	_check("fighters are enlarged and stand on the altar foreground above the action buttons",
+		_check_fighter_layout(duels._battle._screen))
+	_check("bridge, ice, volcanic and fallback backgrounds reposition fighters on the floor",
+		_check_backdrop_standing_areas(duels._battle._screen))
 	var all_art_effects: bool = true
 	for card: CardDef in CardDatabase.get_all_cards().values():
 		if SchoolCards.NAMES.has(card.school_id):
@@ -80,9 +81,16 @@ func _run() -> void:
 		profile.appearance == 1 and game._player_actor.asset_id == "hero_female"
 		and game._player_actor.portrait == AssetRegistry.sprite_preview("hero_female")
 		and player_sprite.sprite_frames.get_frame_count(&"walk_side") == 4)
+	await _check_portrait_layout(game)
+	_check_dialogue_facing(game)
 	_check("overworld shows a separate Main Quest and Side Quests tracker", game._quest_tracker.visible
 		and "Foundation" in game._quest_tracker._main.text and game._quest_tracker._side.text == "No active side quests.")
 	_check_world_area(game._world_generator)
+	_check_fixed_tile_art(game)
+	_check_walkable_grove(game)
+	await _check_building_door(game)
+	_check_overworld_art(game)
+	await _check_overworld_fixture(game, campaign)
 	await get_tree().process_frame
 	var gate: Vector2i = (game._current_map.spawns["rift"] as Vector2i) + Vector2i.UP
 	_click_world_tile(game, gate, MOUSE_BUTTON_LEFT)
@@ -112,6 +120,11 @@ func _run() -> void:
 	await _walk_one(game, Vector2i.RIGHT, &"move_right", "fist_village1")
 	_check("the new village charges a second slot", game._current_map.id == "fist_village1"
 		and profile.map_id == "fist_village1" and profile.time_slot == 2)
+	_check("arrival follows the approached gate", profile.tile_pos == game._current_map.spawns["west"])
+	await _walk_one(game, Vector2i.LEFT, &"move_left", TianxuMaps.WORLD_ID)
+	_check("leaving the west gate returns to the west road for free",
+		game._saved_world_tile() == village_tile + Vector2i.LEFT and profile.time_slot == 2)
+	game._enter_mapped_settlement("fist_village1")
 	game._walk_into_maw(1, 1)
 	game._walk_into_maw(0, 2)
 	_check("higher Maw zones and uncleared depths stay locked", game._current_map.id == "fist_village1")
@@ -177,6 +190,7 @@ func _run() -> void:
 	_check("campaign save round trip", restored.is_campaign() and restored.given_name == "Aster"
 		and restored.map_id == profile.map_id and restored.campaign["world_seed"] == "740234"
 		and restored.campaign["clears"]["0:1"] == 1)
+	await _check_route_duel_return(game, campaign)
 	profile.stones += 100
 	profile.add_item("stage_pill", 1)
 	profile.bottleneck = true
@@ -244,6 +258,66 @@ func _walk_one(game: GameController, direction: Vector2i, action: StringName, ex
 	Input.action_release(action)
 
 
+func _check_route_duel_return(game: GameController, campaign: TianxuCampaign) -> void:
+	var profile: PlayerProfile = campaign.profile
+	var settlement: String = profile.map_id
+	var road_tile: Vector2i = game._world_generator.anchors["sword_city"] + Vector2i.DOWN
+	game._load_world_at(road_tile)
+	var duelist: NpcActor
+	for npc: NpcActor in game._npcs:
+		if npc.role == "world_duelist":
+			duelist = npc
+			break
+	_check("mainland route has a Traveling Disciple for the duel", duelist != null)
+	if duelist == null:
+		game._visit_campaign_settlement(settlement)
+		return
+	var starting_slot: int = profile.time_slot
+	var starting_xp: int = profile.xp
+	var starting_stones: int = profile.stones
+	var local_tile: Vector2i = game._player_actor.tile_pos
+	game._start_world_duel(duelist)
+	for frame: int in range(FRAME_LIMIT):
+		if not campaign._battle._busy:
+			break
+		await get_tree().process_frame
+	campaign._battle._state.combatants[1]["hp"] = 1
+	campaign._screen.basic_strike_requested.emit()
+	for frame: int in range(FRAME_LIMIT):
+		if not campaign._screen.visible:
+			break
+		await get_tree().process_frame
+	_check("route victory shows the result over the same world tile", not campaign.visible
+		and game._state == GameController.GameState.DIALOGUE and game._dialogue_box.visible
+		and "Victory over Traveling Disciple" in game._dialogue_box._label.text
+		and "Gained %d XP and %d Spirit Stones" % [profile.xp - starting_xp, profile.stones - starting_stones] in game._dialogue_box._label.text
+		and game._current_map.id == TianxuMaps.WORLD_ID and game._player_actor.tile_pos == local_tile
+		and game._saved_world_tile() == road_tile and profile.time_slot == starting_slot + 1
+		and profile.xp > starting_xp and profile.stones > starting_stones and not game._can_attack_npc(duelist))
+	game._dialogue_box.cancel()
+	_check("closing the duel result resumes route movement", game._state == GameController.GameState.OVERWORLD
+		and game._current_map.id == TianxuMaps.WORLD_ID)
+
+	game._load_campaign_map("pass_sword_fist", Vector2i(8, 19))
+	for npc: NpcActor in game._npcs:
+		if npc.role != "world_duelist":
+			continue
+		game._start_world_duel(npc)
+		for frame: int in range(FRAME_LIMIT):
+			if not campaign._battle._busy:
+				break
+			await get_tree().process_frame
+		campaign._battle._state.winner_side = 1
+		campaign._battle._finish_battle()
+		break
+	_check("a pass defeat shows its result after recovering at the last settlement", not campaign.visible
+		and game._state == GameController.GameState.DIALOGUE and game._dialogue_box.visible
+		and "Defeat against Pass Duelist" in game._dialogue_box._label.text
+		and game._current_map.id == settlement and game._player_actor.tile_pos == game._current_map.spawns["arrival"]
+		and profile.hp == profile.get_max_hp())
+	game._dialogue_box.cancel()
+
+
 func _check_world_area(generator: TianxuMaps) -> void:
 	var valid: bool = TianxuMaps.WORLD_SIZE == Vector2i(1280, 960)
 	valid = valid and generator.anchors.size() == 48 and generator.passes.size() == 17
@@ -256,15 +330,270 @@ func _check_world_area(generator: TianxuMaps) -> void:
 		valid = valid and town.get_width() == expected_size and town.get_height() == expected_size and not town.locations.is_empty()
 	var city: Vector2i = generator.anchors["sword_city"]
 	var window: MapDef = generator.walk_window(city)
-	var regenerated: TianxuMaps = TianxuMaps.new(generator.seed_value, generator.places)
+	var regenerated: TianxuMaps = TianxuMaps.new(generator.seed_value + 1, generator.places)
 	var replay: MapDef = regenerated.walk_window(city)
 	valid = valid and window.get_width() == 96 and window.get_height() == 96 and window.rows == replay.rows
-	_check("seeded mainland has 48 settlements, 17 passes and separate Maw depth sizes", valid)
+	valid = valid and generator.anchors == regenerated.anchors and generator.passes == regenerated.passes
+	for id: String in generator.anchors:
+		var first: MapDef = generator.settlement(id)
+		var second: MapDef = regenerated.settlement(id)
+		valid = valid and first.rows == second.rows and first.locations == second.locations and first.npcs == second.npcs
+	for zone: int in range(TianxuMaps.DEPTH_SIDES.size()):
+		valid = valid and generator.depth_map(zone, 1).rows == regenerated.depth_map(zone, 1).rows
+	_check("different encounter seeds share the same mainland, settlements, passes and Maw layouts", valid)
+
+
+func _check_fixed_tile_art(game: GameController) -> void:
+	var center: Vector2i = Vector2i(840, 125)
+	var first: MapDef = game._world_generator.walk_window(center)
+	var second: MapDef = game._world_generator.walk_window(center + Vector2i(TianxuMaps.CHUNK_SIZE, 0))
+	var painted: Dictionary[Vector2i, Vector3i] = {}
+	game._map_view.render_map(first)
+	var layer: TileMapLayer = game._map_view.ground_layer
+	for y: int in range(center.y - 7, center.y + 8):
+		for x: int in range(center.x - 13, center.x + 14):
+			var world_tile: Vector2i = Vector2i(x, y)
+			var local: Vector2i = world_tile - first.world_origin
+			if not second.is_in_bounds(world_tile - second.world_origin):
+				continue
+			var code: String = first.get_tile_char(local)
+			if code not in [".", "~", "s"]:
+				continue
+			var atlas: Vector2i = layer.get_cell_atlas_coords(local)
+			var alternate: int = layer.get_cell_alternative_tile(local)
+			painted[world_tile] = Vector3i(atlas.x, atlas.y, alternate)
+	game._map_view.render_map(second)
+	var matches_window: bool = first.world_origin != second.world_origin and not painted.is_empty()
+	for world_tile: Vector2i in painted:
+		var local: Vector2i = world_tile - second.world_origin
+		var atlas: Vector2i = layer.get_cell_atlas_coords(local)
+		matches_window = matches_window and painted[world_tile] == Vector3i(atlas.x, atlas.y, layer.get_cell_alternative_tile(local))
+	_check("overlapping windows preserve the placement of terrain art", matches_window)
+	game._map_view.render_map(game._current_map)
+
+
+func _check_walkable_grove(game: GameController) -> void:
+	var town: MapDef = game._current_map
+	game._load_world_at(Vector2i(730, 389))
+	var grove: MapDef = game._current_map
+	var walkable: bool = false
+	var solid_trunk: bool = false
+	for y: int in range(grove.get_height()):
+		for x: int in range(grove.get_width() - 1):
+			var tile: Vector2i = Vector2i(x, y)
+			if grove.get_tile_char(tile) == "T" and grove.get_tile_char(tile + Vector2i.RIGHT) == "F":
+				walkable = game._is_tile_walkable(tile + Vector2i.RIGHT)
+				solid_trunk = not game._is_tile_walkable(tile)
+				break
+		if walkable and solid_trunk:
+			break
+	_check("forest floor is walkable and visible tree trunks block their own tile", walkable and solid_trunk)
+	game._load_campaign_map(town.id, town.spawns["start"])
+
+
+func _check_overworld_art(game: GameController) -> void:
+	var valid: bool = OverworldArt.PROFILES.size() == 45
+	for id: String in OverworldArt.PROFILES:
+		var profile: Array = OverworldArt.PROFILES[id]
+		var crop: Rect2i = profile[0]
+		var art: Texture2D = AssetRegistry.get_texture("sprite_" + id)
+		if art == null or not Rect2i(Vector2i.ZERO, Vector2i(art.get_size())).encloses(crop):
+			valid = false
+		if not crop.grow(1).has_point(profile[1]) or int(profile[2]) < 1:
+			valid = false
+	_check("all 45 static overworld assets have valid source crops and contact points", valid)
+	var gate_crop: Rect2i = OverworldArt.PROFILES["paifang_gate"][0]
+	_check("the paifang crop excludes the neighboring market-stall pixels", gate_crop.position.x >= 75
+		and game._player_actor.position == (Vector2(game._player_actor.tile_pos) + OverworldArt.CELL_CONTACT) * Config.TILE_SIZE)
+	var frontal: Image = AssetRegistry.get_texture("sprite_paifang_frontal").get_image()
+	var left: Rect2i = frontal.get_region(Rect2i(0, 50, 48, 23)).get_used_rect()
+	var right: Rect2i = frontal.get_region(Rect2i(48, 50, 48, 23)).get_used_rect()
+	_check("the village gate has an open center and two level stone feet",
+		left.end.y == right.end.y and frontal.get_pixel(48, 62).a == 0.0)
+
+
+func _check_overworld_fixture(game: GameController, campaign: TianxuCampaign) -> void:
+	var town: MapDef = game._current_map
+	var sign: Vector2i = Vector2i(30, 38)
+	var slots: int = game._profile.time_slot
+	game._load_campaign_map(town.id, sign + Vector2i.DOWN)
+	game._player_actor.face_direction(Vector2i.UP, false)
+	game._try_interact()
+	_check("reading a sign through Interact opens dialogue without spending a slot",
+		game._state == GameController.GameState.DIALOGUE and game._profile.time_slot == slots)
+	game._dialogue_box.cancel()
+	game._enter_overworld()
+	game._show_campaign_panel("Travel")
+	var layout: HBoxContainer = campaign._list.get_child(1)
+	var atlas: TianxuAtlas = layout.get_child(0)
+	await get_tree().process_frame
+	_check("the travel atlas marks the current dominion and settlement",
+		atlas.selected == "sword" and atlas.player_tile == game._world_generator.anchors[town.id])
+	var press: InputEventMouseButton = InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = atlas._screen_point(Vector2(game._world_generator.anchors["water_city"]))
+	atlas._gui_input(press)
+	_check("choosing a dominion changes the map selection without traveling",
+		campaign._travel_school == "water" and game._profile.map_id == town.id and game._profile.time_slot == slots)
+	game._resume_campaign_walk()
+	game._load_campaign_map(town.id, town.spawns["start"])
+
+
+func _check_building_door(game: GameController) -> void:
+	var town: MapDef = game._current_map
+	var interior_id: String = town.id + "@0"
+	var entrance: Dictionary = town.locations[interior_id]
+	var door: Vector2i = entrance["door"]
+	var doorstep: Vector2i = entrance["outside"]
+	var building: Dictionary = town.landmarks[0]
+	var sprite: Sprite2D = game._map_view._props.get_child(0)
+	var painted_entrance: Vector2 = sprite.position + (sprite.offset + (building["threshold"] as Vector2)
+		* sprite.texture.get_size() - sprite.texture.get_size() * 0.5) * sprite.scale
+	var painted_tile: Vector2i = Vector2i((painted_entrance / Config.TILE_SIZE).floor())
+	_check("painted door and warp share the same tile with a walkable doorstep",
+		painted_tile == door and town.get_tile_char(door) == "D" and town.get_tile_char(doorstep) == ":"
+		and town.warps[town.pos_key(door)]["target_map"] == interior_id)
+	var layer: TileMapLayer = game._map_view.ground_layer
+	_check("front-facing building rests on the same paving as the street",
+		building["asset"] == "facade_hall" and layer.get_cell_atlas_coords(door) == layer.get_cell_atlas_coords(doorstep)
+		and is_equal_approx(painted_entrance.y + 1.0, doorstep.y * Config.TILE_SIZE))
+	game._load_campaign_map(town.id, doorstep + Vector2i.RIGHT)
+	game._begin_approach(door)
+	for frame: int in range(FRAME_LIMIT):
+		if game._current_map.id == interior_id and not game._input_locked:
+			break
+		await get_tree().process_frame
+	_check("clicking the painted door walks to the entrance and loads the building", game._current_map.id == interior_id)
+	if game._current_map.id == interior_id:
+		await _walk_one(game, Vector2i.DOWN, &"move_down", town.id)
+		for frame: int in range(FRAME_LIMIT):
+			if not game._input_locked:
+				break
+			await get_tree().process_frame
+		_check("walking out of the building returns to the same doorstep", game._player_actor.tile_pos == doorstep)
+	else:
+		game._cancel_approach()
+	game._load_campaign_map(town.id, town.spawns["start"])
+
+
+func _check_portrait_layout(game: GameController) -> void:
+	var hero: AtlasTexture = AssetRegistry.sprite_preview("hero_male") as AtlasTexture
+	var mentor: Texture2D = AssetRegistry.sprite_preview("mentor")
+	_check("the male hero preview crops out the stray top strip", hero != null
+		and hero.region.position.y == 32.0 and hero.get_image().get_used_rect().position.y >= 10)
+	var interaction: NpcInteraction = game._npc_interaction
+	interaction.show_npc("Traveling Disciple", false, mentor)
+	await get_tree().process_frame
+	_check("NPC interaction puts the caption below the portrait, beside the buttons",
+		_portrait_has_caption_below_art(interaction._portrait, "Traveling Disciple")
+		and interaction._talk.get_global_rect().end.x < interaction._portrait.get_global_rect().position.x
+		and interaction._attack.disabled)
+	interaction.hide()
+
+	var dialogue: DialogueBox = game._dialogue_box
+	dialogue.start_dialogue(["The roads are clear."], "Traveling Disciple", "Aster", mentor, hero)
+	await get_tree().process_frame
+	var listener: Rect2 = dialogue._listener_portrait.get_global_rect()
+	var speaker: Rect2 = dialogue._speaker_portrait.get_global_rect()
+	var panel: Rect2 = dialogue._panel.get_global_rect()
+	var viewport: Rect2 = dialogue.get_viewport_rect()
+	_check("dialogue fills the bottom edge and docks both sprites directly above it",
+		is_equal_approx(panel.position.x, viewport.position.x)
+		and is_equal_approx(panel.end.x, viewport.end.x) and is_equal_approx(panel.end.y, viewport.end.y)
+		and is_equal_approx(listener.end.y, panel.position.y + 2.0)
+		and is_equal_approx(speaker.end.y, panel.position.y + 2.0)
+		and dialogue._listener.visible and dialogue._listener.text == "Aster"
+		and dialogue._speaker.visible and dialogue._speaker.text == "Traveling Disciple")
+	_check("dialogue mirrors right-facing speakers and keeps left-facing speakers inward",
+		not dialogue._listener_portrait.flip_h and dialogue._speaker_portrait.flip_h)
+	dialogue.start_dialogue(["The roads are clear."], "Village Elder", "Aster",
+		AssetRegistry.sprite_preview("village_elder"), hero)
+	_check("an already left-facing speaker keeps the source orientation", not dialogue._speaker_portrait.flip_h)
+	dialogue.start_dialogue(["The roads are clear."], "Traveling Disciple")
+	_check("dialogue still names a speaker whose portrait is missing", dialogue._speaker.visible
+		and dialogue._speaker.text == "Traveling Disciple" and not dialogue._speaker_portrait.visible)
+	dialogue.cancel()
+
+
+func _check_dialogue_facing(game: GameController) -> void:
+	var player: PlayerActor = game._player_actor
+	var npc: NpcActor = NpcActor.new()
+	game._world_root.add_child(npc)
+	npc.configure({"id": "facing_test", "name": "Gao LuoBai", "asset_id": "notice_board_clerk",
+		"pos": player.tile_pos + Vector2i.UP, "dialogue": ["The roads are clear near Starcut."]})
+	var facing: bool = true
+	for direction: Vector2i in TianxuMaps.CARDINAL:
+		npc.place_at_tile(player.tile_pos + direction)
+		game._open_npc_interaction(npc)
+		game._talk_to_npc()
+		facing = facing and game._dialogue_box.visible and player.facing_dir == direction and npc.facing_dir == -direction
+		facing = facing and player.sprite.sprite_frames.get_frame_count(player.sprite.animation) == 1
+		facing = facing and npc.sprite.sprite_frames.get_frame_count(npc.sprite.animation) == 1
+		game._dialogue_box.cancel()
+	_check("map actors face each other and use stable idle frames during dialogue", facing)
+	npc.queue_free()
+	var frames: SpriteFrames = AssetRegistry.get_field_frames("hero_male")
+	var walk_count: int = frames.get_frame_count(&"walk_up")
+	var full_size: bool = walk_count == 3 and frames.get_frame_count(&"idle_up") == 1
+	for index: int in range(walk_count):
+		full_size = full_size and frames.get_frame_texture(&"walk_up", index).get_image().get_used_rect().size.y > 230
+	_check("the male hero's upward walk and idle skip the small reference sprite", full_size)
+
+
+func _portrait_has_caption_below_art(frame: PanelContainer, name_text: String) -> bool:
+	var art: TextureRect = frame.get_node("Content/PortraitArt")
+	var caption: Label = frame.get_node("Content/Caption")
+	return frame.is_visible_in_tree() and art.texture != null and caption.text == name_text \
+		and art.get_global_rect().end.y <= caption.get_global_rect().position.y
 
 
 func _check(label: String, passed: bool) -> void:
 	print("%s: %s" % ["PASS" if passed else "FAIL", label])
 	_failed = _failed or not passed
+
+
+func _check_fighter_layout(screen: BattleScreen) -> bool:
+	var ground: Vector2 = BattleBackdrops.ground_placement(screen._backdrop_id)
+	var painting: Rect2 = screen._backdrop.get_global_rect()
+	var painted_floor: float = painting.position.y + painting.size.y * ground.y
+	var buttons: Array[Button] = [screen._strike_btn, screen._end_turn_btn]
+	for side: int in range(buttons.size()):
+		var sprite: AnimatedSprite2D = screen.battle_stage._fighters[side]
+		var frame: Texture2D = sprite.sprite_frames.get_frame_texture(&"idle", 0)
+		var bounds: Rect2 = Rect2(frame.get_image().get_used_rect())
+		bounds.position -= frame.get_size() * 0.5
+		if sprite.flip_h:
+			bounds.position.x = -bounds.end.x
+		bounds.position = sprite.to_global(bounds.position)
+		bounds.size *= sprite.scale
+		if not screen.get_global_rect().encloses(bounds) or bounds.size.y < (240.0 if side == 0 else 180.0):
+			return false
+		var button: Rect2 = buttons[side].get_global_rect()
+		var painted_edge: float = painting.position.x + painting.size.x * (ground.x if side == 0 else 1.0 - ground.x)
+		var expected_x: float = maxf(button.get_center().x, painted_edge) if side == 0 else minf(button.get_center().x, painted_edge)
+		if absf(bounds.get_center().x - expected_x) > 1.0:
+			return false
+		if absf(bounds.end.y - painted_floor) > 1.0 or bounds.end.y >= button.position.y:
+			return false
+	return true
+
+func _check_backdrop_standing_areas(screen: BattleScreen) -> bool:
+	var previous: String = screen._backdrop_id
+	var valid: bool = true
+	for id: String in ["BB02-06", "BB09-07", "BB06-02", "missing-battleback"]:
+		screen.set_background(id)
+		valid = _check_fighter_layout(screen) and valid
+		if id == "BB02-06":
+			var feet: Array[Vector2] = screen.battle_stage._foot_positions.duplicate()
+			valid = valid and feet[0].x > screen._strike_btn.get_global_rect().get_center().x
+			screen._apply_hand_pose(1.0)
+			valid = valid and feet == screen.battle_stage._foot_positions
+			screen._apply_hand_pose(0.0)
+	valid = valid and screen._backdrop_id == BattleBackdrops.ARENA
+	screen.set_background(previous)
+	return valid
+
 
 func _check_enemy_hand(state: BattleState) -> bool:
 	var screen := BattleScreen.new()

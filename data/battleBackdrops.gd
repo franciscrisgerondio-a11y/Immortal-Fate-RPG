@@ -22,6 +22,54 @@ const ALTARS: Array[String] = [
 	"BB10-04", "BB03-03", "BB10-08", "BB04-08",
 ]
 
+# Normalized source coordinates. The x value leaves room at both sides of
+# narrow floors. The y value is a line on the painted near ground.
+const DEFAULT_GROUND: Vector2 = Vector2(0.068, 0.74)
+const GROUND_OVERRIDES: Dictionary[String, Vector2] = {
+	"BB01-04": Vector2(0.09, 0.75),
+	"BB01-06": Vector2(0.09, 0.75),
+	"BB01-08": Vector2(0.09, 0.75),
+	"BB02-04": Vector2(0.09, 0.75),
+	"BB02-06": Vector2(0.116, 0.75),
+	"BB03-05": Vector2(0.085, 0.75),
+	"BB03-08": Vector2(0.10, 0.74),
+	"BB03-10": Vector2(0.11, 0.73),
+	"BB04-03": Vector2(0.09, 0.73),
+	"BB04-04": Vector2(0.12, 0.74),
+	"BB04-05": Vector2(0.09, 0.75),
+	"BB04-06": Vector2(0.10, 0.74),
+	"BB04-08": Vector2(0.095, 0.73),
+	"BB04-10": Vector2(0.10, 0.73),
+	"BB05-03": Vector2(0.13, 0.75),
+	"BB05-05": Vector2(0.09, 0.73),
+	"BB05-10": Vector2(0.085, 0.75),
+	"BB06-02": Vector2(0.12, 0.73),
+	"BB06-03": Vector2(0.11, 0.73),
+	"BB06-06": Vector2(0.10, 0.73),
+	"BB06-07": Vector2(0.105, 0.74),
+	"BB06-10": Vector2(0.09, 0.73),
+	"BB07-04": Vector2(0.09, 0.75),
+	"BB07-05": Vector2(0.10, 0.74),
+	"BB07-10": Vector2(0.105, 0.74),
+	"BB08-02": Vector2(0.115, 0.74),
+	"BB08-03": Vector2(0.10, 0.73),
+	"BB08-09": Vector2(0.10, 0.73),
+	"BB08-10": Vector2(0.105, 0.73),
+	"BB09-02": Vector2(0.09, 0.745),
+	"BB09-06": Vector2(0.11, 0.75),
+	"BB09-07": Vector2(0.135, 0.74),
+	"BB09-08": Vector2(0.09, 0.75),
+	"BB10-04": Vector2(0.10, 0.73),
+	"BB10-05": Vector2(0.095, 0.74),
+	"BB10-08": Vector2(0.12, 0.74),
+	"BB10-09": Vector2(0.14, 0.74),
+	"BB10-10": Vector2(0.10, 0.74),
+}
+
+
+static func ground_placement(id: String) -> Vector2:
+	return GROUND_OVERRIDES.get(id, DEFAULT_GROUND)
+
 
 static func for_map(map: MapDef, tile: Vector2i) -> String:
 	if map == null:

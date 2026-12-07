@@ -7,8 +7,11 @@ signal walk_requested()
 signal maw_requested(zone: int, depth: int)
 signal settlement_reached(id: String)
 signal panel_required()
+signal world_duel_finished(summary: String)
 
 var profile: PlayerProfile
+var world: TianxuMaps
+var world_position: Vector2i
 var _cultivation: CultivationController
 var _battle: BattleController
 var _screen: BattleScreen
@@ -176,11 +179,11 @@ func _button(caption: String, action: Callable, enabled: bool = true, parent: Co
 	(_list if parent == null else parent).add_child(button)
 
 
-func _line(value: String) -> void:
+func _line(value: String, parent: Container = null) -> void:
 	var label: Label = Label.new()
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_list.add_child(label)
+	(_list if parent == null else parent).add_child(label)
 
 
 func _save() -> void:
@@ -380,30 +383,47 @@ func _brew_elixir() -> void:
 
 
 func _travel() -> void:
-	_line("The Twelve Dominions · 12 regions · %d area units each" % TianxuWorld.DOMINION_AREA)
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 10)
-	_list.add_child(grid)
-	for school: String in TianxuWorld.GRID:
-		_button(school.capitalize(), func() -> void: _travel_school = school; _render(), true, grid)
-	if _travel_school.is_empty():
+	if world == null:
 		return
+	_line("Lantern Network · Twelve Dominions" if _at_lantern else "Twelve Dominions")
+	var layout: HBoxContainer = HBoxContainer.new()
+	layout.add_theme_constant_override("separation", 24)
+	_list.add_child(layout)
+	var atlas: TianxuAtlas = TianxuAtlas.new()
+	atlas.world = world
+	atlas.player_tile = world_position
+	atlas.visited = profile.campaign["visited"]
+	atlas.selected = _travel_school if not _travel_school.is_empty() else TianxuMaps.dominion_at(world_position)
+	atlas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	atlas.size_flags_stretch_ratio = 2.4
+	atlas.dominion_selected.connect(_select_dominion)
+	layout.add_child(atlas)
+	var details: VBoxContainer = VBoxContainer.new()
+	details.custom_minimum_size.x = 360.0
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details.add_theme_constant_override("separation", 12)
+	layout.add_child(details)
+	_line("%s Dominion · Reputation %d/5" % [
+		atlas.selected.capitalize(), int(profile.campaign["reputation"].get(atlas.selected, 0)),
+	], details)
 	var from: Dictionary = _settlements[profile.map_id]
 	for id: String in _settlements:
 		var place: Dictionary = _settlements[id]
-		if place["school"] != _travel_school:
+		if place["school"] != atlas.selected:
 			continue
-		if not profile.campaign["visited"].has(id):
-			continue
+		var visited: bool = profile.campaign["visited"].has(id)
 		var uses_network: bool = profile.realm >= 3 and bool(from["city"]) and bool(place["city"])
-		_line("%s · %s · Reputation %d/5" % [
-			place["name"], "City" if bool(place["city"]) else "Village",
-			int(profile.campaign["reputation"].get(_travel_school, 0)),
-		])
-		if _at_lantern and uses_network and profile.map_id != id:
-			_button("Travel to %s · 1 slot" % place["name"], func() -> void: _take_trip(id, 1, true))
+		_line("%s · %s · %s" % [
+			place["name"], "Capital" if bool(place["city"]) else "Village", "Visited" if visited else "Unvisited",
+		], details)
+		if _at_lantern and visited and uses_network and profile.map_id != id:
+			_button("Travel to %s · 1 slot" % place["name"], func() -> void: _take_trip(id, 1, true), true, details)
+	_line("Gold ring  Your location     Square  Capital     Dot  Village     Bar  Border pass")
+
+
+func _select_dominion(school: String) -> void:
+	_travel_school = school
+	_render()
 
 
 func _take_trip(id: String, cost: int, uses_network: bool = false) -> void:
@@ -650,8 +670,10 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 		else:
 			var k: int = enemy.realm * 3 + enemy.stage + 1
 			var gap: float = clampf(1.0 - 0.25 * (profile.realm - enemy.realm), 0.0, 1.25)
+			var previous_xp: int = profile.xp
+			var stones: int = Config.battle_stones(k)
 			_cultivation.grant_xp(roundi(20.0 * pow(1.22, k - 1) * gap))
-			profile.stones += Config.battle_stones(k)
+			profile.stones += stones
 			match kind:
 				"hunt", "quest_hunt":
 					_hunt_rewards(enemy, int(_encounter["zone"]), int(_encounter["depth"]))
@@ -668,6 +690,7 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 				"world_duel":
 					var rematches: Dictionary = profile.campaign.get_or_add("duelist_rematches", {})
 					rematches[str(_encounter["npc"])] = profile.total_days + 7
+					_message += " Gained %d XP and %d Spirit Stones." % [profile.xp - previous_xp, stones]
 				"visitor": _visitor_reward(str(_encounter["school"]))
 				"tide": _advance_tide()
 			_record_card_quests(state, events)
@@ -676,6 +699,8 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 		_message += " Gate materials kept. Retry after one day."
 	if not won and kind in ["world_duel", "hunt"] and profile.campaign.get("walk_map", "") != profile.map_id:
 		settlement_reached.emit(profile.map_id)
+		if kind == "world_duel":
+			_message += " You recovered at %s." % _settlements[profile.map_id]["name"]
 	if kind == "tide" and not won:
 		profile.campaign.get("tide", {})["wave"] = 1
 	if kind != "final" or won:
@@ -685,7 +710,12 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 		if _days_left() == 0:
 			_end_story("Harvested", "The Harvest Gate closes. Load your last save to try again.")
 	_hub.show()
+	if kind == "world_duel":
+		hide()
 	_after_action(before)
+	# Harvest Day can open a required panel or start the final battle.
+	if kind == "world_duel" and not visible:
+		world_duel_finished.emit(_message)
 
 
 func _hunt_rewards(enemy: EnemyGenome, zone: int, depth: int) -> void:

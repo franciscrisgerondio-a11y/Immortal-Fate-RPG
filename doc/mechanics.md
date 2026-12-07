@@ -53,7 +53,7 @@ Village:
 * A small shop (basic pills)
 * Meditation spot
 
-Travel is a trip and each trip uses 1 action slot. Between two settlements in the same dominion, one trip. Between dominions, one trip per dominion border crossed (maximum 5 on the grid). Decision: from Realm 4, visited cities connect through the Lantern Network, which allows city to city travel in one trip.
+Entering a Border Pass or arriving at a different settlement uses one action slot each. Walking on the mainland, leaving a pass or settlement, and returning to the same settlement before visiting another are free. From Realm 4, interacting with the capital's Lantern Tower opens the network and allows travel to a visited capital for one slot. The atlas opened with M shows your position, settlement locations and pass mouths. [Travel and gate layout](world_building.md#10-routes-border-passes-and-the-seal-wall)
 
 Rift Gate use is free and does not cost a trip.
 
@@ -211,7 +211,7 @@ Ascension Map rules:
 
 ### Village Dispatches
 
-Talk to the Task Giver inside a village Task Hall to accept that village’s dispatch. Deliver it by talking to the Notice Board in the same dominion’s capital. Each dispatch awards 15 spirit stones once. Talking, accepting and turning in a dispatch cost no action slots. Normal arrival costs apply during travel. Active and completed dispatches are saved.
+Talk to the Task Giver inside a village Task Hall to accept that village’s dispatch. Interact with the Notice Board in the same dominion’s capital to deliver it. Each dispatch awards 15 spirit stones once. Talking, accepting and turning in a dispatch cost no action slots. Normal arrival costs apply during travel. Active and completed dispatches are saved.
 
 The Main Quest log covers breakthroughs and the Harvest. School card quests are side quests offered by the School Hall Instructor. Their realm, Reputation, acceptance and claim requirements still apply.
 

@@ -11,6 +11,7 @@ const TOWN_RESIDENTS: Array[String] = [
 const LEFT_FACING_BEASTS: Array[String] = [
 	"galewing_hawk", "stormmane_qilin", "depth_black_water_leviathan",
 ]
+const LEFT_FACING_PORTRAITS: Array[String] = ["general_shop_merchant_portrait", "village_elder_portrait"]
 
 var _manifest: Dictionary = {}
 var _sheets: Dictionary = {}
@@ -175,14 +176,37 @@ func get_texture(id: String) -> Texture2D:
 
 
 func sprite_preview(id: String) -> Texture2D:
-	var portrait: Texture2D = get_texture("sprite_" + id + "_portrait")
+	var sheet_id: String = "sprite_" + id + "_portrait"
+	var portrait: Texture2D = get_texture(sheet_id)
 	if portrait == null:
-		portrait = get_texture("sprite_" + id + "_portrait_neutral")
-	return portrait
+		sheet_id += "_neutral"
+		portrait = get_texture(sheet_id)
+	if portrait == null:
+		return null
+	var crop: Variant = _sheets.get(sheet_id, {}).get("previewRegion")
+	if not crop is Array or crop.size() != 4:
+		return portrait
+	var region: Rect2 = Rect2(float(crop[0]), float(crop[1]), float(crop[2]), float(crop[3]))
+	if not region.has_area() or not Rect2(Vector2.ZERO, portrait.get_size()).encloses(region):
+		return portrait
+	var cache_key: String = "preview/" + sheet_id
+	if not _texture_cache.has(cache_key):
+		var trimmed: AtlasTexture = AtlasTexture.new()
+		trimmed.atlas = portrait
+		trimmed.region = region
+		trimmed.filter_clip = true
+		_texture_cache[cache_key] = trimmed
+	return _texture_cache[cache_key]
 
 
 func hero_sprite(appearance: int) -> String:
 	return "hero_female" if appearance == 1 else "hero_male"
+
+
+func portrait_faces_left(art: Texture2D) -> bool:
+	while art is AtlasTexture:
+		art = (art as AtlasTexture).atlas
+	return art != null and art.resource_path.get_file().get_basename() in LEFT_FACING_PORTRAITS
 
 
 func faces_left(id: String, field: bool = false) -> bool:
@@ -212,8 +236,9 @@ func get_field_frames(id: String) -> SpriteFrames:
 				var textures: Array[Texture2D] = get_sheet_frames(prefix + "_" + candidate)
 				if textures.is_empty():
 					continue
-				var count: int = 1 if action == "idle" and (candidate == "idle" or candidate.begins_with("walk")) else textures.size()
-				_add_animation(frames, pose, textures, 6.0 if action == "walk" else 3.0, true, count)
+				# Idle sheets can contain alternate references or scales after the standing pose.
+				var walking: bool = action == "walk"
+				_add_animation(frames, pose, textures, 6.0 if walking else 3.0, walking, textures.size() if walking else 1)
 				break
 	if frames.has_animation(&"idle_down"):
 		frames.remove_animation(&"default")
@@ -276,7 +301,11 @@ func get_sheet_frames(id: String) -> Array[Texture2D]:
 	var rows: int = size.y / extent.y
 	if count > columns * rows:
 		return textures
-	for i: int in range(count):
+	var playback: Array = entry.get("playbackFrames", range(count))
+	for source_index: Variant in playback:
+		var i: int = int(source_index)
+		if i < 0 or i >= count:
+			continue
 		var frame: AtlasTexture = AtlasTexture.new()
 		frame.atlas = sheet
 		@warning_ignore("integer_division")

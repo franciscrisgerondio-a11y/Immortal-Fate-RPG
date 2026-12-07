@@ -66,15 +66,16 @@ func _draw() -> void:
 	var last: Vector2i = (_player_tile + margin).clamp(Vector2i.ZERO, Vector2i(_map_def.get_width(), _map_def.get_height()))
 	for y: int in range(first.y, last.y):
 		for x: int in range(first.x, last.x):
-			var ch: String = _map_def.get_tile_char(Vector2i(x, y))
+			var tile: Vector2i = Vector2i(x, y)
+			var ch: String = _map_def.get_tile_char(tile)
 			var rect: Rect2 = Rect2(float(x) * ts, float(y) * ts, ts, ts)
 			var color: Color = _color_for_tile(ch)
 			if ch == "." and not _map_def.biome.is_empty() and TianxuMaps.BIOMES.has(_map_def.biome):
-				color = Color(TianxuMaps.BIOMES[_map_def.biome][4])
+				color = Color(TianxuMaps.BIOMES[_map_def.biome][1])
 			elif ch == "." and _map_def.id == TianxuMaps.WORLD_ID:
 				var school: String = TianxuMaps.dominion_at(_map_def.world_origin + Vector2i(x, y))
-				color = Color(TianxuMaps.BIOMES[school][4])
-			draw_rect(rect, color, true)
+				color = Color(TianxuMaps.BIOMES[school][1])
+			draw_rect(rect, color * MapDef.ELEVATION_TINTS[_map_def.elevation_band(tile)], true)
 			draw_rect(rect, Color(0.0, 0.0, 0.0, 0.2), false, 1.0)
 
 	for p_tile: Vector2i in _pickup_tiles:
@@ -113,10 +114,14 @@ func _color_for_tile(ch: String) -> Color:
 			return Color(0.18, 0.45, 0.82, 1.0)
 		"T":
 			return Color(0.12, 0.36, 0.16, 1.0)
+		"F":
+			return Color(0.27, 0.47, 0.24, 1.0)
 		"D":
 			return Color(0.75, 0.48, 0.20, 1.0)
 		"L":
 			return Color(0.45, 0.36, 0.24, 1.0)
+		"O":
+			return Color(0.40, 0.39, 0.42, 1.0)
 		"B":
 			return Color(0.65, 0.20, 0.72, 1.0)
 		"I":

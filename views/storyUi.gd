@@ -73,31 +73,40 @@ static func style_gold_button(button: Button) -> void:
 		button.add_theme_stylebox_override("pressed", pressed)
 
 
-static func portrait(parent: Control, anchors: Vector4, tint: Color) -> Label:
+static func portrait(parent: Control, tint: Color) -> PanelContainer:
 	var frame: PanelContainer = PanelContainer.new()
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_theme_stylebox_override("panel", box(tint, Color("#98a18c"), 20))
+	frame.add_theme_stylebox_override("panel", box(tint, Color("#98a18c"), 14))
 	parent.add_child(frame)
-	bounds(frame, anchors)
+	var content: VBoxContainer = VBoxContainer.new()
+	content.name = "Content"
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_theme_constant_override("separation", 8)
+	frame.add_child(content)
 
 	var art: TextureRect = TextureRect.new()
 	art.name = "PortraitArt"
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	frame.add_child(art)
+	art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	content.add_child(art)
 
 	var caption: Label = Label.new()
-	caption.add_theme_color_override("font_shadow_color", Color.BLACK)
-	caption.add_theme_constant_override("shadow_offset_y", 2)
-	caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	caption.name = "Caption"
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.add_theme_color_override("font_color", Color("#f0dfc1"))
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	caption.add_theme_font_size_override("font_size", 30)
-	frame.add_child(caption)
-	return caption
+	caption.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	caption.add_theme_font_size_override("font_size", 27)
+	content.add_child(caption)
+	return frame
 
 
-static func set_portrait_art(caption: Label, texture: Texture2D) -> void:
-	var art: TextureRect = caption.get_parent().get_node("PortraitArt")
+static func set_portrait(frame: PanelContainer, caption_text: String, texture: Texture2D) -> void:
+	var art: TextureRect = frame.get_node("Content/PortraitArt")
+	var caption: Label = frame.get_node("Content/Caption")
 	art.texture = texture
+	art.visible = texture != null
+	caption.text = caption_text

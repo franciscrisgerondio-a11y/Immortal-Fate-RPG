@@ -82,11 +82,12 @@ func _ready() -> void:
 	_story_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	choices.add_child(_story_name)
 	var seed_label: Label = Label.new()
-	seed_label.text = "World seed"
+	seed_label.text = "Encounter seed"
 	choices.add_child(seed_label)
 	_world_seed = LineEdit.new()
 	_world_seed.placeholder_text = "Random if blank"
-	_world_seed.max_length = 19
+	_world_seed.tooltip_text = "Changes encounter rolls. Every story uses the same map."
+	_world_seed.max_length = 20
 	_world_seed.custom_minimum_size.y = 52
 	_world_seed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	choices.add_child(_world_seed)

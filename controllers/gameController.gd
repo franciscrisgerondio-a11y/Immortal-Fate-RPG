@@ -52,6 +52,7 @@ var _fade_rect: ColorRect = null
 var _campaign: TianxuCampaign
 var _campaign_places: Dictionary = {}
 var _world_generator: TianxuMaps
+var _town_arrival: String = "arrival"
 var _click_path: Array[Vector2i] = []
 var _click_target: Vector2i = Vector2i(-1, -1)
 var _maw_steps: int = 0
@@ -247,7 +248,8 @@ func _new_story() -> void:
 	TianxuCampaign.begin_profile(_profile, _title_screen.selected_school(), _title_screen.selected_preset(),
 		_title_screen.story_name(), _title_screen.story_appearance())
 	var seed_text: String = _title_screen._world_seed.text.strip_edges()
-	_profile.campaign["world_seed"] = str(seed_text.to_int() if seed_text.is_valid_int() else _rng.randi())
+	var world_seed: int = seed_text.to_int() if seed_text.is_valid_int() else (_rng.randi() << 32) | _rng.randi()
+	_profile.campaign["world_seed"] = str(world_seed)
 	_open_campaign()
 
 
@@ -263,12 +265,14 @@ func _open_campaign() -> void:
 	var needs_prologue: bool = not bool(_profile.campaign.get("prologue_done", false))
 	_campaign = TianxuCampaign.new()
 	_campaign.profile = _profile
+	_campaign.world = _world_generator
 	_campaign.closed.connect(_close_campaign)
 	_campaign.reload_requested.connect(_reload_campaign)
 	_campaign.walk_requested.connect(_resume_campaign_walk)
 	_campaign.maw_requested.connect(_walk_into_maw)
 	_campaign.settlement_reached.connect(_visit_campaign_settlement)
 	_campaign.panel_required.connect(_cover_campaign_walk)
+	_campaign.world_duel_finished.connect(_show_world_duel_result)
 	_ui_layer.add_child(_campaign)
 	if _campaign._screen.visible:
 		return
@@ -276,9 +280,17 @@ func _open_campaign() -> void:
 	var has_saved_tile: bool = _profile.campaign.has("walk_map")
 	if walking_map == TianxuMaps.WORLD_ID:
 		_load_world_at(_saved_world_tile())
-	var map: MapDef = _campaign_map(walking_map)
-	var spawn: Vector2i = _profile.tile_pos if has_saved_tile and map.is_in_bounds(_profile.tile_pos) else map.spawns.get("start", Vector2i.ZERO)
-	_load_campaign_map(walking_map, spawn)
+		if not _is_tile_walkable(_profile.tile_pos):
+			_load_world_at(_world_generator.anchors[_profile.map_id] + Vector2i.DOWN)
+	else:
+		var map: MapDef = _campaign_map(walking_map)
+		var arrival: Vector2i = map.spawns.get("start", map.spawns.get("arrival", Vector2i.ZERO))
+		var spawn: Vector2i = _profile.tile_pos if has_saved_tile and map.is_in_bounds(_profile.tile_pos) else arrival
+		_load_campaign_map(walking_map, spawn)
+		if spawn != arrival and (not _is_tile_walkable(spawn) or map.warps.has(map.pos_key(spawn))):
+			_player_actor.place_at_tile(arrival)
+			_profile.tile_pos = arrival
+			_update_debug_overlay()
 	if _campaign_has_ended():
 		_show_campaign_panel("Settlement")
 	else:
@@ -338,7 +350,24 @@ func _cover_campaign_walk() -> void:
 func _show_campaign_panel(section: String, zone: int = -1) -> void:
 	_cover_campaign_walk()
 	_cancel_approach()
+	if _current_map.id == TianxuMaps.WORLD_ID:
+		_campaign.world_position = _current_map.world_origin + _player_actor.tile_pos
+	elif _world_generator.passes.has(_current_map.id):
+		var ends: Dictionary = _world_generator.passes[_current_map.id]
+		_campaign.world_position = ends["a" if _player_actor.tile_pos.y >= TianxuMaps.BORDER_SIZE.y / 2 else "b"]
+	else:
+		_campaign.world_position = _world_generator.anchors[_profile.map_id]
+	if section in ["Travel", "Lantern Network"]:
+		_campaign._travel_school = ""
 	_campaign.present(section, _campaign_places.has(_current_map.id) or _current_map.id.contains("@"), zone)
+
+
+func _show_world_duel_result(summary: String) -> void:
+	_resume_campaign_walk()
+	if _state == GameState.OVERWORLD:
+		var lines: Array[String] = []
+		lines.assign(summary.split("\n", false))
+		_show_dialogue(lines)
 
 
 func _resume_campaign_walk() -> void:
@@ -354,12 +383,13 @@ func _resume_campaign_walk() -> void:
 	_enter_overworld()
 
 
-func _show_campaign_world() -> void:
+func _show_campaign_world(side: String) -> void:
 	if _campaign_has_ended():
 		return
 	if not _campaign_places.has(_current_map.id):
 		return
-	_load_world_at(_world_generator.anchors[_profile.map_id] + Vector2i.DOWN)
+	var direction: Vector2i = TianxuMaps.TOWN_GATES.get(side, Vector2i.DOWN)
+	_load_world_at(_world_generator.anchors[_current_map.id] + direction)
 	_resume_campaign_walk()
 
 
@@ -397,15 +427,21 @@ func _visit_campaign_settlement(id: String) -> void:
 	var map: MapDef = _campaign_map(id)
 	_profile.campaign["last_arrival"] = id
 	_profile.campaign["visited"][id] = true
-	_load_campaign_map(id, map.spawns["arrival"])
+	_load_campaign_map(id, map.spawns[_town_arrival])
 	_resume_campaign_walk()
 
 
 func _enter_mapped_settlement(id: String) -> void:
+	if _current_map.id == TianxuMaps.WORLD_ID:
+		for side: String in TianxuMaps.TOWN_GATES:
+			if TianxuMaps.TOWN_GATES[side] == -_player_actor.facing_dir:
+				_town_arrival = side
+				break
 	if id != str(_profile.campaign["last_arrival"]):
 		_campaign._take_trip(id, 1)
 	else:
 		_visit_campaign_settlement(id)
+	_town_arrival = "arrival"
 
 
 func _on_new_game() -> void:
@@ -489,7 +525,7 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	_player_actor.refresh_sprite_frames()
 
 	var map_size: Vector2 = Vector2(_current_map.get_width(), _current_map.get_height()) * Config.TILE_SIZE
-	_camera.position = Vector2.ONE * Config.TILE_SIZE * 0.5
+	_camera.position = (Vector2.ONE * 0.5 - OverworldArt.CELL_CONTACT) * Config.TILE_SIZE
 	_camera.zoom = Vector2.ONE * Config.WORLD_CAMERA_ZOOM
 	_camera.limit_left = 0
 	_camera.limit_top = 0
@@ -511,10 +547,25 @@ func _update_interact_prompt() -> void:
 	var faced: Vector2i = _player_actor.tile_pos + _player_actor.facing_dir
 	var target: String = ""
 	match _current_map.get_tile_char(faced):
+		"D":
+			var building: Dictionary = _building_at_door(faced)
+			if not building.is_empty():
+				target = "Enter " + str(building["name"])
+			else:
+				var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(faced), {})
+				var destination: String = warp.get("target_map", "")
+				if destination == TianxuMaps.WORLD_ID:
+					target = "Exit to mainland"
+				elif _campaign_places.has(destination):
+					target = "Enter " + str(_campaign_places[destination]["name"])
+				elif _world_generator != null and _world_generator.passes.has(destination):
+					target = _campaign_map(destination).display_name
 		"R":
 			target = "Return to settlement" if _current_map.biome == "maw" else "Rift Gate"
 		"h":
 			target = "Gather spirit herb"
+	if _current_map.interactables.has(faced):
+		target = _current_map.interactables[faced]["name"]
 	for npc: NpcActor in _npcs:
 		if npc.tile_pos == faced:
 			target = npc.npc_name
@@ -550,7 +601,7 @@ func _update_debug_overlay() -> void:
 		var school: String = _current_map.biome
 		if _current_map.id == TianxuMaps.WORLD_ID:
 			school = TianxuMaps.dominion_at(_current_map.world_origin + _player_actor.tile_pos)
-		var weather: String = str(TianxuMaps.BIOMES.get(school, [0, 0, 0, "Miasma"])[3])
+		var weather: String = str(TianxuMaps.BIOMES.get(school, ["Miasma"])[0])
 		var hours: Array[String] = ["Morning", "Afternoon", "Evening"]
 		var day_of_year: int = posmod(_profile.total_days - 1, 365) + 1
 		var seasons: Array[String] = ["Spring", "Summer", "Autumn", "Winter"]
@@ -607,7 +658,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if _state == GameState.CAMPAIGN_PANEL:
-		if event.is_action_pressed("menu") and _campaign != null:
+		var atlas_key: bool = event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M
+		if _campaign != null and (event.is_action_pressed("menu") or (atlas_key and _campaign._section == "Travel")):
 			_resume_campaign_walk()
 			get_viewport().set_input_as_handled()
 		return
@@ -656,10 +708,16 @@ func _cancel_approach() -> void:
 	_click_target = Vector2i(-1, -1)
 
 
+func _building_at_door(tile: Vector2i) -> Dictionary:
+	var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(tile), {})
+	return _current_map.locations.get(warp.get("target_map", ""), {})
+
+
 func _begin_approach(tile: Vector2i) -> void:
 	_cancel_approach()
 	if not _current_map.is_in_bounds(tile):
 		return
+	tile = _map_view.fixture_at(tile)
 	# The gate art extends above its tile. Accept a click on the arch as well.
 	if _current_map.get_tile_char(tile) in [".", ":"] and _current_map.get_tile_char(tile + Vector2i.DOWN) == "R":
 		tile += Vector2i.DOWN
@@ -669,7 +727,7 @@ func _begin_approach(tile: Vector2i) -> void:
 			tile = landmark["tile"]
 			break
 	var code: String = _current_map.get_tile_char(tile)
-	var usable: bool = code in ["D", "R", "h"] or TianxuMaps.FIELD_ARTS.has(code) or code == "~"
+	var usable: bool = code in ["D", "R", "h", "~"] or TianxuMaps.FIELD_ARTS.has(code) or _current_map.interactables.has(tile)
 	for npc: NpcActor in _npcs:
 		if npc.tile_pos == tile:
 			usable = true
@@ -684,7 +742,10 @@ func _begin_approach(tile: Vector2i) -> void:
 		return
 	var start: Vector2i = _player_actor.tile_pos
 	var goals: Array[Vector2i] = []
-	for direction: Vector2i in TianxuMaps.CARDINAL:
+	var directions: Array[Vector2i] = TianxuMaps.CARDINAL
+	if not _building_at_door(tile).is_empty():
+		directions = [Vector2i.DOWN]
+	for direction: Vector2i in directions:
 		var neighbor: Vector2i = tile + direction
 		if neighbor == start or (_is_tile_walkable(neighbor) and not _current_map.warps.has(_current_map.pos_key(neighbor))):
 			goals.append(neighbor)
@@ -771,8 +832,8 @@ func _handle_move_input(dir: Vector2i) -> void:
 
 	var ch: String = _current_map.get_tile_char(target)
 	if ch == "L":
-		if dir == Vector2i(0, 1):
-			var landing: Vector2i = target + Vector2i(0, 1)
+		if dir == _current_map.ledge_direction(target):
+			var landing: Vector2i = target + dir
 			if _is_tile_walkable(landing):
 				await _player_actor.step_to_tile(landing, Config.WALK_STEP_SEC)
 		return
@@ -801,6 +862,8 @@ func _is_tile_walkable(pos: Vector2i) -> bool:
 	if ch in ["#", "T", "I", "M", "L", "W", "O"] or (ch == "~" and _campaign == null):
 		return false
 	if _campaign != null:
+		if ch == "~" and _is_lava(pos):
+			return false
 		var art_key: String = _obstacle_key(pos)
 		if ch in ["~", "s", "i"] and int(_frozen_tiles.get(art_key, 0)) > Time.get_ticks_msec():
 			return true
@@ -883,7 +946,7 @@ func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 				var inward: Vector2i = Vector2i(pass_data["b"] - pass_data["a"]).sign()
 				_load_world_at(pass_data["a"] - inward if target_spawn_name == "pass_a" else pass_data["b"] + inward)
 			else:
-				_show_campaign_world()
+				_show_campaign_world(target_spawn_name)
 		elif _world_generator.passes.has(target_map_id):
 			var before: int = _campaign._days_left()
 			_cultivation.advance_time_slot()
@@ -932,7 +995,7 @@ func _check_world_duelist() -> bool:
 					await npc.step_to_tile(next, Config.WALK_STEP_SEC)
 				_input_locked = false
 				_pending_world_duelist = npc
-				_show_dialogue(["A duel, fellow cultivator?"], GameState.OVERWORLD, npc.npc_name)
+				_show_npc_dialogue(npc, ["A duel, fellow cultivator?"])
 				return true
 			if not _is_tile_walkable(tile) or _current_map.warps.has(_current_map.pos_key(tile)):
 				break
@@ -1023,7 +1086,7 @@ func _check_trainer_los() -> bool:
 			_pending_battle_flag_id = npc.flag_id
 			_pending_battle_tribulation = false
 			_input_locked = false
-			_show_dialogue(npc.dialogue_lines, GameState.OVERWORLD, npc.npc_name)
+			_show_npc_dialogue(npc, npc.dialogue_lines)
 			return true
 	return false
 
@@ -1044,6 +1107,9 @@ func _try_interact() -> void:
 		return
 	var faced: Vector2i = _player_actor.tile_pos + _player_actor.facing_dir
 	if not _current_map.is_in_bounds(faced):
+		return
+	if _current_map.interactables.has(faced):
+		_use_fixture(_current_map.interactables[faced])
 		return
 
 	for p: Dictionary in _current_map.pickups:
@@ -1091,6 +1157,21 @@ func _try_interact() -> void:
 			_show_dialogue([str(_current_map.barriers[key].get("message", "A spiritual barrier."))])
 
 
+func _use_fixture(fixture: Dictionary) -> void:
+	match fixture["action"]:
+		"network":
+			_show_campaign_panel("Lantern Network")
+		"notice":
+			var delivered: int = _campaign.deliver_village_dispatches()
+			if delivered > 0:
+				_show_dialogue(["Delivered %d dispatch(es). Earned %d spirit stones." % [
+					delivered, delivered * Config.VILLAGE_DISPATCH_REWARD]], GameState.OVERWORLD, fixture["name"])
+			else:
+				_show_campaign_panel("Quests")
+		"read":
+			_show_dialogue([fixture["line"]], GameState.OVERWORLD, fixture["name"])
+
+
 func _obstacle_key(tile: Vector2i) -> String:
 	var position: Vector2i = _current_map.world_origin + tile
 	return "%s_obstacle_%d_%d" % [_current_map.id, position.x, position.y]
@@ -1108,6 +1189,9 @@ func _is_winter_water() -> bool:
 
 
 func _use_field_art(tile: Vector2i, code: String) -> void:
+	if code == "~" and _is_lava(tile):
+		_show_dialogue(["The lava blocks the way."])
+		return
 	var key: String = _obstacle_key(tile)
 	if _profile.is_picked_up(key):
 		return
@@ -1123,7 +1207,7 @@ func _use_field_art(tile: Vector2i, code: String) -> void:
 	if school == "water":
 		for distance: int in range(6):
 			var position: Vector2i = tile + direction * distance
-			if _current_map.get_tile_char(position) not in ["~", "s", "i"]:
+			if _current_map.get_tile_char(position) not in ["~", "s", "i"] or _is_lava(position):
 				break
 			_frozen_tiles[_obstacle_key(position)] = Time.get_ticks_msec() + 60000
 		return
@@ -1145,6 +1229,11 @@ func _use_field_art(tile: Vector2i, code: String) -> void:
 	_update_debug_overlay()
 
 
+func _is_lava(tile: Vector2i) -> bool:
+	return _current_map.id == TianxuMaps.WORLD_ID and _current_map.get_tile_char(tile) == "~" \
+		and TianxuMaps.dominion_at(_current_map.world_origin + tile) == "fire"
+
+
 func _start_maw_hunt(npc: NpcActor = null) -> void:
 	_maw_steps = 0
 	_cancel_approach()
@@ -1159,8 +1248,8 @@ func _try_interact_with_npc(tile: Vector2i) -> bool:
 		return false
 	for npc: NpcActor in _npcs:
 		if npc.tile_pos == tile:
-			_player_actor.face_direction(offset, false)
 			if _campaign != null and npc.role.begins_with("maw_"):
+				_player_actor.face_direction(offset, false)
 				_start_maw_hunt(npc)
 			else:
 				_open_npc_interaction(npc)
@@ -1169,6 +1258,7 @@ func _try_interact_with_npc(tile: Vector2i) -> bool:
 
 
 func _open_npc_interaction(npc: NpcActor) -> void:
+	_face_npc(npc)
 	_selected_npc = npc
 	_state = GameState.NPC_INTERACTION
 	_touch_controls.hide()
@@ -1195,19 +1285,9 @@ func _talk_to_npc() -> void:
 		return
 	var npc: NpcActor = _selected_npc
 	_dismiss_npc()
-	npc.face_direction(-_player_actor.facing_dir, false)
 	match npc.role:
-		"world_lantern":
-			_show_campaign_panel("Lantern Network")
-		"world_notice":
-			var delivered: int = _campaign.deliver_village_dispatches()
-			if delivered > 0:
-				_show_dialogue(["Side quest complete. Delivered %d dispatch(es). Earned %d spirit stones." % [
-					delivered, delivered * Config.VILLAGE_DISPATCH_REWARD]], GameState.OVERWORLD, npc.npc_name)
-			else:
-				_show_campaign_panel("Quests")
 		"campaign_village":
-			_show_dialogue([_campaign.offer_village_dispatch()], GameState.OVERWORLD, npc.npc_name)
+			_show_npc_dialogue(npc, [_campaign.offer_village_dispatch()])
 		"campaign_shop", "campaign_meditation", "campaign_rest", "campaign_sparring":
 			_show_campaign_panel("Settlement")
 		"campaign_instructor":
@@ -1222,11 +1302,11 @@ func _talk_to_npc() -> void:
 			_profile.respawn_map_id = _current_map.id
 			_profile.respawn_tile_pos = _current_map.spawns["door"]
 			_cultivation.advance_time_slot()
-			_show_dialogue(["You are fully rested. The Inn is now your respawn point."], GameState.OVERWORLD, npc.npc_name)
+			_show_npc_dialogue(npc, ["You are fully rested. The Inn is now your respawn point."])
 		"merchant":
 			_open_shop()
 		_:
-			_show_dialogue(npc.dialogue_lines, GameState.OVERWORLD, npc.npc_name)
+			_show_npc_dialogue(npc, npc.dialogue_lines)
 
 
 func _attack_npc() -> void:
@@ -1234,14 +1314,14 @@ func _attack_npc() -> void:
 		return
 	var npc: NpcActor = _selected_npc
 	_dismiss_npc()
-	npc.face_direction(-_player_actor.facing_dir, false)
+	_face_npc(npc)
 	if _campaign != null and npc.role == "world_duelist":
 		_start_world_duel(npc)
 		return
 	if npc.is_tribulation_boss:
 		var check: Dictionary = _cultivation.check_tribulation_ready(_realms)
 		if not bool(check["ok"]):
-			_show_dialogue([str(check["reason"])], GameState.OVERWORLD, npc.npc_name)
+			_show_npc_dialogue(npc, [str(check["reason"])])
 			return
 		var guardian: EnemyGenome = RealmPreview.guardian(_profile.realm + 1)
 		_enemies[guardian.id] = guardian
@@ -1250,17 +1330,24 @@ func _attack_npc() -> void:
 		await _start_battle_with_fade(npc.enemy_id, npc.flag_id, false)
 
 
+func _face_npc(npc: NpcActor) -> void:
+	var offset: Vector2i = npc.tile_pos - _player_actor.tile_pos
+	var direction: Vector2i = Vector2i(signi(offset.x), 0) if absi(offset.x) >= absi(offset.y) else Vector2i(0, signi(offset.y))
+	_player_actor.face_direction(direction, false)
+	npc.face_direction(-direction, false)
+
+
+func _show_npc_dialogue(npc: NpcActor, lines: Array[String]) -> void:
+	_face_npc(npc)
+	_show_dialogue(lines, GameState.OVERWORLD, npc.npc_name, npc.portrait)
+
+
 func _show_dialogue(
-	lines: Array[String], return_state: GameState = GameState.OVERWORLD, speaker: String = ""
+	lines: Array[String], return_state: GameState = GameState.OVERWORLD, speaker: String = "", speaker_art: Texture2D = null
 ) -> void:
 	_dialogue_return_state = return_state
 	_state = GameState.DIALOGUE
 	_touch_controls.visible = false
-	var speaker_art: Texture2D
-	for npc: NpcActor in _npcs:
-		if npc.npc_name == speaker:
-			speaker_art = npc.portrait
-			break
 	_dialogue_box.start_dialogue(lines, speaker, _profile.given_name if _campaign != null else "", speaker_art, _player_actor.portrait)
 
 

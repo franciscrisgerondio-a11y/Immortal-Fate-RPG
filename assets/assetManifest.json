@@ -51,7 +51,8 @@
     "path": "heroes/hero_male_walk_up.png",
     "frameWidth": 300,
     "frameHeight": 300,
-    "frameCount": 4
+    "frameCount": 4,
+    "playbackFrames": [0, 1, 3]
   },
   "sprite_hero_male_idle_down": {
     "path": "heroes/hero_male_idle_down.png",
@@ -75,7 +76,8 @@
     "path": "heroes/hero_male_portrait_neutral.png",
     "frameWidth": 256,
     "frameHeight": 256,
-    "frameCount": 1
+    "frameCount": 1,
+    "previewRegion": [0, 32, 256, 224]
   },
   "sprite_hero_male_portrait_hurt": {
     "path": "heroes/hero_male_portrait_hurt.png",
@@ -2895,6 +2897,36 @@
     "path": "tilesets/tileset_tianxu.png",
     "frameWidth": 256,
     "frameHeight": 192,
+    "frameCount": 1
+  },
+  "sprite_facade_clinic": {
+    "path": "props/facade_clinic.png",
+    "frameWidth": 96,
+    "frameHeight": 75,
+    "frameCount": 1
+  },
+  "sprite_paifang_frontal": {
+    "path": "props/paifang_frontal.png",
+    "frameWidth": 96,
+    "frameHeight": 73,
+    "frameCount": 1
+  },
+  "sprite_facade_inn": {
+    "path": "props/facade_inn.png",
+    "frameWidth": 96,
+    "frameHeight": 76,
+    "frameCount": 1
+  },
+  "sprite_facade_hall": {
+    "path": "props/facade_hall.png",
+    "frameWidth": 96,
+    "frameHeight": 85,
+    "frameCount": 1
+  },
+  "sprite_facade_house": {
+    "path": "props/facade_house.png",
+    "frameWidth": 96,
+    "frameHeight": 72,
     "frameCount": 1
   },
   "sprite_building_blade": {

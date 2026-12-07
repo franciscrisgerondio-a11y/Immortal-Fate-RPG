@@ -4,7 +4,17 @@ The environment needs **21 biome tilesets** across 12 mainland dominions and 9 H
 
 The [Tianxu atlas](../assets/tilesets/tileset_tianxu.png) provides ground for all 12 mainland dominions and shared Hollow Maw terrain. It also provides paths, cliffs, wood bridge decks, floors and walls. The renderer draws 32 × 32 px atlas cells on the 16 × 16 gameplay grid and tints miasma on a separate layer.
 
+Use seamless base cells for continuous lawns, paved streets and water. Garden beds and regional ground variants use deliberate patches. Hollow Maw ground and water still use three brightness variants. Shallow water uses a full water cell. Dedicated shore edges and corners remain on the asset checklist.
+
 The [asset manifest](../assets/assetManifest.json) records texture paths, frame dimensions and frame counts. Hero movement uses 300 × 300 px source frames and mirrors side art in the opposite direction. Humans, beasts, and bosses use their own field and battle art where available. Y-sorted buildings and fixtures sit on their existing interaction tiles. The separate battle backdrop pack supplies the scenery behind fighters.
+
+Combat placement uses the visible bounds of the standing frame to size each fighter and align their feet. The battle backdrop's ground line and side insets are measured in normalized source-image coordinates. A shared placement covers open floors. Scene overrides keep feet on solid ground around bridges, cliffs and raised platforms. Contact shadows sit beneath the standing frame. Keep poses registered consistently within each combat sheet so attacks and reactions start from the same stance. [Battle backdrop placement](../data/battleBackdrops.gd)
+
+Portrait previews can use an optional `previewRegion` in the asset manifest, expressed as x, y, width and height in source pixels. The male hero's neutral portrait uses this crop to exclude the stray strip above the character.
+
+Dialogue places the visible bottom of each portrait against the top of the full-width panel. The panel artwork is drawn from its visible bounds so its transparent source margins do not leave gaps at the viewport edges.
+
+The dialogue portraits mirror inward based on the source artwork. Field idles use the first standing frame of each directional strip. Sheets that contain reference poses among animation frames can list the zero-based `playbackFrames` to include. The male hero's upward walk skips the small reference frame.
 
 ## Shared terrain
 
@@ -37,6 +47,8 @@ The current atlas uses full terrain tiles and dedicated path and bridge pieces. 
 | Earth | Mine terraces, quarry floors, exposed rock seams | Cave mouths, ore deposits, cracked rocks, quarry debris |
 | Wood | Forest floor, flower meadows, root-covered paths | Giant trees with separate canopies, flower clusters, vines, sprout bridges |
 
+Fire's ash fields, basalt, cliffs and lava use dedicated cells in the shared atlas. Lava banks and hot spring edges remain on the checklist.
+
 ## Hollow Maw
 
 All nine zones share a Rift Anchor platform, Miasma, resource nodes, chests, and hidden-item markers.
@@ -55,6 +67,20 @@ All nine zones share a Rift Anchor platform, Miasma, resource nodes, chests, and
 
 ## Settlements, routes, and interiors
 
+The campaign uses four front-facing façade sprites with a centered doorway and base. The renderer anchors the visible step at the bottom of the warp tile, over a stone foundation connected to the sidewalk. Use a horizontal foundation and the same south-facing projection for new façades. [Settlement layout](../data/tianxuMaps.gd) · [Map renderer](../views/mapView.gd)
+
+### Overworld art references
+
+Use the references for readable pathways, grounded entrances, distinct walkable clearings, and a consistent camera angle. Tianxu uses its own maps and artwork. The reference review records the layout observations, atlas order, and coverage of the asset audit. [Overworld reference review](overworld_review.md)
+
+The four façade assets were generated with built-in ImageGen and cropped into 96-pixel-wide textures for the game. [Clinic](../assets/props/facade_clinic.png) · [Inn](../assets/props/facade_inn.png) · [Hall](../assets/props/facade_hall.png) · [House](../assets/props/facade_house.png)
+
+> Produce one original game sprite sheet of four different compact xianxia village building facades for a 2D tile RPG called the Twelve Lanterns of Tianxu. Genuinely transparent canvas. 2 by 2 grid in a square image with large transparent gutters and each building completely contained within its quadrant. Top left jade green roof clinic with warm ivory plaster and straight brown frame. Top right red and amber timber inn, upper lanterns, tiled brown-red roof. Bottom left pale warm-grey stone temple with blue slate tiled roof. Bottom right blue-green tiled roof timber and plaster dwelling. Each is a strictly orthographic downward-tilted north-south 2D video game view looking toward a south-facing facade. The center of the front wall and centered open entrance should be visible with a dark rectangular doorway, and straight façade wall, horizontal roof eaves and front foundation line all parallel to canvas bottom. Exactly horizontal base edges, vertical posts. Roofs can have gentle upturned eastern-eave tips but keep the frontal geometry parallel to the grid. No side walls, isometric corner view, no three-quarter turn, no angled stairs, no ground beyond a shallow straight masonry foundation. Each entrance rises from a straight horizontal stone step, center-bottom. Crisp retro 32-bit pixel art with hard-edged 2–4 px clusters, limited muted palette, restrained highlights, deep outlines. Shapes should still read when downsampled to 96 pixels wide. No text, labels, people, scenery, roads, floor, random debris, or border. Original assets. No existing game art.
+
+The village and Border Pass markers use a frontal paifang generated with built-in ImageGen. Its two stone feet align on the same baseline, with a transparent center over the route. The sprite was cropped and scaled to 96 × 73 pixels. [Frontal paifang](../assets/props/paifang_frontal.png)
+
+> Create one original pixel art sprite for The Twelve Lanterns of Tianxu, a 2D tile RPG. Transparent background. A small xianxia village entrance paifang with exactly two vertical dark timber posts, matching gray stone column feet, a jade-green tiled roof and two tiny amber lanterns. It has an open central passage wider than either post. Strictly front-facing orthographic view, with both feet on the exact same horizontal baseline and with the opening centered above the baseline. All eaves and beams are horizontal, all posts vertical. Use the shallow downward viewing angle of a 32-bit tile RPG façade. Low-resolution pixel art with clear stepped edges, simple shaded clusters, subdued green and warm gray, and dark outlines, legible when cropped to around 64 pixels wide. Include the entire roof and both feet on the isolated sprite. Transparent space in the opening and around the object. No perspective vanishing lines, diagonal baseline, text, banners, stairs, cast shadow, terrain, people, extra gate, or neighboring artwork.
+
 - **Building exteriors and roofs.** City gates, School Hall, Pillar Hall, dormitories, Library, Alchemy House or Alchemist, Meditation Hall, Breakthrough Altar, Clinic, Inn, General Shop, Sparring Ring, Task Hall, Village Shop, and houses. Include entrances, walls, windows, roof edges, and corners. The design estimates **12 architecture styles**.
 - **Plazas and villages.** Rift Gate, Gate Shrine, Notice Board, fountain, market stalls, lit and dark Lantern Tower, lamps, wells, meditation mats, fences, gardens, and fields.
 - **Village props.** Farm crops and tools, mining carts and crates, fishing nets and docks, shrine offerings, herbalist drying racks, and guard-post equipment.
@@ -72,4 +98,4 @@ All nine zones share a Rift Anchor platform, Miasma, resource nodes, chests, and
 | Environmental effects | Rain, storm lightning, snow, fog, dust, ash, wind streaks, pollen, and sandstorm. Include Rift Gate glow, Miasma mist, and Seal Wall light. Clear skies need no particles |
 | World indicators | Gold quest exclamation mark, silver turn-in question mark, and duelist or beast alert mark. Keep these separate from character sprites |
 
-The current renderer selects from the shared atlas by biome and tile code. Capital and village lots use school and service building art. The remaining checklist covers additional terrain transitions, authored interior furnishings, overhead layers, seasonal palettes, and prop states. [World-building notes](world_building.md) · [Map renderer](../views/mapView.gd)
+The renderer selects from the shared atlas by biome and tile code. Prop profiles specify the visible crop, offset to the ground contact, width and size of the contact shadow in source and world pixels. Place new art so the contact aligns with the fixture's interaction or collision tile. Building façades use the center of the entry step. Landmark chests have persistent closed and open states. Room types use furnishings from the audited prop set. Additional terrain transitions, specialized furniture, weather palettes and prop states remain on the checklist. [Static prop profiles](../data/overworldArt.gd) · [Map renderer](../views/mapView.gd)

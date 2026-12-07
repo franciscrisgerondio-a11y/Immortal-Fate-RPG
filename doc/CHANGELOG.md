@@ -4,6 +4,23 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Grounded duel sprites on the painted foreground across the 100 battle backgrounds. Added contact shadows and moved fighters inward on narrow platforms and the rope bridge.
+- Reworked paths and settlement districts across all 12 capitals and 36 villages. Added connected canal bridges, public gardens, markets and work yards, furnished interiors, and moved residents to the street edges. The notice board and Lantern Tower interact directly from the map.
+- Calibrated crop, scale and ground contact for 45 static overworld assets. Replaced the angled village gate with a front-facing open arch with level stone feet. Removed neighboring sprite fragments from prop crops, added contact shadows, and aligned actor depth sorting with fixture bases.
+- Added directional town arrivals, readable road and gate signs, and a signed landmark with a supply chest in each dominion. The travel atlas shows the player's location, 48 settlements, and 17 Border Passes.
+- Framed capital approaches and roadside landmarks with fixed planting and terrain beds. Softened grass, water and paving tints and gave mainland lava its own atlas cell.
+- Replaced angled settlement façades with front-facing clinic, inn, hall, and house sprites. Their foundations join the street paving and the centered steps line up with the entrance tiles.
+- Replaced curved mainland terrain and pass edges with tile-aligned rectangles and stepped corners. Forest floors are walkable between visible tree trunks, and canopies extend over nearby tiles.
+- Made campaign maps fixed across encounter seeds. The mainland uses placed landscape features, settlements use fixed lots, lawns and connected streets, and Maw depth layouts replay from a single layout seed.
+- Aligned each building warp with its painted door or stairs. Clicking the door approaches from the front, and exiting returns to the connected sidewalk. Existing saves recover to an arrival tile if a layout change blocks their saved position.
+- Turned map characters toward each other for dialogue and pointed angled portraits inward. Kept field idle poses on one frame and skipped the small reference sprite in the male hero's upward walk to stop size flicker.
+- Stretched dialogue across the full bottom edge and docked the character sprites directly on the upper border.
+- Varied ground, water, and paving art by seed and tile position. Ground and water now show three FastNoiseLite elevation shades. Shallow water uses a continuous water tile and wider paths use solid paving.
+- Grouped NPC portraits with their interaction buttons and aligned the dialogue portraits above the text box. Names appear below each portrait. The male hero preview skips the stray pixels at the top of its source sheet.
+- Enlarged battle fighters and centered them above Basic Strike and End Turn, with their feet level with the raised card fan. Skill effects travel between the new fighter positions.
+- Show the result of route and Border Pass duels over the walking map. Victory keeps the player on the battle's starting tile and shows XP and Spirit Stones earned. Defeat shows the result at the last settlement after recovery.
+- Added a shared terrain generator using Godot's built-in FastNoiseLite, world-coordinate sampling, and layer seeds derived from the complete 64-bit world seed. Directional ledge metadata preserves south-facing ledges in legacy maps.
+- Wired Fire into the mainland noise generator. Settlement anchors are fixed across seeds. Fire reserves settlement footprints before adding terrain and uses weighted A* for trails and pass roads. Fire's lava is blocked, with shallow springs and ash ground around it. Blocked mainland save positions recover to the last settlement's road.
 - Replaced the removed Sword Jian resources with the Tianxu atlas, school buildings, settlement fixtures, Rift Gates, and pickups. Terrain reflects each dominion, and bridges and interior floors have their own tiles. The campaign and Azure Hamlet still use the same 16 × 16 movement grid.
 - Added male and female hero appearances to New Story and used the saved choice for overworld movement, dialogue, and duels. Town services, Pillars, Maw beasts, and bosses use the replacement sprite sheets and portraits.
 - Added fighter poses and 144 school-art effects to the main game's duels, with travel, hit, guard, and defeat visuals driven by battle events. Both fighters fit above the card hand. The dialogue panel, inventory frame, and battle action buttons use the new UI art.
