@@ -1,6 +1,15 @@
 class_name NpcActor
 extends ActorBase
 
+const SERVICE_ART: Dictionary = {
+	"world_notice": "notice_board", "world_lantern": "lantern_tower_lit",
+	"world_guard": "city_guard", "world_duelist": "mentor", "campaign_village": "village_task_giver",
+	"campaign_shop": "general_shop_merchant", "campaign_rest": "inn_keeper",
+	"campaign_instructor": "mentor", "campaign_meditation": "village_elder",
+	"campaign_altar": "village_elder", "campaign_sparring": "city_guard",
+	"shopkeeper": "general_shop_merchant", "innkeeper": "su_lanqing",
+}
+
 var npc_id: String = ""
 var npc_name: String = ""
 var role: String = ""
@@ -23,19 +32,17 @@ func _ready() -> void:
 	add_child(alert_label)
 
 
-func configure(data: Dictionary, azure: bool = false) -> void:
+func configure(data: Dictionary) -> void:
 	npc_id = str(data.get("id", ""))
 	npc_name = str(data.get("name", "Cultivator"))
 	role = str(data.get("role", ""))
-	asset_id = str(data.get("asset_id", ""))
-	match role:
-		"world_notice":
-			fallback_asset_id = "notice_board"
-		"world_lantern":
-			fallback_asset_id = "lantern_tower"
-		_:
-			fallback_asset_id = AssetRegistry.disciple_sprite(npc_id, role, azure)
-	portrait = AssetRegistry.sprite_preview(asset_id if not asset_id.is_empty() else fallback_asset_id)
+	var named_art: String = npc_name.to_lower().replace(" ", "_")
+	asset_id = str(data.get("asset_id", named_art))
+	var resident: String = AssetRegistry.resident_sprite(int(data.get("portrait_serial", npc_id.hash())))
+	fallback_asset_id = SERVICE_ART.get(role, resident)
+	portrait = AssetRegistry.sprite_preview(asset_id)
+	if portrait == null:
+		portrait = AssetRegistry.sprite_preview(fallback_asset_id)
 	is_trainer = bool(data.get("is_trainer", false))
 	is_tribulation_boss = bool(data.get("is_tribulation_boss", false))
 	flag_id = str(data.get("flag_id", ""))

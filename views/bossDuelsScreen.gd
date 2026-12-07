@@ -69,6 +69,7 @@ func _show_roster(trial: bool) -> void:
 	for index: int in range(FINAL_NAMES.size()):
 		var enemy: EnemyGenome = TianxuWorld.hunt_enemy(8, 10, 0)
 		enemy.display_name = FINAL_NAMES[index]
+		enemy.asset_id = "lantern_avatar" if index == 1 else "ravak"
 		if index == 1:
 			enemy.main_school = "blade"
 			enemy.schools = ["blade", "spear", "fist"]
@@ -128,6 +129,7 @@ func _start_duel(enemy: EnemyGenome, previous_hp: int = 0, opener: EnemyGenome =
 			if won and _battle == battle:
 				var phase: EnemyGenome = TianxuWorld.hunt_enemy(8, 10, 2)
 				phase.display_name = "Ravak, Unbound"
+				phase.asset_id = "ravak"
 				phase.starting_hp_fraction = 0.60
 				var hp: int = maxi(1, int(battle._state.combatants[0]["hp"]))
 				_start_duel.call_deferred(phase, hp, enemy)

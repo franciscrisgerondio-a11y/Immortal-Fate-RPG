@@ -4,6 +4,8 @@ Audit of the testing branch at `7ef2c86`, December 7, 2026. This report covers N
 
 The first repair batch addresses the reproduced seed-recovery and deadline failures (P01, S01) and parts of W08, Q02–Q04, C01 and C02. See [Unreleased](CHANGELOG.md#unreleased) for the resulting behavior. The findings and measurements below describe the audited revision.
 
+The asset integration replaces the old terrain mask lookup, uses the generated resident art assignments, connects appearance selection to saved hero art, and renders fighters and skill effects. These changes address parts of W02, the NPC presentation findings, and the interface and presentation findings. [Current implementation and verification](game_design.md)
+
 | Severity | What to fix first |
 |---|---|
 | P0 | Preserve recoverable campaign saves, make the Harvest deadline authoritative, and clear or migrate invalid persistent state safely. |

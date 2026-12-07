@@ -33,7 +33,10 @@ func _ready() -> void:
 	panel.gui_input.connect(_on_dialogue_input)
 	add_child(panel)
 	StoryUi.bounds(panel, Vector4(0.06, 0.68, 0.94, 0.96))
-	panel.add_theme_stylebox_override("panel", StoryUi.box(Color("#e6dcc7"), Color("#9c7a48"), 28))
+	var panel_art: StyleBox = StoryUi.asset_box("dialogue_box", Vector4(30, 36, 30, 30), 32)
+	if panel_art == null:
+		panel_art = StoryUi.box(Color("#282029"), Color("#9c7a48"), 28)
+	panel.add_theme_stylebox_override("panel", panel_art)
 
 	var vbox: VBoxContainer = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 12)
@@ -41,13 +44,13 @@ func _ready() -> void:
 
 	_speaker = Label.new()
 	_speaker.add_theme_font_size_override("font_size", 31)
-	_speaker.add_theme_color_override("font_color", Color("#59432a"))
+	_speaker.add_theme_color_override("font_color", Color("#f0cb86"))
 	vbox.add_child(_speaker)
 	_label = Label.new()
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_label.add_theme_font_size_override("font_size", 30)
-	_label.add_theme_color_override("font_color", Color("#242d32"))
+	_label.add_theme_color_override("font_color", Color("#fff0d5"))
 	vbox.add_child(_label)
 
 	_continue_button = Button.new()

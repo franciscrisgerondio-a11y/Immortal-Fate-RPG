@@ -48,6 +48,31 @@ static func style_button(button: Button, attack: bool = false) -> void:
 	button.add_theme_stylebox_override("disabled", box(Color("#252d33"), Color("#526069"), 10))
 
 
+static func asset_box(id: String, borders: Vector4, padding: int) -> StyleBoxTexture:
+	var texture: Texture2D = AssetRegistry.get_texture("sprite_" + id)
+	if texture == null:
+		return null
+	var style: StyleBoxTexture = StyleBoxTexture.new()
+	style.texture = texture
+	var margins: Array[float] = [borders.x, borders.y, borders.z, borders.w]
+	for side: int in range(margins.size()):
+		style.set_texture_margin(side, margins[side])
+		style.set_content_margin(side, padding)
+	return style
+
+
+static func style_gold_button(button: Button) -> void:
+	style_button(button)
+	var normal: StyleBoxTexture = asset_box("button_gold_normal", Vector4(12, 10, 12, 10), 10)
+	var pressed: StyleBoxTexture = asset_box("button_gold_pressed", Vector4(12, 10, 12, 10), 10)
+	if normal != null and pressed != null:
+		var hover: StyleBoxTexture = normal.duplicate()
+		hover.modulate_color = Color("#fff0c6")
+		button.add_theme_stylebox_override("normal", normal)
+		button.add_theme_stylebox_override("hover", hover)
+		button.add_theme_stylebox_override("pressed", pressed)
+
+
 static func portrait(parent: Control, anchors: Vector4, tint: Color) -> Label:
 	var frame: PanelContainer = PanelContainer.new()
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE

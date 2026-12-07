@@ -480,10 +480,11 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 			continue
 		var npc: NpcActor = NpcActor.new()
 		_world_root.add_child(npc)
-		npc.configure(npc_data, _campaign == null)
+		npc.configure(npc_data)
 		_npcs.append(npc)
 
-	_player_actor.portrait = AssetRegistry.sprite_preview("sprite_player")
+	_player_actor.asset_id = AssetRegistry.hero_sprite(_profile.appearance)
+	_player_actor.portrait = AssetRegistry.sprite_preview(_player_actor.asset_id)
 	_player_actor.place_at_tile(spawn_tile)
 	_player_actor.refresh_sprite_frames()
 
@@ -952,6 +953,7 @@ func _start_world_duel(npc: NpcActor) -> void:
 	var enemy: EnemyGenome = GeneticAlgorithm.new().campaign_genome(school, realm, rng)
 	enemy.stage = level % 3
 	enemy.display_name = npc.npc_name
+	enemy.asset_id = "mentor"
 	_campaign._encounter = {
 		"kind": "world_duel", "enemy": enemy, "npc": npc.npc_id,
 		"backdrop": BattleBackdrops.for_map(_current_map, npc.tile_pos),
@@ -1170,7 +1172,7 @@ func _open_npc_interaction(npc: NpcActor) -> void:
 	_selected_npc = npc
 	_state = GameState.NPC_INTERACTION
 	_touch_controls.hide()
-	_npc_interaction.show_npc(npc.npc_name, _can_attack_npc(npc), npc.portrait if npc.portrait != null else npc.field_art)
+	_npc_interaction.show_npc(npc.npc_name, _can_attack_npc(npc), npc.portrait)
 
 
 func _can_attack_npc(npc: NpcActor) -> bool:
@@ -1257,7 +1259,7 @@ func _show_dialogue(
 	var speaker_art: Texture2D
 	for npc: NpcActor in _npcs:
 		if npc.npc_name == speaker:
-			speaker_art = npc.portrait if npc.portrait != null else npc.field_art
+			speaker_art = npc.portrait
 			break
 	_dialogue_box.start_dialogue(lines, speaker, _profile.given_name if _campaign != null else "", speaker_art, _player_actor.portrait)
 

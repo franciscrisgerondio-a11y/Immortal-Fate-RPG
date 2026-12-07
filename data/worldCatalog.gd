@@ -93,8 +93,13 @@ static func build_enemies() -> Dictionary:
 		["sword_a1", "sword_a1", "sword_a2", "sword_a3", "sword_a3", "sword_m", "universal_qi_shield", "universal_qi_shield"],
 		Config.BOSS_XP_BASE, Config.BOSS_STONES_BASE, true
 	)
+	var art: Dictionary = {
+		"wild_spirit_wolf": "gashfang_wolf", "wild_stone_ape": "ironhide_ape",
+		"wild_mist_serpent": "tidescale_serpent", "foundation_tribulation_boss": "echo_hollow_disciple",
+	}
 	for id: String in enemies:
 		var enemy: EnemyGenome = enemies[id]
+		enemy.asset_id = art.get(id, "mentor")
 		if enemy.is_boss:
 			enemy.xp_mult = Config.BOSS_XP_MULT
 		elif id.begins_with("rogue_cultivator_"):
@@ -153,7 +158,7 @@ static func _build_hamlet() -> MapDef:
 	m.npcs = [
 		{
 			"id": "elder_shen",
-			"asset_id": "azure_cloud_elder",
+			"asset_id": "village_elder",
 			"name": "Elder Shen",
 			"pos": Vector2i(10, 6),
 			"facing": Vector2i(0, 1),

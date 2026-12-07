@@ -27,6 +27,20 @@ func _run() -> void:
 	var altar_backdrop: Texture2D = duels._battle._screen._backdrop.texture
 	_check("the Echo trial uses its altar backdrop",
 		altar_backdrop != null and altar_backdrop.resource_path.contains("BB04-02"))
+	var stage: BattleStage = duels._battle._screen.battle_stage
+	_check("the boss trial binds both combatants to the new sprite sheets",
+		stage._fighters[0].sprite_frames.has_animation(&"attack")
+		and stage._fighters[1].sprite_frames.has_animation(&"cast"))
+	await get_tree().process_frame
+	var battle_body: ScrollContainer = stage.get_parent().get_parent() as ScrollContainer
+	_check("the whole fighter stage fits above the hand",
+		battle_body.get_global_rect().encloses(stage.get_global_rect()))
+	var all_art_effects: bool = true
+	for card: CardDef in CardDatabase.get_all_cards().values():
+		if SchoolCards.NAMES.has(card.school_id):
+			all_art_effects = all_art_effects and AssetRegistry.has_asset("sprite_art_" + card.id)
+	_check("every school card resolves to an effect and sheets slice into eight frames",
+		all_art_effects and AssetRegistry.get_sheet_frames("sprite_art_sword_a3").size() == 8)
 	_check("all 28 status medallions render with live stacks", _check_status_icons(duels._battle._screen))
 	_check("enemy-turn hand can be inspected and tucked without playing a card",
 		await _check_enemy_hand(duels._battle._state.clone()))
@@ -34,6 +48,7 @@ func _run() -> void:
 	duels.closed.emit()
 	game._title_screen._story_name.text = "Aster"
 	game._title_screen._world_seed.text = "740234"
+	game._title_screen._appearance_choice.select(1)
 	game._title_screen.story_requested.emit()
 	var campaign: TianxuCampaign = game._ui_layer.get_child(game._ui_layer.get_child_count() - 1)
 	var profile: PlayerProfile = campaign.profile
@@ -58,9 +73,13 @@ func _run() -> void:
 		and game._map_view._miasma_layer.scale == ground.scale
 		and is_equal_approx(player_frame.get_height() * player_sprite.scale.y, Config.TILE_SIZE * 2.0))
 	var new_character_art: bool = AssetRegistry.sprite_preview("su_lanqing") != null
-	for id: String in AssetRegistry.AZURE_DISCIPLES:
+	for id: String in AssetRegistry.TOWN_RESIDENTS:
 		new_character_art = new_character_art and AssetRegistry.sprite_preview(id) != null
-	_check("Azure Cloud characters and Su Lanqing have loaded portraits", new_character_art)
+	_check("townsfolk and Su Lanqing have loaded portraits", new_character_art)
+	_check("the selected hero supplies the portrait and directional walk frames",
+		profile.appearance == 1 and game._player_actor.asset_id == "hero_female"
+		and game._player_actor.portrait == AssetRegistry.sprite_preview("hero_female")
+		and player_sprite.sprite_frames.get_frame_count(&"walk_side") == 4)
 	_check("overworld shows a separate Main Quest and Side Quests tracker", game._quest_tracker.visible
 		and "Foundation" in game._quest_tracker._main.text and game._quest_tracker._side.text == "No active side quests.")
 	_check_world_area(game._world_generator)

@@ -2,6 +2,20 @@ class_name TianxuWorld
 extends RefCounted
 
 const GRID: Array[String] = ["wind", "thunder", "spear", "blade", "wood", "palm", "sword", "fist", "water", "earth", "finger", "fire"]
+const BEAST_ART: Array[String] = [
+	"galewing_hawk", "stormmane_qilin", "thornback_boar", "gashfang_wolf",
+	"thornbloom_stag", "tidescale_serpent", "silverquill_crane", "ironhide_ape",
+	"tidescale_serpent", "quarry_tortoise", "needlefang_scorpion", "emberhide_drake",
+]
+const DEPTH_LORD_ART: Array[String] = [
+	"depth_ash_wolf_king", "depth_poison_root_hydra", "depth_crystal_lizard",
+	"skarn", "depth_black_water_leviathan", "queen_vell", "orrun",
+	"depth_void_fanged_horror", "depth_armored_beast_guard",
+]
+const ECHO_ART: Array[String] = [
+	"echo_hollow_disciple", "echo_glass_elder", "echo_furnace_warden", "echo_drowned_sage",
+	"echo_beast_slayer", "echo_silent_scribe", "echo_empty_sovereign", "echo_of_the_seed",
+]
 const DOMINION_AREA: int = 100
 const HARVEST_DAYS: int = 10950
 const WARNING_DAYS: Array[int] = [3650, 1825, 365]
@@ -113,7 +127,9 @@ static func hunt_enemy(zone: int, depth: int, roll: int) -> EnemyGenome:
 	enemy.id = "maw_%d_%d_%s" % [zone + 1, depth, school]
 	enemy.evolved = true
 	enemy.is_boss = depth == 10
+	enemy.asset_id = BEAST_ART[(zone * 3 + depth + roll) % BEAST_ART.size()]
 	if depth == 10:
+		enemy.asset_id = DEPTH_LORD_ART[zone]
 		var generals: Dictionary = {3: "Skarn the Cinder Colossus", 5: "Queen Vell of the Fangspine", 6: "Orrun the Archivist", 8: "Ravak's Maw Guardian"}
 		enemy.display_name = str(generals.get(zone, enemy.display_name + " Depth Lord"))
 	return enemy
@@ -139,6 +155,7 @@ static func echo(profile: PlayerProfile) -> EnemyGenome:
 	var target: int = profile.realm + 1
 	var enemy: EnemyGenome = RealmPreview.guardian(target)
 	enemy.display_name = ECHOES[profile.realm]
+	enemy.asset_id = ECHO_ART[profile.realm]
 	if target == 8:
 		enemy.main_school = profile.main_school
 		enemy.schools = [profile.main_school]

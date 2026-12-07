@@ -2,9 +2,9 @@
 
 The environment needs **21 biome tilesets** across 12 mainland dominions and 9 Hollow Maw zones. It also needs shared sheets for buildings, interiors, interactive objects, and weather effects. The base tile is **16 × 16 px**. Trees, towers, gates, and other large objects can span multiple tiles.
 
-The Sword Jian atlas and shared props currently cover the playable overworld. This checklist tracks additional biome-specific overworld sheets. Battle backgrounds are already integrated from the separate battle backdrop pack.
+The [Tianxu atlas](../assets/tilesets/tileset_tianxu.png) provides ground for all 12 mainland dominions and shared Hollow Maw terrain. It also provides paths, cliffs, wood bridge decks, floors and walls. The renderer draws 32 × 32 px atlas cells on the 16 × 16 gameplay grid and tints miasma on a separate layer.
 
-The Sword Jian atlas uses 32 × 32 px source tiles at half scale on the 16 × 16 gameplay grid. The new directional character sheets use 256 × 256 px frames, scaled to a 32 px world height and aligned to the actor's tile.
+The [asset manifest](../assets/assetManifest.json) records texture paths, frame dimensions and frame counts. Hero movement uses 300 × 300 px source frames and mirrors side art in the opposite direction. Humans, beasts, and bosses use their own field and battle art where available. Y-sorted buildings and fixtures sit on their existing interaction tiles. The separate battle backdrop pack supplies the scenery behind fighters.
 
 ## Shared terrain
 
@@ -18,7 +18,7 @@ The Sword Jian atlas uses 32 × 32 px source tiles at half scale on the 16 × 16
 | Crossings and boundaries | Wooden bridges, boardwalks, stone crossings, rails, walls, fences, gates, stairs, and ramps |
 | Hazards | Lava banks, deep void edges, thick forest boundaries, and Miasma ground |
 
-Water, cliffs, paths, roads, and tall grass use **47-tile autotile sets**. Water uses **four frames** at 0.5 seconds per frame. Flowers and banners use **two frames**. Plan spring, summer, autumn, and winter palettes for mainland biomes.
+The current atlas uses full terrain tiles and dedicated path and bridge pieces. The target calls for **47-tile autotile sets** for water, cliffs, paths, roads, and tall grass. Water is planned at **four frames** and 0.5 seconds per frame. Flowers and banners are planned at **two frames**. Plan spring, summer, autumn, and winter palettes for mainland biomes.
 
 ## Mainland biomes
 
@@ -72,4 +72,4 @@ All nine zones share a Rift Anchor platform, Miasma, resource nodes, chests, and
 | Environmental effects | Rain, storm lightning, snow, fog, dust, ash, wind streaks, pollen, and sandstorm. Include Rift Gate glow, Miasma mist, and Seal Wall light. Clear skies need no particles |
 | World indicators | Gold quest exclamation mark, silver turn-in question mark, and duelist or beast alert mark. Keep these separate from character sprites |
 
-The current renderer looks up a tileset per map and uses a fixed atlas mapping. This checklist also covers planned terrain variants, overhead layers, and animated states that still need renderer integration. [World-building notes](world_building.md) · [Map renderer](../views/mapView.gd)
+The current renderer selects from the shared atlas by biome and tile code. Capital and village lots use school and service building art. The remaining checklist covers additional terrain transitions, authored interior furnishings, overhead layers, seasonal palettes, and prop states. [World-building notes](world_building.md) · [Map renderer](../views/mapView.gd)

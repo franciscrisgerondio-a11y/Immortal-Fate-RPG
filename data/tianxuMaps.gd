@@ -38,6 +38,13 @@ const CITY_BUILDINGS: Array[String] = [
 	"Sparring Ring", "House 1", "House 2", "House 3", "House 4", "House 5", "House 6", "House 7",
 	"House 8", "House 9",
 ]
+const BUILDING_ART: Dictionary = {
+	"Library": "building_academy", "Alchemy House": "building_alchemy_shop",
+	"Alchemist": "building_alchemy_shop", "Meditation Hall": "building_lantern_shrine",
+	"Breakthrough Altar": "building_lantern_shrine", "Clinic": "building_clinic",
+	"Inn": "inn", "General Shop": "market_stall", "Sparring Ring": "building_academy",
+	"Task Hall": "building_academy", "Village Shop": "market_stall",
+}
 const BEAST_PREFIXES: Array[String] = ["Ashgrass", "Hollowroot", "Glasshide", "Cinder", "Drowned", "Fangspine", "Whisper", "Voidtooth", "Throne"]
 const CLANS: Array[String] = [
 	"Galetalon hawk", "Stormhorn ram", "Thornback boar", "Gashfang wolf", "Briarhorn stag",
@@ -374,7 +381,6 @@ func _place_settlement_props(map: MapDef, grid: Array[PackedStringArray], center
 		for x: int in range(-1, 2):
 			MapBuilder.set_tile(grid, bridge + Vector2i(x, y), "~")
 	MapBuilder.fill_rect(grid, Rect2i(bridge + Vector2i.LEFT, Vector2i(3, 1)), "=")
-	map.props.append({"asset": "arched_bridge", "tile": bridge})
 
 
 func _city_lots(map: MapDef, grid: Array[PackedStringArray]) -> void:
@@ -410,7 +416,7 @@ func _lot(map: MapDef, grid: Array[PackedStringArray], start: Vector2i, size: Ve
 	MapBuilder.fill_rect(grid, footprint, "#")
 	MapBuilder.set_tile(grid, tile + Vector2i.DOWN, ":")
 	map.landmarks.append({
-		"asset": "herb_stall" if shop else "sect_hall", "tile": tile, "lot": footprint,
+		"asset": BUILDING_ART.get(building, "building_" + map.biome), "tile": tile, "lot": footprint,
 		"width": width,
 	})
 	map.locations[interior_id] = {"name": building, "outside": tile + Vector2i.DOWN}
@@ -442,16 +448,7 @@ func _populate(map: MapDef, grid: Array[PackedStringArray], school: String, city
 		var serial: int = district * 56 + n
 		var name_text: String = "%s %s%s" % [family[serial % 12], names[floori(serial / 12.0) % 12], names[floori(serial / 144.0)]]
 		var entry: Dictionary = _npc("%s_npc_%d" % [map.id, n], name_text, tile, "")
-		# Each school has 38 guaranteed city residents and at least two per village.
-		# Reserve those slots so every portrait appears regardless of the world seed.
-		var roster_start: int = school_index * 44
-		var resident_index: int = n - resident_start
-		if city and resident_index < 38:
-			entry["portrait_serial"] = roster_start + resident_index
-		elif not city and resident_index < 2:
-			entry["portrait_serial"] = roster_start + 38 + (place_index - 1) * 2 + resident_index
-		else:
-			entry["portrait_serial"] = serial
+		entry["portrait_serial"] = serial
 		entry["dialogue"] = ["The roads are clear near %s." % map.display_name, "%s holds the Lanterns with the other schools." % TianxuWorld.DOMINIONS[school][0]]
 		map.npcs.append(entry)
 
@@ -487,7 +484,14 @@ func interior(id: String, outside: MapDef) -> MapDef:
 			person = TianxuWorld.DOMINIONS[outside.biome][6]
 		elif name_text == "Pillar Hall":
 			person = TianxuWorld.DOMINIONS[outside.biome][5]
-		map.npcs.append(_npc("service", person, Vector2i(door.x, 3), roles[name_text]))
+		var service: Dictionary = _npc("service", person, Vector2i(door.x, 3), roles[name_text])
+		var service_art: Dictionary = {
+			"Alchemist": "alchemist", "Alchemy House": "alchemist", "Clinic": "clinic_healer",
+			"Inn": "inn_keeper", "Pillar Hall": person.to_lower().replace(" ", "_"),
+		}
+		if service_art.has(name_text):
+			service["asset_id"] = service_art[name_text]
+		map.npcs.append(service)
 	if name_text in ["School Hall", "Pillar Hall", "Alchemy House", "Breakthrough Altar", "Meditation Hall"]:
 		for x: int in [door.x - 3, door.x + 3]:
 			var fixture: Vector2i = Vector2i(x, 2)
@@ -596,10 +600,14 @@ func depth_map(zone: int, depth: int) -> MapDef:
 			var clan: int = (zone * 3 + depth + roll) % CLANS.size()
 			var beast: Dictionary = _npc("%s_beast_%d" % [map.id, index], "%s %s" % [BEAST_PREFIXES[zone], CLANS[clan]], pos, "maw_beast")
 			beast["beast_roll"] = roll
+			beast["asset_id"] = TianxuWorld.BEAST_ART[clan]
 			map.npcs.append(beast)
 			break
 	if depth == 10 and zone != 8:
-		map.npcs.append(_npc(map.id + "_lord", TianxuWorld.hunt_enemy(zone, depth, 0).display_name, Vector2i(stem, 3), "maw_lord"))
+		var enemy: EnemyGenome = TianxuWorld.hunt_enemy(zone, depth, 0)
+		var lord: Dictionary = _npc(map.id + "_lord", enemy.display_name, Vector2i(stem, 3), "maw_lord")
+		lord["asset_id"] = enemy.asset_id
+		map.npcs.append(lord)
 	map.rows = MapBuilder.to_rows(grid)
 	return map
 

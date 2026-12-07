@@ -116,10 +116,11 @@ func _build_hub() -> void:
 	var banner: HBoxContainer = HBoxContainer.new()
 	layout.add_child(banner)
 	banner.add_theme_constant_override("separation", 18)
-	var portrait: ColorRect = ColorRect.new()
-	var robes: Array[Color] = [Color("#4d9a83"), Color("#626fa7"), Color("#a4555c")]
-	portrait.color = robes[clampi(profile.appearance, 0, robes.size() - 1)]
-	portrait.custom_minimum_size = Vector2(55, 108)
+	var portrait: TextureRect = TextureRect.new()
+	portrait.texture = AssetRegistry.sprite_preview(AssetRegistry.hero_sprite(profile.appearance))
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.custom_minimum_size = Vector2(108, 108)
 	banner.add_child(portrait)
 	_header = Label.new()
 	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -470,11 +471,14 @@ func _hunt(zone: int, depth: int, kind: String, roll: int = -1, beast_name: Stri
 	var enemy: EnemyGenome = TianxuWorld.hunt_enemy(zone, depth, _rng.randi_range(0, 2) if roll == -1 else roll)
 	if not beast_name.is_empty():
 		enemy.display_name = beast_name
+		if "_beast_" in beast_id:
+			enemy.asset_id = TianxuWorld.BEAST_ART[(zone * 3 + depth + roll) % TianxuWorld.BEAST_ART.size()]
 	if depth < 10:
 		var evolved: EnemyGenome = GeneticAlgorithm.new().campaign_genome(enemy.main_school, zone, _rng)
 		evolved.stage = enemy.stage
 		evolved.id = enemy.id
 		evolved.display_name = enemy.display_name
+		evolved.asset_id = enemy.asset_id
 		enemy = evolved
 	elif kind == "quest_hunt" and zone == 5:
 		var trial: int = mini(2, profile.get_item_count("spirit_trial"))
@@ -628,6 +632,7 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 		_encounter["round_offset"] = state.round_number
 		var transformed: EnemyGenome = TianxuWorld.hunt_enemy(8, 10, 2)
 		transformed.display_name = "Ravak, Unbound"
+		transformed.asset_id = "ravak"
 		transformed.starting_hp_fraction = 0.60
 		_encounter["enemy"] = transformed
 		profile.hp = maxi(1, int(state.combatants[0]["hp"]))
@@ -1010,11 +1015,13 @@ func _start_final() -> void:
 	if not _half_step() or profile.campaign["path"] == "" or not _encounter.is_empty():
 		return
 	var enemy: EnemyGenome = TianxuWorld.hunt_enemy(8, 10, 0)
+	enemy.asset_id = "ravak"
 	match str(profile.campaign["path"]):
 		"Defy": enemy.display_name = "Ravak, the Myriad Beast God"
 		"Bind": enemy.display_name = "Ravak's Shade"
 		"Obey":
 			enemy.display_name = "Eleven Lantern Avatar"
+			enemy.asset_id = "lantern_avatar"
 			var schools: Array[String] = TianxuWorld.GRID.duplicate()
 			schools.erase(profile.main_school)
 			var chosen: Array[String] = []

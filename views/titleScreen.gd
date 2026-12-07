@@ -18,6 +18,7 @@ var _continue_button: Button = null
 var _school_choice: OptionButton
 var _preset_choice: OptionButton
 var _preview_choice: OptionButton
+var _appearance_choice: OptionButton
 var _story_name: LineEdit
 var _world_seed: LineEdit
 
@@ -101,6 +102,15 @@ func _ready() -> void:
 		_preset_choice.add_item("%s  |  %s" % [preset, PRESET_DESCRIPTIONS[preset]])
 		_preset_choice.set_item_metadata(_preset_choice.item_count - 1, preset)
 	_add_choice(choices, "Build", _preset_choice)
+	_appearance_choice = OptionButton.new()
+	for appearance: int in range(2):
+		_appearance_choice.add_item("Male" if appearance == 0 else "Female")
+		var portrait: Texture2D = AssetRegistry.sprite_preview(AssetRegistry.hero_sprite(appearance))
+		if portrait != null:
+			_appearance_choice.set_item_icon(appearance, portrait)
+	_appearance_choice.add_theme_constant_override("icon_max_width", 36)
+	_appearance_choice.get_popup().add_theme_constant_override("icon_max_width", 36)
+	_add_choice(choices, "Appearance", _appearance_choice)
 	_preview_choice = OptionButton.new()
 	_preview_choice.add_item("Standard progression")
 	for realm: RealmDef in WorldCatalog.build_realms():
@@ -154,7 +164,7 @@ func story_name() -> String:
 
 
 func story_appearance() -> int:
-	return 0
+	return _appearance_choice.selected
 
 
 func selected_school() -> String:

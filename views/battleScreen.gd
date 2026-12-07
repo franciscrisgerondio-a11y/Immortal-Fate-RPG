@@ -10,8 +10,8 @@ signal rematch_requested()
 signal arena_pause_changed(paused: bool)
 signal assist_requested(card_id: String)
 
-const HAND_CARD_SCALE: float = 1.16
-const HAND_BOTTOM_MARGIN: float = 52.0
+const HAND_CARD_SCALE: float = 0.98
+const HAND_BOTTOM_MARGIN: float = 26.0
 
 var _enemy_name_label: Label = null
 var _enemy_hp_bar: ProgressBar = null
@@ -43,6 +43,7 @@ var _assist_cards: Array[String] = []
 var _assist_ready_round: int
 var _location_label: Label
 var _backdrop: TextureRect
+var battle_stage: BattleStage
 var _tutorial_label: Label
 var _tutorial_card: String
 var _tutorial_end_only: bool
@@ -89,11 +90,11 @@ func _ready() -> void:
 
 	var margins: MarginContainer = MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
-		margins.add_theme_constant_override("margin_" + side, 28)
+		margins.add_theme_constant_override("margin_" + side, 24)
 	add_child(margins)
 	margins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var layout: VBoxContainer = VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 18)
+	layout.add_theme_constant_override("separation", 12)
 	margins.add_child(layout)
 
 	var battle_body: ScrollContainer = ScrollContainer.new()
@@ -104,7 +105,7 @@ func _ready() -> void:
 	var root_vbox: VBoxContainer = VBoxContainer.new()
 	root_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root_vbox.add_theme_constant_override("separation", 16)
+	root_vbox.add_theme_constant_override("separation", 10)
 	battle_body.add_child(root_vbox)
 
 	var toolbar: HBoxContainer = HBoxContainer.new()
@@ -184,9 +185,12 @@ func _ready() -> void:
 	_enemy_qi_label = e_qi["label"]
 	_enemy_qi_bar.modulate = Color("#e5bf79")
 
+	battle_stage = BattleStage.new()
+	root_vbox.add_child(battle_stage)
+
 	_log_label = Label.new()
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_log_label.custom_minimum_size = Vector2(0, 44)
+	_log_label.custom_minimum_size = Vector2(0, 38)
 	_log_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_log_label.add_theme_color_override("font_color", Color("#dfc99e"))
 	root_vbox.add_child(_log_label)
@@ -207,6 +211,7 @@ func _ready() -> void:
 
 	_strike_btn = Button.new()
 	_strike_btn.text = "Basic Strike (0 Qi)"
+	StoryUi.style_gold_button(_strike_btn)
 	_strike_btn.pressed.connect(func() -> void: basic_strike_requested.emit())
 	left_actions.add_child(_strike_btn)
 
@@ -235,7 +240,7 @@ func _ready() -> void:
 	]
 	_end_turn_btn.custom_minimum_size.x = 220
 	_end_turn_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	StoryUi.style_button(_end_turn_btn)
+	StoryUi.style_gold_button(_end_turn_btn)
 	_end_turn_btn.pressed.connect(func() -> void: end_turn_requested.emit())
 	hand_row.add_child(_end_turn_btn)
 
@@ -357,21 +362,10 @@ func _make_combatant_panel(row: HBoxContainer, accent: Color, statuses: HFlowCon
 	var stack: VBoxContainer = VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 4)
 	field.add_child(stack)
-	var stage: PanelContainer = PanelContainer.new()
-	stage.custom_minimum_size.y = 180
-	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage.add_theme_stylebox_override("panel", StoryUi.box(Color("#151e241f"), accent.darkened(0.62), 6))
-	stack.add_child(stage)
-
-	var center: CenterContainer = CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage.add_child(center)
-	var marker: Panel = Panel.new()
-	marker.custom_minimum_size = Vector2(92, 92)
-	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	marker.add_theme_stylebox_override("panel", StoryUi.box(accent.darkened(0.73), accent.darkened(0.16), 0))
-	center.add_child(marker)
-	stage.add_child(statuses)
+	var status_area: MarginContainer = MarginContainer.new()
+	status_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(status_area)
+	status_area.add_child(statuses)
 	return stack
 
 
@@ -558,6 +552,8 @@ func _add_status_icon(row: HFlowContainer, id: String, caption: String, count: i
 	if not description.is_empty():
 		caption += "\n" + description
 	var texture: Texture2D = AssetRegistry.get_texture("status_" + id)
+	if texture == null:
+		texture = AssetRegistry.get_texture("sprite_icon_" + id)
 	if texture == null:
 		var fallback := Label.new()
 		fallback.text = id.capitalize() + (" ×%d" % count if count > 0 else "")

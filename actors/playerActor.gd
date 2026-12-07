@@ -3,4 +3,4 @@ extends ActorBase
 
 
 func _init() -> void:
-	fallback_asset_id = "sprite_player"
+	fallback_asset_id = "hero_male"

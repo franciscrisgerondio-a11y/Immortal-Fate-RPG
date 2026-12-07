@@ -93,6 +93,12 @@ func start_battle(
 			draw_pile.append(id)
 	_update_tutorial()
 	_screen.set_background(backdrop)
+	var player_art: String = AssetRegistry.hero_sprite(_profile.appearance)
+	var enemy_art: String = enemy.asset_id
+	if enemy_art.is_empty():
+		var school: Array = TianxuWorld.DOMINIONS.get(enemy.main_school, TianxuWorld.DOMINIONS["sword"])
+		enemy_art = str(school[5]).to_lower().replace(" ", "_")
+	_screen.battle_stage.configure(player_art, enemy_art)
 	_screen.visible = true
 	var start_events: Array[BattleEvent] = BattleEngine.start_turn(_state, 0, _rng)
 	await _play_events(start_events)
@@ -290,6 +296,8 @@ func _play_events(events: Array[BattleEvent]) -> void:
 		var sec: float = maxf(0.05, float(ev.animation_ms) / 1000.0)
 		if _first_agent != null:
 			sec *= 0.35
+		if ev.type != "battle_ended" or int(_state.combatants[ev.target_side]["hp"]) <= 0:
+			_screen.battle_stage.play_event(ev, _battle_cards.get(ev.card_id), sec)
 		var timer: SceneTreeTimer = get_tree().create_timer(sec)
 		await timer.timeout
 	if animates_hand:

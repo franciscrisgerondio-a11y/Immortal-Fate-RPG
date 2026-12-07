@@ -3,16 +3,22 @@ extends Node
 const CARD_ART_ROOT: String = "res://assets/card_assets/"
 const BATTLEBACK_ROOT: String = "res://assets/Background/"
 const STATUS_ICON_ROOT: String = "res://assets/status_icons/"
+const TOWN_RESIDENTS: Array[String] = [
+	"farmer", "miner", "fisherman", "city_guard", "blacksmith", "village_elder",
+	"alchemist", "clinic_healer", "general_shop_merchant", "inn_keeper",
+	"village_task_giver", "notice_board_clerk",
+]
+const LEFT_FACING_BEASTS: Array[String] = [
+	"galewing_hawk", "stormmane_qilin", "depth_black_water_leviathan",
+]
 
 var _manifest: Dictionary = {}
+var _sheets: Dictionary = {}
 var _card_art: Dictionary = {}
 var _status_descriptions: Dictionary = {}
 var _texture_cache: Dictionary = {}
 var _sprite_frames_cache: Dictionary = {}
-var _tile_set_cache: Dictionary = {}
-var _audio_cache: Dictionary = {}
-var _theme_cache: Theme = null
-var _theme_loaded: bool = false
+var _animation_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -21,24 +27,29 @@ func _ready() -> void:
 
 func reload_manifest() -> void:
 	_manifest.clear()
+	_sheets.clear()
 	_card_art.clear()
 	_status_descriptions.clear()
 	_texture_cache.clear()
 	_sprite_frames_cache.clear()
-	_tile_set_cache.clear()
-	_audio_cache.clear()
-	_prop_frames.clear()
-	_theme_cache = null
-	_theme_loaded = false
+	_animation_cache.clear()
 
 	var file: FileAccess = FileAccess.open(Config.ASSET_MANIFEST_PATH, FileAccess.READ)
 	if file != null:
 		var parsed: Variant = JSON.parse_string(file.get_as_text())
 		if parsed is Dictionary:
-			_manifest = parsed
+			for id: String in parsed:
+				var entry: Variant = parsed[id]
+				if entry is Dictionary and entry.has("path"):
+					_index_sheet(id, entry)
 	_load_card_art()
 	_load_battlebacks()
 	_load_status_icons()
+
+
+func _index_sheet(id: String, entry: Dictionary) -> void:
+	_manifest[id] = "res://assets/" + str(entry["path"])
+	_sheets[id] = entry
 
 
 func _load_status_icons() -> void:
@@ -163,108 +174,114 @@ func get_texture(id: String) -> Texture2D:
 	return null
 
 
-func get_sprite_frames(id: String) -> SpriteFrames:
-	if id.is_empty() or not _manifest.has(id):
-		return null
-	if _sprite_frames_cache.has(id):
-		return _sprite_frames_cache[id]
-	var path: String = str(_manifest[id])
-	if not ResourceLoader.exists(path):
-		return null
-	var res: Resource = ResourceLoader.load(path)
-	if res is SpriteFrames:
-		_sprite_frames_cache[id] = res
-		return res
-	return null
-
-
-func get_tile_set(id: String) -> TileSet:
-	if id.is_empty() or not _manifest.has(id):
-		return null
-	if _tile_set_cache.has(id):
-		return _tile_set_cache[id]
-	var path: String = str(_manifest[id])
-	if not ResourceLoader.exists(path):
-		return null
-	var res: Resource = ResourceLoader.load(path)
-	if res is TileSet:
-		_tile_set_cache[id] = res
-		return res
-	return null
-
-
-func get_audio(id: String) -> AudioStream:
-	if id.is_empty() or not _manifest.has(id):
-		return null
-	if _audio_cache.has(id):
-		return _audio_cache[id]
-	var path: String = str(_manifest[id])
-	if not ResourceLoader.exists(path):
-		return null
-	var res: Resource = ResourceLoader.load(path)
-	if res is AudioStream:
-		_audio_cache[id] = res
-		return res
-	return null
-
-
-func get_theme() -> Theme:
-	if _theme_loaded:
-		return _theme_cache
-	_theme_loaded = true
-	if not _manifest.has("ui_theme"):
-		return null
-	var path: String = str(_manifest["ui_theme"])
-	if not ResourceLoader.exists(path):
-		return null
-	var res: Resource = ResourceLoader.load(path)
-	if res is Theme:
-		_theme_cache = res
-	return _theme_cache
-
-const DISCIPLES: Array[String] = [
-	"sword_disciple_youth", "sword_disciple_young_adult",
-	"sword_disciple_middle_aged", "sword_disciple_elder",
-]
-const AZURE_DISCIPLES: Array[String] = [
-	"azure_cloud_youth", "azure_cloud_young_adult",
-	"azure_cloud_middle_aged", "azure_cloud_elder",
-]
-const PROP_FRAME_COUNTS: Dictionary = {
-	"rift_gate": 6, "lantern_tower": 4, "fountain": 4, "incense_censer": 4,
-}
-var _prop_frames: Dictionary = {}
-
-
-func disciple_sprite(identity: String, role: String, azure: bool = false) -> String:
-	var lineup: Array[String] = AZURE_DISCIPLES if azure else DISCIPLES
-	if role in ["campaign_pillar", "campaign_instructor", "campaign_meditation"]:
-		return lineup[3]
-	return lineup[posmod(identity.hash(), lineup.size())]
-
-
 func sprite_preview(id: String) -> Texture2D:
-	var frames: SpriteFrames = get_sprite_frames(id)
-	if frames == null or not frames.has_animation(&"idle_down"):
+	var portrait: Texture2D = get_texture("sprite_" + id + "_portrait")
+	if portrait == null:
+		portrait = get_texture("sprite_" + id + "_portrait_neutral")
+	return portrait
+
+
+func hero_sprite(appearance: int) -> String:
+	return "hero_female" if appearance == 1 else "hero_male"
+
+
+func faces_left(id: String, field: bool = false) -> bool:
+	return id in LEFT_FACING_BEASTS or (field and id.begins_with("hero_"))
+
+
+func resident_sprite(serial: int) -> String:
+	return TOWN_RESIDENTS[posmod(serial, TOWN_RESIDENTS.size())]
+
+
+func get_field_frames(id: String) -> SpriteFrames:
+	var cache_key: String = "field/" + id
+	if _sprite_frames_cache.has(cache_key):
+		return _sprite_frames_cache[cache_key]
+	var prefix: String = "sprite_" + id
+	var frames: SpriteFrames = SpriteFrames.new()
+	for action: String in ["idle", "walk"]:
+		for direction: String in ["down", "side", "up"]:
+			var pose: String = action + "_" + direction
+			var candidates: Array[String] = [pose]
+			if action == "idle":
+				candidates.append("walk_" + direction)
+			if direction != "down":
+				candidates.append(action + "_down")
+			candidates.append(action)
+			for candidate: String in candidates:
+				var textures: Array[Texture2D] = get_sheet_frames(prefix + "_" + candidate)
+				if textures.is_empty():
+					continue
+				var count: int = 1 if action == "idle" and (candidate == "idle" or candidate.begins_with("walk")) else textures.size()
+				_add_animation(frames, pose, textures, 6.0 if action == "walk" else 3.0, true, count)
+				break
+	if frames.has_animation(&"idle_down"):
+		frames.remove_animation(&"default")
+	else:
+		var prop: Texture2D = get_texture(prefix)
+		if prop == null:
+			return null
+		frames.add_frame(&"default", prop)
+	_sprite_frames_cache[cache_key] = frames
+	return frames
+
+
+func get_combat_frames(id: String) -> SpriteFrames:
+	var cache_key: String = "combat/" + id
+	if _sprite_frames_cache.has(cache_key):
+		return _sprite_frames_cache[cache_key]
+	var frames: SpriteFrames = SpriteFrames.new()
+	for pose: String in ["idle", "attack", "cast", "guard", "hurt", "ko"]:
+		var textures: Array[Texture2D] = get_sheet_frames("sprite_" + id + "_" + pose)
+		if not textures.is_empty():
+			# Combat idle strips include alternate character scales. Use the full-size pose.
+			_add_animation(frames, pose, textures, 12.0, pose == "idle",
+				1 if pose == "idle" else textures.size())
+	if not frames.has_animation(&"idle"):
 		return null
-	return frames.get_frame_texture(&"idle_down", 0)
+	frames.remove_animation(&"default")
+	_sprite_frames_cache[cache_key] = frames
+	return frames
 
 
-func prop_frames(id: String) -> SpriteFrames:
-	if _prop_frames.has(id):
-		return _prop_frames[id]
+func _add_animation(
+	frames: SpriteFrames, animation: StringName, textures: Array[Texture2D],
+	fps: float, loop: bool, count: int
+) -> void:
+	frames.add_animation(animation)
+	frames.set_animation_speed(animation, fps)
+	frames.set_animation_loop(animation, loop)
+	for i: int in range(count):
+		frames.add_frame(animation, textures[i])
+
+
+func get_sheet_frames(id: String) -> Array[Texture2D]:
+	if _animation_cache.has(id):
+		return _animation_cache[id]
+	var textures: Array[Texture2D] = []
+	if not _sheets.has(id):
+		return textures
 	var sheet: Texture2D = get_texture(id)
 	if sheet == null:
-		return null
-	var frames: SpriteFrames = SpriteFrames.new()
-	var count: int = PROP_FRAME_COUNTS.get(id, 1)
-	var extent: Vector2 = sheet.get_size() / Vector2(count, 1)
-	frames.set_animation_speed(&"default", 5.0)
-	for index: int in range(count):
+		return textures
+	var entry: Dictionary = _sheets[id]
+	var extent: Vector2i = Vector2i(int(entry["frameWidth"]), int(entry["frameHeight"]))
+	var count: int = int(entry["frameCount"])
+	var size: Vector2i = Vector2i(sheet.get_size())
+	if extent.x <= 0 or extent.y <= 0 or count <= 0:
+		return textures
+	@warning_ignore("integer_division")
+	var columns: int = size.x / extent.x
+	@warning_ignore("integer_division")
+	var rows: int = size.y / extent.y
+	if count > columns * rows:
+		return textures
+	for i: int in range(count):
 		var frame: AtlasTexture = AtlasTexture.new()
 		frame.atlas = sheet
-		frame.region = Rect2(Vector2(index * extent.x, 0), extent)
+		@warning_ignore("integer_division")
+		frame.region = Rect2(Vector2i(i % columns, i / columns) * extent, extent)
 		frame.filter_clip = true
-		frames.add_frame(&"default", frame)
-	_prop_frames[id] = frames
-	return frames
+		textures.append(frame)
+	_animation_cache[id] = textures
+	return textures

@@ -31,6 +31,9 @@ func _ready() -> void:
 	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var panel: PanelContainer = PanelContainer.new()
+	var panel_art: StyleBoxTexture = StoryUi.asset_box("panel_inventory", Vector4(36, 40, 36, 32), 16)
+	if panel_art != null:
+		panel.add_theme_stylebox_override("panel", panel_art)
 	add_child(panel)
 	panel.anchor_left = 0.08
 	panel.anchor_right = 0.92

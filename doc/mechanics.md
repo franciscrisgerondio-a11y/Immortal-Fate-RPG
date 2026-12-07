@@ -17,6 +17,7 @@ This section records the current playtest rules where they supersede the origina
 
 - End Turn replaces the battle Meditate action. Both fighters recover 2 Qi up to their maximum and draw one card if the hand has fewer than seven cards and a draw is available. Clear Spirit grants an extra Qi in round one. Overworld cultivation meditation still spends an action slot and grants XP.
 - Click a playable card to use it. The remaining hand lowers and straightens during skill animations, then fans out when control returns to the player. During the enemy turn, click a card to raise the hand for inspection and click that same card again to lower it.
+- Each school art has a dedicated combat effect. The battle event sequence drives the fighter poses, the effect's target, and the impact reactions. Individual hits in a multi-hit card retain their existing battle timing and resolution rules.
 - Hover a status icon for its description and, where applicable, its stack count and remaining turns.
 - Earth retains 75% of its Shield at turn start. Sword detonators and Intent Release can spend the Bleed and Intent applied by starter techniques.
 

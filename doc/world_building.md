@@ -21,6 +21,8 @@ Overworld playfield:
 * The border uses a lantern and cloud pattern in the school colors of the current dominion.
 * Rendering uses nearest neighbor sampling with no smoothing.
 
+In the playtest, the Tianxu atlas uses 32 × 32 source cells at half scale. Dominion terrain follows the world tile, including where a streamed window crosses a border. Bridge decks, interior floors, and Maw miasma have their own rendering. School buildings and service fixtures use art anchored to their map tiles. [Current environment art](environment_sprites.md)
+
 Other scenes:
 * Card battles, the deck builder, quest log and big menus use a 16:9 canvas of 1920 by 1080, scaled to fit the window.
 * Battle backdrops follow the encounter location. Mainland duels use the dominion, settlement, or pass. Hollow Maw battles use the zone, and Echoes and the Harvest Gate use their own scenery.
@@ -192,7 +194,7 @@ Rules for terrain types:
 * Lava, deep void and thick forest are blocked.
 * Updraft tiles (Wind biome and cliffs) carry the player up one cliff level with Glide.
 
-Autotiling: water, cliffs, paths, roads and tall grass use a 47 tile bitmask (blob) set. Water uses 4 animation frames at 0.5 seconds each. Flowers and banners use 2 frames.
+The target autotile set has 47 tiles for water, cliffs, paths, roads and tall grass. Water has four planned frames at 0.5 seconds each. Flowers and banners have two planned frames. The playtest uses fixed atlas cells for fields, cliffs, water and other tile types. Paths use separate horizontal, vertical, and junction art.
 
 ## 9. Settlement Generation
 

@@ -4,6 +4,9 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Replaced the removed Sword Jian resources with the Tianxu atlas, school buildings, settlement fixtures, Rift Gates, and pickups. Terrain reflects each dominion, and bridges and interior floors have their own tiles. The campaign and Azure Hamlet still use the same 16 × 16 movement grid.
+- Added male and female hero appearances to New Story and used the saved choice for overworld movement, dialogue, and duels. Town services, Pillars, Maw beasts, and bosses use the replacement sprite sheets and portraits.
+- Added fighter poses and 144 school-art effects to the main game's duels, with travel, hit, guard, and defeat visuals driven by battle events. Both fighters fit above the card hand. The dialogue panel, inventory frame, and battle action buttons use the new UI art.
 - Fixed ending recovery to rebuild the campaign from the saved world seed and location. Harvest Day now opens the required path choice, and losing a final duel on the deadline ends the run.
 - Refreshed dispatch progress when dialogue closes, enabled Thunder's Judgment Echo challenge, and counted evaded Basic Strikes for quests that forbid the action.
 - Restored cave miasma and limited Maw beast placements to terrain reachable from the Rift Anchor. Earth now loses 25% of its Shield at turn start, and advanced Sword arts can spend stacks from starter cards.

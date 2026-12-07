@@ -3,7 +3,7 @@ extends RefCounted
 
 const SAVE_PATH: String = "user://save.json"
 const SAVE_VERSION: int = 2
-const ASSET_MANIFEST_PATH: String = "res://data/assetManifest.json"
+const ASSET_MANIFEST_PATH: String = "res://assets/assetManifest.json"
 
 const VILLAGE_DISPATCH_REWARD: int = 15
 const TILE_SIZE: int = 16
