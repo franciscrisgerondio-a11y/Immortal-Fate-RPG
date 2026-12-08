@@ -303,6 +303,9 @@ func _painted_cell(tile: Vector2i, code: String) -> Vector3i:
 			var index: int = -1
 			match code:
 				".", "m": index = 0
+				":":
+					if _map.id == TianxuMaps.WORLD_ID:
+						index = 3 if kit == "water" else 1
 				"g", "F", "T": index = 4
 				"#", "L":
 					if code == "#" and not _rock_steps.is_empty():
@@ -372,7 +375,7 @@ func _terrain_index(tile: Vector2i, code: String) -> int:
 		"O":
 			if _map.id == TianxuMaps.WORLD_ID:
 				return Tile.ROCK_FACE
-		":", "D", "R", "approach_road": return Tile.PLAZA
+		":", "D", "R", "approach_road", "town_paving": return Tile.PLAZA
 		"#", "L":
 			return Tile.STONE_WALL if not _map.landmarks.is_empty() else int(CLIFFS.get(biome, Tile.ROCK_FACE))
 	var variants: Array = GROUND.get(biome, GROUND["sword"])

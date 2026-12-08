@@ -8,9 +8,11 @@ The landscape regression verifies the authored terrain at all 96 mainland sites,
 
 The full mainland terrain audit found that 25,813 of 42,666 road and bridge cells (60.5%) are within seven grid steps of a tree trunk, cliff, water or lava tile. The original region records measured 22.8%. The audit uses terrain codes, so decorative props are excluded.
 
-Campaign smoke compares the rendered water atlas on both sides of the Spear–Sword river and verifies that the center of the bridge uses continuous planks.
+Campaign smoke compares the rendered water atlas on both sides of the Spear–Sword river, verifies the continuous bridge planks, and checks the transition from the Wood country road to stone paving at the city.
 
-The map suite verifies all 34 pass landforms and checks the two exits of every pass in the same run. The desktop review rendered 48 settlements and 17 passes.
+The map suite verifies all 34 pass landforms and checks the two exits of every pass in the same run. The desktop review rendered 48 settlements, 17 passes and roadside samples from all 12 dominions.
+
+The final Windows readiness run measured a 0.315 ms 95th percentile across 1,200 region-warm chunks, with a 0.533 ms maximum. The longest measured warm three-by-three window took 20.18 ms.
 
 ## Early campaign navigation and presentation
 

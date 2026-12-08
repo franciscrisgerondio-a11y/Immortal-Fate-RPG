@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Rendered country roads with packed earth from their regional tilesets. Paving begins near each town and continues across its marked entrance lanes, so the approach reads as part of the same road.
+
 - Added 48 larger groves, ponds and rock formations along the stretches between settlements. The features break up long views of empty ground and leave the existing paved routes connected.
 
 - Gave all 17 Border Passes fixed terrain features on both sides of their through-roads. Groves, meadows, marsh pools and rock shelves vary the crossings while keeping the existing guard posts, bridges and exits connected.
