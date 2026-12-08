@@ -18,11 +18,11 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** On your eighteenth birthday, the kitchen at {sect} smells of scorched rice. Your mentor sets out two bowls anyway.
 
-**{mentor}:** Take the one with the crack. You always put it at my place when you think I'm looking away.
+**{mentor}:** Here, switch with me. You've been drinking out of the cracked one all winter. Did you think I hadn't noticed?
 
-**{player}:** It leaks.
+**{player}:** I thought if I put it on your side you'd finally throw it away.
 
-**{mentor}:** Only if you give me enough to fill it.
+**{mentor}:** On what you earn? Put your finger over the crack and pass me the rice.
 
 **Ruan Qinghe:** Set out a third. That boy at the door has been waiting for someone to invite him.
 
@@ -32,15 +32,15 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** There's a card under my bowl.
 
-**{mentor}:** Your first. You can look at it after you eat.
+**{mentor}:** Turn it over. Go on. I've waited all week to see your face.
 
 **{instructor}:** Duan moved the evacuation drill to the east road. I can't find a second signature on the roster.
 
 **{mentor}:** Leave it with me. I'll walk the road after supper.
 
-**{player}:** Next time, can I cook without you standing over the pot?
+**{player}:** I was going to make you a proper supper. The rice was fine until I went looking for you.
 
-**{mentor}:** Next time I'll bring my own bowl.
+**{mentor}:** I like the burnt part. Here, scrape it into mine.
 
 **Narrator:** The first stroke of the gate bell rattles the spoons. The second cuts off before Deng has left his chair.
 
@@ -50,9 +50,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{mentor}:** The return ward's been cut. {instructor}, get them out by the mill!
 
-**{player}:** Give me your hand. I can take some of it.
+**{player}:** I can see the mill from here. We can both make it. Will you please look at me?
 
-**{mentor}:** Take the rope. They can't see the road.
+**{mentor}:** I am looking at you. Take the rope, love. There's a whole road of people who can't see what you can.
 
 **Deng An:** There’s a child under the cart. I can hear her, but I can't see the wheel.
 
@@ -62,15 +62,15 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** You and Deng lift the cart enough to free the child. Her mother carries her toward the mill while you go back for the rope.
 
-**Narrator:** Your mentor holds the ward until the smoke clears. When the gate closes at dawn, you have to pry their fingers from the stone.
+**Narrator:** At dawn the gate shuts. You work your mentor's fingers loose one at a time. You keep their hand inside your coat until the others find you.
 
-**{instructor}:** The other Pillars answered. The crack reached every anchor.
+**{instructor}:** Let me take the weight. Just the arm, if that's all right. The other eleven have answered. They felt the crack too.
 
-**{player}:** How long can they hold it?
+**{player}:** Yesterday I would've asked how long we had and waited for them to answer. I'm still waiting.
 
-**{instructor}:** Thirty years. That's what we're telling the other halls. I wish I had a different number.
+**{instructor}:** Thirty years, as near as the other halls can tell. Here. You can keep hold of their hand while I lift.
 
-**Narrator:** Someone brought the bowls in from the kitchen. Your mentor's is clean. You pick it up and set it down again.
+**Narrator:** Back in the kitchen the burnt rice is still in your mentor's bowl. Someone offers to wash it. You shake your head.
 
 ## c01_briefing — The Empty Place
 
@@ -84,15 +84,15 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** Xu Yunniang took Xiaoman down the east road after you lifted the cart. The mill was the last place anyone saw them.
 
-**Deng An:** I signed the tally. Duan told me the rest of his patrol would bring them through.
+**Deng An:** I signed. Duan said his people had the last carts, and everyone behind me was asking for news. I wanted to tell somebody yes.
 
-**{player}:** He taught me to check a rope with my own hands.
+**{player}:** I came past that tally on my way back. I saw your mark and kept walking, Deng.
 
-**Deng An:** He taught me, too.
+**Deng An:** I know. You put your hand on my shoulder. I've been trying to tell you since.
 
 **{instructor}:** I'll keep the hall open. Take the Relief Shelter's east exit. If the road's clear, there should be tracks all the way to the mill.
 
-**{player}:** Deng, bring the tally. We need to know who we're looking for.
+**{player}:** Bring it with you. I can't talk about what you did just now. I need to find that little girl.
 
 ## c01_expedition — The Last Evacuation
 
@@ -104,11 +104,11 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** Who's standing at the bridge?
 
-**Deng An:** A man I shared watch with. He'd let me through if I came alone.
+**Deng An:** My old watch partner. He let me use his coat for a pillow for two winters. Look at him trying not to see me.
 
 **Ji Mengyi:** And they'd keep you with the others. I need that bridge clear to move anyone who can't walk.
 
-**Ruan Qinghe:** I've got a cart on this side. A good one this time.
+**Ruan Qinghe:** I'll get my cart up close. If anyone asks who sent it, you give them my name, Deng. You've signed enough today.
 
 **Narrator:** Across the bridge, a guard turns his spear around and pushes a hand back through the fence.
 
@@ -128,9 +128,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** I've carried papers with this seal. The magistrate doesn't cancel a debt for a favor he's already received.
 
-**Xu Yunniang:** They asked what I'd seen at the gate. I told them I saw your hands under the wheel. They asked again.
+**Xu Yunniang:** They kept asking who cut the ward. I kept seeing your hands under that wheel. I'm sorry. I know you came for a different answer.
 
-**{player}:** Duan was supposed to check that route himself. Where is he?
+**{player}:** I'd come all this way just to hear she slept. Where did Duan go when the patrol left?
 
 **Deng An:** At the gate. He took the ward key with him when the patrol pulled back.
 
@@ -140,11 +140,11 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** Duan waits beyond the mill bridge. The ward key is tied to his belt with the same knot he taught you.
 
-**Duan Jinheng:** I asked for one empty road. They told me the carts would be gone.
+**Duan Jinheng:** They said the road would be empty. I walked half of it the night before. I keep telling myself that as if it gets me the rest of the way.
 
-**{player}:** You could have walked it in the time it took to write the order.
+**{player}:** If it had been me on watch you'd have dragged me out of bed to walk the other half.
 
-**Duan Jinheng:** I know.
+**Duan Jinheng:** Yes. I would have.
 
 **{player}:** And the quarantine?
 
@@ -152,9 +152,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** He's asleep at the shelter. Boots on. He said you'd told him to be ready to run.
 
-**Duan Jinheng:** You went to the house?
+**Duan Jinheng:** He had the sense to go there? I thought he'd still be at the house waiting for me.
 
-**{player}:** Ruan did. You can come back with us and tell the people at the shelter whose order you took.
+**{player}:** He did wait. Ruan went and got him. Come back with us. I want him to hear this from you while he's still got a brother to be angry with.
 
 **Narrator:** Duan closes his hand over the key. For a moment he looks down the road home. Then he levels his spear.
 
@@ -164,7 +164,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Duan Jinheng:** Xie Canglan signed the release. You'll find the original in his registry in Needlegate.
 
-**Deng An:** Start with who brought it to you. I'll write it the way you say it.
+**Deng An:** Start when you're ready. If you say something ugly I'll leave it in. You can watch me do it.
 
 **Duan Jinheng:** My brother can stay here while you do this?
 
@@ -172,9 +172,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Xu Yunniang:** Xiaoman put out a bowl for you. She put one out for Deng, too. She'll wake up if you move them.
 
-**{player}:** I wasn't sure I could sit down in here.
+**{player}:** I can sit with Xiaoman. If he sits down beside me I'm going to have to get up.
 
-**Ruan Qinghe:** Then hold the soup while I clear a space.
+**Ruan Qinghe:** Then sit by the stove. I'll be between you. Here, hold this so I can move my chair.
 
 **{instructor}:** When you're ready, come tell me where the school can send blankets. I'll have the altar ready.
 
@@ -188,9 +188,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Xie Canglan:** It's her name I need. The one on the roll, with the entry fee.
 
-**{player}:** You found a place on the roll for my mentor. It says they opened the ward.
+**{player}:** That's my mentor's name. I know the little hook they made on the last stroke. Where did you get that signature?
 
-**Xie Canglan:** Bring the original inspection and I'll hear you. I can't amend the register on the word of a disciple in mourning.
+**Xie Canglan:** You can see what it cost the clerk to put that sheet back together. Bring me the original inspection and I'll hear you.
 
 **Ruan Qinghe:** You seized the original yourself.
 
@@ -206,7 +206,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** There's the iron chest, in the first wagon. The rest are bound for the furnace labor office.
 
-**Ruan Qinghe:** I know the woman on the step. The registry charged her for the bed I gave her.
+**Ruan Qinghe:** That woman paid me with a hairpin. I slipped it back in her bag. Now someone's written my room charge into her debt.
 
 **Ji Mengyi:** Two in the rear wagon can't sit upright.
 
@@ -222,7 +222,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 ## c02_testimony — Two Copies of the Truth
 
-**Xu Yunniang:** Read his name again. Every time I went to that window, they told me there was no one to look for.
+**Xu Yunniang:** Once more, please. Xiaoman used to ask where her father was and after a while she stopped. I thought that meant she understood.
 
 **Deng An:** The death roll has him here. His name is on the furnace wagon list too. Same village, same age.
 
@@ -234,7 +234,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** They used the registry seal. It's the same one on Duan's debt release.
 
-**{player}:** Who can keep a copy if Xie sends someone for this one?
+**{player}:** I want to take it home. I know we need it here. Who'll make sure we get a copy this time?
 
 **Ruan Qinghe:** I know three innkeepers who'll carry them. They'll ask whether to hide them.
 
@@ -252,7 +252,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** Two of your officers have already signed the copies. They'd like to be paid before winter too.
 
-**{player}:** And the inspection my mentor supposedly signed? Would you read it with the dates this time?
+**{player}:** Read the date aloud. I know exactly where my mentor was that morning. I had to help carry them there.
 
 **Xie Canglan:** If I concede your amendment, every claim I've closed since the breach comes back through that door.
 
@@ -272,9 +272,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** Your mentor’s inspection has been entered again. Do you want to watch him stamp it?
 
-**{player}:** I thought I would. Can you bring me a copy later?
+**{player}:** Would you? All morning I've wanted to hear him admit it. Now everybody's looking at me and I just want to go outside.
 
-**Xu Yunniang:** Will you come to Cinderhold? If they tell me my husband's gone, I want someone else to hear them say it.
+**Xu Yunniang:** Walk with me, then. At Cinderhold, if they say my husband's dead, will you stay till I can ask to see him? Last time I just went home.
 
 **Ji Mengyi:** I'll come. My clinic has been getting shipments from those furnaces.
 
@@ -290,9 +290,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** Who sent the invoices?
 
-**Ji Mengyi:** Pei. I used to be glad when his seal meant another week's supply.
+**Ji Mengyi:** Pei. I'd hear that wagon and tell the mothers in the waiting room they could stop worrying. Sometimes they'd kiss my hands.
 
-**Xu Yunniang:** My husband was on the Needlegate list. Which door do I knock on?
+**Xu Yunniang:** Doctor. The workers' door or the front? I've been standing here long enough to try both. I'm afraid he'll be behind one.
 
 **Pei Shouyuan:** The transfers have contracts. You wouldn't get an answer at the workers' door.
 
@@ -310,7 +310,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Xu Yunniang:** How many people were on your sheet?
 
-**Ruan Qinghe:** Forty. We'll go back as many times as we have to.
+**Ruan Qinghe:** Forty. I nearly brought a third cart and then I thought how foolish I'd look coming back with three empty ones. I wish I'd brought it.
 
 **Ji Mengyi:** See how the cuffs flare when somebody pulls? Tell them to sit still. I'll open the cuffs once we've got the keys.
 
@@ -326,9 +326,11 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 ## c03_testimony — Years on the Ledger
 
-**Xu Yunniang:** He heard me and asked how tall Xiaoman was. Then he asked the same thing again. He kept forgetting I'd answered.
+**Xu Yunniang:** He asked how tall Xiaoman was. I held my hand up here. When he asked again I said, “I just told you.” He apologized to me.
 
-**Ji Mengyi:** Leave the water where he can reach it. His hands might be steadier when he wakes.
+**Ji Mengyi:** Here. Put your chair where he can see you when he wakes up. How tall is she now?
+
+**Xu Yunniang:** To my shoulder. He was still carrying her on his hip when they took him.
 
 **{player}:** How much can he get back?
 
@@ -338,13 +340,13 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** Pei initialed the first one. There are inspectors' marks all the way down.
 
-**Ji Mengyi:** And my name on the receipts. Keep the lot numbers with them.
+**Ji Mengyi:** There's my signature. I recognize that blot. I had a little boy on my knee while I signed. He went home well.
 
 **{player}:** Can you use what he's already sent?
 
-**Ji Mengyi:** I have patients who won't last the week without it. After that, I'll have to tell the families what we actually have.
+**Ji Mengyi:** Yes. There's a girl at the clinic who's due her next dose tonight. Her father will thank me again. This time I have to tell him where it came from.
 
-**Xu Yunniang:** Tell them. Just don't leave them standing at a window.
+**Xu Yunniang:** Tell him after she's had it. If you'd put that choice in front of me with my girl sick in bed, I'd have hated you for asking.
 
 ## c03_challenge — The Furnace Warden
 
@@ -354,13 +356,13 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Pei Shouyuan:** And after that? Perhaps the men on the wall will appreciate what you've done here while they bleed out.
 
-**Ji Mengyi:** Give me the formula. I'll have two alchemists working on it by nightfall.
+**Ji Mengyi:** Give me the slow formula, Pei. I'll tell the families myself how long it'll take. You can be in the room.
 
 **Pei Shouyuan:** I tried the slow formula before you opened your clinic. The orders doubled and the alchemists stayed the same.
 
-**{player}:** That's when you started taking people from Needlegate?
+**{player}:** Did the first man you put in there know that's what you'd decided?
 
-**Pei Shouyuan:** That's when the front stopped sending back its wounded.
+**Pei Shouyuan:** He wanted to know if his son would still owe us. I said no. I remember because I had to send for somebody who could strike the debt.
 
 **Narrator:** Ji lays her receipts beside the ledger. Pei reaches for the furnace control and the vents open.
 
@@ -372,9 +374,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** The other inns can take anyone who doesn't need a clinic bed. I'll send for more blankets.
 
-**Xu Yunniang:** My husband asked if he could mend the carts. He used to do it without looking.
+**Xu Yunniang:** He asked what a bed here costs. When I said nothing he started looking for a cart to mend. At home I'd have put a tool in his hand.
 
-**Ji Mengyi:** Ask him again in a few weeks. Right now he needs to know the bed is his either way.
+**Ji Mengyi:** Then bring him one to hold if he wants it. I'll tell him myself he's got the bed for as long as he needs it.
 
 **Deng An:** The cooling-water receipts say Springmere. The order closes its lower sluices before the next shipment.
 
@@ -394,7 +396,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** Do they want a name or someone who knows the lake?
 
-**Ruan Qinghe:** They know the lake. They need somebody the garrison will listen to.
+**Ruan Qinghe:** They've been rowing since last night. One of them came to me shaking so hard I had to tie her coat. She wants to know who can call the soldiers off.
 
 **{instructor}:** The elders still command the garrison. I can get their ears. What shall I ask them?
 
@@ -418,7 +420,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** The captain says they'll be charged with sabotaging the fortress if they land.
 
-**Ruan Qinghe:** I hired them. Tell him which name to put on the charge.
+**Ruan Qinghe:** I hired them. Give him my name. And Deng, tell the captain I remember what I owe him even if they take the boat.
 
 **{player}:** Get everyone off the steps first. They'll be looking our way when the gate opens.
 
@@ -434,7 +436,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ji Mengyi:** Give me your wrist a moment. You were holding it when the ward went down.
 
-**{player}:** It felt like a burn. It's gone now.
+**{player}:** It felt like I'd touched the gate again. For a second I thought if I turned my head they'd still be standing beside me.
 
 **Ji Mengyi:** No heat in the skin. It could be exposure or an old protective ward. Tell me if it happens away from a Rift.
 
@@ -458,13 +460,13 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** We've got most of the lower terrace out. The water's still rising at their doors.
 
-**Wen Qingshu:** When the first frost comes, they'll ask why there isn't flour. I hope you remember the answer.
+**Wen Qingshu:** My first winter here a woman asked me how much husk she could grind into flour before it hurt her children. What shall I tell her this winter?
 
-**{player}:** I'll be there when they ask. Give the crews the release.
+**{player}:** I don't know. If her boat can't reach the landing tonight, we won't get to ask her what she needs. Please give us the release.
 
 **Narrator:** Wen grips the staff instead. Lake water climbs the platform steps one tread at a time.
 
-**Wen Qingshu:** See how far your promises carry you when you can't touch the bottom.
+**Wen Qingshu:** My sister lives on the lower terrace. You think I haven't heard that bell? I hear it every time you stop talking.
 
 ## c04_resolution — A City for Everyone
 
@@ -472,7 +474,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** Everyone on the boat lists has a bed. I need a second page for the people who came out on their own.
 
-**Ji Mengyi:** Wen's with the engineers under guard. They need him to keep the other gate steady overnight.
+**Ji Mengyi:** Wen asked which boat brought his sister in. I couldn't tell him. He's back under guard helping the engineers hold the other gate.
 
 **Deng An:** I found two tide forecasts in his office. The later one's stamped at the Fangspine campaign office. The peaks move the wrong way.
 
@@ -490,7 +492,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Lu Hongzhao:** Your mentor used to take the first watch with me. Never could sleep while somebody else was standing it.
 
-**{player}:** I came about the grain and the tide reports. Where are the missing wagons?
+**{player}:** Did they talk much on watch? Sorry. That's got nothing to do with why I'm here. Springmere's missing grain and your office signed for it.
 
 **Lu Hongzhao:** Feeding the people who hold the ridge. Springmere would have fewer mouths left to feed without them.
 
@@ -518,7 +520,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** Will the messengers move if we open the crossing?
 
-**Ji Mengyi:** If I go first. They said they would leave their blades sheathed.
+**Ji Mengyi:** Let me go first. He keeps trying to show us his hands. I want him to see mine empty when I come up to him.
 
 **Narrator:** An arrow takes the bottom corner off the white cloth. The kneeling messenger folds his free hand over the stone to get up.
 
@@ -534,13 +536,13 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** Why send grain to Springmere?
 
-**Nhalira:** Because I have grain and Ji has fever bark. If you'd rather have a monument to our friendship, I have very little stone to spare.
+**Nhalira:** My youngest has the fever. So does the boy who stole barley from me last winter. I've got grain enough for both houses. Neither has bark.
 
 **Ruan Qinghe:** Two wagons each way. People from both sides count them. We can settle the next trip when the first is home.
 
 **Ji Mengyi:** Some of my patients will ask who attacked their village.
 
-**Nhalira:** Give me the names of the villages. Some of the people who did it are mine. I'll bring the ones I can answer for.
+**Nhalira:** Ask them which village. If I know who did it I'll tell them. Some are men whose mothers will come to my door about it afterwards.
 
 **{player}:** Will you say all of this in front of Lu?
 
@@ -548,11 +550,11 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 ## c05_challenge — The Beast Slayer
 
-**Lu Hongzhao:** My daughter was carrying broth when the truce party came through. She was the first one they met.
+**Lu Hongzhao:** My girl took them broth. Came back for another spoon because there were six of them. I was washing it when the shouting started.
 
 **{player}:** Were either of those messengers there?
 
-**Lu Hongzhao:** I couldn't tell you.
+**Lu Hongzhao:** No. I'd like to be able to say yes to that. I couldn't pick one of them out if you brought them here.
 
 **Deng An:** But you could tell which way the herds ran. You changed it on the map yourself.
 
@@ -562,7 +564,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Lu Hongzhao:** Your mentor would've known what I meant to prevent.
 
-**{player}:** They would've walked down to the stones and looked.
+**{player}:** I wish I could ask them. You got to know them before I was born. Please don't spend the last thing you know about them on winning this argument.
 
 **Narrator:** Lu slides the bar across the refuge entrance. His hand stays on the wood until the blade in his other hand stops shaking.
 
@@ -580,7 +582,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** Lu wanted these letters back. Your mentor's hand is on every one.
 
-**{player}:** Give them to him. Keep his altered reports for the inquiry.
+**{player}:** Let him have the letters. I want to read every one. That's exactly why I shouldn't open them. Keep the reports for the inquiry.
 
 **Nhalira:** Take this copy of our dead. The Whisper Archive returned it with the names rubbed out. We kept the original.
 
@@ -594,13 +596,13 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Zhao Mingxu:** I can find the rolls from Fangspine. Your courier mentioned another matter.
 
-**Deng An:** I asked where visitors were allowed to sit. That was all.
+**Deng An:** I asked about a chair. I never said I wanted treatment. Do you tell everybody who comes in what the last person asked you?
 
 **Zhao Mingxu:** You both hear the gate bell in your sleep. I can give you a night without it. The first one's small enough to take right here.
 
-**{player}:** What else goes with it?
+**{player}:** A whole night? If I wake up and think about them in the morning, will it still feel like I knew them?
 
-**Zhao Mingxu:** Some of what makes the bell matter. The teacher, the road, the feeling that somebody ought to pay. A gentler passage to the next realm.
+**Zhao Mingxu:** It can soften the good parts too. A man came back because he'd forgotten what his wife sounded like when she was cross. He missed that.
 
 **Ji Mengyi:** Can someone ask you to stop halfway through?
 
@@ -624,7 +626,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** Deng, come back a step. You were staring at the case.
 
-**Deng An:** I know. For a second I couldn't remember what I was meant to write on it.
+**Deng An:** I wrote it myself. Look, there's chalk on my thumb. Could you tell me what I was supposed to do next without making me guess?
 
 **Narrator:** A warden raises his wrist. The shelf mark nearest him fades down to a single stroke.
 
@@ -642,11 +644,11 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** What did I say the cart sounded like when it went over? I can see it, but there's no sound.
 
-**Ruan Qinghe:** A pot rolling down the stairs. You said the thing you hated was that it made you think of supper.
+**Ruan Qinghe:** A pot going downstairs. You said you were hungry for half a second when you heard it. You made me promise never to tell.
 
-**Deng An:** A pot. Yes. That's what I said.
+**Deng An:** That's something I'd say. I know that's something I'd say. Why does it sound like a story you told me about somebody else?
 
-**Ji Mengyi:** Sit a moment. We can do one name at a time.
+**Ji Mengyi:** Deng, you can put it down. If you want to keep reading I'll sit here. Either way, give me half that bench.
 
 **Narrator:** Deng reads until a person across the table answers. Ruan turns the page for him.
 
@@ -664,13 +666,13 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** He stretches a blank scroll across the door. The rain outside goes silent.
 
-**{player}:** Wait. Is that how it feels?
+**{player}:** My jaw's stopped hurting. I didn't know I was holding it so tight. Deng, can you still hear me?
 
 **Zhao Mingxu:** It can last, if you'll let it.
 
 **Narrator:** You almost give him your hand. From the other side of the scroll, Deng taps twice on the table.
 
-**{player}:** Open the door, Zhao. They'll be waiting for me.
+**{player}:** Open it, please. If you keep it like this much longer I'm afraid I'll ask you to leave it shut.
 
 ## c06_resolution — What We Carry
 
@@ -684,11 +686,11 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** I'll take my copy with yours.
 
-**Deng An:** I kept the first page. The one where I checked off Xu's cart. I could've gone back to look for her sooner.
+**Deng An:** I nearly gave Zhao the page with my mark by Xu's cart. For a minute I thought it would be enough if you remembered what I'd done.
 
 **Ruan Qinghe:** Bring it, then. And sit down a minute. There's rice left.
 
-**{player}:** You can tell me about the pot again while we eat.
+**{player}:** I was angry enough to want you to carry it forever. I didn't know what that meant till I saw you trying to remember.
 
 **Narrator:** Outside, the courier for the home Relief Council waits for a second bundle. Deng asks him to wait for a third.
 
@@ -696,7 +698,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Yan Shouque:** When the Pillars went to their anchors, I had six towns asking for the same wagon. Which one of you would like to tell me where it should have gone?
 
-**Ruan Qinghe:** I can tell you where six wagons went last week. Three came through my yard. You charged us for all six.
+**Ruan Qinghe:** I borrowed my sister's wedding money to pay those drivers. Three wagons came through my yard. Where are the three you charged me for?
 
 **Yan Shouque:** You have carts today because I put down money when nobody would lend it.
 
@@ -726,7 +728,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** The guard commander says the council's warrant ends at the step.
 
-**{player}:** Tell him the clerks can bring their own stools. We need the ledger while there's still something left to count.
+**{player}:** My eyes are starting to sting out here. How long's that clerk been breathing it in there? Get everyone clear of the door.
 
 **Narrator:** The guard captain shoulders the door shut. The smoke changes color.
 
@@ -736,7 +738,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Yan Shouque:** How many wagons could you send out this week if I stopped underwriting your roads?
 
-**Ruan Qinghe:** Fewer than I need. Bring that to the hearing too.
+**Ruan Qinghe:** Two. Maybe three if my sister lends to me again. I haven't told the drivers yet. Yes, put that in the hearing too.
 
 **Deng An:** Your office paid for Duan's debt. It raised Pei's quotas, and it bought the forecast that justified Lu's raids.
 
@@ -760,15 +762,17 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** Give us the keys, Yan. You can stay to tell us which road needs that wagon tonight.
 
-**Yan Shouque:** And when a dominion refuses to send any, whose name do you put under the order?
+**Yan Shouque:** You'd let me stay? Ruan, I used to come to your kitchen because it was the only place nobody asked me to sign anything.
 
-**{player}:** Two names, to start with. The people at the door can watch them sign.
+**Ruan Qinghe:** You can eat there tomorrow. You can even have your old seat. Hand over the keys while I still mean it.
+
+**{player}:** Yan, if you give her the keys now, everyone here will see you do it. No one's going to say we took them off you.
 
 **Narrator:** The guards step away from the chair. Yan lays the emergency warrant across his knees, and a ring of ward blades rises.
 
-**Yan Shouque:** Stay and see how many of them come back tomorrow.
+**Yan Shouque:** I used to have six people outside my door before breakfast. When that chair's empty, see who gets up early enough to take the first complaint.
 
-**{player}:** I'll be here.
+**{player}:** I'll come early. If they're asking where their flour went, I'd like you there with me. They're owed an answer from both of us.
 
 ## c07_resolution — A Council That Answers
 
@@ -776,7 +780,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** Each district gets a copy of the count. Two seals on emergency orders, and both signers answer at the public desk.
 
-**{player}:** If my name's already on the new chair, scrape it off.
+**{player}:** Yesterday I'd have taken the chair just to get his hands off it. If anyone's already put my name there, scrape it off.
 
 **{instructor}:** The elders need someone to tell them where the troops are needed. The shopkeepers can ask us in the open from now on.
 
@@ -804,7 +808,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** Can the register tell you why the woman ahead of us was sent to the back of the queue?
 
-**Gu Wuxiang:** No. I have an accurate record of the time she was made to wait.
+**Gu Wuxiang:** No. I counted her twice. She stood in the queue, lifted a child onto her hip and went to the back. I thought it was a second claim.
 
 **{player}:** Show me the complaints that went with the readings.
 
@@ -824,9 +828,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ji Mengyi:** The plates can take the heat. The paper petitions can't.
 
-**{player}:** Take the bags with names on them first. If we get time, I'll look for mine.
+**{player}:** Take the bags with names first. If I go looking for mine I'm going to spend the whole time on my knees in there.
 
-**Ruan Qinghe:** I can see it from here. I'll bring it out with the rest.
+**Ruan Qinghe:** I know the knot on that bag. Leave it to me. When we get outside you can be the one to open it.
 
 **Narrator:** A lamp catches. The nearest warden draws a blade and its twin moves a heartbeat later.
 
@@ -834,17 +838,19 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** The technique plates carry public examination numbers. In the recovered container there is a folded letter with a tea leaf caught in the crease.
 
-**{mentor}:** {player}, there is money for the roof in the jar with the bad tea. Ruan knows which one. I owe her for two bags of rice.
+**{mentor}:** {player}, if a tile comes loose there's roof money in the bad tea. Don't use your own. I've seen what you call a repair.
 
-**{mentor}:** If you've learned enough by now to disagree with me, I should be pleased. Give me a little time if I don't look it.
+**{mentor}:** I heard you telling Ruan you'd eat in town if you lost the trial. I was just outside the door. I should have come in.
 
-**{mentor}:** Come and eat here even if you lose your next trial. I meant to say this to your face. We keep talking about the trial instead.
+**{mentor}:** Come home for supper however it goes. I can see how you've got the idea you have to earn your place here. That one's on me.
 
 **Narrator:** The rest of the page is blank. You turn it over and find a ring left by a cup.
 
-**{player}:** I thought they'd have left instructions.
+**{player}:** I did eat in town that night. I sat there for an hour hoping they'd come and get me. I'd have come back if I'd known they'd heard me.
 
-**Ruan Qinghe:** They did. There's the roof.
+**Ruan Qinghe:** They kept lifting the lid off the rice. I was cross with them for letting the steam out. I could go back and kick myself.
+
+**{player}:** Wait a minute before you take the plates. I want to read it again while I can still hear how they'd say it.
 
 **Deng An:** I can account for every move on Gu's list. The registry was a collection point, the same as the trial halls.
 
@@ -862,7 +868,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Gu Wuxiang:** It gives the number of households at risk.
 
-**Ruan Qinghe:** Then start with the first name. I'll tell you what happened to them.
+**Ruan Qinghe:** She handed her boy up to me and he called me Mum all the way across. I'll tell you her name. Can you put it beside the number?
 
 **Narrator:** Gu opens his hand in the stance you used at the landing. A mark under his thumb matches the number Deng read from the plate.
 
@@ -886,7 +892,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** I'll be at the sign. Leave the heavy crates for the carts.
 
-**{player}:** I think I'll keep this one with me.
+**{player}:** This one's light. Here, feel it. All that time we spent asking for it and you can hardly tell there's anything in the bag.
 
 **Narrator:** You slide the letter into your sleeve. For the first time since the vault, nobody asks to see it.
 
@@ -902,7 +908,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** He said if I can still hear it, the wheel's still on.
 
-**Ruan Qinghe:** Our stewards have the shelter keys. They asked me how many beds to save for the way back.
+**Ruan Qinghe:** They asked how many beds to save on the way back. I gave them the whole count. I couldn't bring myself to knock a single one off.
 
 **Nhalira:** My clans will watch the covered road. Tell the bearers to leave their weapons sheathed when they come through.
 
@@ -926,9 +932,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** The left wheel squeals once and stops. Beyond it something much heavier has come onto the road.
 
-**Deng An:** I remember how far your voice carried at the mill. It's the same distance here.
+**Deng An:** At the mill I couldn't see past my own hand. I knew where to put my feet because you kept talking. Can you do that again?
 
-**{player}:** Then keep calling to me.
+**{player}:** I'll try. If I run out of things to say, tell me about the wheel.
 
 ## c09_testimony — Before the Threshold
 
@@ -940,15 +946,15 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** You've been rubbing ink off your thumb for a while.
 
-**{player}:** I was thinking about the kitchen. I can't remember if I thanked my mentor for the card.
+**{player}:** Did I thank them for that birthday card? I can remember the rice catching and Deng hiding his spoon. I can't remember saying thank you.
 
-**Ruan Qinghe:** You didn't have time. They'd have brought that up for years if they could.
+**Ruan Qinghe:** I don't remember either. I remember the look on your face when you turned it over. They leaned halfway across me to see it.
 
 **{player}:** Ruan, if it goes wrong in there, get the people out. Leave the wards where they are.
 
 **Deng An:** I've had to write your name on the return list twice now. The ink keeps smudging.
 
-**{player}:** Let it dry this time.
+**{player}:** Leave my name there, Deng. It does me good to think somebody's expecting me back.
 
 **Narrator:** Four towers stand past the checkpoint. Beyond them, the east passage leads to the Throne Threshold.
 
@@ -962,13 +968,13 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** A second memory rises from your Riftmark. You see the same bank from the ground, and your mentor reaching down with a strip of cloth.
 
-**{player}:** Those hands. I knew those hands.
+**{player}:** I know that thumb. I bit it once, when they pulled a thorn out of my foot. They let me think the scar was mine for years.
 
 **Ji Mengyi:** Both records show the same riverbank and the same child. The seals hold. In your memory I can see the mark take hold.
 
 **Ravak:** You are the Mortal Heart I left there. How long did it take them to give you a name?
 
-**{player}:** They never told me. Did they know what they were hiding?
+**{player}:** All those times I asked where they found me. They must have gone over that answer alone before I was old enough to ask.
 
 **Ji Mengyi:** The sanctuary ward is theirs. They laid it over your signature while the Seal was still new.
 
@@ -980,7 +986,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** Your Riftmark pulls toward the throne. Under the pull, you can still feel the ward your mentor left.
 
-**{player}:** Don't call me that again. You can ask me my name.
+**{player}:** They did give me a name. Everybody who came across that road knows it. If you want me to turn around when you call, ask one of them.
 
 ## c09_choice — The informed choice
 
@@ -988,17 +994,17 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** Including the people trying to get out behind me?
 
-**Ravak:** Especially those people. How many times would you like to go back for them?
+**Ravak:** Especially them. You know the sound of somebody calling from the far bank after you've put the boat away. I can spare you hearing it again.
 
-**Ruan Qinghe:** I wish your mentor had told you. I don't know what I'd have done at that age either.
+**Ruan Qinghe:** I want to tell you what to do so badly my teeth hurt. If I start, remind me whose life we're talking about.
 
 **Ji Mengyi:** If you Defy, you'll have to beat him at the throne and again when the throne breaks. Win both and you reach Sovereign with a will of your own.
 
-**Deng An:** If you Bind, the repaired Seal can hold him. You stay at the Half Step. Somebody has to keep the twelfth watch, and that would be you.
+**Deng An:** Bind him and the Seal holds. You stay at the Half Step. I can visit the twelfth watch. I can't take a shift there for you. I wish I could.
 
-**{player}:** And Obey?
+**{player}:** And if I Obey? Ji, look at me when you say it. I need to hear it from someone who knows me.
 
-**Ji Mengyi:** You let the sanctuary ward go. Ravak takes the heart into himself. After that you won't be able to speak or choose apart from him.
+**Ji Mengyi:** Take down the ward and he takes the heart back. I'd still see you breathing. I could call your name till I was hoarse and you couldn't answer me.
 
 **Ravak:** The people at your back are still within reach. I can take the wards down before they clear the passage.
 
@@ -1020,9 +1026,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** The kitchen's open. Anybody who gets in from the road tonight can have whatever's left.
 
-**Deng An:** What do I write on the first line?
+**Deng An:** Will you check the first line? I've counted them twice. The second time I got one more and I know who I want it to be.
 
-**Ruan Qinghe:** How many made it across. Then we'll go and look again.
+**Ruan Qinghe:** Give it here. You take the lamp and go down to the bank with Nhalira. I can check a sheet all by myself.
 
 ## c09_ending_defy — A Heaven Unowned
 
@@ -1034,7 +1040,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** He does not answer. With Ravak fallen, you pass into Sovereign as yourself. At the outer wards, the pressure drops.
 
-**Nhalira:** My clans felt his command lift. One of my guards asked if she could come home. I said she could ask again when she got here.
+**Nhalira:** When his hold broke one of my guards asked permission to go home. I started to give it. Then we both stood there laughing like fools.
 
 **Ruan Qinghe:** Send her with the next cart. We still need a second clerk at the crossing.
 
@@ -1044,9 +1050,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** Back home, Xiaoman sets a bowl in front of you. It's the one with the crack. Somebody has mended it with a crooked line of glaze.
 
-**{player}:** How much do you think it'll hold now?
+**{player}:** I used to keep a finger over that spot. Look, my hand still does it. Who mended it?
 
-**Ruan Qinghe:** Sit down and we'll find out.
+**Ruan Qinghe:** Xiaoman. Three tries. She's been dying to see whether it holds, so for pity's sake let her pour.
 
 ## c09_ending_bind — The Last Watch
 
@@ -1054,7 +1060,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ravak:** I can wait longer than you can.
 
-**{player}:** You're going to have to.
+**{player}:** Probably. You've never had to wait for a friend who's said they'll come, though. I have. I'm fairly good at it.
 
 **Narrator:** You remain at the Half Step. The ward settles against your palms and stays there as the sky begins to lighten.
 
@@ -1062,13 +1068,13 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ruan Qinghe:** Good. Ask the masons to leave room for a stove. We'll need somewhere to put it when the wind changes.
 
-**Ji Mengyi:** And a bench. I can get here once a week if you tell me when your hands start to hurt.
+**Ji Mengyi:** Give me one hand at a time. I can wrap them while you hold on. Tomorrow we'll work out how you're going to wash your face.
 
 **Nhalira:** We can bring the flour as far as the covered way. One of the old camps is growing barley again.
 
-**{player}:** Bring me a little dirt from there. I want to see what's coming up.
+**{player}:** Would one of you stay until I'm asleep? All day I've been thinking of things to ask for so nobody would go yet.
 
-**Narrator:** By evening, someone has set a second bowl beside the ward. For a while Deng eats with you in silence.
+**Narrator:** Deng pulls his bench up against yours. Later you wake to a cold bowl against your knee and his head heavy on your shoulder.
 
 ## c09_ending_obey — The Sovereign's Vessel
 
@@ -1076,11 +1082,11 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** Your turn. The rope's still here.
 
-**{player}:** I heard you. Go on a little farther.
+**{player}:** I heard. I've got the end in my hand. I'm going to put it down now. Please don't come back for it.
 
-**Ruan Qinghe:** We can still set out another bowl. You can still change your mind.
+**Ruan Qinghe:** I know you can hear him. Listen to me too. I'm still saving you a bed. I want to be allowed to keep doing that.
 
-**{player}:** I keep thinking about how many roads we had to open. I don't know if we could do it again. I want to believe he can end it.
+**{player}:** At the mill I could hear a woman asking me to go back. I went. There was another voice farther in. Ruan, I can't do another thirty years of that.
 
 **Ji Mengyi:** Then listen to what he's promising before you let go.
 
@@ -1090,9 +1096,9 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Narrator:** By dawn his first order reaches every gate. The relief roads shut until the watch can swear allegiance.
 
-**Deng An:** The new roll came with your name crossed out.
+**Deng An:** The new roll came with your name crossed out. I started to copy it. I got halfway through the stroke before I saw what I was doing.
 
-**Ruan Qinghe:** Give me the old one. I've got a copy of the other names in the kitchen.
+**Ruan Qinghe:** Bring me both rolls, Deng. When Xiaoman asks what happened at the crossing, I want her to have a page with that name still on it.
 
 ## ending_breach — The Broken Sky
 
@@ -1104,8 +1110,8 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ji Mengyi:** Leave the heavy chests. Get the patients who can walk onto the road first. They'll make room for the carts.
 
-**{player}:** Deng, I need you at the rope.
+**{player}:** Deng? I thought I had the other end but the rope just keeps coming. Say something so I know where you are.
 
-**Deng An:** I'm here. Call when you've got the other end.
+**Deng An:** Here. You can hear me, then? Good. I'll keep talking. There's a step down just past my voice.
 
 **Narrator:** The sky opens while there are still names left on the list. From the shelter, somebody calls the next one.

@@ -2,7 +2,7 @@
 
 Story bible for **Immortal Fate RPG**. This document replaces the earlier Twelve Lanterns plot. Tianxu, its schools, locations, cultivation realms, combat cards, and stable asset identities remain the foundation of the game.
 
-The playable narrative is defined in [chapterStory.gd](../data/chapterStory.gd). Its dialogue is the source for exact wording, speakers, quest titles, and scene order. The [complete dialogue manuscript](dialogue_script.md) presents all 496 turns for reading and review. This bible explains the causal plot, character intentions, and facts the characters are not yet allowed to know.
+The playable narrative is defined in [chapterStory.gd](../data/chapterStory.gd). Its dialogue is the source for exact wording, speakers, quest titles, and scene order. The [complete dialogue manuscript](dialogue_script.md) presents all 499 turns for reading and review. This bible explains the causal plot, character intentions, and facts the characters are not yet allowed to know.
 
 ## 1. Player-facing premise
 
@@ -389,7 +389,7 @@ ChapterStory is a standalone RefCounted data class. Its public interface is:
 
 - TITLE: The Ninth Oath.
 - CHAPTERS: nine records, realm indices 0–8, each with five stable quest IDs.
-- SCENES: **52 authored scenes and 496 per-speaker dialogue entries**.
+- SCENES: **52 authored scenes and 499 per-speaker dialogue entries**.
 - chapter(realm): a safe copy of the chapter record, or an empty dictionary outside the valid range.
 - scene(id): a safely copied typed array of rows with speaker, text, and portrait.
 - boss_name(realm): the visible antagonist name.
@@ -452,5 +452,5 @@ The revision draws on selected English chapters and publicly readable passages f
 | *I Shall Seal the Heavens*, chapters 1–2 | Meng Hao’s debts and food put a price on the sect’s offer. Duan’s debt and Xie’s ration charges give the first two chapters stakes the player can trace through dates, signatures and what happens at the shelter door. [Chapter 1](https://www.wuxiaworld.com/novel/i-shall-seal-the-heavens/issth-book-1-chapter-1) · [Chapter 2](https://www.wuxiaworld.com/novel/i-shall-seal-the-heavens/issth-book-1-chapter-2) |
 | *A Record of a Mortal’s Journey to Immortality*, chapters 1, 5 and 10 | Family income, sect patronage, and Han Li’s scrutiny of a small object make progression legible through ordinary facts. Ji’s lot numbers, the furnace’s two columns, and Springmere’s flood basin give the player evidence before asking for a judgment. [Wuxiaworld chapter index](https://lite.wuxiaworld.com/novel/rmji/) |
 | *Grandmaster of Demonic Cultivation*, opening and Mo household passages in English translation | Public rumor conflicts with what happens in front of witnesses. The original inspection, later amendment, and wage or ration claims put Tianxu’s official account in conflict with the people who lived it. [English edition](https://sevenseasentertainment.com/books/grandmaster-of-demonic-cultivation-mo-dao-zu-shi-novel-vol-1/) · [English opening passage](https://www.scribd.com/document/835829950/Grandmaster-of-Demonic-Cultivation-Volume-1-ERS) |
-| *Heaven Official’s Blessing*, third-ascension exchange in English translation | Ling Wen’s polite briefing turns into an itemized bill, and Xie Lian’s replies reveal his temperament. The cracked bowl, Deng’s spoon, and Ruan’s answer about the roof let the cast express affection or irritation inside the task at hand. [English edition](https://sevenseasentertainment.com/books/heaven-officials-blessing-tian-guan-ci-fu-novel-vol-1/) · [English exchange](https://www.sakhyulations.com/novel/heaven-officials-blessing/chapter-2/) |
+| *Heaven Official’s Blessing*, third-ascension exchange in English translation | Ling Wen’s polite briefing turns into an itemized bill, and Xie Lian’s replies reveal his temperament. The cracked bowl, Deng’s spoon, and Ruan’s memory of the rice let the cast express affection or irritation inside the task at hand. [English edition](https://sevenseasentertainment.com/books/heaven-officials-blessing-tian-guan-ci-fu-novel-vol-1/) · [English exchange](https://www.sakhyulations.com/novel/heaven-officials-blessing/chapter-2/) |
 | *Reverend Insanity*, opening and Awakening Ceremony | Opponents act on incentives they can explain and evidence they can manipulate. Pei can recite what his pills bought, Wen has a grain count to defend, and Yan can point to a real supply crisis while refusing outside scrutiny of how he used it. [English chapter index](https://zelskytranslations.wordpress.com/novels/reverend-insanity/index/) |

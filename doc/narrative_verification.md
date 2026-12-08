@@ -11,7 +11,7 @@ Verified with Godot 4.7.2 on Linux from testing-branch commit `36ad33756806b56d6
 | Campaign story smoke | 101 checks passed |
 | Full story world, Fire and Sword | 154 checks passed per start, including all three endings |
 
-The world checks confirm named guidance for the opening contact, the remaining physical documents, witness access after reload, Foundation seclusion and boss location, and the four ward confirmations. The generated manuscript contains 52 scenes and 496 turns. The route runners seed cultivation and control combat outcomes. They verify navigation, progression, and presentation through the game’s controllers. A manually played campaign and reader ratings remain unmeasured.
+The world checks confirm named guidance for the opening contact, the remaining physical documents, witness access after reload, Foundation seclusion and boss location, and the four ward confirmations. The generated manuscript contains 52 scenes and 499 turns. The route runners seed cultivation and control combat outcomes. They verify navigation, progression, and presentation through the game’s controllers. A manually played campaign and reader ratings remain unmeasured.
 
 ## Original foundation verification
 
