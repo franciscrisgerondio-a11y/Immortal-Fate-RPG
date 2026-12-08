@@ -166,7 +166,7 @@ Rules for terrain types:
 * Lava, deep void, and tree trunks are blocked. On the mainland `F` marks walkable forest floor and `T` marks a visible trunk. A canopy can cover nearby walkable tiles.
 * Updraft tiles (Wind biome and cliffs) carry the player up one cliff level with Glide.
 
-The renderer selects from 21 biome kits with 25 modular cells each, plus shared paving, bridge and wall art. Liquid surfaces run four 0.5-second frames, with lava or void art where the biome calls for it. Straight and corner shoreline pieces match cardinal neighbors where available. Mainland and Border Pass cliffs use rock caps, exposed faces and up to three stepped shelves. The renderer samples the neighborhood beyond the stream window so cliff and shoreline art join at its edges. Hollow Maw ground and liquid retain their own elevation shades. The map tile codes still define movement and depth. Full 47-mask transitions and animated flowers and banners remain design targets.
+The renderer selects from 21 biome kits with 25 modular cells each, plus shared paving, bridge and wall art. Mainland water uses the same four-frame animation across dominions, with separate lava and void art. Shoreline pieces match cardinal neighbors where available. Bridge rails line the water-facing edges of the continuous deck. Mainland and Border Pass cliffs use rock caps, exposed faces and up to three stepped shelves. The renderer samples the neighborhood beyond the stream window so cliff and shoreline art join at its edges. Hollow Maw ground and liquid retain their own elevation shades. The map tile codes still define movement and depth. Full 47-mask transitions and animated flowers and banners remain design targets.
 
 ## 9. Settlement Generation
 

@@ -48,6 +48,7 @@ var _shadows: Node2D
 var _terrain_edges: Node2D
 var _town_walls: Array[Vector2i] = []
 var _water_cells: Array[Vector2i] = []
+var _bridge_cells: Array[Vector2i] = []
 var _rock_steps: PackedByteArray
 var _prop_textures: Dictionary[String, AtlasTexture] = {}
 var _fixture_bounds: Dictionary[Vector2i, Rect2] = {}
@@ -91,6 +92,7 @@ func render_map(map: MapDef) -> bool:
 	_miasma_layer.clear()
 	_town_walls.clear()
 	_water_cells.clear()
+	_bridge_cells.clear()
 	_rock_steps.clear()
 	_terrain_edges.queue_redraw()
 	queue_redraw()
@@ -110,10 +112,14 @@ func render_map(map: MapDef) -> bool:
 				code = "foundation" if map.terrain_underlays.has(tile) else "#"
 			if code == "~" and map.fixed_geography:
 				_water_cells.append(tile)
+			elif code == "=" and map.fixed_geography:
+				_bridge_cells.append(tile)
 			var layer: TileMapLayer = _miasma_layer if code == "m" else ground_layer
 			var band: int = map.elevation_band(tile)
 			if code == "approach_road":
 				band = MapDef.Elevation.LOW
+			elif code == "=" and map.fixed_geography:
+				band = MapDef.Elevation.HIGH
 			elif code == "yard_sand" or (map.id == TianxuMaps.WORLD_ID and code in ["F", "T"]):
 				band = MapDef.Elevation.HIGH
 			var choice: Vector3i = _painted_cell(tile, code)
@@ -151,6 +157,7 @@ func _draw_terrain_edges() -> void:
 		if _map.get_tile_char(tile + Vector2i.RIGHT) != "#":
 			_terrain_edges.draw_rect(Rect2(base + Vector2(edge - 1.0, 0), Vector2(1.0, edge)), OUTLINE)
 	_draw_water_banks(edge)
+	_draw_bridge_rails(edge)
 	if _rock_steps.is_empty():
 		return
 	var rock_textures: Dictionary = {}
@@ -175,9 +182,26 @@ func _draw_water_banks(edge: float) -> void:
 			var ground: String = _map.get_terrain_char(tile + direction)
 			if ground in ["~", "s", "=", "l"]:
 				continue
-			var start := base + Vector2(maxi(0, direction.x), maxi(0, direction.y)) * (edge - 2.0)
-			var strip := Vector2(2.0, edge) if direction.x != 0 else Vector2(edge, 2.0)
-			_terrain_edges.draw_rect(Rect2(start, strip), WET_EDGE)
+			_terrain_edges.draw_rect(_edge_strip(base, direction, edge, 2.0), WET_EDGE)
+
+
+func _draw_bridge_rails(edge: float) -> void:
+	const RAIL_SHADE := Color("#4a2c20")
+	const RAIL_TOP := Color("#be9062")
+	for tile: Vector2i in _bridge_cells:
+		var base: Vector2 = Vector2(tile) * edge
+		for direction: Vector2i in TianxuMaps.CARDINAL:
+			if _map.get_terrain_char(tile + direction) not in ["~", "s", "l", "W"]:
+				continue
+			_terrain_edges.draw_rect(_edge_strip(base, direction, edge, 3.0), RAIL_SHADE)
+			var coping: Rect2 = _edge_strip(base, direction, edge, 1.0)
+			coping.position -= Vector2(direction)
+			_terrain_edges.draw_rect(coping, RAIL_TOP)
+
+
+func _edge_strip(base: Vector2, direction: Vector2i, edge: float, depth: float) -> Rect2:
+	var start := base + Vector2(maxi(0, direction.x), maxi(0, direction.y)) * (edge - depth)
+	return Rect2(start, Vector2(depth, edge) if direction.x != 0 else Vector2(edge, depth))
 
 
 func _draw_rock_face(tile: Vector2i, height: int, edge: float, rock_textures: Dictionary) -> void:
@@ -274,6 +298,7 @@ func _painted_cell(tile: Vector2i, code: String) -> Vector3i:
 		var kit: String = _biome_at(tile)
 		if kit == "maw" and _map.id.begins_with("maw_"):
 			kit = MAW_KITS[clampi(_map.id.get_slice("_", 1).to_int(), 0, MAW_KITS.size() - 1)]
+		var liquid: String = "water" if _map.fixed_geography and code in ["~", "s"] else kit
 		if _terrain_sources.has(kit):
 			var index: int = -1
 			match code:
@@ -286,10 +311,8 @@ func _painted_cell(tile: Vector2i, code: String) -> Vector3i:
 						index = 21
 				"s": index = _shore_index(tile)
 			if index >= 0:
-				var shore_kit: String = "water" if code == "s" and kit == "fire" and _map.fixed_geography else kit
-				return Vector3i(_terrain_sources.get(shore_kit, _terrain_sources[kit]), index % 5, floori(index / 5.0))
+				return Vector3i(_terrain_sources.get(liquid, _terrain_sources[kit]), index % 5, floori(index / 5.0))
 			if code in ["~", "s", "l"]:
-				var liquid: String = "water" if _map.fixed_geography and kit == "fire" and code != "l" else kit
 				if _liquid_sources.has(liquid):
 					return Vector3i(_liquid_sources[liquid], 0, 0)
 	var fallback: Vector2i = _atlas_cell(_terrain_index(tile, code))
@@ -337,7 +360,7 @@ func _terrain_index(tile: Vector2i, code: String) -> int:
 		"yard_sand", ",": return Tile.YARD_SAND
 		"farm_soil", "q": return Tile.FARM_SOIL
 		"s": return Tile.SHALLOW_WATER
-		"=": return Tile.BRIDGE
+		"=": return Tile.WOOD_FLOOR if _map.fixed_geography else Tile.BRIDGE
 		"T":
 			if _map.id != TianxuMaps.WORLD_ID:
 				return Tile.BAMBOO

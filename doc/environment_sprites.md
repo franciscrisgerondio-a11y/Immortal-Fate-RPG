@@ -8,7 +8,7 @@ Use seamless base cells for continuous lawns, paved streets and water. Garden be
 
 Mainland and Border Pass rocks use biome stone for the top surface. Lower ground on a cliff's south side exposes a strip of face art. Lateral shadows and separate shelf tints make broad masses read at multiple heights. Forest stands use the registered pine, bamboo, blossom or burned trees according to the dominion. [Rock relief](../data/rockRelief.gd) · [Mainland landform placements](../data/mainlandLandscape.gd)
 
-Deep water uses a thin wet bank where it meets dry ground. Shoreline reeds sit on sand next to water and the Frost Bridge cue is drawn over a real shallow-water tile.
+Deep water uses a thin wet bank where it meets dry ground. The authored mainland and Border Pass maps share the Water kit's animated surface across boundaries. Shoreline reeds sit on sand next to water and the Frost Bridge cue is drawn over a real shallow-water tile. Use the shared plain wood plank for the bridge deck. The renderer draws rails on sides that face water, lava or void.
 
 The corrected atlas supplies the campaign’s grid, collision footprints and placement coordinates. The live renderer uses the native biome kits and façade crops at those coordinates. Water in Fire uses water art, while the explicit lava cells use the Fire strip. Source-only buildings and foliage resolve to registered art with matching ground contact. [Map adapter](../data/fixedMapAdapter.gd)
 
