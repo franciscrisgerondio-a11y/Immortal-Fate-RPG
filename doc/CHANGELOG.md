@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added 48 larger groves, ponds and rock formations along the stretches between settlements. The features break up long views of empty ground and leave the existing paved routes connected.
+
 - Gave all 17 Border Passes fixed terrain features on both sides of their through-roads. Groves, meadows, marsh pools and rock shelves vary the crossings while keeping the existing guard posts, bridges and exits connected.
 
 - Kept the animated river surface continuous across dominion boundaries. Bridge decks now use continuous planks with rails along the water-facing edges, and only the nearer side of a shared Border Pass is labeled while walking.

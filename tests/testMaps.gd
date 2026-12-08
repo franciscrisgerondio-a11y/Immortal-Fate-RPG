@@ -191,7 +191,7 @@ func _validate_landscape() -> bool:
 	var generator := TianxuMaps.new(0, TianxuWorld.settlements())
 	for school: String in TianxuWorld.GRID:
 		var rows: Array[String] = generator._build_region(school)
-		for site: Array in MainlandLandscape.SITES[school]:
+		for site: Array in MainlandLandscape.SITES[school] + MainlandLandscape.CONNECTOR_SITES[school]:
 			var form: int = site[0]
 			var expected: String = ["FT", "g", "#", "~", "s", "FT"][form]
 			if rows[site[2]][site[1]] not in expected:

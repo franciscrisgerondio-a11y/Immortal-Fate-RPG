@@ -18,6 +18,21 @@ const SITES: Dictionary = {
 	"finger": [[Form.GROVE, 135, 157], [Form.POND, 55, 108], [Form.GROVE, 240, 129], [Form.RIDGE, 185, 241]],
 	"fire": [[Form.RIDGE, 141, 145], [Form.GROVE, 60, 113], [Form.RIDGE, 239, 127], [Form.MEADOW, 168, 261]],
 }
+# Longer views between settlements use larger formations beyond the town approaches.
+const CONNECTOR_SITES: Dictionary = {
+	"wind": [[Form.GROVE, 128, 190], [Form.RIDGE, 154, 146], [Form.GROVE, 160, 174], [Form.POND, 136, 110]],
+	"thunder": [[Form.RIDGE, 122, 112], [Form.GROVE, 180, 106], [Form.RIDGE, 180, 196], [Form.GROVE, 220, 148]],
+	"spear": [[Form.GROVE, 170, 158], [Form.POND, 196, 134], [Form.GROVE, 298, 114], [Form.RIDGE, 120, 112]],
+	"blade": [[Form.RIDGE, 140, 240], [Form.GROVE, 130, 102], [Form.RIDGE, 190, 126], [Form.GROVE, 188, 152]],
+	"wood": [[Form.GROVE, 226, 226], [Form.POND, 182, 120], [Form.GROVE, 200, 270], [Form.GROVE, 156, 182]],
+	"palm": [[Form.GROVE, 214, 260], [Form.POND, 172, 136], [Form.GROVE, 182, 244], [Form.POND, 116, 106]],
+	"sword": [[Form.GROVE, 116, 126], [Form.RIDGE, 206, 124], [Form.GROVE, 188, 268], [Form.POND, 212, 82]],
+	"fist": [[Form.RIDGE, 160, 156], [Form.GROVE, 174, 242], [Form.RIDGE, 180, 266], [Form.POND, 28, 118]],
+	"water": [[Form.POND, 248, 98], [Form.GROVE, 288, 100], [Form.POND, 212, 100], [Form.GROVE, 132, 178]],
+	"earth": [[Form.RIDGE, 118, 132], [Form.GROVE, 212, 106], [Form.RIDGE, 204, 232], [Form.POND, 172, 178]],
+	"finger": [[Form.GROVE, 160, 136], [Form.POND, 148, 174], [Form.GROVE, 36, 126], [Form.RIDGE, 294, 130]],
+	"fire": [[Form.RIDGE, 172, 158], [Form.GROVE, 66, 102], [Form.RIDGE, 152, 128], [Form.GROVE, 222, 132]],
+}
 # Each pass has two smaller landforms alongside its through-road.
 const PASS_SITES: Dictionary = {
 	"pass_wind_thunder": [[Form.RIDGE, 13, 15], [Form.MOOR, 7, 27]],
@@ -53,6 +68,10 @@ static func compose(school: String, terrain: Array[PackedStringArray], placement
 				protected[Vector2i(x, y)] = true
 	for site: Array in SITES[school]:
 		_shape_site(terrain, Vector2i(site[1], site[2]), site[0], RADII[site[0]], protected)
+	for site: Array in CONNECTOR_SITES[school]:
+		var form: int = site[0]
+		var radius := Vector2i(12, 7) if form == Form.GROVE else Vector2i(10, 6)
+		_shape_site(terrain, Vector2i(site[1], site[2]), form, radius, protected)
 
 	var spread: int = 6 if school in ["blade", "earth", "fire"] else (5 if school in ["wind", "thunder"] else 3)
 	for y: int in range(3, terrain.size() - 3, 3):
