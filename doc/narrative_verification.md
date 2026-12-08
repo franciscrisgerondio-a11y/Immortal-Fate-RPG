@@ -4,7 +4,9 @@
 
 The map suite checks that the yards behind Starcut’s Residence 10 and Residence 11 can be reached on foot and that both houses retain solid bodies and usable thresholds.
 
-The map suite checks all 192 town-to-mainland road pairs, verifies that the atlas pin is free of any travel trigger, and checks both ends of all 17 Border Passes. Map connectivity, landmark doors and bridge returns are verified in the same run. The game controller completed all 192 town road round trips in an isolated desktop test profile. Campaign smoke also clicks through a village road and checks that turning around costs no extra slot.
+The map suite checks all 192 town-to-mainland road pairs and their 1,056 corresponding lanes, verifies that the atlas pin is free of any travel trigger, and checks both ends of all 17 Border Passes. The road graph includes travel through a town’s internal streets. Campaign smoke checks click-to-walk crossings, a round trip on the outer lane, free same-town returns, and the ordinary costs for arriving at a new settlement.
+
+Campaign smoke checks the nine Rift Gate cards, the lock on unavailable regions, the depth requirements, and the transition through Enter Map. Desktop review checks that the preview images have names below them and that the disabled images retain recognizable terrain under their lock.
 
 The landscape regression verifies the authored terrain at all 96 mainland sites, including the longer routes between towns. It compares every overlapping cliff height in paired streamed windows across the 12 dominions. The corrected river joins, bridge arrivals and all 3,809 original Fire lava cells remain covered. Each pass checks both edges for false transitions away from the marked crossing. The Springmere Frost Bridge cue must meet deep water from a shallow bank.
 

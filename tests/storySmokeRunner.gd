@@ -181,8 +181,8 @@ func _run() -> void:
 		and campaign._at_rift_gate and game._player_actor.tile_pos.distance_squared_to(gate) == 1)
 	_click_world_tile(game, gate, MOUSE_BUTTON_RIGHT)
 	_check("right click closes the panel", game._state == GameController.GameState.OVERWORLD)
-	var city_door: Vector2i = Vector2i(32, 63)
-	game._load_campaign_map("sword_city", city_door + Vector2i.UP)
+	var city: MapDef = game._campaign_map("sword_city")
+	game._load_campaign_map("sword_city", city.spawns["south"])
 	await _walk_one(game, Vector2i.DOWN, &"move_down", TianxuMaps.WORLD_ID)
 	_check("leaving a city on foot is free", game._current_map.id == TianxuMaps.WORLD_ID and profile.time_slot == 0)
 	var pass_id: String = "pass_sword_fist"
@@ -218,6 +218,15 @@ func _run() -> void:
 		game._current_map.id == "fist_village1" and profile.tile_pos == game._current_map.spawns["west"] and profile.time_slot == 2)
 	if game._current_map.id != "fist_village1":
 		game._enter_mapped_settlement("fist_village1", "west")
+	var west_lane := Vector2i(0, -2)
+	var west_arrival: Vector2i = game._current_map.spawns["west"]
+	game._load_campaign_map("fist_village1", west_arrival + west_lane)
+	await _walk_one(game, Vector2i.LEFT, &"move_left", TianxuMaps.WORLD_ID)
+	var lane_return: Vector2i = game._world_generator.settlement_exit("fist_village1", "west", 2)
+	_check("a side lane reaches the corresponding mainland road tile", game._saved_world_tile() == lane_return)
+	await _walk_one(game, Vector2i.RIGHT, &"move_right", "fist_village1")
+	_check("the outside lane returns to the same village lane without charging twice",
+		game._current_map.id == "fist_village1" and profile.tile_pos == west_arrival + west_lane and profile.time_slot == 2)
 	game._walk_into_maw(1, 1)
 	game._walk_into_maw(0, 2)
 	_check("higher Maw zones and uncleared depths stay locked", game._current_map.id == "fist_village1")
@@ -225,7 +234,29 @@ func _run() -> void:
 	game._load_campaign_map("fist_village1", village_gate)
 	game._player_actor.face_direction(Vector2i.UP, false)
 	game._try_interact()
-	var enter_depth: Button = campaign._list.get_child(0) as Button
+	var regions: GridContainer = campaign._list.find_child("MawRegions", true, false)
+	var first: Button = regions.find_child("MawRegion0", false, false) if regions != null else null
+	var second: Button = regions.find_child("MawRegion1", false, false) if regions != null else null
+	var finale: Button = regions.find_child("MawRegion8", false, false) if regions != null else null
+	var depths: OptionButton = campaign._list.find_child("MawDepth", true, false)
+	_check("Rift Gate shows nine map previews and locks unavailable regions", regions != null
+		and regions.get_child_count() == 9 and regions.columns in [3, 4] and first.button_pressed
+		and not first.disabled and second.disabled and finale.disabled and first.get_child(0).get_child(0).texture != null)
+	_check("the depth picker preserves clear requirements", depths != null
+		and not depths.is_item_disabled(0) and depths.is_item_disabled(1))
+	profile.realm = 1
+	profile.campaign["clears"]["1:1"] = 3
+	campaign.present("Rift Gate", true, 0)
+	var marsh: Button = campaign._list.find_child("MawRegion1", true, false)
+	if marsh != null and not marsh.disabled:
+		marsh.pressed.emit()
+	depths = campaign._list.find_child("MawDepth", true, false)
+	_check("selecting a region reads that region's depth unlocks", campaign._zone == 1
+		and depths != null and not depths.is_item_disabled(1) and depths.is_item_disabled(2))
+	profile.realm = 0
+	profile.campaign["clears"].erase("1:1")
+	campaign.present("Rift Gate", true, 0)
+	var enter_depth: Button = campaign._list.find_child("EnterMaw", true, false)
 	if enter_depth != null and not enter_depth.disabled:
 		enter_depth.pressed.emit()
 	_check("Rift Gates open separate 45 × 45 depths for free", game._current_map.id == "maw_0_1"

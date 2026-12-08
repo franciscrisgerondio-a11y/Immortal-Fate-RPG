@@ -4,6 +4,9 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Replaced the Rift Gate region list with a three- or four-column grid of in-game map previews. Region names sit beneath the images. Locked regions show a padlock and their unlock requirement. The depth picker retains unlocks, free entry and Quick Hunt.
+- Moved settlement travel to visible boundaries. Capitals have seven-tile road openings and villages have five-tile openings. The mainland approaches join regional roads, and crossing in either direction keeps the side and lane. Building doors serve their own interiors.
+
 - Removed the oversized stone rectangles behind town buildings. The lower façade blocks movement while open ground behind the roof stays walkable. Buildings keep their existing doors and return points.
 
 - Rendered country roads with packed earth from their regional tilesets. Paving begins near each town and continues across its marked entrance lanes, so the approach reads as part of the same road.

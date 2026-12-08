@@ -105,7 +105,7 @@ func render_map(map: MapDef) -> bool:
 		for x: int in range(map.get_width()):
 			var tile: Vector2i = Vector2i(x, y)
 			var code: String = map.terrain_underlays.get(tile, map.rows[y][x])
-			if town and code == "#":
+			if (town and code == "#") or code == "town_wall":
 				_town_walls.append(tile)
 			if code == "~" and map.fixed_geography:
 				_water_cells.append(tile)
@@ -356,6 +356,7 @@ func _terrain_index(tile: Vector2i, code: String) -> int:
 			return Tile.WOOD_FLOOR if temple else Tile.TEMPLE_FLOOR
 		return Tile.TEMPLE_FLOOR if temple else Tile.WOOD_FLOOR
 	match code:
+		"town_wall": return Tile.STONE_WALL
 		"yard_sand", ",": return Tile.YARD_SAND
 		"farm_soil", "q": return Tile.FARM_SOIL
 		"s": return Tile.SHALLOW_WATER

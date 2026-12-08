@@ -79,12 +79,13 @@ func settlement(map: MapDef, city: bool) -> void:
 			used[door] = true
 			used[door + Vector2i.DOWN] = true
 	var streets: Dictionary = _main_streets(terrain)
+	var half_width: int = TianxuMaps.settlement_road_half_width(city)
 	for side: String in TianxuMaps.TOWN_GATES:
 		var direction: Vector2i = TianxuMaps.TOWN_GATES[side]
-		var approach: Array[Vector2i] = _gate_approach(plan["portals"], terrain, streets, map.terrain_underlays, direction, extent)
+		var approach: Array[Vector2i] = _gate_approach(plan["portals"], terrain, streets, map.terrain_underlays, direction, extent, half_width)
 		var edge: Vector2i = approach[0]
 		var entry: Vector2i = edge - direction
-		_open_road(map, terrain, approach, direction, used, side, side.capitalize() + " Road")
+		_open_road(map, terrain, approach, direction, used, side, side.capitalize() + " Road", half_width)
 		map.spawns[side] = entry
 	map.spawns["arrival"] = map.spawns["south"]
 	_add_settlement_content(map, terrain, plan, used, city)
@@ -118,53 +119,72 @@ static func _building(map: MapDef, terrain: Array[PackedStringArray], placement:
 	return address
 
 
-static func _open_road(map: MapDef, terrain: Array[PackedStringArray], approach: Array[Vector2i], outward: Vector2i, used: Dictionary, spawn: String, label: String) -> void:
+static func _open_road(map: MapDef, terrain: Array[PackedStringArray], approach: Array[Vector2i], outward: Vector2i, used: Dictionary, spawn: String, label: String, town_width: int = 0) -> void:
 	var cross := Vector2i(-outward.y, outward.x)
 	var bounds := Rect2i(Vector2i.ZERO, Vector2i(terrain[0].size(), terrain.size()))
-	for offset: int in [0, -1, 1]:
+	var half_width: int = maxi(1, town_width)
+	for offset: int in range(-half_width, half_width + 1):
 		var mouth: Vector2i = approach[0] + cross * offset
-		var lane: Array[Vector2i] = []
+		if not _lane_is_clear(approach, cross * offset, terrain, map.terrain_underlays, bounds, town_width > 0 or offset == 0):
+			continue
 		for base: Vector2i in approach:
 			var tile: Vector2i = base + cross * offset
-			if not bounds.has_point(tile) or map.terrain_underlays.has(tile) or terrain[tile.y][tile.x] in ["l", "W", "D", "O"]:
-				break
-			if offset != 0 and terrain[tile.y][tile.x] == "~":
-				break
-			lane.append(tile)
-		if lane.size() != approach.size():
-			continue
-		for tile: Vector2i in lane:
 			var code: String = terrain[tile.y][tile.x]
 			MapBuilder.set_tile(terrain, tile, "=" if code in ["~", "="] else ":")
 			used[tile] = true
-		map.warps[map.pos_key(mouth)] = {
+		var warp: Dictionary = {
 			"target_map": TianxuMaps.WORLD_ID, "target_spawn": spawn, "label": label, "show_label": offset == 0,
 		}
+		if town_width > 0:
+			warp["road_lane"] = offset
+			warp["entry_direction"] = outward
+			warp["show_label"] = false
+		map.warps[map.pos_key(mouth)] = warp
 
 
-static func _gate_approach(portals: Array, terrain: Array[PackedStringArray], streets: Dictionary, foundations: Dictionary, direction: Vector2i, extent: Vector2i) -> Array[Vector2i]:
+static func _lane_is_clear(approach: Array[Vector2i], offset: Vector2i, terrain: Array[PackedStringArray], foundations: Dictionary, bounds: Rect2i, bridge: bool) -> bool:
+	for base: Vector2i in approach:
+		var tile: Vector2i = base + offset
+		if not bounds.has_point(tile) or foundations.has(tile) or terrain[tile.y][tile.x] in ["l", "W", "D", "O"]:
+			return false
+		if not bridge and terrain[tile.y][tile.x] == "~":
+			return false
+	return true
+
+
+static func _gate_approach(portals: Array, terrain: Array[PackedStringArray], streets: Dictionary, foundations: Dictionary, direction: Vector2i, extent: Vector2i, half_width: int) -> Array[Vector2i]:
 	var edge: Vector2i = extent / 2
 	if direction.x != 0:
 		edge.x = extent.x - 1 if direction.x > 0 else 0
 	else:
 		edge.y = extent.y - 1 if direction.y > 0 else 0
+	var bounds := Rect2i(Vector2i.ZERO, extent)
+	var alongside := Vector2i(-direction.y, direction.x)
 	for portal: Dictionary in portals:
 		var address: Vector2i = point(portal["tile"])
 		if (direction.x != 0 and address.x == edge.x) or (direction.y != 0 and address.y == edge.y):
 			var authored: Array[Vector2i] = _link_gate(address, direction, terrain, streets, foundations)
-			if not authored.is_empty():
+			if _road_fits(authored, alongside, half_width, terrain, foundations, bounds):
 				return authored
-	var alongside := Vector2i(-direction.y, direction.x)
 	var half: int = floori((extent.y if direction.x != 0 else extent.x) * 0.5)
 	var best: Array[Vector2i] = []
 	var best_cost: int = 100000
 	for offset: int in range(2 - half, half - 1):
 		var candidate: Array[Vector2i] = _link_gate(edge + alongside * offset, direction, terrain, streets, foundations)
 		var cost: int = candidate.size() * 5 + absi(offset)
-		if not candidate.is_empty() and cost < best_cost:
+		if cost < best_cost and _road_fits(candidate, alongside, half_width, terrain, foundations, bounds):
 			best = candidate
 			best_cost = cost
 	return best
+
+
+static func _road_fits(approach: Array[Vector2i], alongside: Vector2i, half_width: int, terrain: Array[PackedStringArray], foundations: Dictionary, bounds: Rect2i) -> bool:
+	if approach.is_empty():
+		return false
+	for lane: int in range(-half_width, half_width + 1):
+		if not _lane_is_clear(approach, alongside * lane, terrain, foundations, bounds, true):
+			return false
+	return true
 
 
 static func _link_gate(edge: Vector2i, direction: Vector2i, terrain: Array[PackedStringArray], streets: Dictionary, foundations: Dictionary) -> Array[Vector2i]:
@@ -298,6 +318,8 @@ static func _add_props(map: MapDef, terrain: Array[PackedStringArray], placement
 		if tile.x < 0 or tile.y < 0 or tile.y >= terrain.size() or tile.x >= terrain[0].size() or used.has(tile):
 			continue
 		var ground: String = terrain[tile.y][tile.x]
+		if map.id == TianxuMaps.WORLD_ID and ground == "#":
+			continue
 		var art: String = PROP_ART.get(placement["asset"], placement["asset"])
 		if placement["blocking"] and ground in WALKABLE and ground != ":" and ground != "=":
 			map.terrain_underlays[tile] = ground
