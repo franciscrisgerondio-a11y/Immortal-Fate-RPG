@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Gave all 17 Border Passes fixed terrain features on both sides of their through-roads. Groves, meadows, marsh pools and rock shelves vary the crossings while keeping the existing guard posts, bridges and exits connected.
+
 - Kept the animated river surface continuous across dominion boundaries. Bridge decks now use continuous planks with rails along the water-facing edges, and only the nearer side of a shared Border Pass is labeled while walking.
 
 - Framed dominion borders with rocky shelves or woodland, leaving the existing roads and river bridges as visible openings. Only those openings lead into a Border Pass. Added wet shoreline edges and reed stands, and moved Frost Bridge cues from dry ground to real pond banks.

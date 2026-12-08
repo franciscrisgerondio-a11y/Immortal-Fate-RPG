@@ -20,7 +20,7 @@ const FACADES: Dictionary = {
 	"inn": "facade_inn", "restaurant": "building_wood", "market_hall": "building_palm",
 }
 const PROP_ART: Dictionary = {
-	"paifang_gate": "paifang_frontal", "training_dummy": "stone_stele",
+	"training_dummy": "stone_stele",
 }
 
 var _metadata: Dictionary = {}
@@ -336,6 +336,7 @@ func border(map: MapDef, schools: Array) -> void:
 	for placement: Dictionary in plan["placements"]:
 		if placement["kind"] == "building":
 			used[_building(map, terrain, placement, -1, "")] = true
+	MainlandLandscape.dress_pass(map.id, terrain, plan["placements"], used)
 	_add_posts(map, terrain, plan["placements"], used, map.id)
 	_add_props(map, terrain, plan["placements"], used)
 	var duel: Vector2i = nearest(terrain, Vector2i(7, 19), used, WALKABLE)

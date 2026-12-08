@@ -32,7 +32,7 @@ func _init() -> void:
 	var edge_roads: bool = _validate_edge_roads()
 	print("%s: settlements and passes use continuous roads through their map edges" % ["PASS" if edge_roads else "FAIL"])
 	var landscape: bool = _validate_landscape()
-	print("%s: all 12 regions have fixed roadside features and rock relief agrees across stream windows" % ["PASS" if landscape else "FAIL"])
+	print("%s: mainland and pass landforms are placed and relief agrees across stream windows" % ["PASS" if landscape else "FAIL"])
 	var all_passed: bool = complete and passed == maps.size() and mainland_connected and districts_connected \
 		and geography and edge_roads and landscape
 	print("%s: %d/%d maps passed" % ["PASS" if all_passed else "FAIL", passed, maps.size()])
@@ -212,6 +212,14 @@ func _validate_landscape() -> bool:
 					!= RockRelief.height_at(second, b.get_width(), point - b.world_origin):
 					print("Relief seam at ", school, " ", point)
 					return false
+	for id: String in generator.passes:
+		var pass_map: MapDef = generator.border_pass(id)
+		for site: Array in MainlandLandscape.PASS_SITES[id]:
+			var center := Vector2i(site[1], site[2])
+			var expected: String = ["FT", "g", "#", "~", "s", "FT"][site[0]]
+			if pass_map.get_tile_char(center) not in expected:
+				print("A pass landform has lost its center: ", id, " at ", center)
+				return false
 	return true
 
 

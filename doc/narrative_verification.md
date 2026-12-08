@@ -8,6 +8,8 @@ The landscape regression verifies the authored terrain at each of the 48 roadsid
 
 Campaign smoke compares the rendered water atlas on both sides of the Spear–Sword river and verifies that the center of the bridge uses continuous planks.
 
+The map suite verifies all 34 pass landforms and checks the two exits of every pass in the same run. The desktop review rendered 48 settlements and 17 passes.
+
 ## Early campaign navigation and presentation
 
 Verified with Godot 4.7.2 on Windows using isolated save directories.

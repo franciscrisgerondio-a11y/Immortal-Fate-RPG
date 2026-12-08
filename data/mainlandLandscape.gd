@@ -18,6 +18,26 @@ const SITES: Dictionary = {
 	"finger": [[Form.GROVE, 135, 157], [Form.POND, 55, 108], [Form.GROVE, 240, 129], [Form.RIDGE, 185, 241]],
 	"fire": [[Form.RIDGE, 141, 145], [Form.GROVE, 60, 113], [Form.RIDGE, 239, 127], [Form.MEADOW, 168, 261]],
 }
+# Each pass has two smaller landforms alongside its through-road.
+const PASS_SITES: Dictionary = {
+	"pass_wind_thunder": [[Form.RIDGE, 13, 15], [Form.MOOR, 7, 27]],
+	"pass_wind_wood": [[Form.MOOR, 13, 12], [Form.GROVE, 6, 26]],
+	"pass_thunder_spear": [[Form.RIDGE, 15, 14], [Form.GROVE, 6, 25]],
+	"pass_thunder_palm": [[Form.MARSH, 15, 16], [Form.RIDGE, 7, 25]],
+	"pass_spear_blade": [[Form.GROVE, 15, 9], [Form.RIDGE, 6, 30]],
+	"pass_spear_sword": [[Form.GROVE, 15, 7], [Form.MEADOW, 7, 32]],
+	"pass_blade_fist": [[Form.RIDGE, 13, 15], [Form.RIDGE, 6, 31]],
+	"pass_wood_palm": [[Form.GROVE, 15, 12], [Form.MARSH, 6, 31]],
+	"pass_wood_water": [[Form.GROVE, 15, 11], [Form.POND, 7, 28]],
+	"pass_palm_sword": [[Form.MARSH, 13, 9], [Form.GROVE, 7, 27]],
+	"pass_palm_earth": [[Form.MARSH, 15, 15], [Form.RIDGE, 7, 32]],
+	"pass_sword_fist": [[Form.MEADOW, 13, 15], [Form.RIDGE, 6, 32]],
+	"pass_sword_finger": [[Form.GROVE, 5, 14], [Form.POND, 7, 31]],
+	"pass_fist_fire": [[Form.RIDGE, 13, 15], [Form.MOOR, 6, 23]],
+	"pass_water_earth": [[Form.POND, 15, 14], [Form.RIDGE, 14, 32]],
+	"pass_earth_finger": [[Form.RIDGE, 15, 13], [Form.GROVE, 6, 24]],
+	"pass_finger_fire": [[Form.GROVE, 5, 16], [Form.RIDGE, 6, 28]],
+}
 const RADII: Array[Vector2i] = [Vector2i(9, 6), Vector2i(11, 5), Vector2i(7, 5),
 	Vector2i(8, 5), Vector2i(8, 5), Vector2i(11, 6)]
 const NATURAL_FLOOR: String = ".gF"
@@ -32,7 +52,7 @@ static func compose(school: String, terrain: Array[PackedStringArray], placement
 			for x: int in range(tile.x - 2, tile.x + 3):
 				protected[Vector2i(x, y)] = true
 	for site: Array in SITES[school]:
-		_shape_site(terrain, Vector2i(site[1], site[2]), site[0], protected)
+		_shape_site(terrain, Vector2i(site[1], site[2]), site[0], RADII[site[0]], protected)
 
 	var spread: int = 6 if school in ["blade", "earth", "fire"] else (5 if school in ["wind", "thunder"] else 3)
 	for y: int in range(3, terrain.size() - 3, 3):
@@ -44,6 +64,25 @@ static func compose(school: String, terrain: Array[PackedStringArray], placement
 			if terrain[y - 1][x] in NATURAL_FLOOR and terrain[y + 1][x] in NATURAL_FLOOR \
 				and terrain[y][x - 1] in NATURAL_FLOOR and terrain[y][x + 1] in NATURAL_FLOOR:
 				terrain[y][x] = "T"
+
+
+static func dress_pass(id: String, terrain: Array[PackedStringArray], placements: Array, reserved: Dictionary) -> void:
+	var protected: Dictionary = reserved.duplicate()
+	for placement: Dictionary in placements:
+		var tile: Vector2i = FixedMapAdapter.point(placement["tile"])
+		for y: int in range(tile.y - 1, tile.y + 2):
+			for x: int in range(tile.x - 1, tile.x + 2):
+				protected[Vector2i(x, y)] = true
+	for site: Array in PASS_SITES[id]:
+		var center := Vector2i(site[1], site[2])
+		var form: int = site[0]
+		var radius := Vector2i(3, 4) if form in [Form.RIDGE, Form.GROVE] else Vector2i(3, 3)
+		_shape_site(terrain, center, form, radius, protected)
+		if form == Form.GROVE:
+			for offset: Vector2i in [Vector2i(-1, -1), Vector2i(1, 0), Vector2i(0, 2)]:
+				var tile: Vector2i = center + offset
+				if terrain[tile.y][tile.x] == "F" and not protected.has(tile):
+					terrain[tile.y][tile.x] = "T"
 
 
 static func plant_roadside_gardens(terrain: Array[PackedStringArray], center: Vector2i, city: bool, placements: Array) -> void:
@@ -119,8 +158,7 @@ static func _garden_at(terrain: Array[PackedStringArray], center: Vector2i, corn
 	return Rect2i()
 
 
-static func _shape_site(terrain: Array[PackedStringArray], center: Vector2i, form: int, protected: Dictionary) -> void:
-	var radius: Vector2i = RADII[form]
+static func _shape_site(terrain: Array[PackedStringArray], center: Vector2i, form: int, radius: Vector2i, protected: Dictionary) -> void:
 	var shallows: Array[Vector2i] = []
 	for y: int in range(-radius.y, radius.y + 1):
 		var width: int = radius.x - maxi(0, absi(y) - 2) * 2

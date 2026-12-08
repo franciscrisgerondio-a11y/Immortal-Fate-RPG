@@ -427,7 +427,7 @@ func _render_props() -> void:
 				_add_prop("rift_gate_glowing", tile)
 			elif ch == "B":
 				_add_prop("stone_stele", tile)
-			elif ch == "T" and (_map.id == TianxuMaps.WORLD_ID or posmod(hash(tile), 11) == 0):
+			elif ch == "T" and (_map.fixed_geography or posmod(hash(tile), 11) == 0):
 				_add_prop(CANOPY.get(_biome_at(tile), "tree_pine"), tile)
 			elif ch == "," and _map.id == TianxuMaps.WORLD_ID:
 				var world: Vector2i = _map.world_origin + tile
