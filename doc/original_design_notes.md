@@ -1,5 +1,7 @@
 # Cultivation Card RPG ? Complete Design Notes (Corrected Edition)
 
+> Historical/reference material. The current campaign is **The Ninth Oath**. Its story, renamed cast, final-only revelation, chapter gates and save migration are documented in [story.md](story.md), [mechanics.md](mechanics.md) and [chapters.md](chapters.md). Earlier narrative names and rules below are preserved for context.
+
 Historical design baseline. See the [current plan](game_design.md) for implementation status and later decisions.
 
 Converted from the supplied PDF. Original page breaks are retained. Tables extracted as linear text follow the PDF extraction order.

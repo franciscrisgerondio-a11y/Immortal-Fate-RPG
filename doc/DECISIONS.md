@@ -1,5 +1,7 @@
 # Design & Implementation Decisions
 
+> Historical/reference material. The current campaign is **The Ninth Oath**. Its story, renamed cast, final-only revelation, chapter gates and save migration are documented in [story.md](story.md), [mechanics.md](mechanics.md) and [chapters.md](chapters.md). Earlier narrative names and rules below are preserved for context.
+
 1. **Autoloads vs `class_name`**: Autoload scripts (`Events`, `AssetRegistry`, `CardDatabase`, `SaveService`) omit `class_name` in their scripts because Godot 4 forbids a `class_name` matching a singleton autoload name. Reusable scripts loaded via preload or referenced directly declare `class_name`.
 2. **Empty `asset_id` Fields with Deterministic Fallback Keys**: `CardDef`, `MapDef`, `EnemyGenome`, and `ActorBase` define `asset_id: String = ""` by default. When `asset_id` is empty, views and actors query `AssetRegistry` using deterministic fallback keys (e.g., `"card_" + card.id`, `"tileset_" + map.id`, `"sprite_" + actor_key`, `"ui_theme"`). Adding matching entries to `res://data/assetManifest.json` enables visuals with zero code edits.
 

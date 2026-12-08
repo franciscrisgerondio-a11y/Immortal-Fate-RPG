@@ -5,18 +5,38 @@ const BOSS_UNLOCKS_PATH: String = "user://boss_unlocks.cfg"
 
 func has_boss_unlock(id: String) -> bool:
 	var unlocks: ConfigFile = ConfigFile.new()
-	return unlocks.load(BOSS_UNLOCKS_PATH) == OK and bool(unlocks.get_value("victories", id, false))
+	if unlocks.load(BOSS_UNLOCKS_PATH) != OK:
+		return false
+	for key: String in _boss_unlock_keys(id):
+		if bool(unlocks.get_value("victories", key, false)):
+			return true
+	return false
 
 
 func record_boss_unlock(id: String) -> void:
+	var canonical: String = ChapterProgress.ending_id(id)
+	if canonical not in ChapterProgress.FINAL_PATHS:
+		return
 	var unlocks: ConfigFile = ConfigFile.new()
 	var load_result: Error = unlocks.load(BOSS_UNLOCKS_PATH)
 	if load_result != OK and load_result != ERR_FILE_NOT_FOUND:
 		push_warning("Could not read boss unlocks.")
 		return
-	unlocks.set_value("victories", id, true)
+	unlocks.set_value("victories", canonical, true)
 	if unlocks.save(BOSS_UNLOCKS_PATH) != OK:
 		push_warning("Could not save boss unlocks.")
+
+
+func _boss_unlock_keys(id: String) -> Array[String]:
+	var canonical: String = ChapterProgress.ending_id(id)
+	var keys: Array[String] = [id]
+	if not canonical.is_empty():
+		keys.append(canonical)
+		keys.append(ChapterProgress.ending_title(canonical))
+		for legacy: String in ChapterProgress.LEGACY_ENDINGS:
+			if ChapterProgress.LEGACY_ENDINGS[legacy] == canonical:
+				keys.append(legacy)
+	return keys
 
 
 func has_save() -> bool:
@@ -24,13 +44,25 @@ func has_save() -> bool:
 
 
 func save_game(profile: PlayerProfile) -> bool:
-	var file: FileAccess = FileAccess.open(Config.SAVE_PATH, FileAccess.WRITE)
+	ChapterProgress.normalize(profile)
+	var temporary: String = Config.SAVE_PATH + ".tmp"
+	var file: FileAccess = FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return false
-	var payload: String = JSON.stringify(profile.to_dict(), "	")
-	file.store_string(payload)
+	file.store_string(JSON.stringify(profile.to_dict(), "\t"))
+	file.flush()
+	var write_error: Error = file.get_error()
 	file.close()
-	return true
+	var source: String = ProjectSettings.globalize_path(temporary)
+	if write_error != OK:
+		DirAccess.remove_absolute(source)
+		return false
+	# Replace only a completely written checkpoint; an interrupted write leaves
+	# the previous story save available for Continue / Load Last Save.
+	var result: Error = DirAccess.rename_absolute(source, ProjectSettings.globalize_path(Config.SAVE_PATH))
+	if result != OK:
+		DirAccess.remove_absolute(source)
+	return result == OK
 
 
 func load_game(profile: PlayerProfile) -> bool:

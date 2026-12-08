@@ -4,6 +4,17 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+### The Ninth Oath campaign
+
+- Rewrote the campaign as nine chapters, one per playable realm, with 45 main quests and named realm antagonists. Added conversations, a recurring supporting cast and a causal story from the opening evacuation to Ravak. Renamed the story and cast while retaining Ravak, custom player names and existing art identifiers.
+- Added persistent chapter progress, authored story expeditions, quest checklists and completed-scene journal entries. A chapter's exact boss victory and resolution now precede the one-time realm advancement transaction. Ordinary hunts, replayed callbacks, exhibition battles and legacy breakthrough functions cannot bypass the main quest.
+- Moved confirmation of the protagonist's origin into Chapter 9's final quest. Removed early revelations from the opening, archive, relic, failure text and boss labels. The informed ending choice follows the revelation, and every route confronts Ravak.
+- Reframed the thirty-year deadline as the Great Breach caused by the opening seal fracture. Manual entry, expiry, retries and reloads share the final-quest gate. Added stable ending IDs and compatible migration for existing version-2 campaign saves and boss unlocks. Story checkpoints now flush a temporary file before replacing the prior complete save.
+- Added dialogue scenes with individual speakers and portraits, literal custom-name substitution, and completion only after the final line. Pending scenes survive reload. Replaced the deceased mentor with the living instructor in the home hall after the opening.
+- Preserved the application's existing save directory while changing its visible title. Updated the story, mechanics, world, art mapping and verification documentation, added a complete dialogue manuscript with a reproducible export command, linked historical design records to the new rules, and added chapter/presentation regression coverage.
+
+### Earlier work on this branch
+
 - Turned the opening Rift Gate scene into a conversation with the selected school’s mentor. The mentor stands beside the hero and both portraits face inward. The final narration clears the guest actor and returns control at the same tile.
 - Assigned an explicit release motion to all 144 school effects. Avalanche drops over the defender, Tidal Surge rises at their feet, and stance effects such as Stone Stance stay with the caster. Anchored effects compensate for transparent frame padding on both sides of the arena. Unclassified effects stay in place.
 

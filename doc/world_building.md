@@ -1,4 +1,4 @@
-# The Twelve Lanterns of Tianxu: World Building Mechanics
+# The Ninth Oath: World Building Mechanics
 
 This file defines how the overworld looks, plays and is generated. It builds on story.md (places, people, plot) and mechanics.md (time, Rift Gates, quests, realms). Combat, cards, the Genetic Algorithm and Minimax come from the Corrected Edition design notes. Where this file overlaps the others, it wins on the overworld only. Values marked Decision are my choices and can be changed. All numbers are starting values for playtest.
 
@@ -25,7 +25,7 @@ In the playtest, the Tianxu atlas uses 32 × 32 source cells at half scale. Domi
 
 Other scenes:
 * Card battles, the deck builder, quest log and big menus use a 16:9 canvas of 1920 by 1080, scaled to fit the window.
-* Battle backdrops follow the encounter location. Mainland duels use the dominion, settlement, or pass. Hollow Maw battles use the zone, and Echoes and the Harvest Gate use their own scenery. Fighters stand on the foreground shown in each scene, including the stone approach at the rope bridge.
+* Battle backdrops follow the encounter location. Mainland duels use the dominion, settlement, or pass. Hollow Maw battles use the zone, and chapter realm bosses and the final gate use their own scenery. Fighters stand on the foreground shown in each scene, including the stone approach at the rope bridge.
 * Dialogue boxes and small menus in the overworld are drawn on the pixel grid so they match the art.
 * Scene changes (overworld to battle) use a 0.4 second swirl wipe. Entering a building uses a 0.25 second fade.
 
@@ -178,7 +178,7 @@ Capitals have 23 buildings. Each has a sect court with School and Pillar Halls, 
 
 The civic court holds the Breakthrough Altar, Rift Gate, notice board, directory, spring and interactive Lantern Tower. Springmere's public district centers on its quay, Starcut's on its garden, and Cinderhold's on its kiln yard. The planned story-driven Lantern Tower visual states include dimming after the Prologue and relighting at Realm 9 Early.
 
-On a new story, the home capital’s Rift Gate court stages the opening conversation. The selected mentor occupies a free neighboring tile during the dialogue, then leaves before the final narration. [Prologue](story.md#prologue-the-eighteenth-lantern-realm-1-qi-gathering)
+On a new story, the home capital’s Rift Gate court stages the opening conversation. The selected mentor occupies a free neighboring tile during the conversation, then leaves for the seal fracture before the aftermath. After the opening, the home Pillar Hall uses the living instructor as steward; the mentor does not respawn there. [Opening and chapter story](story.md)
 
 The Settlement panel illustrates local destinations and shows their compass districts based on the authored doors. Cultivation, purchases, audiences and tournaments are opened by their in-world attendants. [Settlement service assignments](mechanics.md#3-settlement-services)
 
@@ -299,7 +299,7 @@ Spawn rules:
 * Count per depth map: walkable tiles divided by 150, with a minimum of 8 and a maximum of 60.
 * Each depth mixes 3 clans (chosen once per depth when the world is made).
 * Spawn tiers: Common 90 percent, Elite 8 percent (glowing outline, Alpha suffix, 2 times the drop rolls) and Wandering Spirit 1 percent (appears in the third slot of the day only, its first Comprehension roll always succeeds). The remaining 1 percent is empty.
-* Depth Lord: 1 per zone at depth 10. Skarn rules Zone 4, Queen Vell rules Zone 6, Orrun rules Zone 7. The others are generated names such as the Ashgrass Lord. Zone 9's lord is Ravak, who can only be fought during the final act.
+* Depth Lord: 1 per zone at depth 10. Kharuz rules Zone 4, a Fangspine Trial Guardian tests the player in Zone 6, and Vezhar guards Zone 7. Nhalira is an ally from the Fangspine clans, not a repeatable hunt target. These depth encounters are distinct from the named chapter antagonists. The others are generated names such as the Ashgrass Lord. The ninth zone is reserved for the final story encounters. Ravak can only be fought through the final quest; ordinary Maw hunts cannot complete it.
 
 Overworld behavior:
 * States: Sleep, Idle, Wander (random walk within 4 tiles of home), Alert, Chase and Return.
@@ -323,7 +323,7 @@ Beast Tides:
 ## 14. NPC Generation
 
 NPC groups:
-* Story NPCs: the 12 Pillars, the 12 Instructors, quest givers (Silent Scribe and so on). They are fixed and never generated.
+* Story NPCs: the 12 Pillars, the 12 Instructors, the recurring refugee, healer and archive cast. They are fixed and never generated.
 * Service NPCs: Alchemist, Healer, Innkeeper, Shopkeepers, Altar Keeper, Librarian, Meditation Master, Gatekeepers, Task Givers.
 * Disciples: students of the dominion's school (outer disciples, inner disciples, elders).
 * Villagers: ordinary mortals.
@@ -357,7 +357,7 @@ Appearance (a layered sprite, 16 by 32 pixels, 4 directions and 3 walking frames
 Traits (3 axes, 3 values each):
 * Warmth: warm, neutral or cold
 * Courage: brave, steady or timid
-* Rumor: knows nothing, has heard rumors, or knows the truth about the Seed
+* Rumor: knows nothing, has heard of the gate fracture, or suspects Rift contamination. Ordinary NPCs never know or announce the protagonist's true origin before the final quest.
 
 Rumor stage grows with the player's realm: Realms 1 to 3 only the Pillars know. Realms 4 to 6 about 20 percent of NPCs have heard rumors. Realms 7 to 9 about 60 percent do. Hardliner Pillars always know.
 
@@ -459,9 +459,9 @@ Weather (rolled for each dominion each day from its biome list, with a stable se
 * Weather is mostly cosmetic. Rain and storm slow nothing. It does affect which herb nodes appear and some NPC lines.
 * Weather never changes combat.
 
-Clock omens (from the Harvest Clock):
+Clock omens (from the Great Breach countdown):
 * At 10 years left, the sky has a faint red edge at dusk.
-* At 5 years left, the Harvest Bell tolls once at the start of each day.
+* At 5 years left, the Breach Bell tolls once at the start of each day.
 * At 1 year left, the sky stays red and NPCs speak of the end.
 
 ## 18. World Events
@@ -470,7 +470,7 @@ Clock omens (from the Harvest Clock):
 * Market Day: every 10 days merchants set up stalls in cities, and shops offer rare stock.
 * Tournament: every 90 days each city holds a bracket of 3 duels against genome NPCs. A win gives +1 Reputation (once per 90 days) and a prize.
 * Lantern Rite: the Pillar Hall holds a ceremony at the start of each year. It is a small cutscene with story updates.
-* Story events: the Prologue, the Lantern Council (Realm 5), Skarn's attack (Realm 4), the Void Relic scene (Realm 8) and the final act.
+* Story events: the opening and nine realm chapters use the saved main-quest sequence in `ChapterStory` and `ChapterProgress`. The archive and Void Relic scenes preserve the mystery; only the final quest reveals the origin. [Quest and scene rules](chapters.md)
 
 ## 19. Items, Nodes and Treasure Placement
 
@@ -502,7 +502,7 @@ Chests and hidden items:
 
 ## 21. HUD and Town Map
 
-The current overworld HUD uses jade panels and brass accents shared with the campaign menus. The location plaque shows the area, weather, time of day, remaining action slots and the map shortcut. The campaign profile header shows realm, stage XP, Spirit Stones and the Harvest Clock.
+The current overworld HUD uses jade panels and brass accents shared with the campaign menus. The location plaque shows the area, weather, time of day, remaining action slots and the map shortcut. The campaign profile header shows realm, stage XP, Spirit Stones and the Great Breach countdown.
 
 * The right-side overworld tracker separates the Main Quest from active Side Quests. It shows up to two side quests at a time. Open the quest log with Q for the full list.
 * No minimap. The Town Map replaces it.
@@ -518,14 +518,14 @@ Town Map (M key):
 * Cities and villages have their own softer theme.
 * The Maw has one theme per zone.
 * Routes use a short travel loop.
-* A bell sound plays when the Harvest Clock reaches an omen threshold.
+* A bell sound plays when the Great Breach countdown reaches an omen threshold.
 * Footstep sounds follow the tile footstep field.
 * Interface sounds: click, cancel, quest accepted and quest done.
 
 ## 23. Saving, Streaming and Performance
 
 Saving:
-* Save the encounter seed and only the changes: opened chests, used obstacles, collected nodes, NPC states, rematch timers, beast kill times, quest flags and the day count.
+* Save the encounter seed and only the changes: opened chests, used obstacles, collected nodes, NPC states, rematch timers, beast kill times, quest flags and the day count. Chapter state additionally records the pending dialogue, mission/boss victories, completed resolutions and ascent transactions. [Save recovery](chapters.md)
 
 Streaming:
 * Chunks of 32 by 32 tiles. Keep the player's chunk and the 8 around it loaded, and prepare the next ring when the player is within 16 tiles of a chunk edge. Unload chunks that are 3 or more away.

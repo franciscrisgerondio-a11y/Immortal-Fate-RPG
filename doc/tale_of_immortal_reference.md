@@ -1,5 +1,7 @@
 # Tale of Immortal ? Realms and Skill Reference
 
+> Historical/reference material. The current campaign is **The Ninth Oath**. Its story, renamed cast, final-only revelation, chapter gates and save migration are documented in [story.md](story.md), [mechanics.md](mechanics.md) and [chapters.md](chapters.md). Earlier narrative names and rules below are preserved for context.
+
 External genre reference. Its realm count, skill IDs, locations, and controls describe Tale of Immortal. Tianxu rules are in the [current plan](game_design.md).
 
 Converted from the supplied PDF. Original page breaks are retained. Tables extracted as linear text follow the PDF extraction order.

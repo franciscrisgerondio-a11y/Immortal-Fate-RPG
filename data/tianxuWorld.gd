@@ -17,7 +17,9 @@ const ECHO_ART: Array[String] = [
 	"echo_beast_slayer", "echo_silent_scribe", "echo_empty_sovereign", "echo_of_the_seed",
 ]
 const DOMINION_AREA: int = 100
-const HARVEST_DAYS: int = 10950
+const BREACH_DAYS: int = 10950
+# Retained for existing time and save callers. The visible deadline is the Great Breach.
+const HARVEST_DAYS: int = BREACH_DAYS
 const WARNING_DAYS: Array[int] = [3650, 1825, 365]
 const SECLUSION_DAYS: Array[int] = [30, 90, 180, 365]
 const MAW_SIZES: Array[int] = [20, 25, 30, 35, 40, 45, 55, 70, 100]
@@ -26,37 +28,43 @@ const MAW_NAMES: Array[String] = [
 	"Drowned Sky Lake", "Fangspine Ridge", "Whisper Archive", "Voidtooth Rift", "Ravak's Throne Maw",
 ]
 const DOMINIONS: Dictionary = {
-	"blade": ["Crimson Moon Hall", "Redmoon Citadel", "Rustwater", "Ashen Forge", "Bell Hollow", "Gu Han", "Hu Kang", "Gashfang wolf"],
-	"spear": ["Azure Dragon Lodge", "Dragonrest", "Thornfield", "Lancewatch", "Mistcross", "Long Wei", "Wen Rui", "Thornback boar"],
-	"sword": ["Silent Star Pavilion", "Starcut", "Quietbrook", "Moonglass", "Sheathe", "Lin Yue", "Qiu Lan", "Starfang lynx"],
-	"fist": ["Titan Gate Temple", "Titangate", "Boulder Ford", "Ironrest", "Gravel End", "Shi Gang", "Brother Tie", "Stoneknuckle ape"],
-	"palm": ["Hollow Lotus Convent", "Lotusrise", "Pale Step", "Soft Rain", "Quiet Ferry", "Yun Shu", "Sister Bai", "Lotusback turtle"],
-	"finger": ["Needle Void Court", "Needlegate", "Sealwick", "Meridian Rest", "Pale Thread", "Mo Zhen", "Yin Jie", "Needlewing mantis"],
-	"fire": ["Ember Throne Sect", "Cinderhold", "Kilnside", "Smokefold", "Embergrass", "Chi Yan", "Hong Lian", "Emberhide drake"],
-	"water": ["Nine Springs Hall", "Springmere", "Frostpier", "Rippleford", "Deepwell", "Shui Lan", "Lan Xi", "Frostscale serpent"],
-	"thunder": ["Heavenly Tribulation Peak", "Stormcrown", "Static Row", "Bolt Rest", "Copperfield", "Lei Ao", "Zhao Dian", "Thunderhorn stag"],
-	"wind": ["Skyfall Gale Court", "Galehaven", "Driftwood", "Sandwhisper", "Kitefall", "Feng Xiao", "Xiao Yu", "Galecrest hawk"],
-	"earth": ["Mountain Bastion Hall", "Stonehearth", "Quarry End", "Deepfurrow", "Cairnwatch", "Tu Hou", "Old Shan", "Cairnback ox"],
-	"wood": ["Ten Thousand Flowers Garden", "Bloomwell", "Thornhollow", "Sproutmere", "Petalrest", "Mu Qing", "Gardener Lu", "Thornbloom spider"],
+	"blade": ["Crimson Moon Hall", "Redmoon Citadel", "Rustwater", "Ashen Forge", "Bell Hollow", TianxuCast.SCHOOLS["blade"][0], TianxuCast.SCHOOLS["blade"][2], "Gashfang wolf"],
+	"spear": ["Azure Dragon Lodge", "Dragonrest", "Thornfield", "Lancewatch", "Mistcross", TianxuCast.SCHOOLS["spear"][0], TianxuCast.SCHOOLS["spear"][2], "Thornback boar"],
+	"sword": ["Silent Star Pavilion", "Starcut", "Quietbrook", "Moonglass", "Sheathe", TianxuCast.SCHOOLS["sword"][0], TianxuCast.SCHOOLS["sword"][2], "Starfang lynx"],
+	"fist": ["Titan Gate Temple", "Titangate", "Boulder Ford", "Ironrest", "Gravel End", TianxuCast.SCHOOLS["fist"][0], TianxuCast.SCHOOLS["fist"][2], "Stoneknuckle ape"],
+	"palm": ["Hollow Lotus Convent", "Lotusrise", "Pale Step", "Soft Rain", "Quiet Ferry", TianxuCast.SCHOOLS["palm"][0], TianxuCast.SCHOOLS["palm"][2], "Lotusback turtle"],
+	"finger": ["Needle Void Court", "Needlegate", "Sealwick", "Meridian Rest", "Pale Thread", TianxuCast.SCHOOLS["finger"][0], TianxuCast.SCHOOLS["finger"][2], "Needlewing mantis"],
+	"fire": ["Ember Throne Sect", "Cinderhold", "Kilnside", "Smokefold", "Embergrass", TianxuCast.SCHOOLS["fire"][0], TianxuCast.SCHOOLS["fire"][2], "Emberhide drake"],
+	"water": ["Nine Springs Hall", "Springmere", "Frostpier", "Rippleford", "Deepwell", TianxuCast.SCHOOLS["water"][0], TianxuCast.SCHOOLS["water"][2], "Frostscale serpent"],
+	"thunder": ["Heavenly Tribulation Peak", "Stormcrown", "Static Row", "Bolt Rest", "Copperfield", TianxuCast.SCHOOLS["thunder"][0], TianxuCast.SCHOOLS["thunder"][2], "Thunderhorn stag"],
+	"wind": ["Skyfall Gale Court", "Galehaven", "Driftwood", "Sandwhisper", "Kitefall", TianxuCast.SCHOOLS["wind"][0], TianxuCast.SCHOOLS["wind"][2], "Galecrest hawk"],
+	"earth": ["Mountain Bastion Hall", "Stonehearth", "Quarry End", "Deepfurrow", "Cairnwatch", TianxuCast.SCHOOLS["earth"][0], TianxuCast.SCHOOLS["earth"][2], "Cairnback ox"],
+	"wood": ["Ten Thousand Flowers Garden", "Bloomwell", "Thornhollow", "Sproutmere", "Petalrest", TianxuCast.SCHOOLS["wood"][0], TianxuCast.SCHOOLS["wood"][2], "Thornbloom spider"],
 }
 const ECHOES: Array[String] = [
-	"Echo of the Hollow Disciple", "Echo of the Glass Elder", "Echo of the Furnace Warden",
-	"Echo of the Drowned Sage", "Echo of the Beast Slayer", "Echo of the Silent Scribe",
-	"Echo of the Empty Sovereign", "Echo of the Seed",
+	ChapterStory.CHAPTERS[0]["boss_name"],
+	ChapterStory.CHAPTERS[1]["boss_name"],
+	ChapterStory.CHAPTERS[2]["boss_name"],
+	ChapterStory.CHAPTERS[3]["boss_name"],
+	ChapterStory.CHAPTERS[4]["boss_name"],
+	ChapterStory.CHAPTERS[5]["boss_name"],
+	ChapterStory.CHAPTERS[6]["boss_name"],
+	ChapterStory.CHAPTERS[7]["boss_name"],
 ]
+
 const ALTARS: Array[String] = [
 	"Foundation Terrace", "Crystal Pool", "Core Furnace", "Soul Lake",
-	"Severing Peak", "Dao Library", "Void Rift", "Harvest Terrace",
+	"Severing Peak", "Dao Library", "Void Rift", "Judgment Terrace",
 ]
 const GATE_QUESTS: Array[String] = [
 	"A Steady Base|The Pill Seller|Choose Your Path|Still Water",
 	"Gather Four Treasures|Brew the Elixir|School Affinity|Crystal Pool",
-	"Forge the Core|Acting Head|Core Furnace",
-	"Gather an Aura|Choose the Soul|The Lantern Council|Soul Lake",
+	"Forge the Core|Relief Council|Core Furnace",
+	"Gather an Aura|Choose the Soul|Council Audience|Soul Lake",
 	"First Spirit Trial|Second Spirit Trial|Third Spirit Trial|Choose a Passive|Severing Peak",
-	"Whisper Archive|Silent Scribe|Dao Library",
+	"Whisper Archive|Unaltered Records|Dao Library",
 	"The Mentor's Relic|Void Refinement|Void Rift",
-	"The Last Tribulation|Harvest Terrace",
+	"The Last Tribulation|Judgment Terrace",
 ]
 
 
@@ -80,45 +88,50 @@ static func trip_cost(from: Dictionary, destination: Dictionary, network: bool) 
 
 static func hardliners(mentor_school: String) -> Array[String]:
 	if mentor_school == "thunder":
-		return ["Gu Han", "Mo Zhen"]
+		return [TianxuCast.mentor_name("blade"), TianxuCast.mentor_name("finger")]
 	if mentor_school == "finger":
-		return ["Lei Ao", "Chi Yan"]
-	return ["Lei Ao", "Mo Zhen"]
+		return [TianxuCast.mentor_name("thunder"), TianxuCast.mentor_name("fire")]
+	return [TianxuCast.mentor_name("thunder"), TianxuCast.mentor_name("finger")]
 
 
+# Compatibility readers use the same authored content as playable scenes.
 static func prologue(profile: PlayerProfile) -> Array[String]:
-	var mentor: String = DOMINIONS[profile.main_school][5]
-	return [
-		"On your eighteenth birthday, %s meets you beside the Rift Gate and places your first card in your hand." % mentor,
-		"Ravak made you from his own Mortal Heart. The truth wakes the Harvest Bell. You have thirty years before it rings.",
-		"You were made, child. But I raised you, and no one made that part.",
-		"A beast tide breaks through the gate. %s holds the line through the night and dies at dawn. Eleven Lanterns remain." % mentor,
-	]
+	var paragraphs: Array[String] = _scene_text("prologue", profile)
+	paragraphs.append_array(_scene_text("prologue_aftermath", profile))
+	return paragraphs
 
 
 static func prologue_conversation(profile: PlayerProfile) -> Array[String]:
-	var lines: Array[String] = prologue(profile)
-	lines[0] = "Happy eighteenth birthday, %s. Take this card. Before you go, there is something you need to know." % profile.given_name
-	return lines
+	return prologue(profile)
 
 
-static func realm_story(realm: int, profile: PlayerProfile) -> String:
-	match realm:
-		1:
-			return "Borrowed Years\nThe elders offer you a place as a visiting disciple. %s and %s watch the Seed from a distance." % hardliners(profile.main_school)
-		2: return "Borrowed Years\nThe Glass Elder's Echo fades. The other schools are beginning to judge you by your actions."
-		3: return "The Acting Head\nYour school votes you acting head. Skarn the Cinder Colossus threatens the eastern villages. Even his beasts hesitate at your Heartmark."
-		4: return "The Acting Head\nThe Lantern Council summons you. You must keep growing, they say. The Divine Powers of your school awaken."
-		5: return "Void and Voice\nRavak speaks through the Mark. He offers peace if you walk into the Maw. Your Mark answers the beasts at the spirit trials."
-		6: return "Void and Voice\nThe Silent Scribe's records reveal Ravak's origin. He was a mortal beast tamer who cut out his own heart."
-		7: return second_truth(profile)
-		8: return "The Harvest\nThe Echo of the Seed falls. You take your mentor's seat as the twelfth Lantern. Choose Defy, Bind, or Obey before reaching the Half Step."
-	return ""
+static func realm_story(realm: int, _profile: PlayerProfile) -> String:
+	var chapter: Dictionary = ChapterStory.chapter(clampi(realm, 0, 8))
+	return str(chapter["title"]) + "\n" + str(chapter["summary"])
 
 
 static func second_truth(profile: PlayerProfile) -> String:
-	var mentor: String = DOMINIONS[profile.main_school][5]
-	return "The Second Truth\n%s spent eighteen years building a second heart around the first. The last of your mentor's strength went into this Lantern Core. If it holds, the heart will choose you.\n“Choose for yourself. That is the one thing he cannot make.”" % mentor
+	# Old callers must never replay the retired origin revelation.
+	return realm_story(7, profile)
+
+
+static func _scene_text(id: String, profile: PlayerProfile) -> Array[String]:
+	var paragraphs: Array[String] = []
+	var tokens: Dictionary = {
+		"{player}": profile.given_name, "{mentor}": TianxuCast.mentor_name(profile.main_school),
+		"{instructor}": TianxuCast.instructor_name(profile.main_school),
+		"{sect}": DOMINIONS[profile.main_school][0], "{school}": profile.main_school.capitalize(),
+	}
+	var matcher: RegEx = RegEx.new()
+	matcher.compile("\\{(?:player|mentor|instructor|sect|school)\\}")
+	for line: Dictionary in ChapterStory.scene(id):
+		var value: String = str(line["text"])
+		var matches: Array[RegExMatch] = matcher.search_all(value)
+		for index: int in range(matches.size() - 1, -1, -1):
+			var found: RegExMatch = matches[index]
+			value = value.substr(0, found.get_start()) + str(tokens[found.get_string()]) + value.substr(found.get_end())
+		paragraphs.append(value)
+	return paragraphs
 
 
 static func hunt_enemy(zone: int, depth: int, roll: int) -> EnemyGenome:
@@ -136,7 +149,7 @@ static func hunt_enemy(zone: int, depth: int, roll: int) -> EnemyGenome:
 	enemy.asset_id = BEAST_ART[(zone * 3 + depth + roll) % BEAST_ART.size()]
 	if depth == 10:
 		enemy.asset_id = DEPTH_LORD_ART[zone]
-		var generals: Dictionary = {3: "Skarn the Cinder Colossus", 5: "Queen Vell of the Fangspine", 6: "Orrun the Archivist", 8: "Ravak's Maw Guardian"}
+		var generals: Dictionary = {3: "Kharuz, the Furnace Colossus", 5: "Fangspine Trial Guardian", 6: "Vezhar, Keeper of Borrowed Voices", 8: "Ravak's Maw Guardian"}
 		enemy.display_name = str(generals.get(zone, enemy.display_name + " Depth Lord"))
 	return enemy
 
@@ -163,9 +176,20 @@ static func echo(profile: PlayerProfile) -> EnemyGenome:
 	enemy.display_name = ECHOES[profile.realm]
 	enemy.asset_id = ECHO_ART[profile.realm]
 	if target == 8:
-		if profile.appearance == 1:
-			enemy.asset_id = "echo_of_the_seed_female"
 		enemy.main_school = profile.main_school
 		enemy.schools = [profile.main_school]
 		enemy.deck = RealmPreview.make_deck(profile.main_school, target)
+	return enemy
+
+
+static func final_enemy(path: String, phase: int = 1) -> EnemyGenome:
+	var ending: String = path.to_lower()
+	if ending not in ["defy", "bind", "obey"]:
+		ending = "defy"
+	var enemy: EnemyGenome = hunt_enemy(8, 10, 2 if phase == 2 else 0)
+	enemy.id = "final_ravak_" + ending + ("_phase_2" if phase == 2 else "")
+	enemy.display_name = ChapterStory.boss_name(8)
+	enemy.asset_id = "ravak"
+	if phase == 2:
+		enemy.starting_hp_fraction = 0.60
 	return enemy

@@ -79,12 +79,12 @@ static func build_enemies() -> Dictionary:
 		Config.WILD_XP_BASE, Config.WILD_STONES_BASE, false
 	)
 	enemies["rogue_cultivator_1"] = _make_enemy(
-		"rogue_cultivator_1", "Bandit Han", 0, 1,
+		"rogue_cultivator_1", "Bandit Wei", 0, 1,
 		["bandit_slash", "bandit_slash", "bandit_guard", "bandit_flurry", "universal_qi_shield", "universal_qi_shield"],
 		Config.TRAINER_XP_BASE, Config.TRAINER_STONES_BASE, false
 	)
 	enemies["rogue_cultivator_2"] = _make_enemy(
-		"rogue_cultivator_2", "Bandit Lin", 0, 2,
+		"rogue_cultivator_2", "Bandit Qiao", 0, 2,
 		["bandit_slash", "bandit_guard", "bandit_flurry", "bandit_flurry", "bandit_guard", "universal_qi_shield"],
 		Config.TRAINER_XP_BASE + 25, Config.TRAINER_STONES_BASE + 15, false
 	)
@@ -162,7 +162,7 @@ static func _build_hamlet() -> MapDef:
 		{
 			"id": "elder_shen",
 			"asset_id": "village_elder",
-			"name": "Elder Shen",
+			"name": "Elder Cheng",
 			"pos": Vector2i(10, 6),
 			"facing": Vector2i(0, 1),
 			"is_trainer": false,
@@ -213,7 +213,7 @@ static func _build_route_one() -> MapDef:
 	m.npcs = [
 		{
 			"id": "route1_trainer_1",
-			"name": "Bandit Han",
+			"name": "Bandit Wei",
 			"pos": Vector2i(8, 4),
 			"facing": Vector2i(0, 1),
 			"is_trainer": true,
@@ -226,7 +226,7 @@ static func _build_route_one() -> MapDef:
 		},
 		{
 			"id": "route1_trainer_2",
-			"name": "Bandit Lin",
+			"name": "Bandit Qiao",
 			"pos": Vector2i(18, 10),
 			"facing": Vector2i(-1, 0),
 			"is_trainer": true,
