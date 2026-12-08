@@ -7,13 +7,14 @@ signal line_changed(index: int)
 const PANEL_HEIGHT: float = 272.0
 const PORTRAIT_LIMIT: Vector2 = Vector2(320, 252)
 const PORTRAIT_INSET: float = 46.0
+const LISTENER_TINT: Color = Color(0.57, 0.57, 0.57)
 
 var _label: Label = null
 var _panel: PanelContainer
-var _speaker: Label
-var _listener: Label
-var _listener_portrait: TextureRect
-var _speaker_portrait: TextureRect
+var _left_name: Label
+var _right_name: Label
+var _left_portrait: TextureRect
+var _right_portrait: TextureRect
 var _portrait_crops: Dictionary[Texture2D, Texture2D] = {}
 var _continue_button: Button
 var _lines: Array[String] = []
@@ -41,8 +42,8 @@ func _ready() -> void:
 	add_child(dock)
 	StoryUi.bounds(dock, Vector4(0.0, 1.0, 1.0, 1.0))
 	dock.offset_top = -PANEL_HEIGHT
-	_listener_portrait = _make_portrait(dock, 0.0)
-	_speaker_portrait = _make_portrait(dock, 1.0)
+	_left_portrait = _make_portrait(dock, 0.0)
+	_right_portrait = _make_portrait(dock, 1.0)
 
 	var fill: ColorRect = ColorRect.new()
 	fill.color = Color("#211821")
@@ -68,8 +69,8 @@ func _ready() -> void:
 
 	var names: HBoxContainer = HBoxContainer.new()
 	vbox.add_child(names)
-	_listener = _make_name(names)
-	_speaker = _make_name(names)
+	_left_name = _make_name(names)
+	_right_name = _make_name(names)
 	_label = Label.new()
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -107,11 +108,11 @@ func _make_portrait(parent: Control, side: float) -> TextureRect:
 	return portrait
 
 
-func _dock_portrait(portrait: TextureRect, art: Texture2D, on_right: bool) -> void:
+func _dock_portrait(portrait: TextureRect, art: Texture2D, on_right: bool, speaking: bool) -> void:
 	portrait.visible = art != null
+	portrait.modulate = Color.WHITE if speaking else LISTENER_TINT
 	if art == null:
 		return
-	portrait.flip_h = AssetRegistry.portrait_faces_left(art) != on_right
 	if not _portrait_crops.has(art):
 		var crop: Rect2 = Rect2(art.get_image().get_used_rect())
 		var texture: AtlasTexture = AtlasTexture.new()
@@ -119,6 +120,9 @@ func _dock_portrait(portrait: TextureRect, art: Texture2D, on_right: bool) -> vo
 		texture.region = crop if crop.has_area() else Rect2(Vector2.ZERO, art.get_size())
 		texture.filter_clip = true
 		_portrait_crops[art] = texture
+	if portrait.texture == _portrait_crops[art]:
+		return
+	portrait.flip_h = AssetRegistry.portrait_faces_left(art) != on_right
 	portrait.texture = _portrait_crops[art]
 	var extent: Vector2 = portrait.texture.get_size()
 	extent *= minf(PORTRAIT_LIMIT.x / extent.x, PORTRAIT_LIMIT.y / extent.y)
@@ -129,15 +133,21 @@ func _dock_portrait(portrait: TextureRect, art: Texture2D, on_right: bool) -> vo
 
 
 func set_participants(speaker: String = "", listener: String = "",
-	speaker_art: Texture2D = null, listener_art: Texture2D = null) -> void:
-	_dock_portrait(_speaker_portrait, speaker_art if not speaker.is_empty() else null, true)
-	_dock_portrait(_listener_portrait, listener_art if not listener.is_empty() and not speaker.is_empty() else null, false)
-	_listener.text = listener
-	_listener.visible = _listener_portrait.visible and _speaker_portrait.visible
-	_speaker.text = speaker
-	_speaker.visible = not speaker.is_empty()
-	_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if _speaker_portrait.visible else HORIZONTAL_ALIGNMENT_LEFT
-	_speaker.get_parent().visible = _speaker.visible or _listener.visible
+	speaker_art: Texture2D = null, listener_art: Texture2D = null, speaker_on_left: bool = false) -> void:
+	if speaker.is_empty():
+		speaker_art = null
+		listener_art = null
+	elif listener.is_empty():
+		listener_art = null
+	_dock_portrait(_left_portrait, speaker_art if speaker_on_left else listener_art, false, speaker_on_left)
+	_dock_portrait(_right_portrait, listener_art if speaker_on_left else speaker_art, true, not speaker_on_left)
+	var listener_name: String = listener if speaker_art != null and listener_art != null else ""
+	_left_name.text = speaker if speaker_on_left else listener_name
+	_right_name.text = listener_name if speaker_on_left else speaker
+	_left_name.visible = not _left_name.text.is_empty()
+	_right_name.visible = not _right_name.text.is_empty()
+	_right_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if _right_portrait.visible else HORIZONTAL_ALIGNMENT_LEFT
+	_left_name.get_parent().visible = _left_name.visible or _right_name.visible
 
 
 func start_dialogue(lines: Array[String], speaker: String = "", listener: String = "",
@@ -174,7 +184,7 @@ func _show_current_line() -> void:
 	if not _scene_entries.is_empty():
 		var entry: Dictionary = _scene_entries[_line_index]
 		set_participants(str(entry.get("speaker", "")), str(entry.get("listener", "")),
-			entry.get("speaker_art"), entry.get("listener_art"))
+			entry.get("speaker_art"), entry.get("listener_art"), entry.get("speaker_on_left", false))
 	_label.text = _lines[_line_index]
 	_label.visible_characters = 0
 	_visible_chars = 0.0

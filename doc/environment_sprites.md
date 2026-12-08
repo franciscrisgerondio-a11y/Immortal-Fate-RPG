@@ -30,7 +30,7 @@ Portrait previews can use an optional `previewRegion` in the asset manifest, exp
 
 Dialogue places the visible bottom of each portrait against the top of the full-width panel. The panel artwork is drawn from its visible bounds so its transparent source margins do not leave gaps at the viewport edges.
 
-The dialogue portraits mirror inward based on the source artwork. Field and battle idle loops use the manifest's facing and playback metadata. Field actors hold frame zero during dialogue and resume their loops when it closes. The hero combat atlas supplies martial attacks and guards for the six martial schools and casts for the six elemental schools.
+The dialogue portraits mirror inward based on the source artwork. The hero stays on the left and the current conversation partner stays on the right. The listener’s portrait dims while the speaker appears at full brightness. Field and battle idle loops use the manifest's facing and playback metadata. Field actors hold frame zero during dialogue and resume their loops when it closes. The hero combat atlas supplies martial attacks and guards for the six martial schools and casts for the six elemental schools.
 
 Cast sheets place their wind-up in the first two frames. Anchored spells hold the wind-up pose until impact so a projectile drawn in a later pose frame remains exclusive to traveling releases.
 

@@ -119,15 +119,15 @@ func _run() -> void:
 		is_instance_valid(mentor) and mentor in game._npcs
 		and mentor.tile_pos - game._player_actor.tile_pos == game._player_actor.facing_dir
 		and mentor.facing_dir == -game._player_actor.facing_dir
-		and dialogue._speaker.text == TianxuCast.mentor_name("sword") and dialogue._listener.text == "Aster"
-		and dialogue._speaker_portrait.visible and dialogue._listener_portrait.visible
-		and dialogue._speaker_portrait.flip_h and not dialogue._listener_portrait.flip_h)
+		and dialogue._right_name.text == TianxuCast.mentor_name("sword") and dialogue._left_name.text == "Aster"
+		and dialogue._right_portrait.visible and dialogue._left_portrait.visible
+		and dialogue._right_portrait.flip_h and not dialogue._left_portrait.flip_h)
 	var saw_aftermath: bool = false
 	for advance: int in range(2 * (ChapterStory.scene("prologue").size() + ChapterStory.scene("prologue_aftermath").size()) + 4):
 		if game._state != GameController.GameState.DIALOGUE:
 			break
 		if dialogue._line_index == game._prologue_narration_index:
-			saw_aftermath = game._prologue_mentor == null and mentor not in game._npcs and not dialogue._speaker_portrait.visible
+			saw_aftermath = game._prologue_mentor == null and mentor not in game._npcs and not dialogue._right_portrait.visible
 		dialogue.advance()
 	_check("the mentor leaves before the prologue aftermath and walking resumes at the original start",
 		saw_aftermath and game._state == GameController.GameState.OVERWORLD
@@ -986,8 +986,8 @@ func _check_portrait_layout(game: GameController) -> void:
 	var dialogue: DialogueBox = game._dialogue_box
 	dialogue.start_dialogue(["The roads are clear."], "Traveling Disciple", "Aster", mentor, hero)
 	await get_tree().process_frame
-	var listener: Rect2 = dialogue._listener_portrait.get_global_rect()
-	var speaker: Rect2 = dialogue._speaker_portrait.get_global_rect()
+	var listener: Rect2 = dialogue._left_portrait.get_global_rect()
+	var speaker: Rect2 = dialogue._right_portrait.get_global_rect()
 	var panel: Rect2 = dialogue._panel.get_global_rect()
 	var viewport: Rect2 = dialogue.get_viewport_rect()
 	_check("dialogue fills the bottom edge and docks both sprites directly above it",
@@ -995,16 +995,18 @@ func _check_portrait_layout(game: GameController) -> void:
 		and is_equal_approx(panel.end.x, viewport.end.x) and is_equal_approx(panel.end.y, viewport.end.y)
 		and is_equal_approx(listener.end.y, panel.position.y + 2.0)
 		and is_equal_approx(speaker.end.y, panel.position.y + 2.0)
-		and dialogue._listener.visible and dialogue._listener.text == "Aster"
-		and dialogue._speaker.visible and dialogue._speaker.text == "Traveling Disciple")
+		and dialogue._left_name.visible and dialogue._left_name.text == "Aster"
+		and dialogue._right_name.visible and dialogue._right_name.text == "Traveling Disciple")
 	_check("dialogue mirrors right-facing speakers and keeps left-facing speakers inward",
-		not dialogue._listener_portrait.flip_h and dialogue._speaker_portrait.flip_h)
+		not dialogue._left_portrait.flip_h and dialogue._right_portrait.flip_h)
+	_check("ordinary NPC dialogue dims the listening hero",
+		dialogue._left_portrait.modulate == DialogueBox.LISTENER_TINT and dialogue._right_portrait.modulate == Color.WHITE)
 	dialogue.start_dialogue(["The roads are clear."], "Village Elder", "Aster",
 		AssetRegistry.sprite_preview("village_elder"), hero)
-	_check("the updated elder portrait faces inward", dialogue._speaker_portrait.flip_h)
+	_check("the updated elder portrait faces inward", dialogue._right_portrait.flip_h)
 	dialogue.start_dialogue(["The roads are clear."], "Traveling Disciple")
-	_check("dialogue still names a speaker whose portrait is missing", dialogue._speaker.visible
-		and dialogue._speaker.text == "Traveling Disciple" and not dialogue._speaker_portrait.visible)
+	_check("dialogue still names a speaker whose portrait is missing", dialogue._right_name.visible
+		and dialogue._right_name.text == "Traveling Disciple" and not dialogue._right_portrait.visible)
 	dialogue.cancel()
 
 

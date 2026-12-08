@@ -39,10 +39,28 @@ func _run() -> void:
 		dialogue.visible and game._story_scene_id == "prologue" and not bool(profile.campaign.get("prologue_done", false)))
 	dialogue.advance()
 	dialogue.advance()
-	_check("speaker and explicit mentor portrait change after narration",
-		dialogue._speaker.text == TianxuCast.mentor_name("sword")
-		and dialogue._speaker_portrait.visible and dialogue._listener.text == "Ravak"
-		and dialogue._listener_portrait.visible)
+	_check("the listener is dimmed when the mentor speaks",
+		dialogue._right_name.text == TianxuCast.mentor_name("sword")
+		and dialogue._right_portrait.visible and dialogue._left_name.text == "Ravak"
+		and dialogue._left_portrait.visible and dialogue._left_portrait.modulate == DialogueBox.LISTENER_TINT
+		and dialogue._right_portrait.modulate == Color.WHITE)
+	var player_portrait: Texture2D = dialogue._left_portrait.texture
+	var mentor_portrait: Texture2D = dialogue._right_portrait.texture
+	var player_rect: Rect2 = dialogue._left_portrait.get_rect()
+	var mentor_rect: Rect2 = dialogue._right_portrait.get_rect()
+	dialogue.advance()
+	dialogue.advance()
+	_check("the portraits and names stay in place when the hero replies",
+		dialogue._line_index == 2 and dialogue._left_name.text == "Ravak"
+		and dialogue._right_name.text == TianxuCast.mentor_name("sword")
+		and dialogue._left_portrait.texture == player_portrait and dialogue._right_portrait.texture == mentor_portrait
+		and dialogue._left_portrait.get_rect() == player_rect and dialogue._right_portrait.get_rect() == mentor_rect
+		and dialogue._left_portrait.modulate == Color.WHITE and dialogue._right_portrait.modulate == DialogueBox.LISTENER_TINT)
+	dialogue.advance()
+	dialogue.advance()
+	_check("the mentor brightens again on the same side on the next turn",
+		dialogue._line_index == 3 and dialogue._right_portrait.texture == mentor_portrait
+		and dialogue._right_portrait.modulate == Color.WHITE and dialogue._left_portrait.modulate == DialogueBox.LISTENER_TINT)
 	_check("opening is checkpointed before the first quest", SaveService.has_save())
 	game._reload_campaign()
 	profile = game._profile
@@ -69,7 +87,12 @@ func _run() -> void:
 	var resolved: Array[Dictionary] = game._resolve_story_entries(ravak_entry)
 	_check("an NPC sharing the player's custom name retains their own portrait",
 		resolved[0]["speaker_art"] == AssetRegistry.sprite_preview("ravak")
-		and resolved[0]["listener_art"] == game._player_actor.portrait)
+		and resolved[0]["listener_art"] == game._player_actor.portrait and not resolved[0]["speaker_on_left"])
+	profile.given_name = "Narrator"
+	var player_turn: Array[Dictionary] = [{"speaker": "{player}", "portrait": "player", "text": "I’m here."}]
+	var player_scene: Array[Dictionary] = game._resolve_story_entries(player_turn)
+	_check("a hero named Narrator stays a character on the left",
+		player_scene[0]["speaker_on_left"] and player_scene[0]["speaker_art"] == game._player_actor.portrait)
 	profile.given_name = "{mentor}"
 	_check("custom names containing braces are inserted literally",
 		game._story_text("Hello {player}; meet {mentor}.") == "Hello {mentor}; meet Bai Qinglan.")

@@ -70,6 +70,8 @@ The regional journey exercises all five sites from walking and NPC interactions.
 
 ## Campaign candidate verification
 
+The presentation regression also checks alternating mentor and hero turns. The portraits and name labels keep their sides while the dim tint follows the listener. The story smoke runner checks the dimmed hero during ordinary NPC dialogue.
+
 Godot 4.7.2 on Windows was used for the candidate checks. The story-world runner follows all nine chapters from Fire and Sword with both hero appearances across those runs. It verifies travel and interactions, individual encounter IDs, blocked early entry, ward and evidence checkpoints, and all three endings. It seeds cultivation preparation and uses controlled battle outcomes. The chapter and presentation runners cover the exact Great Breach boundary, the eligible emergency finale and the early-failure outcome.
 
 ```sh

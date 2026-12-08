@@ -4,6 +4,7 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Keep the hero on the left and the current conversation partner on the right during dialogue. Dim the listener’s portrait and show the active speaker at full brightness.
 - Keep campaign decks usable when a realm increases the required card count. Fill vacancies from owned and unlocked cards first, then supply the school reserve or a validated training deck if needed. Apply the same recovery to older campaign saves.
 - Restored the authored smithy sprite and grounded workshop, market, guard, foliage and crate art. The live world reads a compact portal index before loading regional terrain and props. Added checks for all twelve starts, 48 settlement renders, save migration and streamed edges.
 - Connected the regent hearing and tribunal to local evidence, battles and post-resolution records. The council issues the Void anchor on site, and the tribunal keeps the mentor’s personal letter separate from the public technique register.

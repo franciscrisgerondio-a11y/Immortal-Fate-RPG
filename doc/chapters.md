@@ -85,7 +85,7 @@ Sovereign remains Defy's post-ending effective stage index 28, with the saved re
 
 ## Presentation and spoiler boundaries
 
-Scenes consist of short speaker turns, not a paragraph assigned to one narrator. Speakers use explicit portrait IDs; the player's appearance and selected school determine hero, mentor and instructor art. Custom names are substituted literally, including names containing braces or matching an NPC name.
+Scenes use individual speaker turns and explicit portrait IDs. The player’s appearance and selected school determine hero, mentor and instructor art. The hero stays on the left as the listener’s portrait dims on each turn. Custom names are substituted literally, including names containing braces or matching an NPC name.
 
 Mandatory scenes use Continue, click, Space or Enter. Right-click does not mark an unread scene complete. A saved pending scene replays from its start on load. Ordinary optional NPC conversations retain their usual dismissal behavior.
 

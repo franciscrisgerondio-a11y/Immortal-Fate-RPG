@@ -1586,23 +1586,24 @@ func _resolve_story_entries(entries: Array[Dictionary]) -> Array[Dictionary]:
 	var last_art: Texture2D = null
 	for entry: Dictionary in entries:
 		var speaker_key: String = str(entry.get("speaker", "Narrator"))
+		var portrait_id: String = str(entry.get("portrait", ""))
+		var speaker_on_left: bool = speaker_key == "{player}" or portrait_id == "player"
 		var speaker: String = _story_text(speaker_key)
-		var art: Texture2D = _story_portrait(str(entry.get("portrait", "")), speaker)
+		var art: Texture2D = _player_actor.portrait if speaker_on_left else _story_portrait(portrait_id, speaker)
 		var listener: String = _profile.given_name
 		var listener_art: Texture2D = _player_actor.portrait
-		if speaker == "Narrator":
+		if speaker_on_left:
+			listener = last_speaker
+			listener_art = last_art
+		elif speaker_key == "Narrator":
 			listener = ""
 			listener_art = null
 			art = null
-		elif speaker_key == "{player}" or entry.get("portrait") == "player":
-			art = _player_actor.portrait
-			listener = last_speaker
-			listener_art = last_art
 		else:
 			last_speaker = speaker
 			last_art = art
 		resolved.append({"speaker": speaker, "text": _story_text(str(entry.get("text", ""))),
-			"listener": listener, "speaker_art": art, "listener_art": listener_art})
+			"listener": listener, "speaker_art": art, "listener_art": listener_art, "speaker_on_left": speaker_on_left})
 	return resolved
 
 
