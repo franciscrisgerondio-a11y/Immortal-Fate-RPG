@@ -40,6 +40,7 @@ var _at_lantern: bool = false
 var _message: String = ""
 var _travel_school: String
 var _zone: int = 0
+var _rift_depth: int = 1
 var _encounter: Dictionary = {}
 var _arena_intro: AcceptDialog
 var _intro_text: Label
@@ -462,6 +463,7 @@ func present(section: String, at_settlement: bool, maw_zone: int = -1) -> void:
 	_section = "Travel" if _at_lantern else section
 	if maw_zone >= 0:
 		_zone = maw_zone
+		_rift_depth = 1
 	_render()
 	show()
 
@@ -856,37 +858,71 @@ func _max_zone() -> int:
 
 
 func _rift_gate() -> void:
-	if _at_rift_gate:
-		_zone = clampi(_zone, 0, _max_zone())
-		var entry_zone: int = _zone
-		_button("Enter %s, Depth 1" % TianxuWorld.MAW_NAMES[entry_zone],
-			func() -> void: maw_requested.emit(entry_zone, 1))
-		_line("Choose a different region or a deeper floor below.")
-	_line("Hollow Maw · Gate entry is free")
-	if not _at_rift_gate:
-		_line("Approach a settlement Rift Gate to enter or start a Quick Hunt.")
-	for zone: int in range(TianxuWorld.MAW_NAMES.size()):
-		var caption: String = "%d · %s (%d area units)" % [zone + 1, TianxuWorld.MAW_NAMES[zone], TianxuWorld.MAW_SIZES[zone]]
-		if zone == 8:
-			caption += " · Final act"
-		elif zone > _max_zone():
-			caption += " · Requires Realm %d" % (zone + 1)
-		_button(caption, func() -> void: _zone = zone; _render(), zone <= _max_zone())
-	_line(TianxuWorld.MAW_NAMES[_zone] + " · Pick a depth")
+	_zone = clampi(_zone, 0, _max_zone())
+	_line("Choose a region and depth. Gate entry is free." if _at_rift_gate
+		else "Approach a settlement Rift Gate to enter or start a Quick Hunt.")
+	var controls := HBoxContainer.new()
+	controls.add_theme_constant_override("separation", 12)
+	_list.add_child(controls)
+	_rift_depth_picker(controls)
+	var enter: Button = _button("Enter Map", func() -> void: maw_requested.emit(_zone, _rift_depth), _at_rift_gate, controls)
+	enter.name = "EnterMaw"
+	enter.theme_type_variation = &"TianxuPrimary"
+	var hunt: Button = _button("Quick Hunt", func() -> void: _hunt(_zone, _rift_depth, "hunt"), _at_rift_gate, controls)
+	hunt.name = "QuickHunt"
 
+	var grid := GridContainer.new()
+	grid.name = "MawRegions"
+	grid.columns = 4 if _page_scroll.size.x >= 1160 else 3
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	grid.resized.connect(func() -> void: grid.columns = 4 if grid.size.x >= 1160 else 3)
+	_list.add_child(grid)
+	for zone: int in range(TianxuWorld.MAW_NAMES.size()):
+		var restriction: String = ""
+		if zone == 8:
+			restriction = "Final act"
+		elif zone > _max_zone():
+			restriction = "Requires Realm %d" % (zone + 1)
+		var card := MawRegionCard.new()
+		card.configure(zone, TianxuWorld.MAW_NAMES[zone], restriction, zone == _zone)
+		card.pressed.connect(_select_maw_region.bind(zone))
+		grid.add_child(card)
+
+
+func _select_maw_region(zone: int) -> void:
+	if zone != _zone:
+		_zone = zone
+		_rift_depth = 1
+	_render()
+	var selected: Button = _list.find_child("MawRegion%d" % zone, true, false)
+	var focus := func() -> void:
+		if is_instance_valid(selected) and selected.is_inside_tree():
+			selected.grab_focus()
+	focus.call_deferred()
+
+
+func _rift_depth_picker(parent: HBoxContainer) -> void:
+	var depths := OptionButton.new()
+	depths.name = "MawDepth"
+	depths.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	depths.size_flags_stretch_ratio = 2.0
+	depths.fit_to_longest_item = false
+	parent.add_child(depths)
 	for depth: int in range(1, 11):
 		var key: String = "%d:%d" % [_zone, depth]
 		var clears: int = int(profile.campaign["clears"].get(key, 0))
 		var previous: int = int(profile.campaign["clears"].get("%d:%d" % [_zone, depth - 1], 0))
-		var open: bool = _zone <= _max_zone() and (depth == 1 or previous >= 3)
-		var caption: String = "Enter depth %d · %d clears" % [depth, clears]
+		var open: bool = depth == 1 or previous >= 3
+		var caption: String = "Depth %d · %d clears" % [depth, clears]
 		if not open:
 			caption = "Depth %d · Requires 3 clears of depth %d" % [depth, depth - 1]
-		var row: HBoxContainer = HBoxContainer.new()
-		_list.add_child(row)
-		_button(caption, func() -> void: maw_requested.emit(_zone, depth), open and _at_rift_gate, row)
-		if _at_rift_gate:
-			_button("Quick Hunt", func() -> void: _hunt(_zone, depth, "hunt"), open, row)
+		depths.add_item(caption, depth)
+		depths.set_item_disabled(depth - 1, not open)
+	if depths.is_item_disabled(_rift_depth - 1):
+		_rift_depth = 1
+	depths.select(_rift_depth - 1)
+	depths.item_selected.connect(func(index: int) -> void: _rift_depth = depths.get_item_id(index))
 
 
 func _hunt(zone: int, depth: int, kind: String, roll: int = -1, beast_name: String = "", beast_id: String = "") -> void:

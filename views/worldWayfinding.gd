@@ -9,6 +9,7 @@ var hud_panels: Array[Control] = []
 var target_tile: Vector2i = NO_TILE
 var target_text: String = ""
 var _target_is_object: bool = false
+var _target_is_road: bool = false
 var _world: Node2D
 var _world_viewport: SubViewport
 var _player_tile: Vector2i
@@ -30,10 +31,11 @@ func bind_camera(world: Node2D, viewport: SubViewport) -> void:
 	_world_viewport = viewport
 
 
-func present(tile: Vector2i, label_text: String, is_object: bool = false) -> void:
+func present(tile: Vector2i, label_text: String, is_object: bool = false, is_road: bool = false) -> void:
 	target_tile = tile
 	target_text = label_text
 	_target_is_object = is_object
+	_target_is_road = is_road
 	queue_redraw()
 
 
@@ -77,7 +79,8 @@ func _draw() -> void:
 		var tile: Vector2i = entry["tile"]
 		if not nearest.has(group) or tile.distance_squared_to(_player_tile) < nearest[group].distance_squared_to(_player_tile):
 			nearest[group] = tile
-	if not target_text.is_empty():
+	var at_road: bool = _target_is_road and target_tile.distance_squared_to(_player_tile) <= 36
+	if not target_text.is_empty() and not at_road:
 		var offset := Vector2(0, -26 if _target_is_object else -7)
 		var target: Vector2 = _project(target_tile, offset)
 		var outside: bool = not safe_area.has_point(target)

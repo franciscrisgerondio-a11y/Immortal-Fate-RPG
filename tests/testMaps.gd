@@ -44,15 +44,30 @@ func _init() -> void:
 func _validate_mainland_routes() -> bool:
 	var generator: TianxuMaps = TianxuMaps.new(0, TianxuWorld.settlements())
 	for school: String in TianxuWorld.GRID:
-		var city: Vector2i = generator.anchors[school + "_city"]
 		var origin: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(school))
 		var rows: Array[String] = generator._build_region(school)
-		var visited: Dictionary = {city: true}
-		var queue: Array[Vector2i] = [city]
+		var approaches: Dictionary[Vector2i, String] = {}
+		var reached_towns: Dictionary = {}
+		var visited: Dictionary = {}
+		var queue: Array[Vector2i] = [generator.settlement_exit(school + "_city", "south")]
+		visited[queue[0]] = true
+		for id: String in generator.places:
+			if generator.places[id]["school"] == school:
+				for side: String in TianxuMaps.TOWN_GATES:
+					approaches[generator.settlement_exit(id, side)] = id
 		var index: int = 0
 		while index < queue.size():
 			var tile: Vector2i = queue[index]
 			index += 1
+			# The town's internal streets connect its exterior roads.
+			var town: String = approaches.get(tile, "")
+			if not town.is_empty() and not reached_towns.has(town):
+				reached_towns[town] = true
+				for side: String in TianxuMaps.TOWN_GATES:
+					var exit: Vector2i = generator.settlement_exit(town, side)
+					if not visited.has(exit):
+						visited[exit] = true
+						queue.append(exit)
 			for direction: Vector2i in DIRECTIONS:
 				var next: Vector2i = tile + direction
 				var local: Vector2i = next - origin
@@ -61,11 +76,13 @@ func _validate_mainland_routes() -> bool:
 						visited[next] = true
 						queue.append(next)
 		for number: int in range(1, 4):
-			if not visited.has(generator.anchors["%s_village%d" % [school, number]]):
+			if not reached_towns.has("%s_village%d" % [school, number]):
+				print("No road reaches ", school, " village ", number)
 				return false
 		for pass_data: Dictionary in generator.passes.values():
 			var schools: Array = pass_data["schools"]
 			if school in schools and not visited.has(pass_data["a" if school == schools[0] else "b"]):
+				print("No road reaches the border of ", schools, " from ", school)
 				return false
 	return true
 
@@ -146,22 +163,38 @@ func _validate_edge_roads() -> bool:
 	for id: String in generator.places:
 		var town: MapDef = generator.settlement(id)
 		var world: MapDef = generator.walk_window(generator.anchors[id])
+		var lanes: int = TianxuMaps.settlement_road_half_width(generator.places[id]["city"])
 		if world.warps.has(world.pos_key(generator.anchors[id] - world.world_origin)):
 			print("The settlement center still triggers a transition: ", id)
+			return false
+		var outside: Vector2i = generator.settlement_exit(id, "south")
+		if generator.restore_mainland_position(generator.anchors[id]) != outside \
+			or generator.restore_mainland_position(outside) != outside:
+			print("Unsafe old mainland save recovery for ", id)
 			return false
 		for side: String in TianxuMaps.TOWN_GATES:
 			var outward: Vector2i = TianxuMaps.TOWN_GATES[side]
 			var step: Vector2i = town.spawns[side]
-			if not _is_edge_road(town, step + outward, outward, side):
-				print("Invalid road out of ", id, " ", side)
-				return false
-			var mouth: Vector2i = generator.settlement_mouth(id, side) - world.world_origin
-			var warp: Dictionary = world.warps.get(world.pos_key(mouth), {})
-			var approach: Vector2i = generator.settlement_exit(id, side) - world.world_origin
-			if warp.get("target_map") != id or warp.get("target_spawn") != side or warp.get("entry_direction") != -outward \
-				or approach != mouth + outward or world.get_tile_char(approach) not in [":", "="] \
-				or world.get_tile_char(mouth) not in [":", "="]:
-				print("Invalid mainland approach for ", id, " ", side)
+			var cross := Vector2i(-outward.y, outward.x)
+			for lane: int in range(-lanes, lanes + 1):
+				var edge: Vector2i = step + outward + cross * lane
+				var exit: Dictionary = town.warps.get(town.pos_key(edge), {})
+				if not _is_edge_road(town, edge, outward, side) or exit.get("road_lane") != lane or exit.get("entry_direction") != outward:
+					print("Invalid road out of ", id, " ", side, " lane ", lane)
+					return false
+				var mouth: Vector2i = generator.settlement_mouth(id, side, lane) - world.world_origin
+				var warp: Dictionary = world.warps.get(world.pos_key(mouth), {})
+				if warp.get("target_map") != id or warp.get("target_spawn") != side or warp.get("entry_direction") != -outward \
+					or warp.get("road_lane") != lane or warp.get("show_label", true):
+					print("Invalid mainland approach for ", id, " ", side, " lane ", lane)
+					return false
+				for depth: int in range(TianxuMaps.APPROACH_LENGTH + 1):
+					if world.get_tile_char(mouth + outward * depth) not in [":", "="]:
+						print("Blocked mainland approach for ", id, " ", side, " lane ", lane)
+						return false
+			var shoulder: Vector2i = generator.settlement_mouth(id, side, lanes + 1) - world.world_origin
+			if world.get_terrain_char(shoulder) not in ["town_wall", "~", "l"]:
+				print("Missing visible mainland boundary beside the road for ", id, " ", side)
 				return false
 		if town.props.any(_is_arch_prop):
 			return false

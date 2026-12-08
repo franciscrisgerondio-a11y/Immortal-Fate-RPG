@@ -32,6 +32,10 @@ Hoenn’s Route 113 gives the longer walk a distinct volcanic setting, and Route
 
 Route 29 and Cherrygrove provide adjacent rural and town surfaces for comparison. Tianxu uses the local packed soil or sand palette farther from town and stone near the town’s road openings. [Johto Route 29 gameplay map](https://bulbapedia.bulbagarden.net/wiki/File:Johto_Route_29_HGSS.png) · [Cherrygrove terrain map](https://pokenoha.com/en/hgss/places/cherrygrove-city)
 
+The continued Route 1 road through Pallet Town and the side exits around Zenonia 3’s towns make direction legible from the walkable path. The Starcut review surfaced a paved mouth that still stopped in grass. The mainland now joins those openings to the regional roads, and the matching lane carries across the boundary into town. The path and its shoulders identify the transition when the player approaches on foot. [FireRed route map](https://bulbapedia.bulbagarden.net/wiki/File:Kanto_Route_1_FRLG.png) · [Zenonia 3 town and field routes](https://www.neoseeker.com/zenonia-3/faqs/237959-walkthrough.html)
+
+The Rift Gate uses image-led selection like Kirby 64’s level screen, with Tianxu’s own map renders and visible indicators for progression locks. [Kirby 64 level selection](https://www.mobygames.com/game/20578/kirby-64-the-crystal-shards/screenshots/n64/172617/)
+
 ## Settlement drone review
 
 The original drone views showed repeated street crosses, long building rows and scattered curbside residents. Current maps use authored offsets and service blocks. Starcut's sect court, Springmere's central quay, and Cinderhold's kiln yard give each city a landmark you can navigate by. Villages group market services, a school yard, housing and a named common around a stepped junction.

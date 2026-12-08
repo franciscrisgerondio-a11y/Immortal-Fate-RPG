@@ -55,6 +55,7 @@ Movement:
 Left click is the main interact button:
 * Click on an NPC, sign, door, chest, herb node, Rift Gate or beast to interact.
 * Clicking a building door leads to its doorstep. Walking onto the painted threshold or using Interact from the doorstep enters the building. Leaving the interior returns to that doorstep.
+* Walk across a road at the town boundary to continue to the corresponding mainland lane. Clicking the roadway opening approaches it and takes the last step across.
 * The target must be on a tile next to the player. If the player is farther, the player walks to the nearest free tile next to the target and then interacts. This works up to 24 tiles of path. Beyond that the game shows the text "Too far."
 * The player and NPC face each other when interaction or dialogue starts, and their map sprites hold steady idle poses while talking. Angled dialogue portraits face into the screen.
 * Pressing any move key or right click while auto walking cancels it.
@@ -170,7 +171,7 @@ The renderer selects from 21 biome kits with 25 modular cells each, plus shared 
 
 ## 9. Settlement Generation
 
-Settlement streets, building lots, doors and NPC posts follow the corrected plans. Each town has four directional road openings at its map edges. The adapter joins each opening to the main connected street network. Bridge decking continues the road where an exit crosses a canal. Clinic, inn, hall and house façades block movement along the lower part of the sprite. The rear of the lot retains its authored terrain and can be walked through wherever the ground is clear. Contrasting masonry marks actual perimeter walls. Click the façade to approach its centered step. The existing service and interior IDs keep their addresses, and leaving an interior returns to its doorstep. Other authored buildings can be inspected at the door. Actors and props sort by ground contact. [Map adapter](../data/fixedMapAdapter.gd) · [Art placement profiles](../data/overworldArt.gd)
+Settlement streets, building lots, doors and NPC posts follow the corrected plans. Each town has four road openings at its actual edges. Capitals use seven tiles across and villages use five. The adapter joins the openings to the main street network. A matching edge bounds the settlement footprint on the mainland, where country paths connect the approaches to nearby regional roads. An edge crossing keeps the road’s side and lane. Bridge decking continues the road where it crosses a canal. Clinic, inn, hall and house façades block movement along the lower part of the sprite. The rear of the lot retains its authored terrain and can be walked through wherever the ground is clear. Contrasting masonry marks actual perimeter walls. Click the façade to approach its centered step. The existing service and interior IDs keep their addresses, and leaving an interior returns to its doorstep. Other authored buildings can be inspected at the door. Actors and props sort by ground contact. [Map adapter](../data/fixedMapAdapter.gd) · [Art placement profiles](../data/overworldArt.gd)
 
 ### City (64 by 64 tiles)
 
@@ -266,9 +267,9 @@ Depth layouts use the same internal layout seed in every story. Beasts, nodes an
 
 The playtest applies cave miasma after shaping the cave and reserves the entry corridor. Regular beast spawn tiles are chosen from the Rift Anchor's reachable component.
 
-Entering the Maw: clicking a Rift Gate opens the zone and depth list from mechanics.md section 6. The player picks one and arrives on its Rift Anchor. Leaving is free.
+Click a Rift Gate to open the Maw preview grid. Pick a region and depth to arrive at that map’s Rift Anchor. Locked regions show a padlock and their unlock requirement. Leaving is free. [Maw access rules](mechanics.md#6-the-hollow-maw-zones-and-depths)
 
-Quick Hunt: the Rift Gate list also has a Quick Hunt button for each depth. It skips walking and starts one battle against a random beast of that depth, using the same slot cost.
+Quick Hunt uses the selected region and depth. It skips walking and starts one battle against a random beast of that depth, using the same slot cost.
 
 ## 13. Beast Generation
 

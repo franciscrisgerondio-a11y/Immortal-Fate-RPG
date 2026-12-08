@@ -111,7 +111,7 @@ Zone sizes in area units: Zone 1 is 20, Zone 2 is 25, Zone 3 is 30, Zone 4 is 35
 
 Zone names: 1 Ashgrass Fringe, 2 Hollowroot Marsh, 3 Glasshide Badlands, 4 Cinder Furnace, 5 Drowned Sky Lake, 6 Fangspine Ridge, 7 Whisper Archive, 8 Voidtooth Rift, 9 Ravak's Throne Maw.
 
-Rift Gate screen: shows a list of zones and depths. Locked entries are greyed with a reason.
+The Rift Gate shows regional map cards in three or four columns. Each region name sits below a preview of its first depth. Locked cards are darkened and show a padlock and the unlock requirement. Select an available region, choose a depth, and use Enter Map or Quick Hunt.
 * Zone n unlocks when the player reaches Realm n.
 * Depth 1 of an unlocked zone is open. Depth d unlocks after clearing depth d minus 1 three times.
 * Zone 9 is reserved for Chapter 9 story encounters and the final quest. Ordinary exploration does not open a shortcut to Ravak.
