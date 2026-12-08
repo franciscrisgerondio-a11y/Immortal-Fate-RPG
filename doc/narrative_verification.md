@@ -2,6 +2,8 @@
 
 ## Settlement collision and road openings
 
+The map suite checks that the yards behind Starcut’s Residence 10 and Residence 11 can be reached on foot and that both houses retain solid bodies and usable thresholds.
+
 The map suite checks all 192 town-to-mainland road pairs, verifies that the atlas pin is free of any travel trigger, and checks both ends of all 17 Border Passes. Map connectivity, landmark doors and bridge returns are verified in the same run. The game controller completed all 192 town road round trips in an isolated desktop test profile. Campaign smoke also clicks through a village road and checks that turning around costs no extra slot.
 
 The landscape regression verifies the authored terrain at all 96 mainland sites, including the longer routes between towns. It compares every overlapping cliff height in paired streamed windows across the 12 dominions. The corrected river joins, bridge arrivals and all 3,809 original Fire lava cells remain covered. Each pass checks both edges for false transitions away from the marked crossing. The Springmere Frost Bridge cue must meet deep water from a shallow bank.

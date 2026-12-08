@@ -6,7 +6,7 @@ const SOURCE_TILE_SIZE: Vector2i = Vector2i(32, 32)
 enum Tile {
 	FIRE_MAGMA = 13, DEEP_WATER = 16, SHALLOW_WATER = 17, PLAZA = 28, WOOD_FLOOR = 29,
 	BRIDGE = 30, TEMPLE_FLOOR = 31, ROCK_FACE = 33, STONE_WALL = 40, TEMPLE_WALL = 41,
-	FOUNDATION = 4, YARD_SAND = 15, FARM_SOIL = 44, BAMBOO = 46,
+	YARD_SAND = 15, FARM_SOIL = 44, BAMBOO = 46,
 }
 const GROUND: Dictionary = {
 	"blade": [0, 1], "spear": [2, 3], "sword": [2, 4], "fist": [6, 7],
@@ -19,7 +19,6 @@ const SETTLEMENT_GROUND: Dictionary = {"sword": 2, "fist": 14, "water": 2, "fing
 const SETTLEMENT_GARDEN: Dictionary = {"sword": 3, "spear": 3, "water": 3, "palm": 3, "wood": 25}
 const SURFACE_TONES: Dictionary = {
 	2: Color(0.77, 0.83, 1.0), 3: Color(0.88, 0.91, 1.0),
-	Tile.FOUNDATION: Color("#ada594"),
 	Tile.SHALLOW_WATER: Color(0.83, 0.89, 0.94), Tile.PLAZA: Color(0.94, 0.94, 0.97),
 }
 const DOOR_CENTER: Vector2 = OverworldArt.CELL_CONTACT
@@ -106,10 +105,8 @@ func render_map(map: MapDef) -> bool:
 		for x: int in range(map.get_width()):
 			var tile: Vector2i = Vector2i(x, y)
 			var code: String = map.terrain_underlays.get(tile, map.rows[y][x])
-			if town and map.rows[y][x] == "#":
+			if town and code == "#":
 				_town_walls.append(tile)
-				# The old ground underlay hid the collision footprint beside smaller façades.
-				code = "foundation" if map.terrain_underlays.has(tile) else "#"
 			if code == "~" and map.fixed_geography:
 				_water_cells.append(tile)
 			elif code == "=" and map.fixed_geography:
@@ -359,7 +356,6 @@ func _terrain_index(tile: Vector2i, code: String) -> int:
 			return Tile.WOOD_FLOOR if temple else Tile.TEMPLE_FLOOR
 		return Tile.TEMPLE_FLOOR if temple else Tile.WOOD_FLOOR
 	match code:
-		"foundation": return Tile.FOUNDATION
 		"yard_sand", ",": return Tile.YARD_SAND
 		"farm_soil", "q": return Tile.FARM_SOIL
 		"s": return Tile.SHALLOW_WATER

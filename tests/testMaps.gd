@@ -27,6 +27,8 @@ func _init() -> void:
 	print("%s: all 48 mainland settlements and 17 passes connect by road" % ["PASS" if mainland_connected else "FAIL"])
 	var districts_connected: bool = _validate_districts()
 	print("%s: 48 settlements have connected services, authored lots, training and guards" % ["PASS" if districts_connected else "FAIL"])
+	var rear_yards: bool = _validate_starcut_rear_yards()
+	print("%s: Starcut's houses have walkable rear yards and solid façade walls" % ["PASS" if rear_yards else "FAIL"])
 	var geography: bool = _validate_fixed_geography()
 	print("%s: corrected river joins, lava, and reciprocal pass entrances" % ["PASS" if geography else "FAIL"])
 	var edge_roads: bool = _validate_edge_roads()
@@ -34,7 +36,7 @@ func _init() -> void:
 	var landscape: bool = _validate_landscape()
 	print("%s: mainland and pass landforms are placed and relief agrees across stream windows" % ["PASS" if landscape else "FAIL"])
 	var all_passed: bool = complete and passed == maps.size() and mainland_connected and districts_connected \
-		and geography and edge_roads and landscape
+		and geography and edge_roads and landscape and rear_yards
 	print("%s: %d/%d maps passed" % ["PASS" if all_passed else "FAIL", passed, maps.size()])
 	quit(0 if all_passed else 1)
 
@@ -300,6 +302,20 @@ func _validate_town_layout(town: MapDef, city: bool) -> bool:
 	if roles.count("world_guard") < (2 if city else 1) or roles.count("campaign_sparring") != 1:
 		print("Missing gate or training posts: ", town.id)
 		return false
+	return true
+
+
+func _validate_starcut_rear_yards() -> bool:
+	var generator := TianxuMaps.new(0, TianxuWorld.settlements())
+	var town: MapDef = generator.settlement("sword_city")
+	var reachable: Dictionary = _walkable_area(town, town.spawns["start"])
+	for x: int in [40, 46]:
+		var entrance := Vector2i(x, 58)
+		if town.get_tile_char(Vector2i(x, 57)) != "#" or not town.interactables.has(entrance):
+			return false
+		for y: int in [55, 56]:
+			if not reachable.has(Vector2i(x, y)):
+				return false
 	return true
 
 

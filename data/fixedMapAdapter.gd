@@ -98,12 +98,13 @@ static func _building(map: MapDef, terrain: Array[PackedStringArray], placement:
 	var source_art: String = placement["asset"]
 	var art: String = FACADES.get(source_art, source_art)
 	var outside: Vector2i = address + Vector2i.DOWN
-	MapBuilder.fill_rect(terrain, lot, "#")
-	for y: int in range(lot.position.y, lot.end.y):
-		for x: int in range(lot.position.x, lot.end.x):
-			map.terrain_underlays[Vector2i(x, y)] = ":"
+	var body: Rect2i = OverworldArt.facade_footprint(art, address, lot)
+	for y: int in range(body.position.y, body.end.y):
+		for x: int in range(body.position.x, body.end.x):
+			map.terrain_underlays[Vector2i(x, y)] = terrain[y][x]
+			MapBuilder.set_tile(terrain, Vector2i(x, y), "#")
 	map.landmarks.append({
-		"asset": art, "tile": address, "lot": lot, "width": lot.size.x, "index": index,
+		"asset": art, "tile": address, "lot": body, "width": lot.size.x, "index": index,
 		"threshold": Vector2(0.5, 1.0), "source_name": placement["name"],
 	})
 	if index >= 0:

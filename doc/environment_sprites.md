@@ -12,9 +12,9 @@ Deep water uses a thin wet bank where it meets dry ground. The authored mainland
 
 The open mainland road uses the packed earth tile from the current region. Water's overland paths use pale sand. Paved stone surrounds settlement approaches and continues through the local street network.
 
-The corrected atlas supplies the campaign’s grid, collision footprints and placement coordinates. The live renderer uses the native biome kits and façade crops at those coordinates. Water in Fire uses water art, while the explicit lava cells use the Fire strip. Source-only buildings and foliage resolve to registered art with matching ground contact. [Map adapter](../data/fixedMapAdapter.gd)
+The corrected atlas supplies the campaign’s grid, building lots and placement coordinates. The adapter fits the solid building body to the lower part of the façade crop. The surrounding lot keeps its authored ground. Water in Fire uses water art, while the explicit lava cells use the Fire strip. Source-only buildings and foliage resolve to registered art with matching ground contact. [Map adapter](../data/fixedMapAdapter.gd)
 
-The runtime includes the source pack’s cropped smithy, crate and regional foliage sprites. Watchhouses, ferries, workshops, restaurants and market halls use their corresponding registered frontal art. Settlement collision walls use the shared stone tile and a contrasting coping strip. Roads and bridge decking run through open map edges. Cultivated strips frame the lighter approach paving near mainland towns. The readiness runner checks the drawn contact point and ground cell for every settlement façade and checks that each NPC has a valid, distinct standing tile. [Placement profiles](../data/overworldArt.gd)
+The runtime includes the source pack’s cropped smithy, crate and regional foliage sprites. Watchhouses, ferries, workshops, restaurants and market halls use their corresponding registered frontal art. Town perimeter walls use the shared stone tile and a contrasting coping strip. Façades retain the paving or grass beneath their sprite. Roads and bridge decking run through open map edges. Cultivated strips frame the lighter approach paving near mainland towns. The readiness runner checks the drawn contact point and ground cell for every settlement façade and checks that each NPC has a valid, distinct standing tile. [Placement profiles](../data/overworldArt.gd)
 
 The [asset manifest](../assets/assetManifest.json) records texture paths, frame dimensions and frame counts. Hero movement uses 300 × 300 px source frames and mirrors side art in the opposite direction. Residents use portraits and directional field sheets. Beasts use directional walks. Fighters use their battle sheets. Y-sorted buildings and fixtures sit on their existing interaction tiles. The separate battle backdrop pack supplies the scenery behind fighters.
 
@@ -106,7 +106,7 @@ All nine zones share a Rift Anchor platform, Miasma, resource nodes, chests, and
 
 ## Settlements, routes, and interiors
 
-The campaign uses the new front-facing façades and each school's hall artwork. The renderer anchors the visible step at the bottom of the warp tile, over a stone foundation connected to the sidewalk. Restaurants use a warmer version of the inn frontage. Houses, schools, clinics, alchemists, libraries and markets select their own floor, wall and furniture theme. [Settlement layout](../data/tianxuDistricts.gd) · [Map renderer](../views/mapView.gd)
+The campaign uses front-facing façades and each school's hall artwork. The renderer anchors the visible step at the bottom of the warp tile. The roof overhangs the original ground behind the building. Restaurants use a warmer version of the inn frontage. Houses, schools, clinics, alchemists, libraries and markets select their own floor, wall and furniture theme. [Settlement layout](../data/tianxuDistricts.gd) · [Map renderer](../views/mapView.gd)
 
 The settlement directory uses the same façade art and source crops as the walking map, with compass labels derived from its actual door tiles. [Directory implementation](../controllers/tianxuCampaign.gd)
 
