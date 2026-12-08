@@ -72,9 +72,10 @@ func _at_contact(id: String) -> bool:
 	return false
 
 
-func _fixture(action: String) -> Vector2i:
+func _fixture(action: String, field: String = "", value: Variant = null) -> Vector2i:
 	for tile: Vector2i in _game._current_map.interactables:
-		if _game._current_map.interactables[tile]["action"] == action:
+		var fixture: Dictionary = _game._current_map.interactables[tile]
+		if fixture["action"] == action and (field.is_empty() or fixture.get(field) == value):
 			return tile
 	return Vector2i(-1, -1)
 
@@ -208,4 +209,71 @@ func _run() -> void:
 	_check("Foundation and the changed shelter survive loading", _game._profile.realm == 1
 		and _game._profile.get_item_count("foundation_pill") == 0 and _game._current_map.id == StoryWorldBindings.SHELTER
 		and ChapterProgress.chapter_completed(_game._profile, 0) and _fixture("story_order").x >= 0)
+	if "--regional" in OS.get_cmdline_user_args():
+		await _check_regional_campaign()
 	get_tree().quit(1 if _failed else 0)
+
+
+func _check_regional_campaign() -> void:
+	for realm: int in range(1, 6):
+		var plan: Dictionary = StoryRegionalMaps.SITES[realm]
+		var id: String = plan["id"]
+		var prefix: String = ChapterProgress.chapter_id(realm)
+		var town: String = plan["town"]
+		_game._enter_mapped_settlement(town)
+		await _interact(_fixture("story_entry", "destination", id))
+		_check("%s opens from its authored settlement" % id, _game._current_map.id == id)
+		if _game._current_map.id != id:
+			return
+		await _at_contact(id + ":briefing")
+		_check("%s local briefing" % prefix, _game._story_scene_id == prefix + "_briefing")
+		_drain_scene()
+		await _at_contact(id + ":expedition")
+		_drain_scene()
+		_check("%s dedicated expedition opens at the checkpoint" % prefix, _game._campaign._screen.visible
+			and _game._campaign._encounter["enemy"].id == "story_mission_" + prefix)
+		_turn_result(true)
+		await _at_contact(id + ":testimony")
+		_check("%s testimony requires both physical records" % prefix, _game._story_scene_id.is_empty())
+		_game._dialogue_box.cancel()
+		for index: int in 2:
+			await _interact(_fixture("story_evidence", "index", index))
+			_game._dialogue_box.cancel()
+		_game._reload_campaign()
+		_check("%s records survive a save reload" % prefix, StoryRegionalMaps.records_read(_game._profile, realm))
+		await _at_contact(id + ":testimony")
+		_check("%s local witnesses deliver testimony" % prefix, _game._story_scene_id == prefix + "_testimony")
+		_drain_scene()
+		_prepare_regional_gate(realm)
+		if realm == 5:
+			await _interact(_fixture("story_authenticate"))
+			_game._dialogue_box.cancel()
+		await _at_contact(id + ":challenge")
+		_check("%s opens the exact local confrontation" % prefix, _game._story_scene_id == prefix + "_challenge")
+		_drain_scene()
+		_check("%s starts its own boss encounter" % prefix, _game._campaign._screen.visible
+			and _game._campaign._encounter["enemy"].id == "tribulation_%d" % (realm + 1))
+		_turn_result(true)
+		await _at_contact(id + ":resolution")
+		_check("%s requires resolution at the relief contact" % prefix, _game._story_scene_id == prefix + "_resolution")
+		_drain_scene()
+		_game._reload_campaign()
+		_check("%s ascent and local aftermath survive reloading" % prefix, _game._profile.realm == realm + 1
+			and _game._current_map.id == id and _game._current_map.interactables.has(StoryRegionalMaps.AFTERMATH)
+			and ChapterProgress.chapter_completed(_game._profile, realm))
+		if _game._profile.realm != realm + 1:
+			return
+		await _interact(_door(town))
+		_check("%s returns to its settlement doorway" % prefix, _game._current_map.id == town)
+
+
+func _prepare_regional_gate(realm: int) -> void:
+	var profile: PlayerProfile = _game._profile
+	profile.stage = 2
+	profile.bottleneck = true
+	var paths: Array[String] = _game._campaign._path_options()
+	profile.next_gate_choice = paths[0] if not paths.is_empty() else ""
+	for item: String in _game._campaign._gate_items():
+		profile.add_item(item, int(_game._campaign._gate_items()[item]))
+	profile.campaign["quests"]["audience_%d" % realm] = true
+	profile.campaign["quests"]["seclusion_%d" % realm] = true

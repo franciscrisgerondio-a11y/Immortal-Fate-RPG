@@ -1043,7 +1043,11 @@ func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 
 func _enter_story_site(id: String, spawn_name: String = "arrival") -> void:
 	if not StoryWorldBindings.can_enter(_profile, id):
-		_show_dialogue(["Speak to the living instructor in your home Pillar Hall first."])
+		var realm: int = StoryWorldBindings.site_realm(id)
+		var reason: String = "This route opens in Chapter %d." % (realm + 1)
+		if realm == 0:
+			reason = "Speak to the living instructor in your home Pillar Hall first."
+		_show_dialogue([reason])
 		return
 	_maps.erase(id)
 	var destination: MapDef = _campaign_map(id)
@@ -1240,6 +1244,11 @@ func _use_fixture(fixture: Dictionary) -> void:
 		"story_order":
 			_campaign.read_evacuation_order()
 			_show_dialogue([fixture["line"]], GameState.OVERWORLD, fixture["name"])
+		"story_evidence":
+			_campaign.inspect_regional_record(fixture["realm"], fixture["index"])
+			_show_dialogue([fixture["line"]], GameState.OVERWORLD, fixture["name"])
+		"story_authenticate":
+			_show_dialogue([_campaign.authenticate_archive()], GameState.OVERWORLD, fixture["name"])
 		"network":
 			_show_campaign_panel("Lantern Network")
 		"notice":
@@ -1399,6 +1408,10 @@ func _talk_to_npc() -> void:
 
 
 func _talk_to_story_contact(npc: NpcActor) -> void:
+	var regional_realm: int = StoryRegionalMaps.realm_for(_current_map.id)
+	if regional_realm >= 0:
+		_talk_to_regional_contact(npc, regional_realm)
+		return
 	var count: int = ChapterProgress.completed_quests(_profile, 0)
 	var lines: Array[String] = npc.dialogue_lines
 	if _profile.realm == 0:
@@ -1425,6 +1438,20 @@ func _talk_to_story_contact(npc: NpcActor) -> void:
 				else:
 					lines = ["Hear the witnesses at the shelter before confronting Duan."]
 	_show_npc_dialogue(npc, lines)
+
+
+func _talk_to_regional_contact(npc: NpcActor, realm: int) -> void:
+	if _profile.realm != realm:
+		_show_npc_dialogue(npc, npc.dialogue_lines)
+		return
+	var action: String = npc.npc_id.get_slice(":", 1)
+	if action == "testimony" and not StoryRegionalMaps.records_read(_profile, realm):
+		_show_npc_dialogue(npc, ["Inspect both records before we hear the witness statement."])
+		return
+	if _campaign.request_world_story_action(action):
+		return
+	var blocker: String = _campaign._gate_blocker(true) if action == "challenge" else ""
+	_show_npc_dialogue(npc, npc.dialogue_lines if blocker.is_empty() else [blocker])
 
 
 func _attack_npc() -> void:

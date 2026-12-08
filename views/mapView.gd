@@ -104,7 +104,7 @@ func render_map(map: MapDef) -> bool:
 
 
 func _draw() -> void:
-	if _map != null and _map.id.contains("@"):
+	if _map != null and (_map.id.contains("@") or not _map.interior_theme.is_empty()):
 		var margin: Vector2 = Vector2.ONE * 512.0
 		var extent: Vector2 = Vector2(_map.get_width(), _map.get_height()) * Config.TILE_SIZE
 		draw_rect(Rect2(-margin, extent + margin * 2.0), Color("#20292e"))
@@ -170,8 +170,9 @@ func _add_cell(source: TileSetAtlasSource, cell: Vector2i, tone: Color = Color.W
 
 
 func _painted_cell(tile: Vector2i, code: String, lots: Dictionary) -> Vector3i:
-	if _map.id.contains("@") or _map.id in ["inn", "market", "sect_hall", "tribulation_hall"]:
-		var materials: Vector2i = _interior_sources.get(OverworldArt.room_theme(_map.display_name), Vector2i(-1, -1))
+	if not _map.interior_theme.is_empty() or _map.id.contains("@") or _map.id in ["inn", "market", "sect_hall", "tribulation_hall"]:
+		var theme_name: String = _map.interior_theme if not _map.interior_theme.is_empty() else OverworldArt.room_theme(_map.display_name)
+		var materials: Vector2i = _interior_sources.get(theme_name, Vector2i(-1, -1))
 		var source: int = materials.y if code == "#" else materials.x
 		if source >= 0 and code != "g" and code != "~":
 			return Vector3i(source, 0, 0)
@@ -227,7 +228,7 @@ func _terrain_index(tile: Vector2i, code: String, lots: Dictionary) -> int:
 		if not _map.fixed_geography and _map.id == TianxuMaps.WORLD_ID and biome == "fire":
 			return Tile.FIRE_MAGMA
 		return Tile.DEEP_WATER
-	if _map.id.contains("@") or _map.id in ["inn", "market", "sect_hall", "tribulation_hall"]:
+	if not _map.interior_theme.is_empty() or _map.id.contains("@") or _map.id in ["inn", "market", "sect_hall", "tribulation_hall"]:
 		var temple: bool = "Hall" in _map.display_name
 		if code == "#":
 			return Tile.TEMPLE_WALL if temple else Tile.STONE_WALL

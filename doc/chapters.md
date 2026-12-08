@@ -25,9 +25,21 @@ The nine chapter IDs are `c01` through `c09`. Quest IDs append `_q01` through `_
 
 Begin at the home capital’s Pillar Hall. The living instructor directs the player to the Relief Shelter near the inn. Follow the east exit to the mill road, where Deng waits at the patrol’s barricade. Win that expedition to clear the crossing and move the stranded families to the shelter.
 
-Read the recovered order at the shelter’s record stand, then talk to Ruan to hear the witnesses. Pursue Foundation preparation through the existing home services, then meet Duan at the damaged gate beyond the mill crossing. Return to Ruan after victory to resolve the chapter and ascend. The quest panel shows directions and prerequisite actions for Chapter 1. It retains the existing chapter controls for Chapters 2–9.
+Read the recovered order at the shelter’s record stand, then talk to Ruan to hear the witnesses. Pursue Foundation preparation through the existing home services, then meet Duan at the damaged gate beyond the mill crossing. Return to Ruan after victory to resolve the chapter and ascend. The quest panel shows directions and prerequisite actions.
 
 The order’s inspection is saved separately from testimony. Combat and dialogue still award only their existing quests. Chapter scenes opened from the world restore the current map and tile after the last line. The shelter’s occupants and the repaired route are derived from chapter progress, including on an older save with the corresponding quests completed.
+
+### Chapters 2–6 — Regional routes
+
+| Chapter | Entrance | Saved consequences |
+|---|---|---|
+| 2 · A Price for Every Name | Refugee Registry near the Needlegate Library | The transfer checkpoint opens, the public roll restores names and ration claims, and the recovered list leads to Cinderhold. |
+| 3 · The Furnace of Borrowed Years | Furnace Convoy Yard near the Cinderhold Clinic | Workers leave the convoy and reach the clinic. The resolved furnace cools and the receipts establish the medicine shortage and water transfers. |
+| 4 · The City Beneath the Lake | Lakeside Relief Post near the Springmere Inn | The lower homes dry out and the reserve storeroom floods. The gate remains under relief supervision. |
+| 5 · The Mercy of Beasts | Fangspine Refuge near the Titangate Sparring Ring | The witnessed crossing opens to neutral clans, relief supplies and an envoy. Nhalira appears as a story ally. |
+| 6 · The Names We Keep | Whisper Archive near the Needlegate Pillar Hall | The archive restores witness statements and names. The Authentication Desk verifies the index once the player has three Dao Fragments. |
+
+The routes open when the corresponding chapter becomes available. Visit the local contact, clear the expedition checkpoint and inspect both physical records before hearing the witnesses. Return to the site's relief contact after winning the confrontation. The quest panel keeps cultivation preparations and material expeditions available. The special story areas have their own entrances, and the Hunt interface keeps its ordinary Maw depth rules.
 
 ### Progression rules
 
@@ -98,6 +110,7 @@ godot --headless --fixed-fps 60 --path . res://tests/storyPresentationRunner.tsc
 godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --sword
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --regional
 ```
 
 The chapter suite checks ordering, gate conditions, exact encounter matching, duplicate callbacks, materials, migration and final-quest entry. The presentation runner checks the actual speaker and portrait flow, mandatory dialogue completion, custom names, school selection and save recovery. The story smoke suite covers broader world and combat presentation. The story-world runner checks the twelve home entrances and the full route from Fire and Sword through walking and dialogue. It covers interrupted and lost expeditions, local testimony and the saved Foundation resolution with controlled battle outcomes.

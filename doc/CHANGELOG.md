@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Connected Chapters 2–6 to the Refugee Registry, Furnace Convoy Yard, Lakeside Relief Post, Fangspine Refuge, and Whisper Archive. Each site has its own approach, expedition checkpoint, evidence, witnesses, confrontation and resolution. The quest tracker names the next location.
+- Rebuilt restored names, freed workers, flood damage, Fangspine allies and corrected archive records from saved chapter progress. Archive authentication now happens at the local desk using the same Dao Fragment requirement.
 - Connected Chapter 1 to exploration. Meet the home Pillar Hall instructor, enter the Relief Shelter near the inn, and follow the mill road to Deng and the stranded carts. The recovered order and witnesses lead to Duan at the damaged gate, then back to the shelter for the Foundation resolution.
 - Story scenes and battles started in the world return to the player’s current location. An interrupted expedition can be retried from its contact. The cleared road, sheltered survivors and repaired gate are rebuilt from saved quest progress.
 - Integrated the corrected fixed map pack into campaign walking. The mainland streams the 12 authored regions with their repaired river crossings, 48 settlement maps and 17 Border Passes. Settlement doors, service interiors, directional arrivals and pass action costs carry over. Existing saves recover to an authored arrival when their saved tile is blocked.

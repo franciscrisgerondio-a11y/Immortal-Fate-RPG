@@ -471,6 +471,7 @@ Clock omens (from the Great Breach countdown):
 * Tournament: every 90 days each city holds a bracket of 3 duels against genome NPCs. A win gives +1 Reputation (once per 90 days) and a prize.
 * Lantern Rite: the Pillar Hall holds a ceremony at the start of each year. It is a small cutscene with story updates.
 * Story events: the opening and nine realm chapters use the saved main-quest sequence in `ChapterStory` and `ChapterProgress`. Chapter 1 connects each home capital to a Relief Shelter and Evacuation Road. The intact or cleared barricade, rescued families, and repaired ward follow quest progress. The archive and Void Relic scenes preserve the mystery, and the final quest reveals the origin. [Quest and scene rules](chapters.md)
+* Chapters 2–6 use separate sites connected by local capital entrances. The middle campaign changes the registry, furnace, lakeside reserve stores, Fangspine crossing and archive as each chapter resolves. Revisiting reads the current saved story state. [Regional routes](chapters.md#chapters-26--regional-routes)
 
 ## 19. Items, Nodes and Treasure Placement
 

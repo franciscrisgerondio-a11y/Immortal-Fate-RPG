@@ -41,6 +41,7 @@ godot --headless --path . res://tests/testChapters.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyPresentationRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --regional
 godot --headless --fixed-fps 60 --path . res://tests/smokeRunner.tscn
 godot --headless --path . --script res://tests/run_tests.gd
 godot --headless --path . --script res://tests/testPreview.gd
@@ -63,6 +64,8 @@ godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 ```
 
 The importer checks the source schemas, dimensions, terrain codes, visual index bounds, footprints, portal arrivals, and region-to-world terrain agreement. The map runner checks the five repaired river seams, Fire lava, the pass graph, authored settlement lots, and access to the existing service rooms. The story smoke runner checks in-game walk collision, doorstep returns, directional arrivals, and action costs.
+
+The regional journey exercises all five sites from walking and NPC interactions. It reloads inspected evidence, verifies every dedicated mission and boss identity, and checks that the changed site state survives ascent and a save reload. Battles use controlled outcomes so the route checks can run independently of combat balance.
 
 Use a separate operating-system user-data directory for these runners because the integration suites intentionally create and overwrite save fixtures. The verified Linux runs set `XDG_DATA_HOME` to a distinct temporary directory per suite.
 

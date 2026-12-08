@@ -9,6 +9,7 @@ var locations: Dictionary = {}
 var biome: String = ""
 var exit_biome: String = ""
 var fixed_geography: bool = false
+var interior_theme: String = ""
 var props: Array[Dictionary] = []
 var interactables: Dictionary[Vector2i, Dictionary] = {}
 var landmarks: Array[Dictionary] = []

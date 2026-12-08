@@ -236,13 +236,35 @@ func request_world_story_action(action: String) -> bool:
 func read_evacuation_order() -> bool:
 	if profile.realm != 0 or ChapterProgress.completed_quests(profile) != 2:
 		return false
+	return _save_story_inspection(StoryWorldBindings.ORDER_FLAG)
+
+
+func inspect_regional_record(realm: int, index: int) -> void:
+	if profile.realm == realm and ChapterProgress.completed_quests(profile) == 2:
+		_save_story_inspection(StoryRegionalMaps.evidence_key(realm, index))
+
+
+func authenticate_archive() -> String:
+	if profile.realm != 5 or ChapterProgress.completed_quests(profile) < 3 or profile.get_item_count("dao_fragment") < 3:
+		return "Bring three Dao Fragments from the material expedition after hearing the archive witnesses."
+	var flags: Dictionary = profile.campaign["quests"]
+	if flags.get("scribe", false):
+		return "The recovered index is authenticated."
+	flags["scribe"] = true
+	if not _checkpoint_story():
+		flags.erase("scribe")
+		return "The authentication could not be saved. Try again."
+	return "The recovered index is authenticated. Its evidence can be presented at the tribunal."
+
+
+func _save_story_inspection(key: String) -> bool:
 	var flags: Dictionary = profile.campaign["story_flags"]
-	if flags.get(StoryWorldBindings.ORDER_FLAG, false):
+	if flags.get(key, false):
 		return true
-	flags[StoryWorldBindings.ORDER_FLAG] = true
+	flags[key] = true
 	if _checkpoint_story():
 		return true
-	flags.erase(StoryWorldBindings.ORDER_FLAG)
+	flags.erase(key)
 	return false
 
 
@@ -1263,11 +1285,7 @@ func _realm_chain(place: Dictionary) -> void:
 			var zone: int = mini(realm + 1, 6)
 			_button("Material expedition · " + TianxuWorld.MAW_NAMES[zone], func() -> void: _hunt(zone, depth, "quest_hunt"))
 	if realm == 5 and not bool(quest_flags.get("scribe", false)):
-		_button("Authenticate the recovered archive record", func() -> void:
-			quest_flags["scribe"] = true
-			_message = "The record is authenticated. Its evidence can be presented at the tribunal."
-			_render()
-		, profile.get_item_count("dao_fragment") >= 3)
+		_line("Bring three Dao Fragments to the Authentication Desk in the Whisper Archive.")
 	if realm == 6 and profile.get_item_count("void_relic") < 1:
 		_button("Prepare a Void anchor relic", func() -> void:
 			quest_flags["relic"] = true

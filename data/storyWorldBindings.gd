@@ -8,19 +8,21 @@ const CHAPTER_SITES: Dictionary = {0: [SHELTER, ROAD]}
 
 
 static func integrated(realm: int) -> bool:
-	return CHAPTER_SITES.has(realm)
+	return CHAPTER_SITES.has(realm) or StoryRegionalMaps.SITES.has(realm)
 
 
 static func site_realm(id: String) -> int:
 	for realm: int in CHAPTER_SITES:
 		if id in CHAPTER_SITES[realm]:
 			return realm
-	return -1
+	return StoryRegionalMaps.realm_for(id)
 
 
 static func can_enter(profile: PlayerProfile, id: String) -> bool:
 	var realm: int = site_realm(id)
-	return realm >= 0 and ChapterProgress.completed_quests(profile, realm) >= 1
+	if realm == 0:
+		return ChapterProgress.completed_quests(profile, 0) >= 1
+	return realm > 0 and profile.realm >= realm
 
 
 static func home(profile: PlayerProfile) -> String:
@@ -28,6 +30,8 @@ static func home(profile: PlayerProfile) -> String:
 
 
 static func destination(profile: PlayerProfile) -> String:
+	if StoryRegionalMaps.SITES.has(profile.realm):
+		return StoryRegionalMaps.objective(profile)
 	if profile.realm != 0:
 		return ""
 	var capital: String = TianxuWorld.settlements()[home(profile)]["name"]
@@ -41,11 +45,17 @@ static func destination(profile: PlayerProfile) -> String:
 
 
 static func add_town_entrances(map: MapDef, profile: PlayerProfile) -> void:
-	if map.id != home(profile):
-		return
+	if map.id == home(profile):
+		_add_town_passage(map, "Inn", "Relief Shelter", SHELTER, "story_c01_return")
+	for plan: Dictionary in StoryRegionalMaps.SITES.values():
+		if map.id == plan["town"]:
+			_add_town_passage(map, plan["service"], plan["name"], plan["id"], plan["id"] + "_return")
+
+
+static func _add_town_passage(map: MapDef, service: String, label: String, destination_id: String, return_id: String) -> void:
 	var outside := Vector2i(-1, -1)
 	for location: Dictionary in map.locations.values():
-		if location["name"] == "Inn":
+		if location["name"] == service:
 			outside = location["outside"]
 			break
 	if outside.x < 0:
@@ -60,15 +70,20 @@ static func add_town_entrances(map: MapDef, profile: PlayerProfile) -> void:
 		reserved[npc["pos"]] = true
 	for building: Dictionary in map.locations.values():
 		reserved[building["outside"]] = true
+	for tile: Vector2i in map.interactables:
+		reserved[tile] = true
 	var access: Vector2i = FixedMapAdapter.nearest(grid, outside + Vector2i(3, 2), reserved, ".gF", Vector2i.DOWN)
-	TianxuDistricts.fixture(map, grid, access, "bamboo_signpost", "Relief Shelter", "The mill road leads out from the shelter.", "story_entry")
-	map.interactables[access]["destination"] = SHELTER
-	map.spawns["story_c01_return"] = outside
+	TianxuDistricts.fixture(map, grid, access, "bamboo_signpost", label, "", "story_entry")
+	map.interactables[access]["destination"] = destination_id
+	map.spawns[return_id] = outside
 	map.rows = MapBuilder.to_rows(grid)
 
 
 static func build(id: String, profile: PlayerProfile) -> MapDef:
-	return _shelter(profile) if id == SHELTER else _road(profile)
+	match id:
+		SHELTER: return _shelter(profile)
+		ROAD: return _road(profile)
+	return StoryRegionalMaps.build(site_realm(id), profile)
 
 
 static func _shelter(profile: PlayerProfile) -> MapDef:
