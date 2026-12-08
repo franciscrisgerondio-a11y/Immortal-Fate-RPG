@@ -89,6 +89,21 @@ func _validate_fixed_geography() -> bool:
 	if lava != 3809:
 		print("Fire lava cells changed: ", lava)
 		return false
+	var springmere: MapDef = generator.walk_window(generator.anchors["water_city"])
+	var frost_banks: int = 0
+	for y: int in springmere.get_height():
+		for x: int in springmere.get_width():
+			var tile := Vector2i(x, y)
+			if springmere.get_tile_char(tile) != "i":
+				continue
+			frost_banks += 1
+			if springmere.get_terrain_char(tile) != "s" \
+				or not DIRECTIONS.any(func(step: Vector2i) -> bool: return springmere.get_tile_char(tile + step) == "~"):
+				print("A Frost Bridge cue is disconnected from its pond at ", tile)
+				return false
+	if frost_banks == 0:
+		print("Missing Frost Bridge cue at the Springmere pond")
+		return false
 	for id: String in generator.passes:
 		var data: Dictionary = generator.passes[id]
 		var map: MapDef = generator.border_pass(id)
@@ -102,7 +117,26 @@ func _validate_fixed_geography() -> bool:
 				return false
 			if window.warps[window.pos_key(gate)]["target_spawn"] != "arrival_" + end:
 				return false
+			var mouth: Vector2i = data[end]
+			var school: String = data["schools"][0 if end == "a" else 1]
+			var local: Vector2i = mouth - TianxuMaps._origin(TianxuWorld.GRID.find(school))
+			var direction: Vector2i = _region_edge_direction(local)
+			var alongside := Vector2i(-direction.y, direction.x)
+			for offset: int in [-18, -12, 12, 18]:
+				var closed: Vector2i = mouth + alongside * offset
+				if not generator.border_crossing(closed, closed + direction).is_empty() \
+					or window.get_tile_char(closed - window.world_origin) not in BLOCKED_TILES:
+					print("An unmarked border is open near ", id, " ", closed)
+					return false
 	return true
+
+
+func _region_edge_direction(local: Vector2i) -> Vector2i:
+	if local.x == 0:
+		return Vector2i.LEFT
+	if local.x == TianxuMaps.REGION_SIZE - 1:
+		return Vector2i.RIGHT
+	return Vector2i.UP if local.y == 0 else Vector2i.DOWN
 
 
 func _validate_edge_roads() -> bool:

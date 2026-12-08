@@ -96,6 +96,11 @@ func _draw() -> void:
 			caption += "  ·  %d tiles" % (gap.x + gap.y)
 		var position: Vector2 = marker + Vector2(0, -26 if marker.y >= _player_screen.y else 27)
 		var badge: Rect2 = _label_rect(font, caption, position, 21, 360.0)
+		var actor := Rect2(_player_screen - Vector2(22, 72), Vector2(44, 72))
+		if badge.intersects(actor):
+			var side: float = -1.0 if marker.x < _player_screen.x else 1.0
+			position.x = _player_screen.x + side * (badge.size.x * 0.5 + 30.0)
+			badge = _label_rect(font, caption, position, 21, 360.0)
 		if _overlaps(badge, occupied):
 			badge = _label_rect(font, caption, marker + Vector2.DOWN * 28.0, 21, 360.0)
 		_draw_label(font, caption, badge, StoryUi.GOLD, 21, true)

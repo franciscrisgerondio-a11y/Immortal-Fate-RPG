@@ -133,7 +133,10 @@ func border_crossing(from: Vector2i, to: Vector2i) -> Dictionary:
 	for id: String in passes:
 		var schools: Array = passes[id]["schools"]
 		if origin_school in schools and target_school in schools:
-			return {"target_map": id, "target_spawn": "arrival_a" if origin_school == schools[0] else "arrival_b"}
+			var end: String = "a" if origin_school == schools[0] else "b"
+			var mouth: Vector2i = passes[id][end]
+			if from.distance_squared_to(mouth) <= MainlandLandscape.PASS_HALF_WIDTH * MainlandLandscape.PASS_HALF_WIDTH:
+				return {"target_map": id, "target_spawn": "arrival_" + end}
 	return {}
 
 
@@ -163,6 +166,12 @@ func _build_region(school: String) -> Array[String]:
 	var placements: Array = _fixed.metadata(source_id)["placements"]
 	MainlandLandscape.compose(school, terrain, placements)
 	var origin: Vector2i = _origin(TianxuWorld.GRID.find(school))
+	var mouths: Array[Vector2i] = []
+	for pass_data: Dictionary in passes.values():
+		var schools: Array = pass_data["schools"]
+		if school in schools:
+			mouths.append(pass_data["a" if school == schools[0] else "b"] - origin)
+	MainlandLandscape.frame_region_edges(school, terrain, mouths)
 	for id: String in anchors:
 		if places[id]["school"] == school:
 			MainlandLandscape.plant_roadside_gardens(terrain, anchors[id] - origin, places[id]["city"], placements)
@@ -347,6 +356,8 @@ func _spawn_route_content(map: MapDef, grid: Array[PackedStringArray]) -> void:
 				"obstacle":
 					for art: String in FIELD_ARTS:
 						if FIELD_ARTS[art][0] == school and art != "s":
+							if art == "i":
+								map.terrain_underlays[local] = "s"
 							MapBuilder.set_tile(grid, local, art)
 				"duelist": map.npcs.append(_npc(id + "_duelist", "Traveling Disciple", local, "world_duelist"))
 				"waystation":
@@ -383,11 +394,33 @@ func _roadside_tiles(id: String, anchor: Vector2i) -> Dictionary:
 	var result: Dictionary = {}
 	for post: String in posts:
 		var desired: Vector2i = anchor - origin + (posts[post] as Vector2i)
-		var tile: Vector2i = FixedMapAdapter.nearest(terrain, desired, reserved, ".gF")
+		var tile: Vector2i = _nearby_frost_bank(terrain, desired, reserved) if school == "water" and post == "obstacle" \
+			else FixedMapAdapter.nearest(terrain, desired, reserved, ".gF")
 		if tile.x >= 0:
 			result[post] = tile + origin
 			reserved[tile] = true
 	return result
+
+
+func _nearby_frost_bank(terrain: Array[String], desired: Vector2i, reserved: Dictionary) -> Vector2i:
+	var bounds := Rect2i(Vector2i.ONE, Vector2i.ONE * (REGION_SIZE - 2))
+	var search: Rect2i = Rect2i(desired - Vector2i(24, 24), Vector2i(49, 49)).intersection(bounds)
+	var best := Vector2i(-1, -1)
+	var distance: int = 49 * 49
+	for y: int in range(search.position.y, search.end.y):
+		for x: int in range(search.position.x, search.end.x):
+			var tile := Vector2i(x, y)
+			var separation: int = desired.distance_squared_to(tile)
+			if separation >= distance or terrain[y][x] != "s" or reserved.has(tile):
+				continue
+			for direction: Vector2i in CARDINAL:
+				var pond: Vector2i = tile + direction
+				var shore: Vector2i = tile - direction
+				if terrain[pond.y][pond.x] == "~" and terrain[shore.y][shore.x] in ".gF,":
+					best = tile
+					distance = separation
+					break
+	return best
 
 
 func settlement(id: String) -> MapDef:

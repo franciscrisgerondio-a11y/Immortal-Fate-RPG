@@ -21,6 +21,7 @@ const SITES: Dictionary = {
 const RADII: Array[Vector2i] = [Vector2i(9, 6), Vector2i(11, 5), Vector2i(7, 5),
 	Vector2i(8, 5), Vector2i(8, 5), Vector2i(11, 6)]
 const NATURAL_FLOOR: String = ".gF"
+const PASS_HALF_WIDTH: int = 3
 
 
 static func compose(school: String, terrain: Array[PackedStringArray], placements: Array) -> void:
@@ -60,6 +61,38 @@ static func plant_roadside_gardens(terrain: Array[PackedStringArray], center: Ve
 		var tree: Vector2i = garden.get_center()
 		if not nearby.any(func(tile: Vector2i) -> bool: return tile.distance_squared_to(tree) <= 4):
 			terrain[tree.y][tree.x] = "T"
+
+
+static func frame_region_edges(school: String, terrain: Array[PackedStringArray], mouths: Array[Vector2i]) -> void:
+	var size: int = terrain.size()
+	var outer: int = size - 1
+	var stony: bool = school in ["blade", "fist", "earth", "fire", "thunder", "wind"]
+	for side: int in range(TianxuMaps.CARDINAL.size()):
+		var outward: Vector2i = TianxuMaps.CARDINAL[side]
+		var horizontal: bool = outward.y != 0
+		var edge_start := Vector2i(0 if horizontal or outward.x < 0 else outer, 0 if not horizontal or outward.y < 0 else outer)
+		var alongside := Vector2i.RIGHT if horizontal else Vector2i.DOWN
+		var side_axis: int = 1 if horizontal else 0
+		var openings: Array[int] = []
+		for mouth: Vector2i in mouths:
+			if mouth[side_axis] == edge_start[side_axis]:
+				openings.append(mouth[1 - side_axis])
+		for offset: int in size:
+			var edge: Vector2i = edge_start + alongside * offset
+			var grade: int = (floori(offset / 8.0) + side) % 4
+			var depth: int = [3, 5, 4, 2][grade]
+			for inset: int in depth:
+				var tile: Vector2i = edge - outward * inset
+				var code: String = terrain[tile.y][tile.x]
+				var width: int = PASS_HALF_WIDTH + (1 if inset >= 2 else 0)
+				if inset > 0 and openings.any(func(mouth: int) -> bool: return absi(offset - mouth) <= width):
+					continue
+				if not code in NATURAL_FLOOR + ",":
+					continue
+				if stony:
+					terrain[tile.y][tile.x] = "#"
+				else:
+					terrain[tile.y][tile.x] = "T" if inset == 0 or (inset == 2 and offset % 3 == 0) else "F"
 
 
 static func _garden_at(terrain: Array[PackedStringArray], center: Vector2i, corner: Vector2i, size: Vector2i) -> Rect2i:

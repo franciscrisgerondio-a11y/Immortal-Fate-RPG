@@ -22,6 +22,8 @@ Hoenn Routes 104 and 119 use woodland and water crossings to give each stretch o
 
 Petalburg uses different routes at its east and west edges. In Verdanturf the east road and north tunnel each lead somewhere different. Zenonia 3’s walkthrough similarly distinguishes field routes by the side of the map they meet. Tianxu follows the same directional relationship by sending each town road to the corresponding mainland approach. [Petalburg City](https://bulbapedia.bulbagarden.net/wiki/Petalburg_City) · [Verdanturf Town](https://bulbapedia.bulbagarden.net/wiki/Verdanturf_Town) · [Zenonia 3 route walkthrough](https://gamefaqs.gamespot.com/iphone/628153-zenonia-3-the-midgard-story/faqs/62287)
 
+Johto Route 47 uses a bridge and cliff-side paths to distinguish its openings from the terrain around them. Zenonia’s Swamp District treats the land-water boundary as part of the scene. Tianxu reserves transitions for visible roads and bridges and draws reeds and a wet edge along the banks. [Johto Route 47](https://bulbapedia.bulbagarden.net/wiki/Johto_Route_47) · [Sunmin Kim’s swamp environments](https://sunkim.artstation.com/projects/b31bm)
+
 ## Settlement drone review
 
 The original drone views showed repeated street crosses, long building rows and scattered curbside residents. Current maps use authored offsets and service blocks. Starcut's sect court, Springmere's central quay, and Cinderhold's kiln yard give each city a landmark you can navigate by. Villages group market services, a school yard, housing and a named common around a stepped junction.

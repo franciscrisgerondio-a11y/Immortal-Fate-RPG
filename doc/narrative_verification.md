@@ -4,7 +4,7 @@
 
 The map suite checks all 192 town-to-mainland road pairs, verifies that the atlas pin is free of any travel trigger, and checks both ends of all 17 Border Passes. Map connectivity, landmark doors and bridge returns are verified in the same run. Campaign smoke walks and clicks through a village road, verifies the return tile, and checks that turning around costs no extra slot.
 
-The landscape regression verifies the authored terrain at each of the 48 roadside sites and compares every overlapping cliff height in paired streamed windows across the 12 dominions. The corrected river joins, bridge arrivals and all 3,809 original Fire lava cells remain covered.
+The landscape regression verifies the authored terrain at each of the 48 roadside sites and compares every overlapping cliff height in paired streamed windows across the 12 dominions. The corrected river joins, bridge arrivals and all 3,809 original Fire lava cells remain covered. Each pass checks both edges for false transitions away from the marked crossing. The Springmere Frost Bridge cue must meet deep water from a shallow bank.
 
 ## Early campaign navigation and presentation
 
