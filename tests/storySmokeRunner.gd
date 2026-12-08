@@ -1,5 +1,6 @@
 extends Node
 
+const DeckEditor = preload("res://views/exhibitionDeckEditor.gd")
 const FRAME_LIMIT: int = 720
 
 var _failed: bool = false
@@ -22,8 +23,11 @@ func _run() -> void:
 			all_available = false
 	var first_boss: Button = duels._list.get_child(1)
 	first_boss.pressed.emit()
+	_check("Boss Trial offers higher realm cards and accepts a mixed deck for the selected boss", _check_trial_deck(duels))
+	duels._start.pressed.emit()
 	_check("boss trial opens every boss and starts a fixed duel", boss_count == 19 and all_available
-		and duels._battle._state.combatants[1]["name"] == TianxuWorld.ECHOES[0])
+		and duels._battle._state.combatants[1]["name"] == TianxuWorld.ECHOES[0]
+		and "fire_a1" in duels._battle._profile.deck)
 	var altar_backdrop: Texture2D = duels._battle._screen._backdrop.texture
 	_check("the Echo trial uses its altar backdrop",
 		altar_backdrop != null and altar_backdrop.resource_path.contains("BB04-02"))
@@ -41,11 +45,12 @@ func _run() -> void:
 	for card: CardDef in CardDatabase.get_all_cards().values():
 		if SchoolCards.NAMES.has(card.school_id):
 			var effect_id: String = "sprite_art_" + card.id
-			all_art_effects = all_art_effects and AssetRegistry.has_asset(effect_id)
-			var declared: String = AssetRegistry._sheets.get(effect_id, {}).get("effectMotion", "")
+			var entry: Dictionary = AssetRegistry._sheets.get(effect_id, {})
+			var path: String = entry.get("path", "")
+			all_art_effects = all_art_effects and path.get_file().begins_with(card.id.replace("_", "-") + "-")
+			var declared: String = entry.get("effectMotion", "")
 			classified_art = classified_art and declared == AssetRegistry.get_effect_motion(effect_id)
-	_check("every school card resolves to an effect and sheets slice into eight frames",
-		all_art_effects and AssetRegistry.get_sheet_frames("sprite_art_sword_a3").size() == 8)
+	_check("every school card binds to its own named effect sheet", all_art_effects)
 	_check("every school effect declares its motion and unclassified effects stay in place",
 		classified_art and AssetRegistry.get_effect_motion("unregistered_effect") == "target")
 	_check("stronger card tiers give the charge and impact more time",
@@ -55,28 +60,48 @@ func _run() -> void:
 		and BattleStage.skill_timing(CardDatabase.get_card("fire_d2")).z
 			> BattleStage.skill_timing(CardDatabase.get_card("fire_d1")).z)
 	_check("Sun Scorching Pillar rises at the enemy's feet", await _check_vertical_skill(stage, "fire_d2", 1, false))
+	_check("Intent Release erupts at the defender's feet from either side",
+		await _check_vertical_skill(stage, "sword_s2", 0, false)
+		and await _check_vertical_skill(stage, "sword_s2", 1, false))
 	_check("Nine Heavens Bolt falls directly onto the opposite fighter",
 		await _check_vertical_skill(stage, "thunder_d2", 0, true))
-	_check("Meteor Fists descends and Nine Springs Torrent erupts on the target axis",
-		await _check_vertical_skill(stage, "fist_s4", 0, true)
-		and await _check_vertical_skill(stage, "water_d1", 1, false))
+	_check("Nine Springs Torrent erupts on the target axis", await _check_vertical_skill(stage, "water_d1", 1, false))
 	_check("Heaven Sundering Array opens at the defender and Ember Dart crosses the arena",
 		await _check_release_motion(stage, "sword_d2", true)
 		and await _check_release_motion(stage, "fire_a1", false))
-	_check("Avalanche drops over the defender and Tidal Surge rises at their feet",
-		await _check_vertical_skill(stage, "earth_s2", 0, true)
-		and await _check_vertical_skill(stage, "water_s2", 1, false))
+	_check("Avalanche and Tidal Surge follow the ground between fighters",
+		await _check_release_motion(stage, "earth_s2", false, true)
+		and await _check_release_motion(stage, "water_s2", false, true))
 	_check("Stone Stance rises around the caster even though the card hits the opponent",
 		await _check_vertical_skill(stage, "fist_a2", 1, false, true))
-	_check("Furnace Roar and Verdant Burst rise at the defender, and Bone Cracking Blow strikes in place",
-		await _check_vertical_skill(stage, "fire_s2", 0, false)
-		and await _check_vertical_skill(stage, "wood_s2", 1, false)
-		and await _check_release_motion(stage, "fist_s1", true))
+	_check("Furnace Roar, Verdant Burst and Bone Cracking Blow travel",
+		await _check_release_motion(stage, "fire_s2", false)
+		and await _check_release_motion(stage, "wood_s2", false)
+		and await _check_release_motion(stage, "fist_s1", false))
+	_check("Hundred Demon Blade and Meteor Fists descend diagonally from the caster's side",
+		await _check_diagonal_release(stage, "blade_d2", 0, true)
+		and await _check_diagonal_release(stage, "fist_s4", 1, true))
+	_check("Rending Edge rises diagonally from either caster",
+		await _check_diagonal_release(stage, "blade_a2", 0, false)
+		and await _check_diagonal_release(stage, "blade_a2", 1, false))
+	_check("Poised Stance lowers its sword onto the caster", await _check_vertical_skill(stage, "sword_a2", 1, true, true))
+	_check("Triple Arc turns its left-facing flight frames toward the target and retains its impact direction",
+		await _check_release_motion(stage, "thunder_a3", false, false, true))
+	var impale: Array[Texture2D] = AssetRegistry.get_sheet_frames("sprite_art_spear_s1")
+	var impale_release: Dictionary = AssetRegistry.get_effect_release("sprite_art_spear_s1", impale)
+	_check("Armor Shatter Impale keeps the shield at contact and Bone Cracking Blow keeps the debris there",
+		impale_release["impact_start"] == 1 and impale_release["frames"].size() == 1
+		and impale_release["frames"][0] == impale[0]
+		and AssetRegistry.get_effect_release("sprite_art_fist_s1", AssetRegistry.get_sheet_frames("sprite_art_fist_s1"))["impact_start"] == 2)
 	_check("every school effect follows its release path and impact frames from both sides",
 		await _check_school_release_paths(stage))
+	_check("enemy attacks and directional movement effects reach the player while self-only shields stay on the caster",
+		await _check_enemy_card_contacts(duels._battle))
 	_check("all 28 status medallions render with live stacks", _check_status_icons(duels._battle._screen))
 	_check("enemy-turn hand can be inspected and tucked without playing a card",
 		await _check_enemy_hand(duels._battle._state.clone()))
+	duels._leave_duel()
+	_check("campaign rematch can edit a copy of its saved deck", _check_rematch_deck(duels))
 	duels._leave_duel()
 	duels.closed.emit()
 	game._title_screen._new_story_button.pressed.emit()
@@ -490,6 +515,55 @@ func _check_fixed_tile_art(game: GameController) -> void:
 	game._map_view.render_map(game._current_map)
 
 
+func _check_trial_deck(duels: BossDuelsScreen) -> bool:
+	duels._trial_realm.select(8)
+	duels._open_deck_editor()
+	var editor: DeckEditor = duels._deck_editor
+	var late_deck: bool = editor._realm == 7 and editor._equipped.item_count == Config.deck_size(7) \
+		and editor._library.item_count == 145
+	editor.hide()
+	duels._trial_realm.select(0)
+	duels._open_deck_editor()
+	editor._equipped.select(0)
+	editor._equipped.item_selected.emit(0)
+	editor._remove.pressed.emit()
+	var incomplete_deck: bool = editor.get_ok_button().disabled
+	editor._reset_deck()
+	return late_deck and incomplete_deck and _equip_boss_card(editor)
+
+
+func _check_rematch_deck(duels: BossDuelsScreen) -> bool:
+	duels._saved.create_default()
+	duels._saved.campaign = {"clears": {"0:10": 1}}
+	duels._has_campaign = true
+	duels._saved_deck_valid = true
+	var saved_deck: Array[String] = duels._saved.deck.duplicate()
+	duels._show_roster(false)
+	if duels._selected_boss == null or not duels._loadout.text.begins_with("Saved Deck"):
+		return false
+	duels._open_deck_editor()
+	if duels._deck_editor._deck != saved_deck or not _equip_boss_card(duels._deck_editor):
+		return false
+	duels._start.pressed.emit()
+	return duels._saved.deck == saved_deck and "fire_a1" in duels._battle._profile.deck
+
+
+func _equip_boss_card(editor: DeckEditor) -> bool:
+	editor._search.text = "Ember Dart"
+	editor._search.text_changed.emit(editor._search.text)
+	if editor._library.item_count != 1 or editor._library.get_item_metadata(0) != "fire_a1":
+		return false
+	editor._equipped.select(0)
+	editor._library.select(0)
+	editor._library.item_selected.emit(0)
+	editor._replace.pressed.emit()
+	if editor.get_ok_button().disabled or editor._deck[0] != "fire_a1":
+		return false
+	editor.confirmed.emit()
+	editor.hide()
+	return true
+
+
 func _check_vertical_skill(stage: BattleStage, id: String, target: int, descends: bool, on_caster: bool = false) -> bool:
 	var card: CardDef = CardDatabase.get_card(id)
 	var timing: Vector3 = BattleStage.skill_timing(card)
@@ -524,19 +598,26 @@ func _check_vertical_skill(stage: BattleStage, id: String, target: int, descends
 	return valid
 
 
-func _check_release_motion(stage: BattleStage, id: String, manifests: bool) -> bool:
+func _check_release_motion(stage: BattleStage, id: String, manifests: bool, follows_ground: bool = false,
+	release_flipped: bool = false) -> bool:
 	var card: CardDef = CardDatabase.get_card(id)
 	var timing: Vector3 = BattleStage.skill_timing(card)
 	stage.play_skill(card, 0, 1, 1, false, 1.0, func() -> void: pass)
 	await get_tree().create_timer(timing.x + timing.y * 0.6).timeout
 	var phase: BattleStage.SkillPhase = BattleStage.SkillPhase.MANIFEST if manifests else BattleStage.SkillPhase.TRAVEL
 	var effect: Vector2 = stage._effect.position
-	var valid: bool = stage._phase == phase
+	var valid: bool = stage._phase == phase and stage._effect.flip_h == release_flipped
 	if manifests:
 		valid = valid and effect.is_equal_approx(stage._effect_point(1))
 	else:
 		valid = valid and effect.x > stage._effect_point(0).x and effect.x < stage._effect_point(1).x
-	await get_tree().create_timer(timing.y * 0.4 + timing.z + 0.1).timeout
+		if follows_ground:
+			var start: Vector2 = stage._foot_positions[0] + Vector2(58.0, 0.0)
+			var end: Vector2 = stage._foot_positions[1]
+			valid = valid and is_equal_approx(effect.y, lerpf(start.y, end.y, inverse_lerp(start.x, end.x, effect.x)))
+	await get_tree().create_timer(timing.y * 0.48).timeout
+	valid = valid and stage._phase == BattleStage.SkillPhase.IMPACT and not stage._effect.flip_h
+	await get_tree().create_timer(timing.z + 0.02).timeout
 	return valid
 
 
@@ -551,19 +632,59 @@ func _check_school_release_paths(stage: BattleStage) -> bool:
 	return true
 
 
+func _check_diagonal_release(stage: BattleStage, id: String, actor: int, falls: bool) -> bool:
+	var card: CardDef = CardDatabase.get_card(id)
+	var timing: Vector3 = BattleStage.skill_timing(card)
+	var target: int = 1 - actor
+	var direction: float = 1.0 if actor == 0 else -1.0
+	var contact: Vector2 = stage._foot_positions[target] if falls else stage._effect_point(target)
+	var phase: BattleStage.SkillPhase = BattleStage.SkillPhase.MANIFEST if falls else BattleStage.SkillPhase.TRAVEL
+	stage.play_skill(card, actor, target, 1, false, 1.0, func() -> void: pass)
+	await get_tree().create_timer(timing.x + timing.y * 0.3).timeout
+	var early: Vector2 = stage._effect.position
+	var valid: bool = stage._phase == phase and stage._effect.flip_h == (actor == 1)
+	await get_tree().create_timer(timing.y * 0.44).timeout
+	var late: Vector2 = stage._effect.position
+	valid = valid and stage._phase == phase and (late.x - early.x) * direction > 60.0
+	valid = valid and (late.y - early.y) * (1.0 if falls else -1.0) > 35.0
+	valid = valid and (contact.x - late.x) * direction > 0.0
+	var image: Image = stage._effect.texture.get_image()
+	var center: float = Rect2(image.get_used_rect()).get_center().x - image.get_width() * 0.5
+	valid = valid and stage._effect.offset.x * direction + center < -2.0
+	await get_tree().create_timer(timing.y * 0.36).timeout
+	valid = valid and stage._phase == BattleStage.SkillPhase.IMPACT and is_equal_approx(stage._effect.position.x, contact.x)
+	await get_tree().create_timer(timing.z).timeout
+	return valid
+
+
 func _check_skill_path(stage: BattleStage, card: CardDef, actor: int) -> bool:
 	var effect_id: String = "sprite_art_" + card.id
 	var motion: String = AssetRegistry.get_effect_motion(effect_id)
 	var frames: Array[Texture2D] = AssetRegistry.get_sheet_frames(effect_id)
-	var on_caster: bool = card.power <= 0.0 or motion == "movement" or AssetRegistry.effect_anchors_to_caster(effect_id)
+	var release: Dictionary = AssetRegistry.get_effect_release(effect_id, frames)
+	var release_frames: Array[Texture2D] = release["frames"]
+	var projectile: bool = motion == "projectile"
+	var hits: int = 5 if card.power > 0.0 else 0
+	var on_caster: bool = not projectile and (motion == "movement" or (hits == 0 and card.bleed_apply == 0)
+		or (motion != "target" and AssetRegistry.effect_anchors_to_caster(effect_id)))
 	var anchor: int = actor if on_caster else 1 - actor
 	var grounded: bool = motion in ["eruption", "descent"]
+	var ground_travel: bool = projectile and release["track"] == "ground"
+	var rising: bool = projectile and release["track"] == "rising"
+	var drop_slope: float = release["drop_slope"]
 	var anchored: bool = motion not in ["projectile", "movement"]
 	var release_phase: BattleStage.SkillPhase = {
 		"projectile": BattleStage.SkillPhase.TRAVEL, "movement": BattleStage.SkillPhase.MOVE,
 	}.get(motion, BattleStage.SkillPhase.MANIFEST)
-	var origin: Vector2 = stage._foot_positions[anchor] if grounded else stage._effect_point(anchor)
+	var origin: Vector2 = stage._foot_positions[anchor] if grounded or ground_travel else stage._effect_point(anchor)
+	if rising:
+		origin.y -= (stage._foot_positions[anchor].y - origin.y) * 0.48
+	var direction: float = 1.0 if actor == 0 else -1.0
+	var impact_flip: bool = (not anchored or drop_slope > 0.0) and actor == 1
+	var release_flip: bool = (actor == 1) != bool(release["faces_left"]) if projectile or drop_slope > 0.0 else impact_flip
+	var last_release_frame: int = -1
 	var last_impact_frame: int = -1
+	var distance_to_target: float = absf(stage._foot_positions[actor].x - origin.x)
 	var saw_release: bool = false
 	var saw_impact: bool = false
 	var valid: bool = frames.size() == 8
@@ -571,7 +692,7 @@ func _check_skill_path(stage: BattleStage, card: CardDef, actor: int) -> bool:
 	var pose: String = stage._skill_pose(card, actor)
 	var anchored_cast: bool = anchored and pose.begins_with("cast") and sprite.sprite_frames.has_animation(pose)
 	var landed: Array[bool] = [false]
-	stage.play_skill(card, actor, 1 - actor, 5, false, 0.28, func() -> void: landed[0] = true)
+	stage.play_skill(card, actor, 1 - actor, hits, false, 0.28, func() -> void: landed[0] = true)
 	for frame_tick: int in range(45):
 		if stage._phase == BattleStage.SkillPhase.NONE:
 			break
@@ -581,9 +702,13 @@ func _check_skill_path(stage: BattleStage, card: CardDef, actor: int) -> bool:
 					valid = valid and stage._skill_ground.is_equal_approx(origin) and is_zero_approx(stage._effect.modulate.a)
 			BattleStage.SkillPhase.TRAVEL, BattleStage.SkillPhase.MOVE, BattleStage.SkillPhase.MANIFEST:
 				saw_release = true
-				valid = valid and stage._phase == release_phase
+				var frame: int = release_frames.find(stage._effect.texture)
+				valid = valid and frame >= 0 and frame >= last_release_frame \
+					and stage._phase == release_phase and stage._effect.flip_h == release_flip
+				last_release_frame = frame
 				if anchored:
-					valid = valid and is_equal_approx(stage._effect.position.x, origin.x)
+					var offset: Vector2 = stage._effect.position - origin
+					valid = valid and absf(offset.x - offset.y * direction * drop_slope) < 0.01
 					if anchored_cast:
 						valid = valid and sprite.animation == pose and sprite.frame <= 1 and not sprite.is_playing()
 					if motion == "descent":
@@ -591,21 +716,79 @@ func _check_skill_path(stage: BattleStage, card: CardDef, actor: int) -> bool:
 					else:
 						valid = valid and is_equal_approx(stage._effect.position.y, origin.y)
 				elif motion == "movement":
-					valid = valid and absf(stage._effect.position.x - origin.x) <= 52.01
+					valid = valid and is_equal_approx(stage._effect.position.x, origin.x)
 				else:
-					valid = valid and stage._effect.position.x >= stage._foot_positions[0].x \
-						and stage._effect.position.x <= stage._foot_positions[1].x
+					var remaining: float = (origin.x - stage._effect.position.x) * direction
+					valid = valid and remaining >= -0.01 and remaining <= distance_to_target + 0.01
+					distance_to_target = remaining
 			BattleStage.SkillPhase.IMPACT:
 				saw_impact = true
-				if anchored:
-					var frame: int = frames.find(stage._effect.texture)
-					valid = valid and frame >= 4 and frame >= last_impact_frame \
-						and stage._effect.position.is_equal_approx(origin)
-					last_impact_frame = frame
+				var frame: int = frames.find(stage._effect.texture)
+				valid = valid and frame >= int(release["impact_start"]) and frame >= last_impact_frame \
+					and stage._effect.position.is_equal_approx(origin) and stage._effect.flip_h == impact_flip
+				last_impact_frame = frame
 			_:
 				valid = false
 		await get_tree().process_frame
 	return valid and saw_release and saw_impact and landed[0] and stage._phase == BattleStage.SkillPhase.NONE
+
+
+func _check_enemy_card_contacts(battle: BattleController) -> bool:
+	var original: BattleState = battle._state
+	var screen: BattleScreen = battle._screen
+	var stage: BattleStage = screen.battle_stage
+	var valid: bool = true
+	var strikes: Array[String] = ["beast_claw", "bandit_flurry", "sword_m", "blade_d2", "blade_a1"]
+	var dodge_effects: Array[String] = ["thunder_m", "blade_m", "water_m"]
+	var skills: Array[String] = strikes.duplicate()
+	skills.append_array(dodge_effects)
+	skills.append_array(["sword_a2", "sword_s2", "spear_a2", "palm_a2", "finger_s5",
+		"water_a2", "thunder_a2", "earth_a2", "universal_qi_shield"])
+	for id: String in skills:
+		battle._state = original.clone()
+		battle._state.active_side = 1
+		battle._state.combatants[1]["hand"] = [id]
+		battle._state.combatants[1]["qi"] = 10
+		battle._state.combatants[0]["shield"] = 0
+		var start_hp: int = battle._state.combatants[0]["hp"]
+		var start_enemy_shield: int = battle._state.combatants[1]["shield"]
+		screen.render_state(battle._state, false)
+		screen._inspected_card = 0
+		screen._update_hand_pose()
+		var events: Array[BattleEvent] = BattleEngine.play_card(battle._state, 1, 0, battle._battle_cards, battle._rng)
+		var card: CardDef = battle._battle_cards[id]
+		var timing: Vector3 = BattleStage.skill_timing(card)
+		battle._play_events(events)
+		await get_tree().create_timer(timing.x + timing.y * 0.5).timeout
+		valid = valid and screen._hand_lowered and stage._effect.texture != null and screen._player_hp_bar.value == start_hp
+		if id in dodge_effects or id in ["sword_m", "blade_a1"]:
+			var player_x: float = stage._foot_positions[0].x
+			var enemy_x: float = stage._foot_positions[1].x
+			var across: float = inverse_lerp(enemy_x, player_x, stage._effect.position.x)
+			valid = valid and stage._phase == BattleStage.SkillPhase.TRAVEL and across > 0.30 and across < 0.70
+		await get_tree().create_timer(timing.y * 0.57).timeout
+		valid = valid and stage._phase == BattleStage.SkillPhase.IMPACT
+		match id:
+			"universal_qi_shield":
+				valid = valid and screen._player_hp_bar.value == start_hp and screen._enemy_shield_bar.value > start_enemy_shield \
+					and stage._effect.position.is_equal_approx(stage._effect_point(1))
+			"sword_a2":
+				valid = valid and screen._player_hp_bar.value < start_hp and stage._extra_contact_side == 0 \
+					and stage._effect.position.is_equal_approx(stage._foot_positions[1])
+			_:
+				valid = valid and is_equal_approx(stage._effect.position.x, stage._foot_positions[0].x)
+				if id in dodge_effects:
+					valid = valid and screen._player_hp_bar.value == start_hp and stage._effect.flip_h \
+						and SchoolCombat.stacks(battle._state.combatants[1], "evade") == 1
+				else:
+					valid = valid and screen._player_hp_bar.value < start_hp and stage._effect.flip_h == strikes.has(id)
+		await get_tree().create_timer(timing.z + 0.3).timeout
+	battle._state = original
+	screen.render_state(original, true)
+	stage.play_event(BattleEvent.new("damage", 1, 0, "basic_strike", 1), 0.12)
+	valid = valid and stage._effect.flip_h and stage._effect.position.is_equal_approx(stage._effect_point(0))
+	await get_tree().create_timer(0.15).timeout
+	return valid
 
 
 func _check_pixel_pack(map_view: MapView) -> void:

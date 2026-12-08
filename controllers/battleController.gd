@@ -301,8 +301,7 @@ func _play_events(events: Array[BattleEvent]) -> void:
 		return
 	var first: BattleEvent = events[0]
 	var card: CardDef = _battle_cards.get(first.card_id) if first.type == "card_played" else null
-	var animates_hand: bool = card != null and first.actor_side == 0
-	if animates_hand:
+	if card != null:
 		_screen.set_skill_animating(true)
 	if _profile.is_campaign():
 		_campaign_events.append_array(events)
@@ -311,8 +310,7 @@ func _play_events(events: Array[BattleEvent]) -> void:
 	var next_event: int = 0
 	if card != null:
 		next_event = await _play_card_sequence(events, card, playback)
-		if animates_hand:
-			_screen.set_skill_animating(false)
+		_screen.set_skill_animating(false)
 	for index: int in range(next_event, events.size()):
 		var ev: BattleEvent = events[index]
 		_show_event(ev)

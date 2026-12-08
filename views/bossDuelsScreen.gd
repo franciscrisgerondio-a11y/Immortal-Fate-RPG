@@ -4,9 +4,11 @@ extends Control
 signal closed()
 
 const FINAL_RESULTS: Array[String] = ["defy", "bind", "obey"]
+const DeckEditor = preload("res://views/exhibitionDeckEditor.gd")
 
 var _saved: PlayerProfile = PlayerProfile.new()
 var _has_campaign: bool
+var _saved_deck_valid: bool
 var _setup: MarginContainer
 var _list: VBoxContainer
 var _roster_scroll: ScrollContainer
@@ -17,6 +19,16 @@ var _boss_scene: TextureRect
 var _boss_name: Label
 var _boss_realm: Label
 var _boss_status: Label
+var _trial_settings: HBoxContainer
+var _trial_school: OptionButton
+var _trial_realm: OptionButton
+var _loadout: Label
+var _edit_deck: Button
+var _start: Button
+var _selected_boss: EnemyGenome
+var _roster_group: ButtonGroup
+var _custom_decks: Dictionary = {}
+var _deck_editor: DeckEditor
 var _trial: bool
 var _battle: BattleController
 var _realms: Array[RealmDef] = WorldCatalog.build_realms()
@@ -26,6 +38,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = StoryUi.menu_theme()
 	_has_campaign = SaveService.load_game(_saved) and _saved.is_campaign()
+	_saved_deck_valid = _has_campaign and DeckRules.validate(_saved.deck, _saved.realm, CardDatabase.get_all_cards())["ok"]
 	StoryUi.backdrop(self, "BB03-08")
 	_setup = StoryUi.margins(54)
 	add_child(_setup)
@@ -48,6 +61,7 @@ func _ready() -> void:
 	for tab: Button in [_rematches, _trials]:
 		tab.theme_type_variation = &"TianxuTab"
 		tab.toggle_mode = true
+	_build_trial_settings(layout)
 	var roster_layout := HBoxContainer.new()
 	roster_layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	roster_layout.add_theme_constant_override("separation", 24)
@@ -66,7 +80,31 @@ func _ready() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_roster_scroll.add_child(_list)
 	_build_boss_preview(roster_layout)
+	_deck_editor = DeckEditor.new()
+	add_child(_deck_editor)
 	_show_roster(false)
+
+
+func _build_trial_settings(parent: VBoxContainer) -> void:
+	_trial_settings = HBoxContainer.new()
+	_trial_settings.add_theme_constant_override("separation", 14)
+	parent.add_child(_trial_settings)
+	StoryUi.caption(_trial_settings, "Main School").size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_trial_school = OptionButton.new()
+	var default_school: String = _saved.main_school if _has_campaign else "sword"
+	for school: String in SchoolCards.NAMES:
+		_trial_school.add_item(school.capitalize())
+		if school == default_school:
+			_trial_school.select(_trial_school.item_count - 1)
+	_trial_settings.add_child(_trial_school)
+	StoryUi.caption(_trial_settings, "Your Realm").size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_trial_realm = OptionButton.new()
+	_trial_realm.add_item("Match Boss")
+	for realm: RealmDef in _realms:
+		_trial_realm.add_item(realm.display_name)
+	_trial_settings.add_child(_trial_realm)
+	_trial_school.item_selected.connect(func(_index: int) -> void: _refresh_loadout())
+	_trial_realm.item_selected.connect(func(_index: int) -> void: _refresh_loadout())
 
 
 func _build_boss_preview(parent: HBoxContainer) -> void:
@@ -91,6 +129,19 @@ func _build_boss_preview(parent: HBoxContainer) -> void:
 	_boss_name = StoryUi.heading(dossier, "", 42)
 	_boss_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_boss_status = StoryUi.caption(dossier, "")
+	_loadout = StoryUi.caption(dossier, "")
+	_loadout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 12)
+	dossier.add_child(actions)
+	_edit_deck = _button(actions, "Edit Deck", _open_deck_editor)
+	_edit_deck.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_start = _button(actions, "Start Duel", func() -> void:
+		if _selected_boss != null:
+			_start_duel(_selected_boss)
+	)
+	_start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	StoryUi.style_gold_button(_start)
 
 
 func _chapter_index(enemy: EnemyGenome) -> int:
@@ -131,6 +182,9 @@ func _preview_boss(enemy: EnemyGenome, available: bool) -> void:
 
 func _show_roster(trial: bool) -> void:
 	_trial = trial
+	_trial_settings.visible = trial
+	_selected_boss = null
+	_roster_group = ButtonGroup.new()
 	_rematches.set_pressed_no_signal(not trial)
 	_trials.set_pressed_no_signal(trial)
 	_roster_scroll.scroll_vertical = 0
@@ -138,7 +192,7 @@ func _show_roster(trial: bool) -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	var info: Label = Label.new()
-	info.text = "Every boss is available. Trial uses a realm-matched starter deck." if trial else "Defeat a boss in the campaign and save to unlock its rematch."
+	info.text = "Choose a boss for your trial." if trial else "Defeat a boss in the campaign and save to unlock its rematch."
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.theme_type_variation = &"TianxuCaption"
 	_list.add_child(info)
@@ -154,25 +208,88 @@ func _show_roster(trial: bool) -> void:
 		var enemy: EnemyGenome = TianxuWorld.final_enemy(ending)
 		var result: String = ChapterProgress.ending_id(str(_saved.campaign.get("result", "")))
 		_add_boss(enemy, result == ending or SaveService.has_boss_unlock(ending))
-
+	_refresh_loadout()
 
 
 func _add_boss(enemy: EnemyGenome, unlocked: bool) -> void:
 	var available: bool = _trial or unlocked
 	var shown_name: String = _boss_label(enemy) if available else _locked_label(enemy)
 	var caption: String = "%s  ·  %s" % [shown_name, _boss_context(enemy)]
-	var button: Button = _button(_list, caption if available else caption + "  ·  Locked", func() -> void: _start_duel(enemy))
+	var button: Button = _button(_list, caption if available else caption + "  ·  Locked", _select_boss.bind(enemy))
 	button.disabled = not available
+	button.toggle_mode = true
+	button.button_group = _roster_group
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.theme_type_variation = &"TianxuRoster"
 	button.custom_minimum_size.y = 64
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.icon = AssetRegistry.sprite_preview(enemy.asset_id) if available else null
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	button.mouse_entered.connect(_preview_boss.bind(enemy, available))
-	button.focus_entered.connect(_preview_boss.bind(enemy, available))
-	if _list.get_child_count() == 2:
+	if available and _selected_boss == null:
+		button.set_pressed_no_signal(true)
+		_select_boss(enemy)
+	elif _list.get_child_count() == 2:
 		_preview_boss(enemy, available)
+
+
+func _select_boss(enemy: EnemyGenome) -> void:
+	_selected_boss = enemy
+	_preview_boss(enemy, true)
+	_refresh_loadout()
+
+
+func _duel_school() -> String:
+	return _trial_school.get_item_text(_trial_school.selected).to_lower() if _trial else _saved.main_school
+
+
+func _duel_realm(enemy: EnemyGenome) -> int:
+	if not _trial:
+		return _saved.realm
+	return enemy.realm if _trial_realm.selected == 0 else _trial_realm.selected - 1
+
+
+func _deck_key(school: String, realm: int) -> String:
+	return "%s:%s:%d" % ["trial" if _trial else "rematch", school, realm]
+
+
+func _default_deck(school: String, realm: int) -> Array[String]:
+	return _saved.deck.duplicate() if not _trial and _saved_deck_valid else RealmPreview.make_deck(school, realm)
+
+
+func _duel_deck(school: String, realm: int) -> Array[String]:
+	var key: String = _deck_key(school, realm)
+	if _custom_decks.has(key):
+		var deck: Array[String] = _custom_decks[key]
+		return deck.duplicate()
+	return _default_deck(school, realm)
+
+
+func _refresh_loadout() -> void:
+	_edit_deck.disabled = _selected_boss == null
+	_start.disabled = _selected_boss == null
+	_loadout.text = ""
+	if _selected_boss == null:
+		return
+	var school: String = _duel_school()
+	var realm: int = _duel_realm(_selected_boss)
+	var deck_name: String = "Saved Deck" if not _trial and _saved_deck_valid else "School Preset"
+	if _custom_decks.has(_deck_key(school, realm)):
+		deck_name = "Custom Deck"
+	_loadout.text = "%s · %s · %s" % [deck_name, school.capitalize(), _realms[realm].display_name]
+
+
+func _open_deck_editor() -> void:
+	if _selected_boss == null:
+		return
+	var school: String = _duel_school()
+	var realm: int = _duel_realm(_selected_boss)
+	var key: String = _deck_key(school, realm)
+	var caption: String = "Duel Deck · %s · %s" % [school.capitalize(), _realms[realm].display_name]
+	_deck_editor.open_deck(caption, realm, _duel_deck(school, realm), _default_deck(school, realm),
+		func(deck: Array[String]) -> void:
+			_custom_decks[key] = deck
+			_refresh_loadout()
+	)
 
 
 func _button(parent: Container, caption: String, action: Callable) -> Button:
@@ -189,14 +306,14 @@ func _start_duel(enemy: EnemyGenome, previous_hp: int = 0, opener: EnemyGenome =
 	var profile: PlayerProfile = PlayerProfile.new()
 	profile.create_default()
 	if _trial:
-		profile.realm = enemy.realm
-		profile.stage = enemy.stage
-		profile.main_school = _saved.main_school if _has_campaign else "sword"
+		profile.realm = _duel_realm(enemy)
+		profile.stage = enemy.stage if _trial_realm.selected == 0 else 0
+		profile.main_school = _duel_school()
 		profile.schools = [profile.main_school]
-		profile.deck = RealmPreview.make_deck(profile.main_school, profile.realm)
 	else:
 		profile.from_dict(_saved.to_dict())
 		profile.campaign = {}
+	profile.deck = _duel_deck(profile.main_school, profile.realm)
 	profile.hp = previous_hp if previous_hp > 0 else profile.get_max_hp()
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = Config.DEFAULT_GAME_SEED

@@ -86,6 +86,20 @@ func effect_anchors_to_caster(id: String) -> bool:
 	return entry.get("effectAnchor") == "caster"
 
 
+func get_effect_release(id: String, frames: Array[Texture2D]) -> Dictionary:
+	var entry: Dictionary = _sheets.get(id, {})
+	var default_contact: int = 6 if frames.size() == 8 else 1
+	var impact_start: int = clampi(int(entry.get("effectContactFrame", default_contact)) - 1, 0, maxi(frames.size() - 1, 0))
+	var release_frames: Array[Texture2D] = frames.slice(0, impact_start if impact_start > 0 else frames.size())
+	return {
+		"frames": release_frames,
+		"impact_start": impact_start,
+		"faces_left": entry.get("effectReleaseFacing") == "left",
+		"track": str(entry.get("effectTrack", "")),
+		"drop_slope": float(entry.get("effectDropSlope", 0.0)),
+	}
+
+
 func _load_battlebacks() -> void:
 	var file: FileAccess = FileAccess.open(BATTLEBACK_ROOT + "all_battlebacks.json", FileAccess.READ)
 	if file == null:

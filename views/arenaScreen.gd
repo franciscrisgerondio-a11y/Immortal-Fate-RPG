@@ -3,11 +3,15 @@ extends Control
 
 signal closed()
 
+const DeckEditor = preload("res://views/exhibitionDeckEditor.gd")
+
 var _setup: PanelContainer
 var _first_agent: OptionButton
 var _second_agent: OptionButton
 var _first_deck: OptionButton
 var _second_deck: OptionButton
+var _realm: OptionButton
+var _realms: Array[RealmDef] = WorldCatalog.build_realms()
 var _seed: LineEdit
 var _paired_match: CheckBox
 var _feedback: Label
@@ -17,11 +21,7 @@ var _set_game: int = 0
 var _score: Array[int] = [0, 0]
 var _comparing: bool = false
 var _custom_decks: Array[Dictionary] = [{}, {}]
-var _deck_editor: AcceptDialog
-var _deck_slots: Array[OptionButton] = []
-var _deck_validation: Label
-var _editing_side: int
-var _editing_school: String
+var _deck_editor: DeckEditor
 
 
 func _ready() -> void:
@@ -48,7 +48,18 @@ func _ready() -> void:
 	form.add_child(sides)
 	_build_side(sides, 0)
 	_build_side(sides, 1)
-	_build_deck_editor()
+	_deck_editor = DeckEditor.new()
+	add_child(_deck_editor)
+
+	var realm_options := GridContainer.new()
+	realm_options.columns = 2
+	realm_options.add_theme_constant_override("h_separation", 14)
+	form.add_child(realm_options)
+	var realm_names: Array[String] = []
+	for realm: RealmDef in _realms:
+		realm_names.append(realm.display_name)
+	_realm = _options(realm_options, "Match Realm", realm_names)
+	_realm.item_selected.connect(func(_index: int) -> void: _feedback.text = "")
 
 	var match_options := HBoxContainer.new()
 	match_options.add_theme_constant_override("separation", 16)
@@ -106,7 +117,7 @@ func _build_side(parent: HBoxContainer, side: int) -> void:
 	var decks: Array[String] = []
 	for school: String in SchoolCards.NAMES:
 		decks.append(school.capitalize())
-	var deck := _options(fields, "School", decks)
+	var deck := _options(fields, "Main School", decks)
 	deck.select(decks.find("Sword"))
 	var update_portrait: Callable = func(index: int) -> void:
 		var school: String = deck.get_item_text(index).to_lower()
@@ -147,91 +158,31 @@ func _button(parent: HBoxContainer, title: String, action: Callable) -> Button:
 	return button
 
 
-func _build_deck_editor() -> void:
-	_deck_editor = ConfirmationDialog.new()
-	_deck_editor.theme = theme
-	_deck_editor.get_ok_button().text = "Use Deck"
-	_deck_editor.confirmed.connect(_save_edited_deck)
-	add_child(_deck_editor)
-
-	var layout: VBoxContainer = VBoxContainer.new()
-	layout.custom_minimum_size.x = 740
-	_deck_editor.add_child(layout)
-	var slots: GridContainer = GridContainer.new()
-	slots.columns = 2
-	layout.add_child(slots)
-	for index: int in range(Config.deck_size(0)):
-		var selector: OptionButton = _options(slots, "Card %d" % (index + 1), [])
-		selector.item_selected.connect(func(_index: int) -> void: _validate_edited_deck())
-		_deck_slots.append(selector)
-
-	_deck_validation = Label.new()
-	_deck_validation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	layout.add_child(_deck_validation)
-	var reset: Button = Button.new()
-	reset.text = "Reset to Starter Deck"
-	reset.pressed.connect(func() -> void: _populate_deck_editor(RealmPreview.make_deck(_editing_school, 0)))
-	layout.add_child(reset)
-
-
 func _open_deck_editor(side: int) -> void:
 	if _comparing:
 		return
-	_editing_side = side
 	var selector: OptionButton = _first_deck if side == 0 else _second_deck
-	_editing_school = selector.get_item_text(selector.selected).to_lower()
-	_deck_editor.title = "%s Deck · %s" % ["First" if side == 0 else "Second", _editing_school.capitalize()]
-	_populate_deck_editor(_arena_deck(side, _editing_school))
-	_deck_editor.popup_centered_ratio(0.65)
+	var school: String = selector.get_item_text(selector.selected).to_lower()
+	var realm: int = _realm.selected
+	var seat: String = "First" if side == 0 else "Second"
+	var caption: String = "%s Deck · %s · %s" % [seat, school.capitalize(), _realms[realm].display_name]
+	_deck_editor.open_deck(caption, realm, _arena_deck(side, school, realm), RealmPreview.make_deck(school, realm),
+		func(deck: Array[String]) -> void:
+			_custom_decks[side][_deck_key(school, realm)] = deck
+			_feedback.text = "%s deck updated for this Arena session." % seat
+	)
 
 
-func _populate_deck_editor(deck: Array[String]) -> void:
-	var available: Array[CardDef] = CardDatabase.get_usable_cards_for_realm(1)
-	for index: int in range(_deck_slots.size()):
-		var selector: OptionButton = _deck_slots[index]
-		selector.clear()
-		for card: CardDef in available:
-			if card.school_id != _editing_school and card.school_id != "universal":
-				continue
-			selector.add_item("%s (%d Qi)" % [card.display_name, card.qi_cost])
-			var option: int = selector.item_count - 1
-			selector.set_item_metadata(option, card.id)
-			selector.set_item_tooltip(option, card.effect_text)
-			var icon: Texture2D = AssetRegistry.get_card_texture(card)
-			if icon != null:
-				selector.set_item_icon(option, icon)
-			if card.id == deck[index]:
-				selector.select(option)
-	_validate_edited_deck()
+func _deck_key(school: String, realm: int) -> String:
+	return "%s:%d" % [school, realm]
 
 
-func _edited_deck() -> Array[String]:
-	var deck: Array[String] = []
-	for slot: OptionButton in _deck_slots:
-		deck.append(str(slot.get_selected_metadata()))
-	return deck
-
-
-func _validate_edited_deck() -> void:
-	var result: Dictionary = DeckRules.validate(_edited_deck(), 0, CardDatabase.get_all_cards())
-	var errors: Array[String] = result["errors"]
-	_deck_editor.get_ok_button().disabled = not bool(result["ok"])
-	_deck_validation.text = "Ready to test" if errors.is_empty() else "\n".join(errors)
-
-
-func _save_edited_deck() -> void:
-	var deck: Array[String] = _edited_deck()
-	if not bool(DeckRules.validate(deck, 0, CardDatabase.get_all_cards())["ok"]):
-		return
-	_custom_decks[_editing_side][_editing_school] = deck
-	_feedback.text = "%s deck updated for this Arena session." % ["First" if _editing_side == 0 else "Second"]
-
-
-func _arena_deck(side: int, school: String) -> Array[String]:
-	if _custom_decks[side].has(school):
-		var saved: Array[String] = _custom_decks[side][school]
+func _arena_deck(side: int, school: String, realm: int) -> Array[String]:
+	var key: String = _deck_key(school, realm)
+	if _custom_decks[side].has(key):
+		var saved: Array[String] = _custom_decks[side][key]
 		return saved.duplicate()
-	return RealmPreview.make_deck(school, 0)
+	return RealmPreview.make_deck(school, realm)
 
 
 func _start_selected() -> void:
@@ -247,11 +198,12 @@ func _start_selected() -> void:
 		"second": _second_agent.get_item_text(_second_agent.selected),
 		"first_school": _first_deck.get_item_text(_first_deck.selected).to_lower(),
 		"second_school": _second_deck.get_item_text(_second_deck.selected).to_lower(),
+		"realm": _realm.selected,
 		"tutorial": false,
 		"paired": _paired_match.button_pressed,
 	}
-	_match_settings["first_deck"] = _arena_deck(0, _match_settings["first_school"])
-	_match_settings["second_deck"] = _arena_deck(1, _match_settings["second_school"])
+	_match_settings["first_deck"] = _arena_deck(0, _match_settings["first_school"], _realm.selected)
+	_match_settings["second_deck"] = _arena_deck(1, _match_settings["second_school"], _realm.selected)
 	_restart_match()
 
 
@@ -264,6 +216,7 @@ func _start_tutorial() -> void:
 		"second": "Random",
 		"first_school": "sword",
 		"second_school": "blade",
+		"realm": 0,
 		"first_deck": RealmPreview.make_deck("sword", 0),
 		"second_deck": RealmPreview.make_deck("blade", 0),
 		"tutorial": true,
@@ -280,8 +233,9 @@ func _compare_agents() -> void:
 		return
 	_comparing = true
 	var school: String = _first_deck.get_item_text(_first_deck.selected).to_lower()
+	var realm: int = _realm.selected
 	var cards: Dictionary = CardDatabase.get_all_cards()
-	var comparison_deck: Array[String] = _arena_deck(0, school)
+	var comparison_deck: Array[String] = _arena_deck(0, school, realm)
 	var minimax: MinimaxAgent = MinimaxAgent.new(cards, [], Config.AI_SAMPLES, true)
 	var random: RandomAgent = RandomAgent.new(cards)
 	var wins: int = 0
@@ -296,9 +250,12 @@ func _compare_agents() -> void:
 			rng.seed = seed_text.to_int() + seed_offset
 			var profile: PlayerProfile = PlayerProfile.new()
 			profile.create_default()
+			profile.realm = realm
+			profile.hp = profile.get_max_hp()
 			profile.main_school = school
 			profile.deck = comparison_deck.duplicate()
 			var enemy: EnemyGenome = EnemyGenome.new()
+			enemy.realm = realm
 			enemy.main_school = school
 			enemy.deck = profile.deck.duplicate()
 			var state: BattleState = BattleEngine.create_initial_state(profile, enemy, cards, rng, opening_side)
@@ -351,11 +308,14 @@ func _start_match() -> void:
 
 	var profile: PlayerProfile = PlayerProfile.new()
 	profile.create_default()
+	profile.realm = _match_settings["realm"]
+	profile.hp = profile.get_max_hp()
 	profile.main_school = _match_settings["first_school"]
 	profile.schools = [profile.main_school]
 	profile.deck = _match_settings["first_deck"].duplicate()
 
 	var enemy: EnemyGenome = EnemyGenome.new()
+	enemy.realm = profile.realm
 	enemy.main_school = _match_settings["second_school"]
 	enemy.schools = [enemy.main_school]
 	enemy.deck = _match_settings["second_deck"].duplicate()

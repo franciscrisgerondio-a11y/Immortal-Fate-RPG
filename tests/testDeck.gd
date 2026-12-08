@@ -20,6 +20,16 @@ func _init() -> void:
 	cards["stub_fixture"] = stub
 	passed = _check("stub card", _replace(starting, "sword_m", "stub_fixture"), cards, false) and passed
 	passed = _check("beast card", _replace(starting, "sword_m", "beast_claw"), cards, false) and passed
+	var mixed: Array[String] = _replace(starting, "sword_a1", "fire_a1")
+	passed = _check("mixed school deck", mixed, cards, true) and passed
+	passed = _check("Divine card at Qi Gathering", _replace(starting, "sword_a1", "fire_d2"), cards, false) and passed
+	for realm: int in range(Config.REALM_COUNT):
+		for school: String in SchoolCards.NAMES:
+			var preset: Array[String] = RealmPreview.make_deck(school, realm)
+			var result: Dictionary = DeckRules.validate(preset, realm, cards)
+			if not result["ok"]:
+				print("FAIL: %s preset at realm %d: %s" % [school, realm + 1, result["errors"]])
+				passed = false
 	print("%s: deck validation" % ("PASS" if passed else "FAIL"))
 	quit(0 if passed else 1)
 

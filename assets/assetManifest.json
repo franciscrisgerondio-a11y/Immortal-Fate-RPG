@@ -4384,7 +4384,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile",
+    "effectTrack": "rising"
   },
   "sprite_art_blade_a3": {
     "path": "fx/school_arts/blade-a3-triple-draw.png",
@@ -4398,28 +4399,30 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "movement"
+    "effectMotion": "projectile"
   },
   "sprite_art_blade_s3": {
     "path": "fx/school_arts/blade-s3-notch-and-slice.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile",
+    "effectTrack": "rising"
   },
   "sprite_art_blade_s1": {
     "path": "fx/school_arts/blade-s1-butchers-reckoning.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile",
+    "effectTrack": "rising"
   },
   "sprite_art_blade_s2": {
     "path": "fx/school_arts/blade-s2-bloodrage-cleave.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile"
   },
   "sprite_art_blade_s4": {
     "path": "fx/school_arts/blade-s4-thousand-cuts.png",
@@ -4454,7 +4457,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "descent",
+    "effectDropSlope": 1.15
   },
   "sprite_art_spear_a1": {
     "path": "fx/school_arts/spear-a1-thrusting-spear.png",
@@ -4468,8 +4472,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target",
-    "effectAnchor": "caster"
+    "effectMotion": "target"
   },
   "sprite_art_spear_a3": {
     "path": "fx/school_arts/spear-a3-triple-lunge.png",
@@ -4497,7 +4500,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile",
+    "effectContactFrame": 2
   },
   "sprite_art_spear_s2": {
     "path": "fx/school_arts/spear-s2-charging-dragon.png",
@@ -4518,7 +4522,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 0.88
   },
   "sprite_art_spear_s5": {
     "path": "fx/school_arts/spear-s5-planted-bulwark.png",
@@ -4532,7 +4537,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile",
+    "effectContactFrame": 3
   },
   "sprite_art_spear_d2": {
     "path": "fx/school_arts/spear-d2-heaven-piercer.png",
@@ -4553,7 +4559,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "descent",
+    "effectAnchor": "caster"
   },
   "sprite_art_sword_a3": {
     "path": "fx/school_arts/sword-a3-twin-gleam.png",
@@ -4567,14 +4574,14 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "movement"
+    "effectMotion": "projectile"
   },
   "sprite_art_sword_s3": {
     "path": "fx/school_arts/sword-s3-quick-reaping.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile"
   },
   "sprite_art_sword_s1": {
     "path": "fx/school_arts/sword-s1-phantom-blade-rain.png",
@@ -4588,7 +4595,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "eruption"
   },
   "sprite_art_sword_s4": {
     "path": "fx/school_arts/sword-s4-orbiting-swords.png",
@@ -4602,7 +4609,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 0.5
   },
   "sprite_art_sword_s5": {
     "path": "fx/school_arts/sword-s5-sword-heart-guard.png",
@@ -4630,7 +4638,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile"
   },
   "sprite_art_fist_a2": {
     "path": "fx/school_arts/fist-a2-stone-stance.png",
@@ -4645,28 +4653,31 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile"
   },
   "sprite_art_fist_m": {
     "path": "fx/school_arts/fist-m-stone-footwork.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "movement"
+    "effectMotion": "projectile",
+    "effectTrack": "ground"
   },
   "sprite_art_fist_s3": {
     "path": "fx/school_arts/fist-s3-quick-break.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile",
+    "effectContactFrame": 3
   },
   "sprite_art_fist_s1": {
     "path": "fx/school_arts/fist-s1-bone-cracking-blow.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile",
+    "effectContactFrame": 3
   },
   "sprite_art_fist_s2": {
     "path": "fx/school_arts/fist-s2-shield-burst.png",
@@ -4681,14 +4692,15 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 1.15
   },
   "sprite_art_fist_d1": {
     "path": "fx/school_arts/fist-d1-sky-rattling-fist.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile"
   },
   "sprite_art_fist_s5": {
     "path": "fx/school_arts/fist-s5-immovable-guard.png",
@@ -4709,7 +4721,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 0.82
   },
   "sprite_art_palm_a1": {
     "path": "fx/school_arts/palm-a1-gentle-wave-palm.png",
@@ -4723,8 +4736,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target",
-    "effectAnchor": "caster"
+    "effectMotion": "target"
   },
   "sprite_art_palm_a3": {
     "path": "fx/school_arts/palm-a3-triple-wave.png",
@@ -4738,21 +4750,21 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "movement"
+    "effectMotion": "projectile"
   },
   "sprite_art_palm_s3": {
     "path": "fx/school_arts/palm-s3-echo-palm.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile"
   },
   "sprite_art_palm_s1": {
     "path": "fx/school_arts/palm-s1-organ-rattling-strike.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile"
   },
   "sprite_art_palm_s2": {
     "path": "fx/school_arts/palm-s2-surge-release.png",
@@ -4766,14 +4778,15 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 1.25
   },
   "sprite_art_palm_d1": {
     "path": "fx/school_arts/palm-d1-ocean-churning-palm.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "eruption"
+    "effectMotion": "projectile"
   },
   "sprite_art_palm_s5": {
     "path": "fx/school_arts/palm-s5-calming-breath.png",
@@ -4787,7 +4800,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile"
   },
   "sprite_art_palm_d2": {
     "path": "fx/school_arts/palm-d2-heaven-collapsing-palm.png",
@@ -4822,7 +4835,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "movement"
+    "effectMotion": "projectile"
   },
   "sprite_art_finger_s3": {
     "path": "fx/school_arts/finger-s3-quick-seal.png",
@@ -4843,7 +4856,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target"
+    "effectMotion": "projectile"
   },
   "sprite_art_finger_s4": {
     "path": "fx/school_arts/finger-s4-flurry-of-points.png",
@@ -4864,8 +4877,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target",
-    "effectAnchor": "caster"
+    "effectMotion": "target"
   },
   "sprite_art_finger_s6": {
     "path": "fx/school_arts/finger-s6-soul-locking-technique.png",
@@ -4928,14 +4940,15 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "eruption"
+    "effectMotion": "projectile"
   },
   "sprite_art_fire_s4": {
     "path": "fx/school_arts/fire-s4-meteor-shower.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 0.88
   },
   "sprite_art_fire_d1": {
     "path": "fx/school_arts/fire-d1-crimson-lotus-fire.png",
@@ -4956,7 +4969,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "eruption"
+    "effectMotion": "projectile",
+    "effectTrack": "ground"
   },
   "sprite_art_fire_d2": {
     "path": "fx/school_arts/fire-d2-sun-scorching-pillar.png",
@@ -4977,8 +4991,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target",
-    "effectAnchor": "caster"
+    "effectMotion": "target"
   },
   "sprite_art_water_a3": {
     "path": "fx/school_arts/water-a3-triple-droplet.png",
@@ -4992,7 +5005,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "movement"
+    "effectMotion": "projectile",
+    "effectTrack": "ground"
   },
   "sprite_art_water_s3": {
     "path": "fx/school_arts/water-s3-shatter-chip.png",
@@ -5006,21 +5020,24 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 0.8
   },
   "sprite_art_water_s2": {
     "path": "fx/school_arts/water-s2-tidal-surge.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "eruption"
+    "effectMotion": "projectile",
+    "effectTrack": "ground"
   },
   "sprite_art_water_s4": {
     "path": "fx/school_arts/water-s4-hail-barrage.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 1.12
   },
   "sprite_art_water_d1": {
     "path": "fx/school_arts/water-d1-nine-springs-torrent.png",
@@ -5062,22 +5079,22 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target",
-    "effectAnchor": "caster"
+    "effectMotion": "target"
   },
   "sprite_art_thunder_a3": {
     "path": "fx/school_arts/thunder-a3-triple-arc.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "projectile"
+    "effectMotion": "projectile",
+    "effectReleaseFacing": "left"
   },
   "sprite_art_thunder_m": {
     "path": "fx/school_arts/thunder-m-lightning-step.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "movement"
+    "effectMotion": "projectile"
   },
   "sprite_village_task_giver_portrait": {
     "path": "townsfolk/village_task_giver_portrait.png",
@@ -5267,7 +5284,8 @@
     "path": "fx/skills/fx_universal_basic_strike.png",
     "frameWidth": 300,
     "frameHeight": 300,
-    "frameCount": 4
+    "frameCount": 4,
+    "effectContactFrame": 3
   },
   "status_bleed": {
     "path": "status_icons/hud_medallion_64_clean/bleed.png",
@@ -5810,7 +5828,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "movement"
+    "effectMotion": "projectile"
   },
   "sprite_hp_bar_frame": {
     "path": "ui/hp_bar_frame.png",
@@ -5959,14 +5977,14 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "eruption"
+    "effectMotion": "target"
   },
   "sprite_art_wind_s2": {
     "path": "fx/school_arts/wind-s2-hurricane-release.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "eruption"
+    "effectMotion": "projectile"
   },
   "sprite_art_wind_s4": {
     "path": "fx/school_arts/wind-s4-razor-storm.png",
@@ -5980,7 +5998,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 1.1
   },
   "sprite_art_wind_s5": {
     "path": "fx/school_arts/wind-s5-eye-of-the-storm.png",
@@ -6008,14 +6027,16 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "projectile",
+    "effectTrack": "ground"
   },
   "sprite_art_earth_s4": {
     "path": "fx/school_arts/earth-s4-landslide.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 1.45
   },
   "sprite_brother_tie_idle": {
     "path": "npcs/brother_tie_idle.png",
@@ -6129,8 +6150,7 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "target",
-    "effectAnchor": "caster"
+    "effectMotion": "target"
   },
   "sprite_art_earth_a3": {
     "path": "fx/school_arts/earth-a3-triple-boulder.png",
@@ -6144,14 +6164,15 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "movement"
+    "effectMotion": "projectile",
+    "effectTrack": "ground"
   },
   "sprite_art_earth_s3": {
     "path": "fx/school_arts/earth-s3-tremor-chip.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "eruption"
+    "effectMotion": "projectile"
   },
   "sprite_art_earth_s1": {
     "path": "fx/school_arts/earth-s1-quake-rupture.png",
@@ -7341,7 +7362,8 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "descent"
+    "effectMotion": "descent",
+    "effectDropSlope": 0.78
   },
   "sprite_art_earth_s5": {
     "path": "fx/school_arts/earth-s5-mountain-bastion.png",
@@ -7390,14 +7412,14 @@
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "movement"
+    "effectMotion": "projectile"
   },
   "sprite_art_wood_s2": {
     "path": "fx/school_arts/wood-s2-verdant-burst.png",
     "frameWidth": 192,
     "frameHeight": 192,
     "frameCount": 8,
-    "effectMotion": "eruption"
+    "effectMotion": "projectile"
   },
   "sprite_art_wood_s4": {
     "path": "fx/school_arts/wood-s4-briar-storm.png",

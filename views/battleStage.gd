@@ -5,6 +5,8 @@ const FIGHTER_HEIGHT: float = 286.0
 const SIDE_MARGIN: float = 8.0
 const SKILL_EFFECT_SCALE: float = 2.5
 const FULL_EFFECT_STAGE := Vector2(1600.0, 900.0)
+const MELEE_EFFECT: String = "sprite_fx_universal_basic_strike"
+const SHIELD_EFFECT: String = "sprite_fx_universal_qi_shield"
 const DAMAGE_RED := Color("#ff515d")
 const DAMAGE_SLASH: Array[Vector2] = [
 	Vector2(-86, 60), Vector2(-46, 12), Vector2(27, -42),
@@ -39,7 +41,7 @@ var _phase_progress: float
 var _skill_tier: int
 var _skill_color: Color
 var _skill_hits: int
-var _skill_motion: String
+var _extra_contact_side: int = -1
 var _grounded_skill: bool
 var _skill_ground: Vector2
 var _trail_end: Vector2
@@ -156,34 +158,71 @@ func play_skill(card: CardDef, actor: int, target: int, hits: int, blocked: bool
 	_skill_hits = hits
 	_skill_color = SCHOOL_LIGHT.get(card.school_id, Color("#b4d6ff"))
 	var timing: Vector3 = skill_timing(card) * playback
-	var effect_id: String = _skill_effect_id(card.id)
+	var effect_id: String = "sprite_art_" + card.id
 	var frames: Array[Texture2D] = AssetRegistry.get_sheet_frames(effect_id)
-	var travel_frames: int = 5 if frames.size() == 8 else frames.size()
-	_skill_motion = AssetRegistry.get_effect_motion(effect_id)
-	var moving: bool = _skill_motion == "movement"
-	var on_caster: bool = card.power <= 0.0 or moving or AssetRegistry.effect_anchors_to_caster(effect_id)
+	if frames.is_empty():
+		effect_id = _fallback_skill_effect(card)
+		frames = AssetRegistry.get_sheet_frames(effect_id)
+	var release: Dictionary = AssetRegistry.get_effect_release(effect_id, frames)
+	var release_frames: Array[Texture2D] = release["frames"]
+	var impact_start: int = release["impact_start"]
+	var motion: String = AssetRegistry.get_effect_motion(effect_id)
+	var projectile: bool = motion == "projectile"
+	var moving: bool = motion == "movement"
+	var attacks_defender: bool = card.power > 0.0 or card.bleed_apply > 0 or hits > 0
+	var missed_projectile: bool = projectile and attacks_defender and hits == 0
+	var caster_pose_effect: bool = motion != "target" and AssetRegistry.effect_anchors_to_caster(effect_id)
+	var on_caster: bool = not projectile and (moving or not attacks_defender or caster_pose_effect)
 	var anchor_side: int = actor if on_caster else target
-	var projectile: bool = _skill_motion == "projectile" and not on_caster
-	_grounded_skill = _skill_motion in ["eruption", "descent"]
+	var impact_alpha: float = 1.0 if hits > 0 or on_caster or (projectile and not missed_projectile) else 0.55
+	_extra_contact_side = target if on_caster and hits > 0 else -1
+	_grounded_skill = motion in ["eruption", "descent"]
+	var ground_travel: bool = projectile and release["track"] == "ground"
+	var rising: bool = projectile and release["track"] == "rising"
 	var manifests: bool = not projectile and not moving
-	var frame_offsets: PackedVector2Array = _manifest_frame_offsets(effect_id, frames, _grounded_skill) if manifests else PackedVector2Array()
 	var pose: String = _skill_pose(card, actor)
 	var caster: AnimatedSprite2D = _fighters[actor]
 	var holds_cast: bool = manifests and pose.begins_with("cast") and caster.sprite_frames != null \
 		and caster.sprite_frames.has_animation(pose)
 	var direction: float = 1.0 if actor == 0 else -1.0
-	_effect.flip_h = actor == 1
+	var drop_offset := Vector2.ZERO
+	if motion == "descent":
+		var height: float = 270.0 + _skill_tier * 70.0
+		drop_offset = Vector2(-direction * height * float(release["drop_slope"]), -height)
+	var angled_drop: bool = not is_zero_approx(drop_offset.x)
+	var lead_bias: float = 0.0
+	if angled_drop or rising:
+		lead_bias = -0.35 if release["faces_left"] else 0.35
+	var frame_offsets: PackedVector2Array = _effect_frame_offsets(effect_id, frames, _grounded_skill or ground_travel,
+		impact_start, lead_bias)
+	var launch_offset := Vector2(direction * 58.0, 0.0) if projectile else Vector2.ZERO
+	var impact_flip: bool = actor == 1 and (not manifests or angled_drop or effect_id == MELEE_EFFECT)
+	_effect.flip_h = (actor == 1) != bool(release["faces_left"]) if projectile or angled_drop else impact_flip
+	var aim := func(side: int, launch: bool) -> Vector2:
+		if ground_travel:
+			return _foot_positions[side]
+		var point: Vector2 = _effect_point(side)
+		if rising:
+			var chest_height: float = _foot_positions[side].y - point.y
+			point.y += chest_height * (0.73 if launch else -0.48)
+		return point
+	var projectile_destination := func() -> Vector2:
+		var point: Vector2 = aim.call(target, false)
+		if missed_projectile:
+			point.x -= direction * 84.0
+		return point
 	_effect.show()
 	_play_pose(actor, pose, timing.y + timing.z)
 	caster.pause()
 
 	var update_charge: Callable = func(progress: float) -> void:
-		var chest: Vector2 = _effect_point(actor)
-		var point: Vector2 = chest.lerp(_launch_point(actor, projectile), progress)
+		var charge_origin: Vector2 = aim.call(actor, true)
+		var point: Vector2 = charge_origin + launch_offset * progress
 		if _grounded_skill:
 			_skill_ground = _foot_positions[anchor_side]
 		var alpha: float = 0.0 if manifests else 0.45 + progress * 0.55
-		_set_skill_frame(frames, 0, point, lerpf(48.0, 126.0 + 56.0 * _skill_tier, progress), alpha)
+		_set_skill_frame(frames, 0, point, lerpf(48.0, 126.0 + 56.0 * _skill_tier, progress), alpha,
+			frame_offsets[0] if not frame_offsets.is_empty() else Vector2.ZERO)
 		_set_skill_phase(SkillPhase.CHARGE, progress)
 	update_charge.call(0.0)
 	_effect_tween = create_tween()
@@ -197,26 +236,23 @@ func play_skill(card: CardDef, actor: int, target: int, hits: int, blocked: bool
 	)
 	_effect_tween.tween_method(func(progress: float) -> void:
 		if manifests:
-			_update_manifest_strike(progress, anchor_side, frames, frame_offsets)
+			_update_manifest_strike(progress, anchor_side, drop_offset, release_frames, frame_offsets)
 			return
 		var point: Vector2
 		if moving:
-			point = _effect_point(actor) + Vector2(direction * sin(progress * TAU) * 52.0, -sin(progress * PI) * 40.0)
+			point = _effect_point(actor) + Vector2.UP * sin(progress * PI) * 40.0
 		else:
-			var start: Vector2 = _launch_point(actor, true)
-			var end: Vector2 = _effect_point(target)
-			if hits == 0:
-				end.x -= direction * 84.0
-			var path: float = smoothstep(0.0, 1.0, progress)
-			point = start.lerp(end, path)
-			point.y -= sin(path * PI) * (28.0 + _skill_tier * 18.0)
+			var start: Vector2 = aim.call(actor, true) + launch_offset
+			point = start.lerp(projectile_destination.call(), smoothstep(0.0, 1.0, progress))
 			_trail_end = point.lerp(start, 0.24)
-		var index: int = mini(floori(progress * travel_frames), travel_frames - 1)
+		var index: int = mini(floori(progress * release_frames.size()), release_frames.size() - 1)
 		var extent: float = lerpf(126.0, 211.0, progress) + _skill_tier * lerpf(56.0, 94.0, progress)
-		_set_skill_frame(frames, index, point, extent, 1.0)
+		_set_skill_frame(release_frames, index, point, extent, 1.0,
+			frame_offsets[index] if not frame_offsets.is_empty() else Vector2.ZERO)
 		_set_skill_phase(SkillPhase.MOVE if moving else SkillPhase.TRAVEL, progress)
 	, 0.0, 1.0, timing.y)
 	_effect_tween.tween_callback(func() -> void:
+		_effect.flip_h = impact_flip
 		on_land.call()
 		if holds_cast:
 			caster.play(&"idle")
@@ -224,30 +260,25 @@ func play_skill(card: CardDef, actor: int, target: int, hits: int, blocked: bool
 			_play_pose(target, "guard" if blocked else "hurt", timing.z)
 	)
 	_effect_tween.tween_method(func(progress: float) -> void:
-		# Keep a single anchored sheet playing forward while the hit flashes repeat around it.
-		var frame_progress: float = progress if manifests else _burst_progress(progress)
-		var start: int = 0
-		if frames.size() == 8:
-			start = 4 if manifests else 5
-		var count: int = frames.size() - start
-		var index: int = start + mini(floori(frame_progress * count), count - 1)
-		var extent: float = (240.0 + 130.0 * _skill_tier) * lerpf(0.84, 1.22, frame_progress)
+		# The art plays once while the procedural hit flashes repeat around it.
+		var count: int = frames.size() - impact_start
+		var index: int = impact_start + mini(floori(progress * count), count - 1)
+		var extent: float = (240.0 + 130.0 * _skill_tier) * lerpf(0.84, 1.22, progress)
 		var fade: float = 1.0 - smoothstep(0.68, 1.0, progress)
-		var end: Vector2 = _effect_point(anchor_side)
-		if _grounded_skill:
-			_skill_ground = _foot_positions[anchor_side]
-			end = _skill_ground
-		elif projectile and hits == 0:
-			end.x -= direction * 84.0
+		_skill_ground = _foot_positions[anchor_side]
+		var end: Vector2 = _skill_ground if _grounded_skill else aim.call(anchor_side, false)
+		if projectile:
+			end = projectile_destination.call()
 		var offset: Vector2 = frame_offsets[index] if not frame_offsets.is_empty() else Vector2.ZERO
-		_set_skill_frame(frames, index, end, extent, fade if hits > 0 or on_caster else fade * 0.55, offset)
+		_set_skill_frame(frames, index, end, extent, fade * impact_alpha, offset)
 		_set_skill_phase(SkillPhase.IMPACT, progress)
 	, 0.0, 1.0, timing.z)
 	await _effect_tween.finished
 	_clear_effect()
 
 
-func _manifest_frame_offsets(effect_id: String, frames: Array[Texture2D], grounded: bool) -> PackedVector2Array:
+func _effect_frame_offsets(effect_id: String, frames: Array[Texture2D], grounded: bool,
+	impact_start: int, lead_bias: float) -> PackedVector2Array:
 	if _frame_anchor_offsets.has(effect_id):
 		return _frame_anchor_offsets[effect_id]
 	var offsets := PackedVector2Array()
@@ -256,45 +287,33 @@ func _manifest_frame_offsets(effect_id: String, frames: Array[Texture2D], ground
 	var sheet: Image = (frames[0] as AtlasTexture).atlas.get_image()
 	if sheet == null:
 		return offsets
-	for frame: AtlasTexture in frames:
+	for index: int in range(frames.size()):
+		var frame: AtlasTexture = frames[index]
 		var pixels: Image = sheet.get_region(Rect2i(frame.region))
 		var bounds := Rect2(pixels.get_used_rect())
 		if not bounds.has_area():
 			offsets.append(Vector2.ZERO)
 			continue
 		var x: float = frame.get_width() * 0.5 - bounds.get_center().x
+		if index < impact_start:
+			# Track the front of an angled blade during flight, then center its impact burst.
+			x -= bounds.size.x * lead_bias
 		var y: float = frame.get_height() * 0.5 - bounds.end.y if grounded else 0.0
 		offsets.append(Vector2(x, y))
 	_frame_anchor_offsets[effect_id] = offsets
 	return offsets
 
 
-func _update_manifest_strike(progress: float, target: int, frames: Array[Texture2D], offsets: PackedVector2Array) -> void:
+func _update_manifest_strike(progress: float, target: int, drop_offset: Vector2,
+	frames: Array[Texture2D], offsets: PackedVector2Array) -> void:
 	_skill_ground = _foot_positions[target]
 	var point: Vector2 = _skill_ground if _grounded_skill else _effect_point(target)
-	var descending: bool = _skill_motion == "descent"
-	var delay: float = 0.08
-	if descending:
-		delay = 0.24
-	elif _skill_motion == "eruption":
-		delay = 0.42
-	var reveal: float = smoothstep(delay, 1.0, progress)
-	if descending:
-		var fall_distance: float = 270.0 + _skill_tier * 70.0
-		point.y -= fall_distance * (1.0 - reveal * reveal)
-	var lead_frames: int = 4 if frames.size() == 8 else frames.size()
-	var index: int = mini(floori(reveal * lead_frames), lead_frames - 1)
-	var extent: float = lerpf(92.0, (240.0 + 130.0 * _skill_tier) * 0.84, reveal)
-	_set_skill_frame(frames, index, point, extent, smoothstep(0.0, 0.35, reveal),
+	point += drop_offset * (1.0 - progress * progress)
+	var index: int = mini(floori(progress * frames.size()), frames.size() - 1)
+	var extent: float = lerpf(92.0, (240.0 + 130.0 * _skill_tier) * 0.84, smoothstep(0.0, 1.0, progress))
+	_set_skill_frame(frames, index, point, extent, lerpf(0.35, 1.0, smoothstep(0.0, 0.28, progress)),
 		offsets[index] if not offsets.is_empty() else Vector2.ZERO)
 	_set_skill_phase(SkillPhase.MANIFEST, progress)
-
-
-func _launch_point(side: int, projectile: bool) -> Vector2:
-	var chest: Vector2 = _effect_point(side)
-	if projectile:
-		chest += Vector2(58.0 if side == 0 else -58.0, -24.0 - 28.0 * _skill_tier)
-	return chest
 
 
 func _set_skill_frame(frames: Array[Texture2D], index: int, point: Vector2, extent: float, alpha: float,
@@ -380,6 +399,8 @@ func _draw_skill_energy() -> void:
 				var ground_radius: float = lerpf(82.0, 158.0 + _skill_tier * 26.0, progress) * effect_scale
 				_draw_ground_ring(ground_radius, (1.0 - progress) * 0.78, stroke)
 				point.y -= 42.0
+			if _extra_contact_side >= 0:
+				point = _effect_point(_extra_contact_side)
 			if _skill_hits == 0:
 				var radius: float = lerpf(27.0, 82.0 + _skill_tier * 28.0, progress) * effect_scale
 				_energy.draw_arc(point, radius, 0.0, TAU, 48, Color(glow, (1.0 - progress) * 0.58), 3.0 * stroke, true)
@@ -405,10 +426,10 @@ func _draw_ground_ring(radius: float, alpha: float, stroke: float) -> void:
 	_energy.draw_set_transform(Vector2.ZERO)
 
 
-func _skill_effect_id(card_id: String) -> String:
-	if card_id == "universal_qi_shield":
-		return "sprite_fx_universal_qi_shield"
-	return "sprite_art_" + card_id
+func _fallback_skill_effect(card: CardDef) -> String:
+	if card.power > 0.0:
+		return MELEE_EFFECT
+	return SHIELD_EFFECT if card.shield_power > 0.0 else "sprite_fx_buff_aura"
 
 
 func _skill_pose(card: CardDef, actor: int) -> String:
@@ -472,12 +493,13 @@ func play_event(event: BattleEvent, duration: float) -> void:
 	match event.type:
 		"damage":
 			var effect: String = "sprite_fx_impact_sparks"
-			if event.card_id == "basic_strike":
+			var basic_strike: bool = event.card_id == "basic_strike"
+			if basic_strike:
 				_play_pose(actor, "attack", duration)
-				effect = "sprite_fx_universal_basic_strike"
+				effect = MELEE_EFFECT
 			var blocked: bool = event.amount > 0 and int(event.details.get("blocked", 0)) >= event.amount
 			_play_pose(target, "guard" if blocked else "hurt", duration)
-			_play_effect(effect, target, duration)
+			_play_effect(effect, target, duration, actor if basic_strike else target)
 			show_damage(target, event.hp_damage())
 		"evaded":
 			if event.card_id == "basic_strike":
@@ -514,7 +536,7 @@ func _play_pose(side: int, pose: String, duration: float) -> void:
 	sprite.set_frame_and_progress(0, 0.0)
 
 
-func _play_effect(id: String, side: int, duration: float) -> void:
+func _play_effect(id: String, side: int, duration: float, facing_side: int = -1) -> void:
 	var frames: Array[Texture2D] = AssetRegistry.get_sheet_frames(id)
 	if frames.is_empty():
 		return
@@ -522,7 +544,7 @@ func _play_effect(id: String, side: int, duration: float) -> void:
 	_effect.texture = frames[0]
 	_effect.position = _effect_point(side)
 	_effect.show()
-	_effect.flip_h = side == 1
+	_effect.flip_h = (facing_side if facing_side >= 0 else side) == 1
 	_effect.scale = Vector2.ONE * (156.0 / frames[0].get_height())
 	_effect_tween = create_tween()
 	_effect_tween.tween_method(func(progress: float) -> void:

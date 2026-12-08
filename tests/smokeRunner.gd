@@ -1,5 +1,7 @@
 extends Node
 
+const DeckEditor = preload("res://views/exhibitionDeckEditor.gd")
+
 const MOVE_ACTIONS: Dictionary = {
 	Vector2i.UP: &"move_up",
 	Vector2i.DOWN: &"move_down",
@@ -35,7 +37,7 @@ func _run() -> void:
 		return
 	if not _report("card art", "all 144 school cards and Qi Shield load their own illustrations and icons", _check_card_art()):
 		return
-	if not _report("arena", "tutorial, history, spectator match, rematch and AI comparison", await _check_arena()):
+	if not _report("arena", "tutorial, mixed decks, realm selection, rematches and AI comparison", await _check_arena()):
 		return
 	_game._rng.seed = TEST_SEED
 	_game._title_screen._playtest_button.pressed.emit()
@@ -228,22 +230,22 @@ func _check_arena() -> bool:
 	arena._first_agent.select(1)
 	arena._second_agent.select(1)
 	arena._open_deck_editor(0)
-	var first_card: OptionButton = arena._deck_slots[0]
-	for index: int in range(first_card.item_count):
-		if first_card.get_item_metadata(index) == "sword_a3":
-			first_card.select(index)
-			break
-	arena._validate_edited_deck()
-	if arena._deck_editor.get_ok_button().disabled:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var editor: DeckEditor = arena._deck_editor
+	var dialog: Rect2 = Rect2(Vector2(editor.position), Vector2(editor.size))
+	if not get_viewport().get_visible_rect().encloses(dialog) \
+		or editor._validation.get_global_rect().end.y > editor.get_ok_button().get_global_rect().position.y:
+		print("FAIL: the deck editor and its actions must fit inside the viewport")
 		return false
-	arena._save_edited_deck()
-	arena._deck_editor.hide()
+	if not _replace_exhibition_card(arena._deck_editor, "sword_a1", "fire_a1"):
+		return false
 	arena._start_selected()
 	battle = arena._match_root.get_child(1)
 	screen = arena._match_root.get_child(0)
 	if not await _wait_for_arena_turn(battle) or not battle._state.battle_over:
 		return false
-	if battle._profile.deck[0] != "sword_a3" or battle._enemy.deck[0] != "sword_a1":
+	if battle._profile.deck[0] != "fire_a1" or battle._enemy.deck[0] != "sword_a1":
 		return false
 	screen._history_diagnostics.button_pressed = true
 	if not screen._history_text.text.contains("Chosen:") or not screen._history_text.text.contains("Alternative:"):
@@ -261,12 +263,55 @@ func _check_arena() -> bool:
 	screen.arena_back_requested.emit()
 	if not await _check_arena_set(arena):
 		return false
+	if not _check_high_realm_arena(arena):
+		return false
 	await arena._compare_agents()
 	if not arena._feedback.text.contains("/10 completed matches") or not arena._feedback.text.contains("Mean turn decision time"):
 		return false
 	arena.closed.emit()
 	await get_tree().process_frame
 	return _game._title_screen.visible
+
+
+func _replace_exhibition_card(editor: DeckEditor, before: String, after: String) -> bool:
+	var equipped: ItemList = editor._equipped
+	var library: ItemList = editor._library
+	var slot: int = editor._deck.find(before)
+	if slot < 0:
+		return false
+	equipped.select(slot)
+	for index: int in range(library.item_count):
+		if library.get_item_metadata(index) == after:
+			library.select(index)
+			library.item_selected.emit(index)
+			break
+	if editor._replace.disabled:
+		return false
+	editor._replace.pressed.emit()
+	if editor.get_ok_button().disabled or editor._deck[slot] != after:
+		return false
+	editor.confirmed.emit()
+	editor.hide()
+	return true
+
+
+func _check_high_realm_arena(arena: ArenaScreen) -> bool:
+	arena._realm.select(7)
+	arena._first_agent.select(0)
+	arena._open_deck_editor(0)
+	if not _replace_exhibition_card(arena._deck_editor, "sword_d2", "fire_d2"):
+		return false
+	arena._open_deck_editor(1)
+	if not _replace_exhibition_card(arena._deck_editor, "sword_d2", "wind_d2"):
+		return false
+	arena._start_selected()
+	var battle: BattleController = arena._match_root.get_child(1)
+	var correct_match: bool = battle._profile.realm == 7 and battle._enemy.realm == 7 \
+		and battle._profile.hp == battle._profile.get_max_hp() and battle._profile.deck.size() == Config.deck_size(7) \
+		and "fire_d2" in battle._profile.deck and "wind_d2" in battle._enemy.deck
+	arena._back_to_setup()
+	arena._realm.select(0)
+	return correct_match and arena._arena_deck(0, "sword", 0)[0] == "fire_a1"
 
 
 func _hand_meets_bottom(hand_box: Control, viewport: Rect2) -> bool:
