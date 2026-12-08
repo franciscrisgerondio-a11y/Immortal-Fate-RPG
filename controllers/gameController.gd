@@ -46,6 +46,7 @@ var _selected_npc: NpcActor
 var _facing_npc: NpcActor
 var _prologue_mentor: NpcActor
 var _prologue_narration_index: int = -1
+var _story_scene_id: String = ""
 var _battle_screen: BattleScreen = null
 var _menu_screen: MenuScreen = null
 var _shop_screen: ShopScreen = null
@@ -269,6 +270,7 @@ func _open_campaign() -> void:
 		_profile.campaign["world_seed"] = str(Config.DEFAULT_GAME_SEED)
 		_profile.campaign.erase("walk_map")
 	_world_generator = TianxuMaps.new(str(_profile.campaign["world_seed"]).to_int(), _campaign_places)
+	_world_generator.bind_profile(_profile)
 	_profile.campaign.get_or_add("last_arrival", _profile.map_id)
 	_maps = WorldCatalog.build_maps()
 	var needs_prologue: bool = not bool(_profile.campaign.get("prologue_done", false))
@@ -282,6 +284,7 @@ func _open_campaign() -> void:
 	_campaign.settlement_reached.connect(_visit_campaign_settlement)
 	_campaign.panel_required.connect(_cover_campaign_walk)
 	_campaign.world_duel_finished.connect(_show_world_duel_result)
+	_campaign.story_scene_requested.connect(_show_campaign_story)
 	_ui_layer.add_child(_campaign)
 	if _campaign._screen.visible:
 		return
@@ -303,9 +306,20 @@ func _open_campaign() -> void:
 	if _campaign_has_ended():
 		_show_campaign_panel("Settlement")
 	else:
-		_resume_campaign_walk()
 		if needs_prologue:
+			_campaign.hide()
+			_enter_overworld()
 			_show_prologue()
+		else:
+			# Deadline entry can start a mandatory scene or an ending; do this only
+			# after the map and the selected hero's portrait have been restored.
+			_campaign.check_deadline_after_load()
+			if not _story_scene_id.is_empty() or _campaign._screen.visible:
+				return
+			if _campaign_has_ended():
+				_show_campaign_panel("Quests")
+			elif not _campaign.resume_story_scene():
+				_resume_campaign_walk()
 
 
 func _campaign_map(id: String) -> MapDef:
@@ -333,6 +347,10 @@ func _campaign_has_ended() -> bool:
 
 
 func _close_campaign() -> void:
+	_story_scene_id = ""
+	_clear_prologue_mentor()
+	_prologue_narration_index = -1
+	_dialogue_box.hide()
 	_campaign.hide()
 	_campaign.queue_free()
 	_campaign = null
@@ -384,8 +402,11 @@ func _show_world_duel_result(summary: String) -> void:
 func _resume_campaign_walk() -> void:
 	if _campaign_has_ended() or _campaign._screen.visible:
 		return
+	if not _campaign.pending_story_scene().is_empty():
+		_campaign.resume_story_scene()
+		return
 	if _campaign._days_left() == 0 and _campaign._half_step() and _profile.campaign["path"] == "":
-		_campaign.present("Quests", true)
+		_show_campaign_panel("Quests")
 		return
 	var saved_map: String = str(_profile.campaign.get("walk_map", _profile.map_id))
 	if _current_map == null or _current_map.id != saved_map or _player_actor.tile_pos != _profile.tile_pos or saved_map.begins_with("maw_"):
@@ -1348,6 +1369,9 @@ func _attack_npc() -> void:
 		_start_world_duel(npc)
 		return
 	if npc.is_tribulation_boss:
+		if _profile.is_campaign():
+			_show_campaign_panel("Quests")
+			return
 		var check: Dictionary = _cultivation.check_tribulation_ready(_realms)
 		if not bool(check["ok"]):
 			_show_npc_dialogue(npc, [str(check["reason"])])
@@ -1384,23 +1408,102 @@ func _show_npc_dialogue(npc: NpcActor, lines: Array[String]) -> void:
 
 
 func _show_prologue() -> void:
-	var mentor: String = TianxuWorld.DOMINIONS[_profile.main_school][5]
-	var lines: Array[String] = TianxuWorld.prologue_conversation(_profile)
-	_prologue_narration_index = lines.size() - 1
+	var mentor: String = TianxuCast.mentor_name(_profile.main_school)
+	var entries: Array[Dictionary] = ChapterStory.scene("prologue")
+	if entries.is_empty() or ChapterStory.scene("prologue_aftermath").is_empty():
+		push_error("The opening story scene is missing; the opening remains unfinished.")
+		return
+	_prologue_narration_index = entries.size()
+	entries.append_array(ChapterStory.scene("prologue_aftermath"))
 	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
 		var tile: Vector2i = _player_actor.tile_pos + direction
 		if _is_tile_walkable(tile) and _current_map.get_tile_char(tile) in [".", ":", "g"]:
-			_prologue_mentor = _add_map_npc({"id": "prologue_mentor", "name": mentor, "pos": tile})
+			_prologue_mentor = _add_map_npc({"id": "prologue_mentor", "name": mentor, "pos": tile,
+				"asset_id": TianxuCast.mentor_asset(_profile.main_school)})
 			_update_debug_overlay()
-			_show_npc_dialogue(_prologue_mentor, lines)
-			return
-	_show_dialogue(lines, GameState.OVERWORLD, mentor, AssetRegistry.sprite_preview(mentor.to_lower().replace(" ", "_")))
+			_face_npc(_prologue_mentor, true)
+			break
+	_story_scene_id = "prologue"
+	_dialogue_return_state = GameState.OVERWORLD
+	_state = GameState.DIALOGUE
+	_touch_controls.hide()
+	SaveService.save_game(_profile)
+	_dialogue_box.start_scene(_resolve_story_entries(entries))
+
+
+func _story_text(value: String) -> String:
+	var tokens: Dictionary = {
+		"{player}": _profile.given_name,
+		"{mentor}": TianxuCast.mentor_name(_profile.main_school),
+		"{instructor}": TianxuCast.instructor_name(_profile.main_school),
+		"{sect}": TianxuWorld.DOMINIONS[_profile.main_school][0],
+		"{school}": _profile.main_school.capitalize(),
+	}
+	var matcher: RegEx = RegEx.new()
+	matcher.compile("\\{(?:player|mentor|instructor|sect|school)\\}")
+	var matches: Array[RegExMatch] = matcher.search_all(value)
+	# Replace from the end so a custom name containing braces stays literal.
+	for index: int in range(matches.size() - 1, -1, -1):
+		var found: RegExMatch = matches[index]
+		value = value.substr(0, found.get_start()) + str(tokens[found.get_string()]) + value.substr(found.get_end())
+	return value
+
+
+func _story_portrait(id: String, speaker: String) -> Texture2D:
+	match id:
+		"player": return _player_actor.portrait
+		"mentor": return AssetRegistry.sprite_preview(TianxuCast.mentor_asset(_profile.main_school))
+		"instructor": return AssetRegistry.sprite_preview(TianxuCast.instructor_asset(_profile.main_school))
+	if id.is_empty():
+		id = TianxuCast.asset_for_name(speaker)
+	return AssetRegistry.sprite_preview(id) if not id.is_empty() else null
+
+
+func _resolve_story_entries(entries: Array[Dictionary]) -> Array[Dictionary]:
+	var resolved: Array[Dictionary] = []
+	var last_speaker: String = ""
+	var last_art: Texture2D = null
+	for entry: Dictionary in entries:
+		var speaker_key: String = str(entry.get("speaker", "Narrator"))
+		var speaker: String = _story_text(speaker_key)
+		var art: Texture2D = _story_portrait(str(entry.get("portrait", "")), speaker)
+		var listener: String = _profile.given_name
+		var listener_art: Texture2D = _player_actor.portrait
+		if speaker == "Narrator":
+			listener = ""
+			listener_art = null
+			art = null
+		elif speaker_key == "{player}" or entry.get("portrait") == "player":
+			art = _player_actor.portrait
+			listener = last_speaker
+			listener_art = last_art
+		else:
+			last_speaker = speaker
+			last_art = art
+		resolved.append({"speaker": speaker, "text": _story_text(str(entry.get("text", ""))),
+			"listener": listener, "speaker_art": art, "listener_art": listener_art})
+	return resolved
+
+
+func _show_campaign_story(scene_id: String) -> void:
+	if _campaign == null or not _story_scene_id.is_empty():
+		return
+	var entries: Array[Dictionary] = ChapterStory.scene(scene_id)
+	if entries.is_empty():
+		push_error("Missing chapter scene: " + scene_id)
+		return
+	_cancel_approach()
+	_campaign.hide()
+	_story_scene_id = scene_id
+	_dialogue_return_state = GameState.CAMPAIGN_PANEL
+	_state = GameState.DIALOGUE
+	_touch_controls.hide()
+	_dialogue_box.start_scene(_resolve_story_entries(entries))
 
 
 func _on_dialogue_line_changed(index: int) -> void:
 	if index == _prologue_narration_index:
 		_clear_prologue_mentor()
-		_dialogue_box.set_participants("The Eighteenth Lantern")
 
 
 func _clear_prologue_mentor() -> void:
@@ -1424,9 +1527,23 @@ func _show_dialogue(
 
 
 func _on_dialogue_finished() -> void:
+	var completed_scene: String = _story_scene_id
+	_story_scene_id = ""
 	_clear_prologue_mentor()
 	_prologue_narration_index = -1
 	_release_dialogue_pose()
+	if completed_scene == "prologue":
+		_profile.campaign["prologue_done"] = true
+		_profile.campaign["story_flags"]["prologue_done"] = true
+		_campaign._save()
+		_enter_overworld()
+		return
+	if not completed_scene.is_empty() and _campaign != null:
+		_state = GameState.CAMPAIGN_PANEL
+		_campaign.complete_story_scene(completed_scene)
+		if _story_scene_id.is_empty() and not _campaign._screen.visible:
+			_show_campaign_panel("Quests")
+		return
 	if is_instance_valid(_pending_world_duelist):
 		var npc: NpcActor = _pending_world_duelist
 		_pending_world_duelist = null
@@ -1450,6 +1567,9 @@ func _on_dialogue_finished() -> void:
 func _start_battle_with_fade(
 	enemy_id: String, flag_id: String, is_tribulation: bool, scale_wild: bool = false
 ) -> void:
+	if is_tribulation and _profile.is_campaign():
+		_show_campaign_panel("Quests")
+		return
 	_input_locked = true
 	_state = GameState.BATTLE
 	_touch_controls.visible = false

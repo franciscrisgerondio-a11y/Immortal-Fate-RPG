@@ -56,9 +56,9 @@ func _build_main(column: Control) -> void:
 	var title := VBoxContainer.new()
 	title.add_theme_constant_override("separation", -8)
 	_main.add_child(title)
-	var nameplate: Label = StoryUi.heading(title, "The Twelve\nLanterns", 98)
+	var nameplate: Label = StoryUi.heading(title, ChapterStory.TITLE.replace(" Oath", "\nOath"), 98)
 	nameplate.add_theme_constant_override("line_spacing", -15)
-	StoryUi.heading(title, "of Tianxu", 67).add_theme_color_override("font_color", StoryUi.PAPER)
+	StoryUi.heading(title, "Immortal Fate RPG", 42).add_theme_color_override("font_color", StoryUi.PAPER)
 	var rule := HSeparator.new()
 	rule.custom_minimum_size.x = 160
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -130,7 +130,7 @@ func _build_setup(column: Control) -> void:
 	choices.add_theme_constant_override("v_separation", 13)
 	_setup.add_child(choices)
 	_story_name = LineEdit.new()
-	_story_name.placeholder_text = "Lantern"
+	_story_name.placeholder_text = TianxuCast.DEFAULT_PLAYER_NAME
 	_story_name.max_length = 24
 	_story_name.custom_minimum_size.y = 52
 	_story_fields.append_array(_add_choice(choices, "Name", _story_name))

@@ -136,7 +136,7 @@ func _check_title_flow(visible_area: Rect2) -> bool:
 			title._school_choice.item_selected.emit(index)
 			break
 	valid = valid and title._splash._mentor.texture == AssetRegistry.sprite_preview("shui_lan") \
-		and "Shui Lan" in title._school_caption.text
+		and TianxuCast.mentor_name("water") in title._school_caption.text
 	title._school_choice.select(original_school)
 	var cancel := InputEventAction.new()
 	cancel.action = &"ui_cancel"

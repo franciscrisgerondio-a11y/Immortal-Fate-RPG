@@ -20,6 +20,8 @@ var _lines: Array[String] = []
 var _line_index: int = 0
 var _visible_chars: float = 0.0
 var _is_typing: bool = false
+var _scene_entries: Array[Dictionary] = []
+var _allow_cancel: bool = true
 
 
 func _ready() -> void:
@@ -140,6 +142,8 @@ func set_participants(speaker: String = "", listener: String = "",
 
 func start_dialogue(lines: Array[String], speaker: String = "", listener: String = "",
 	speaker_art: Texture2D = null, listener_art: Texture2D = null) -> void:
+	_scene_entries.clear()
+	_allow_cancel = true
 	set_participants(speaker, listener, speaker_art, listener_art)
 	_lines = lines.duplicate()
 	if _lines.is_empty():
@@ -150,7 +154,27 @@ func start_dialogue(lines: Array[String], speaker: String = "", listener: String
 	_show_current_line()
 
 
+func start_scene(entries: Array[Dictionary], allow_cancel: bool = false) -> void:
+	# Entries already contain resolved display names and portrait textures.
+	# Keeping speaker changes here also covers keyboard/touch advancement.
+	_scene_entries = entries.duplicate()
+	_allow_cancel = allow_cancel
+	_lines.clear()
+	for entry: Dictionary in _scene_entries:
+		_lines.append(str(entry.get("text", "")))
+	if _lines.is_empty():
+		dialogue_finished.emit()
+		return
+	_line_index = 0
+	visible = true
+	_show_current_line()
+
+
 func _show_current_line() -> void:
+	if not _scene_entries.is_empty():
+		var entry: Dictionary = _scene_entries[_line_index]
+		set_participants(str(entry.get("speaker", "")), str(entry.get("listener", "")),
+			entry.get("speaker_art"), entry.get("listener_art"))
 	_label.text = _lines[_line_index]
 	_label.visible_characters = 0
 	_visible_chars = 0.0
@@ -181,7 +205,7 @@ func _on_dialogue_input(event: InputEvent) -> void:
 
 
 func cancel() -> void:
-	if visible:
+	if visible and _allow_cancel:
 		visible = false
 		dialogue_finished.emit()
 

@@ -66,6 +66,7 @@ func start_battle(
 	opening_side: int = 0
 ) -> void:
 	_enemy = enemy
+	_enemy.display_name = TianxuCast.rename_legacy(_enemy.display_name)
 	_flag_id = flag_id
 	_is_tribulation = is_tribulation
 	_busy = true
@@ -97,8 +98,7 @@ func start_battle(
 	var player_art: String = AssetRegistry.hero_sprite(_profile.appearance)
 	var enemy_art: String = enemy.asset_id
 	if enemy_art.is_empty():
-		var school: Array = TianxuWorld.DOMINIONS.get(enemy.main_school, TianxuWorld.DOMINIONS["sword"])
-		enemy_art = str(school[5]).to_lower().replace(" ", "_")
+		enemy_art = TianxuCast.mentor_asset(enemy.main_school)
 	_screen.battle_stage.configure(player_art, enemy_art)
 	_screen.set_fighter_portraits(player_art, enemy_art)
 	_screen.style_enemy_hp(enemy.is_boss)

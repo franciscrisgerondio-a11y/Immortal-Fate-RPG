@@ -3,8 +3,7 @@ extends Control
 
 signal closed()
 
-const FINAL_NAMES: Array[String] = ["Ravak's Shade", "Eleven Lantern Avatar", "Ravak, the Myriad Beast God"]
-const FINAL_RESULTS: Array[String] = ["The Last Lantern", "The Beast Throne", "The Sovereign"]
+const FINAL_RESULTS: Array[String] = ["defy", "bind", "obey"]
 
 var _saved: PlayerProfile = PlayerProfile.new()
 var _has_campaign: bool
@@ -94,12 +93,38 @@ func _build_boss_preview(parent: HBoxContainer) -> void:
 	_boss_status = StoryUi.caption(dossier, "")
 
 
+func _chapter_index(enemy: EnemyGenome) -> int:
+	if enemy.id.begins_with("final_ravak_"):
+		return 8
+	if enemy.id.begins_with("tribulation_"):
+		return clampi(enemy.id.get_slice("_", 1).to_int() - 1, 0, 7)
+	return -1
+
+
+func _boss_label(enemy: EnemyGenome) -> String:
+	if enemy.id.begins_with("final_ravak_"):
+		return "%s · %s" % [enemy.display_name, enemy.id.get_slice("_", 2).capitalize()]
+	return enemy.display_name
+
+
+func _boss_context(enemy: EnemyGenome) -> String:
+	var chapter: int = _chapter_index(enemy)
+	if chapter >= 0:
+		return "Chapter %d · %s" % [chapter + 1, _realms[chapter].display_name]
+	return _realms[enemy.realm].display_name
+
+
+func _locked_label(enemy: EnemyGenome) -> String:
+	var chapter: int = _chapter_index(enemy)
+	return "Chapter %d opponent" % (chapter + 1) if chapter >= 0 else "Unencountered Depth Lord"
+
+
 func _preview_boss(enemy: EnemyGenome, available: bool) -> void:
-	_boss_portrait.texture = AssetRegistry.sprite_preview(enemy.asset_id)
-	var backdrop: String = BattleBackdrops.HARVEST_GATE if enemy.display_name in FINAL_NAMES else BattleBackdrops.for_boss(enemy)
+	_boss_portrait.texture = AssetRegistry.sprite_preview(enemy.asset_id) if available else null
+	var backdrop: String = BattleBackdrops.for_boss(enemy) if available else BattleBackdrops.TRIBULATION
 	_boss_scene.texture = AssetRegistry.get_battleback(backdrop)
-	_boss_realm.text = _realms[enemy.realm].display_name
-	_boss_name.text = enemy.display_name
+	_boss_realm.text = _boss_context(enemy)
+	_boss_name.text = _boss_label(enemy) if available else _locked_label(enemy)
 	_boss_status.text = "Available in Trial" if _trial else ("Rematch unlocked" if available else "Locked in the campaign")
 	_boss_status.add_theme_color_override("font_color", StoryUi.JADE if available else StoryUi.MUTED)
 
@@ -117,38 +142,32 @@ func _show_roster(trial: bool) -> void:
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.theme_type_variation = &"TianxuCaption"
 	_list.add_child(info)
-	var flags: Dictionary = _saved.campaign.get("story_flags", {})
 	var clears: Dictionary = _saved.campaign.get("clears", {})
 	for index: int in range(TianxuWorld.ECHOES.size()):
 		var boss_profile: PlayerProfile = PlayerProfile.new()
 		boss_profile.realm = index
 		boss_profile.main_school = _saved.main_school if _has_campaign else "sword"
-		_add_boss(TianxuWorld.echo(boss_profile), bool(flags.get("echo_%d" % (index + 1), false)))
+		_add_boss(TianxuWorld.echo(boss_profile), _has_campaign and ChapterProgress.chapter_completed(_saved, index))
 	for zone: int in range(TianxuWorld.MAW_NAMES.size() - 1):
 		_add_boss(TianxuWorld.hunt_enemy(zone, 10, 0), int(clears.get("%d:10" % zone, 0)) > 0)
-	for index: int in range(FINAL_NAMES.size()):
-		var enemy: EnemyGenome = TianxuWorld.hunt_enemy(8, 10, 0)
-		enemy.display_name = FINAL_NAMES[index]
-		enemy.asset_id = "lantern_avatar" if index == 1 else "ravak"
-		if index == 1:
-			enemy.main_school = "blade"
-			enemy.schools = ["blade", "spear", "fist"]
-			enemy.deck = RealmPreview.make_deck("blade", enemy.realm, "spear")
-			enemy.deck[0] = "fist_a1"
-			enemy.deck[2] = "fist_a2"
-		_add_boss(enemy, _saved.campaign.get("result") == FINAL_RESULTS[index] or SaveService.has_boss_unlock(FINAL_RESULTS[index]))
+	for ending: String in FINAL_RESULTS:
+		var enemy: EnemyGenome = TianxuWorld.final_enemy(ending)
+		var result: String = ChapterProgress.ending_id(str(_saved.campaign.get("result", "")))
+		_add_boss(enemy, result == ending or SaveService.has_boss_unlock(ending))
+
 
 
 func _add_boss(enemy: EnemyGenome, unlocked: bool) -> void:
 	var available: bool = _trial or unlocked
-	var caption: String = "%s  ·  %s" % [enemy.display_name, _realms[enemy.realm].display_name]
+	var shown_name: String = _boss_label(enemy) if available else _locked_label(enemy)
+	var caption: String = "%s  ·  %s" % [shown_name, _boss_context(enemy)]
 	var button: Button = _button(_list, caption if available else caption + "  ·  Locked", func() -> void: _start_duel(enemy))
 	button.disabled = not available
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.theme_type_variation = &"TianxuRoster"
 	button.custom_minimum_size.y = 64
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.icon = AssetRegistry.sprite_preview(enemy.asset_id)
+	button.icon = AssetRegistry.sprite_preview(enemy.asset_id) if available else null
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	button.mouse_entered.connect(_preview_boss.bind(enemy, available))
 	button.focus_entered.connect(_preview_boss.bind(enemy, available))
@@ -192,19 +211,15 @@ func _start_duel(enemy: EnemyGenome, previous_hp: int = 0, opener: EnemyGenome =
 	var rematch_enemy: EnemyGenome = opener if opener != null else enemy
 	screen.rematch_requested.connect(func() -> void: _start_duel(rematch_enemy))
 	_battle.configure_arena("You", "Minimax", false, true)
-	if enemy.display_name == FINAL_NAMES[2]:
+	if enemy.id == "final_ravak_defy":
 		var battle: BattleController = _battle
 		battle.battle_completed.connect(func(won: bool, _summary: String, _tribulation: bool, _flag: String) -> void:
 			if won and _battle == battle:
-				var phase: EnemyGenome = TianxuWorld.hunt_enemy(8, 10, 2)
-				phase.display_name = "Ravak, Unbound"
-				phase.asset_id = "ravak"
-				phase.starting_hp_fraction = 0.60
+				var phase: EnemyGenome = TianxuWorld.final_enemy("defy", 2)
 				var hp: int = maxi(1, int(battle._state.combatants[0]["hp"]))
 				_start_duel.call_deferred(phase, hp, enemy)
 		)
-	var is_final: bool = opener != null or enemy.display_name in FINAL_NAMES
-	var backdrop: String = BattleBackdrops.HARVEST_GATE if is_final else BattleBackdrops.for_boss(enemy)
+	var backdrop: String = BattleBackdrops.for_boss(enemy)
 	_battle.start_battle(enemy, "", false, backdrop)
 
 

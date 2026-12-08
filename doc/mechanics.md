@@ -1,4 +1,4 @@
-# The Twelve Lanterns of Tianxu: Mechanics Spec
+# The Ninth Oath: Mechanics Spec
 
 This file defines the world, progression and quest layer to implement. All combat rules, the 144 cards, the power budget, Minimax and the Genetic Algorithm come from the Corrected Edition design notes and are not repeated here. Where this file overlaps the notes, the notes win on combat and this file wins on world, quests and time. Numbers are starting values for playtest. Items marked Decision were chosen by me and can be changed.
 
@@ -7,9 +7,9 @@ This file defines the world, progression and quest layer to implement. All comba
 1. Spend time (3 action slots per day): meditate, fight, travel, take part in school tasks.
 2. Fight beasts in the Hollow Maw through Rift Gates, and cultivators in tasks and duels.
 3. Fill stage XP, hit a Bottleneck, pay for a stage breakthrough.
-4. At the end of each realm, finish a breakthrough quest chain, accept the prompt, fight the Tribulation Echo on an Ascension Map and rise a realm.
+4. Within each realm, finish its chapter briefing, story expedition and testimony. At the Late-stage bottleneck, prepare the existing materials, confront that chapter's named realm boss, and finish the resolution before rising a realm.
 5. At each new realm, finish NPC quests to unlock stronger cards.
-6. Reach the Half Step (Realm 9 Late) before the 30 year Harvest Clock runs out.
+6. Reach the Half Step (Realm 9 Late) and finish Chapter 9 preparations before the thirty-year Great Breach deadline.
 
 ### Current battle rules and controls
 
@@ -41,7 +41,7 @@ Each dominion has:
 * 3 villages (limited services)
 * 1 Rift Gate in every settlement (48 gates in total)
 
-Settlement IDs and names are in story.md section 4. Use the format dominion_city, dominion_village1 and so on.
+Settlement IDs remain in `data/tianxuWorld.gd`; the current cast and campaign are in [story.md](story.md). Use the format dominion_city, dominion_village1 and so on.
 
 ## 3. Settlement Services
 
@@ -67,25 +67,19 @@ Entering a Border Pass or arriving at a different settlement uses one action slo
 
 Rift Gate use is free and does not cost a trip.
 
-## 4. Time and the Harvest Clock
+## 4. Time and the Great Breach
 
-Time rules from the notes stay. A day has 3 action slots. Meditation, a battle and a trip each use 1 slot.
+A day has three action slots. Meditation, a battle and an ordinary paid trip each use one slot. Dialogue and quest acceptance do not spend slots.
 
-Added rules:
-* Seclusion: spend 30, 90, 180 or 365 days in closed door cultivation. XP gained is N days times 2 times the stage's meditation XP, with no Qi Fatigue. No battles during seclusion, and the Clock advances N days. This is how a player can burn the Clock.
-* Stage breakthrough takes 3 days. Realm breakthrough preparation includes a 30 day seclusion step.
-* Cooldown after losing an Ascension duel: 1 day.
+- Seclusion spends 30, 90, 180 or 365 days. XP equals the number of days times twice that stage's meditation XP, without Qi Fatigue. No battles occur during seclusion.
+- A stage breakthrough takes three days. Realm preparation takes seven days for Foundation and thirty days thereafter.
+- Losing a realm-boss duel retains gate items and imposes a one-day retry cooldown.
 
-The Harvest Clock:
-* Starts when the mentor tells the truth in the Prologue.
-* Length: 30 years, with 365 days per year, which is 10,950 days.
-* The HUD shows years, months and days left.
-* Warning events fire at 10 years, 5 years and 1 year left.
-* On Harvest Day, if Realm 9 Late is not reached, trigger the Harvested ending (game over, load the last save).
-* If Realm 9 Late is reached, the Harvest Gate quest is open. If the final battle has not started by Harvest Day, it starts automatically along your chosen path.
-* If no path is chosen at the Half Step on Harvest Day, the path choice opens immediately. A final defeat that reaches the deadline ends the run.
+The opening fracture of the Twelvefold Seal starts a deadline of 10,950 days, or thirty years of 365 days. The HUD shows time remaining, with warnings at ten, five and one year. The trigger is a publicly visible breach; it does not depend on anyone revealing the protagonist's origin. The internal `harvest_start` and `HARVEST_DAYS` names remain compatible with existing saves.
 
-Pacing target (playtest): the median player reaches the Half Step in about 6 to 10 years of clock. The 95th percentile player in about 20 years.
+At expiry, a player who has not reached Ascension Late and completed Chapter 9 preparations receives **The Broken Sky** ending. An eligible player enters the same final-quest flow used by manual entry: revelation, informed choice, then Ravak. No deadline or reload path bypasses that revelation. A final defeat at the deadline ends the run. The clock is never reset by loading.
+
+The protagonist starts at eighteen. Age thereafter follows elapsed time; an unsuccessful thirty-year run must not still call the protagonist eighteen. The earlier six-to-ten-year median completion target remains a playtest target, not a measured result for the rewritten campaign.
 
 ## 5. Player Setup and School Choice
 
@@ -96,9 +90,9 @@ At creation the player picks:
 
 Starting state follows the notes: Realm 1 Early, one school, two copies each of that school's A1, A2, A3 and Motion cards, and two Qi Shield.
 
-The mentor is the Pillar of the home school. The Prologue starts with that mentor beside the hero at the Rift Gate. The scene advances through dialogue and a final narration and spends no action slots. [Pillars and prologue](story.md)
+The mentor is the Pillar of the home school. The opening uses changing speakers and portraits, begins with an ordinary teacher–student conversation, and ends with the mentor holding the broken seal while the hero helps evacuate the gate. It costs no action slots. The living instructor later attends the home Pillar Hall; the dead mentor does not respawn. The default name is Shen Yu, while custom names and male/female appearances remain supported. [Cast and opening](story.md)
 
-Acting head: at Realm 4 the home school makes the player acting head. This grants a free Pillar Hall audience and unlocks the Lantern Network. At Realm 9 Early the player becomes a full Pillar (the twelfth Lantern).
+At Golden Core the player becomes the home school's relief steward, responsible for displaced people and supplies. Senior elders retain military command. The existing audience and Lantern Network unlocks remain. At Ascension the hero is prepared to carry the vacant seal seat; its final use depends on the ending.
 
 Free travel: the player may visit any dominion at any time.
 
@@ -115,7 +109,7 @@ Zone names: 1 Ashgrass Fringe, 2 Hollowroot Marsh, 3 Glasshide Badlands, 4 Cinde
 Rift Gate screen: shows a list of zones and depths. Locked entries are greyed with a reason.
 * Zone n unlocks when the player reaches Realm n.
 * Depth 1 of an unlocked zone is open. Depth d unlocks after clearing depth d minus 1 three times.
-* Zone 9 unlocks at Realm 9 Early, and its Depth Lord is a story boss.
+* Zone 9 is reserved for Chapter 9 story encounters and the final quest. Ordinary exploration does not open a shortcut to Ravak.
 
 Beast level (stage index k, from the notes):
 * Zone n depths 1 to 3: k = 3n minus 2 (Early)
@@ -143,68 +137,37 @@ Starting XP numbers (Decision, to tune):
 
 The notes apply unchanged: Bottleneck stalls XP, costs (Spirit Stones plus stage pill) are paid every attempt, success starts at 70 percent and rises 10 percent per failure, the fourth attempt is certain, each failure loses 10 percent of that stage's XP, and the base pill is always buyable.
 
-## 8. Realm Breakthrough Quest Chains
+## 8. Realm chapters and breakthrough requirements
 
-Every realm gate from 2 to 9 has a quest chain. A chain has 4 to 5 quests given by the Pillar Hall or the Alchemist. The last quest of every chain is called the Final Quest.
+There are nine chapters and exactly nine playable realms. The chapter number names the **current** realm: Chapter 1 ends while the player is in Qi Gathering, then permits Foundation. Sovereign is a post-ending power state, not a tenth chapter.
 
-When the Final Quest is done, the game shows the Breakthrough Prompt (section 9). Gate items are consumed only on a win.
+Every chapter contains five saved main quests. Chapters 1–8 use briefing → story expedition → testimony → realm-boss challenge → resolution. The expedition is a dedicated authored combat encounter. Its scene explains the rescue, evidence or tactical objective, and the testimony records the result. Ordinary hunts, exhibition duels and school quests cannot substitute for it.
 
-Realm 2, Foundation (items: Foundation Pill)
-* Q1 A Steady Base: reach Qi Gathering Late.
-* Q2 The Pill Seller: buy a Foundation Pill from the Alchemist.
-* Q3 Choose Your Path: pick Mortal (+3 percent all stats), Earthly (+6 percent, needs 3 Qi Essence types) or Heavenly (+10 percent, needs 3 treasures and all 6 Qi Essence types).
-* Final Quest Still Water: seven days of seclusion.
-* Ascension Map: Foundation Terrace. Boss: Echo of the Hollow Disciple.
+The final two quests additionally require the existing cultivation and material rules. Early-to-Mid and Mid-to-Late breakthroughs remain available before chapter completion; only advancement into another realm is chapter-gated. Otherwise a player could never reach the Late-stage boss.
 
-Realm 3, Crystal Condensation (items: 4 treasures, Condensation Elixir)
-* Q1 Gather Four Treasures from Zones 2 and 3.
-* Q2 Brew the Elixir: bring materials to the Alchemist.
-* Q3 School Affinity: choose one school for +10 percent damage.
-* Final Quest Crystal Pool: 30 days of seclusion.
-* Map: Crystal Pool. Boss: Echo of the Glass Elder.
+| Chapter / current realm | Antagonist and realm boss | Additional preparation before the challenge | Next realm |
+|---|---|---|---|
+| 1 · Qi Gathering | Duan Jinheng, the Broken Spear | Foundation Pill; Mortal/Earthly/Heavenly path; seven days of seclusion | Foundation |
+| 2 · Foundation | Xie Canglan, the Glass Magistrate | Four treasures, Condensation Elixir, school affinity; thirty days of seclusion | Crystal Condensation |
+| 3 · Crystal Condensation | Pei Shouyuan, the Furnace Warden | Core grade materials; home audience; thirty days of seclusion | Golden Core |
+| 4 · Golden Core | Wen Qingshu, the Drowned Sage | Soul Elixir, soul path and aura; home audience; thirty days of seclusion | Nascent Soul |
+| 5 · Nascent Soul | Lu Hongzhao, the Beast Slayer | Three spirit trials; passive choice; thirty days of seclusion | Spirit Severing |
+| 6 · Spirit Severing | Zhao Mingxu, Keeper of Erased Names | Three Dao fragments; archive record; thirty days of seclusion | Dao Comprehension |
+| 7 · Dao Comprehension | Yan Shouque, the Hollow Regent | Relief council's Void anchor relic and refinement choice; thirty days of seclusion | Void Refinement |
+| 8 · Void Refinement | Gu Wuxiang, the Unwritten Judge | Final tribulation preparation; thirty days of seclusion | Ascension |
+| 9 · Ascension | Ravak, the Myriad Beast God | Chapter preparations; Ascension Late; final-quest revelation; informed path choice | Ending |
 
-Realm 4, Golden Core (items: treasures plus Qi orbs, sets the Core grade)
-* Q1 Forge the Core: choose a grade. Max Qi bonus is +0 for 5th Grade, +1 for 4th, +2 for 3rd, +3 for 2nd and +4 for 1st.
-* Grade needs (Decision): 5th Grade 2 treasures. 4th Grade 3 treasures and 2 orbs. 3rd Grade 4 treasures and 3 orbs. 2nd Grade 5 treasures and 4 orbs. 1st Grade 6 treasures and 6 orbs.
-* Q2 Acting Head: attend the vote at the Pillar Hall.
-* Final Quest Core Furnace: 30 days of seclusion.
-* Map: Core Furnace. Boss: Echo of the Furnace Warden.
+The ordinary Void anchor relic used for Chapter 7's gate is separate from the mentor's impounded keepsake. Chapter 8 recovers the latter and its personal letter, without revealing the protagonist's origin. Gu Wuxiang is a tribunal construct made from recorded combat techniques; copying the player's school is explained by that mechanism.
 
-Realm 5, Nascent Soul (items: Soul Elixir plus an aura)
-* Q1 Gather Heaven or Earth aura from Zone 5.
-* Q2 Choose the soul: Mortal, Earth or Heaven (same ladder as Realm 2).
-* Q3 The Lantern Council: Pillar story scene.
-* Final Quest Soul Lake: 30 days of seclusion.
-* Map: Soul Lake. Boss: Echo of the Drowned Sage.
+The existing path costs remain: Mortal Foundation needs its pill; Earthly adds three Qi Essence types; Heavenly adds three treasures and all six Essence types. Core grades require 2 treasures for fifth grade, 3 treasures/2 orbs for fourth, 4/3 for third, 5/4 for second, and 6/6 for first; their max-Qi bonuses run from zero to four. Soul and other choices retain their configured requirements and bonuses.
 
-Realm 6, Spirit Severing (items: beast spirit trials)
-* Q1 to Q3 Three Spirit Trials in Zone 6 (each is a Depth Lord fight with a special rule).
-* Q4 Choose one of 3 passives (content still to design).
-* Final Quest Severing Peak: 30 days of seclusion.
-* Map: Severing Peak. Boss: Echo of the Beast Slayer. Reward: 3rd school slot.
+Some material expeditions deliberately reach a zone above ordinary exploration access. They remain available through the breakthrough preparation UI. The new story expedition and those repeatable material expeditions serve different quest conditions.
 
-Realm 7, Dao Comprehension (items: 3 matching Dao fragments)
-* Q1 Whisper Archive: collect 3 matching Dao fragments in Zone 7.
-* Q2 Silent Scribe: finish the scribe's story scene.
-* Final Quest Dao Library: 30 days of seclusion.
-* Map: Dao Library. Boss: Echo of the Silent Scribe. Reward: school unique Dao passive.
-
-Realm 8, Void Refinement (items: Void Relic)
-* Q1 The Mentor's Relic: the mentor's relic is the Void Relic. Open it to see the Second Truth cutscene.
-* Q2 Void Refinement: choose +8 percent to two stats.
-* Final Quest Void Rift: 30 days of seclusion.
-* Map: Void Rift. Boss: Echo of the Empty Sovereign. Reward: 2nd Divine slot, D2.
-
-Realm 9, Ascension (items: Final Tribulation)
-* Q1 The Last Tribulation: prepare the Seed.
-* Final Quest Harvest Terrace: 30 days of seclusion.
-* Map: Harvest Terrace. Boss: Echo of the Seed (the player's own main school).
-* After the win: choose the ending path (Defy, Bind or Obey).
-* Realm 9 Late is the Half Step. The Harvest Gate quest opens (section 12).
+See [the chapter implementation contract](chapters.md) for validation, scene completion and save recovery, and [the full story](story.md) for every main quest and dialogue scene.
 
 ## 9. Breakthrough Prompt and Ascension Map
 
-When the Final Quest completes, show this prompt:
+When the chapter testimony, Late-stage bottleneck, material requirements and preparation are complete, show this prompt:
 
 "Your cultivation has reached the threshold of the [Realm Name]. Begin your breakthrough now?"
 
@@ -213,9 +176,9 @@ When the Final Quest completes, show this prompt:
 
 Ascension Map rules:
 * A closed arena with no beasts, no shops and no other NPCs.
-* The map is the same for all players. Each realm has its own map and its own Echo.
-* Pre battle dialogue plays, then the tribulation duel starts. The boss is the top offline genome for that realm at 1.0 times budget with maximum search depth (notes). No stat cheating.
-* Win: gate items are consumed, the realm rises to Early, the realm's unlocks apply, the player may respec stat shares once, and the player returns to the settlement they left.
+* The map is the same for all players. Each chapter has its own named antagonist, introduced through the chapter's scenes; the original altar layouts and stable encounter IDs are retained.
+* The chapter's confrontation dialogue must finish before the tribulation duel starts. The boss is the top offline genome for that realm at 1.0 times budget with maximum search depth (notes). No stat cheating.
+* Win: validate the exact active chapter encounter, record its victory, and show the resolution scene. Only after that scene finishes does one transaction consume gate items, finish the chapter, increment the realm, apply its existing unlocks and restore HP. Replayed callbacks cannot spend items or advance again. The player returns to the settlement they left.
 * Lose: no death, items are kept, the player returns to the settlement they left, a 1 day cooldown starts and then the prompt can be reopened.
 * Retry limit: none.
 
@@ -223,7 +186,7 @@ Ascension Map rules:
 
 Talk to the Task Giver inside a village Task Hall to accept that village’s dispatch. Interact with the Notice Board in the same dominion’s capital to deliver it. Each dispatch awards 15 spirit stones once. Talking, accepting and turning in a dispatch cost no action slots. Normal arrival costs apply during travel. Active and completed dispatches are saved.
 
-The Main Quest log covers breakthroughs and the Harvest. School card quests are side quests offered by the School Hall Instructor. Their realm, Reputation, acceptance and claim requirements still apply.
+The Main Quest log shows the numbered chapter, five-quest checklist, current objective and the action that progresses it. Completed scene text can be read in the Journal; unseen revelations are omitted. School card quests are side quests offered by the School Hall Instructor. Their realm, Reputation, acceptance and claim requirements still apply.
 
 ## 10. Card Unlock Quests
 
@@ -237,7 +200,7 @@ Other schools: the player may take quests from any dominion if their Reputation 
 
 Quest list by school (Instructor in brackets):
 
-Blade (Hu Kang, Redmoon Citadel)
+Blade (Ren Tiesong, Redmoon Citadel)
 * S3 Notch and Slice: win 3 Zone 3 battles playing 4 or more Blade cards each.
 * S1 Butcher's Reckoning: win a battle with lifesteal healing 30 percent of max HP.
 * S2 Bloodrage Cleave: win a battle after falling below 25 percent HP.
@@ -247,7 +210,7 @@ Blade (Hu Kang, Redmoon Citadel)
 * S6 Blood Oath: win 10 battles ending with Ferocity at 4 or more.
 * D2 Hundred Demon Blade: defeat 100 beasts in Zones 7 or 8 with Blade cards.
 
-Spear (Wen Rui, Dragonrest)
+Spear (Cao Wenjin, Dragonrest)
 * S3 Quick Pierce: win 3 battles with 3 or more Rend stacks on the target.
 * S1 Armor Shatter Impale: win a battle after Rend cuts target DR by 9 percent.
 * S2 Charging Dragon: win a battle with Momentum at 4.
@@ -257,17 +220,17 @@ Spear (Wen Rui, Dragonrest)
 * S6 Siege Breaker: defeat a Depth Lord whose DR is above 40 percent.
 * D2 Heaven Piercer: defeat 12 armored beasts in Zone 8.
 
-Sword (Qiu Lan, Starcut)
+Sword (Tang Mingxia, Starcut)
 * S3 Quick Reaping: win 3 battles with Intent at 3 or more.
 * S1 Phantom Blade Rain: detonate 5 Bleed stacks in one card.
 * S2 Intent Release: consume 6 Intent at once, twice.
 * S4 Orbiting Swords: defeat 20 beasts in Zone 4 using only Sword cards.
-* D1 Falling Star Sword: win a duel against Qiu Lan's sword spirit at Moonglass.
+* D1 Falling Star Sword: win a duel against Tang Mingxia's sword spirit at Moonglass.
 * S5 Sword Heart Guard: bring back 3 sword shards from Zone 7 Depth 5.
 * S6 Sword Tide: win 3 battles taking no damage in the first 3 rounds.
 * D2 Heaven Sundering Array: win a duel using a 12 card Sword only deck.
 
-Fist (Brother Tie, Titangate)
+Fist (Xu Dingshi, Titangate)
 * S3 Quick Break: end 3 battles with Shield above 20 percent of max HP.
 * S1 Bone Cracking Blow: win a battle after applying 6 Fracture.
 * S2 Shield Burst: absorb damage equal to 100 percent of max HP with Shield in one battle.
@@ -275,9 +238,9 @@ Fist (Brother Tie, Titangate)
 * D1 Sky Rattling Fist: survive 10 waves in the Titan Trial.
 * S5 Immovable Guard: carry 3 Mountain Stones from Zone 6 to Titangate.
 * S6 Titan's Tempering: win 10 battles using Shield to damage finishers.
-* D2 Mountain Fall Fist: win a duel against Brother Tie's Titan Echo.
+* D2 Mountain Fall Fist: win a duel against Xu Dingshi's Titan Echo.
 
-Palm (Sister Bai, Lotusrise)
+Palm (Ji Suyue, Lotusrise)
 * S3 Echo Palm: win 3 battles ending with Inner Force at 3 or more.
 * S1 Organ Rattling Strike: deal 500 damage to enemies while their Shield is up.
 * S2 Surge Release: release Inner Force at 5 or more, twice.
@@ -287,17 +250,17 @@ Palm (Sister Bai, Lotusrise)
 * S6 Hidden Seven Wounds: collect 7 scroll pages from 7 Zone 6 depths.
 * D2 Heaven Collapsing Palm: apply and consume 6 Internal Injury in one battle.
 
-Finger (Yin Jie, Needlegate)
+Finger (Ke Zhilan, Needlegate)
 * S3 Quick Seal: drain 6 Qi from enemies in one battle.
 * S1 Void Burst Strike: make an enemy lose 3 Qi in one turn.
 * S2 Meridian Cascade: apply 6 Seal and consume them.
 * S4 Flurry of Points: win 3 battles in under 7 rounds.
-* D1 Heavenly Seal Strike: win a duel against Yin Jie's illusion.
+* D1 Heavenly Seal Strike: win a duel against Ke Zhilan's illusion.
 * S5 Qi Circulation: deliver 3 Qi Orbs to Meridian Rest.
 * S6 Soul Locking Technique: defeat a Zone 6 Depth Lord while draining 10 Qi in total.
 * D2 Void Sundering Finger: win 5 battles where the enemy never has more than 3 Qi in a turn.
 
-Fire (Hong Lian, Cinderhold)
+Fire (Meng Chixia, Cinderhold)
 * S3 Flicker Burst: win 3 battles with Burn at 4 or more.
 * S1 Ember Detonation: detonate 6 Burn stacks in one card.
 * S2 Furnace Roar: win a battle with Kindle at 5.
@@ -307,7 +270,7 @@ Fire (Hong Lian, Cinderhold)
 * S6 Wildfire Sweep: deal 800 Burn damage to Shielded enemies.
 * D2 Sun Scorching Pillar: defeat a Zone 8 Depth Lord in 10 rounds or fewer.
 
-Water (Lan Xi, Springmere)
+Water (Yu Lianshuang, Springmere)
 * S3 Shatter Chip: win 3 battles after applying Frost 3 or more.
 * S1 Glacier Crash: trigger a Freeze in 3 different battles.
 * S2 Tidal Surge: reach Tide 5.
@@ -315,9 +278,9 @@ Water (Lan Xi, Springmere)
 * D1 Nine Springs Torrent: carry a spring vial from Springmere to Deepwell without using the Lantern Network.
 * S5 Mist Veil: cleanse 5 debuff stacks in one battle.
 * S6 Frozen Domain: Freeze the same target twice in one battle.
-* D2 Absolute Zero: win a duel against Lan Xi's Mist Echo.
+* D2 Absolute Zero: win a duel against Yu Lianshuang's Mist Echo.
 
-Thunder (Zhao Dian, Stormcrown)
+Thunder (Wei Zhaowu, Stormcrown)
 * S3 Quick Crackle: win 3 battles after consuming 3 Shock.
 * S1 Storm Discharge: win a battle with Static at 5.
 * S2 Overload: deal 40 percent of the target's max HP in one turn.
@@ -325,9 +288,9 @@ Thunder (Zhao Dian, Stormcrown)
 * D1 Wrath Bolt: climb Judge Peak and win 5 battles in a row without healing.
 * S5 Grounding Aura: bring 3 Lightning Stones from Zone 6.
 * S6 Tempest Call: win a battle that reaches round 12.
-* D2 Nine Heavens Bolt: win a duel against Zhao Dian's Judgment Echo.
+* D2 Nine Heavens Bolt: win a duel against Wei Zhaowu's Judgment Echo.
 
-Wind (Xiao Yu, Galehaven)
+Wind (Nie Qingfeng, Galehaven)
 * S3 Quick Gust: win 3 battles drawing 2 extra cards each.
 * S1 Cyclone Rupture: make the enemy's first card cost more for 3 turns in one battle.
 * S2 Hurricane Release: consume 3 Tailwind at once, twice.
@@ -337,7 +300,7 @@ Wind (Xiao Yu, Galehaven)
 * S6 Tempest Cage: win 5 battles in 4 rounds or fewer.
 * D2 Skyfall Typhoon: defeat a Zone 8 Depth Lord while being hit 3 times or fewer.
 
-Earth (Old Shan, Stonehearth)
+Earth (Qiao Yunshan, Stonehearth)
 * S3 Tremor Chip: win 3 battles with Stone Skin at 3 or more.
 * S1 Quake Rupture: win a battle after losing under 20 percent of max HP.
 * S2 Avalanche: apply Sluggish 3 times in one battle.
@@ -345,9 +308,9 @@ Earth (Old Shan, Stonehearth)
 * D1 Mountain Crusher: bring 15 Mountain Stones to Stonehearth.
 * S5 Mountain Bastion: win 5 battles ending with Shield above 30 percent of max HP.
 * S6 Sinking Ground: defeat 12 beasts in Zone 7 Depth 3.
-* D2 World Shaker: win a duel against Tu Hou's Mountain Echo.
+* D2 World Shaker: win a duel against Yue Chongshan's Mountain Echo.
 
-Wood (Gardener Lu, Bloomwell)
+Wood (Zeng Chunhe, Bloomwell)
 * S3 Quick Wilt: win 3 battles with Poison at 4 or more.
 * S1 Withering Bloom: reach Bloom 5.
 * S2 Verdant Burst: heal 25 percent of max HP in one battle.
@@ -355,42 +318,41 @@ Wood (Gardener Lu, Bloomwell)
 * D1 Ancient Tree Judgment: gather 3 Spirit Seeds from 3 different zones.
 * S5 Rebirth Blossom: win a battle after dropping under 10 percent HP.
 * S6 Thorn Prison: apply Poison 8 to a target.
-* D2 Ten Thousand Flowers: win a duel against the Gardener's Echo.
+* D2 Ten Thousand Flowers: win a duel against Zeng Chunhe's Grove Echo.
 
-## 11. The Heartmark
+## 11. The Riftmark
 
-The player has a permanent trait called the Heartmark:
-* +5 percent to all cultivation XP gained (battle, meditation, seclusion, pills), applied after Qi Fatigue.
-* +3 percent to final HP, ATK and D after stat shares and path bonuses.
+The permanent player trait is publicly called the **Riftmark**. Its existing bonuses remain: +5% cultivation XP after Qi Fatigue, and +3% final HP, ATK and defense after shares and path bonuses. It does not upgrade. A reaction from a beast or ward is an observable clue, not an explanation of the protagonist's identity.
 
-The bonus never scales or upgrades. It is applied once. Story hook: beasts hesitate in cutscenes, and no mechanical effect is attached to that.
+Only Chapter 9's final quest establishes the origin. Earlier journals, locked boss previews, failure messages and archive scenes must not identify the hero as part of Ravak. Internal legacy sprite keys are not player-facing lore.
 
-## 12. Endings and Final Battles
+## 12. Endings and final battles
 
-The player picks a path after the Realm 9 gate duel.
+Chapter 9 preparations lead to the final quest **The Ninth Oath** at Ascension Late. Its revelation plays before the Defy/Bind/Obey choice. Every route confronts Ravak as the chapter's realm boss; the former Eleven Lantern Avatar does not replace him.
 
-* Defy (true ending): the Harvest Gate quest leads to Ravak's Throne Maw. Ravak has two phases with two different genomes. Phase 1 uses the top Zone 9 genome at B(27). At 0 HP, Phase 2 starts at 60 percent HP with a new genome. Pillar Assist (Decision): once per battle after round 6, the player may play one free Special from any Pillar's school. Win: the player becomes Sovereign at Realm 10 and Sovereign Mode opens.
-* Bind: the final battle is Ravak's Shade, one phase at B(27). Win: the player locks the Seal and ends the game at Realm 9 Late.
-* Obey: the final battle is the Eleven Lantern Avatar, built from the top genomes of 3 random schools among the 11 Pillars. Win: the world burns. Treat this as the weapon ending.
-* Harvested: game over on Harvest Day.
+- **Defy — A Heaven Unowned** (`defy`): defeat Ravak's two phases and become an independent Sovereign. The second phase retains its configured 60% starting HP. Free roam opens without a deadline.
+- **Bind — The Last Watch** (`bind`): overcome Ravak's attack and use the vacant seal seat to hold him. The hero remains at the Half Step.
+- **Obey — The Sovereign's Vessel** (`obey`): after the confrontation protects the retreat, voluntarily release that protection and accept reclamation. It is a tragic surrender, not a successful liberation.
+- **The Broken Sky** (`breach`): the Great Breach arrives before the final preparations, or the final defence fails at expiry. This outcome does not disclose the hidden origin.
 
-Realm 10 Sovereign: one stage, B(28), no new cards, and a free roam Sovereign Mode with no clock.
+Pillar Assist retains the existing combat rule. The new finale gives it a narrative basis in the allies and ward lines prepared during the chapter. Sovereign has effective stage index 28, no new realm or cards, and free roam; the saved realm remains Ascension.
 
-## 13. Save Data
+## 13. Save data and migration
 
-* player: name, home school, stat shares, realm, stage, XP, Spirit Stones
-* time: day count, action slots used today, Harvest Clock days left
-* schools: Reputation per dominion, task flags
-* cards: collection with counts and upgrade levels, deck, unlock quest flags
-* gates: highest unlocked zone, clears per depth
-* quests: state of every quest and chain
-* path: Realm 2 path, Realm 5 soul, Core grade, school affinity, Dao passive, ending path
-* story flags: prologue done, acting head, Second Truth seen, Echo defeats
+The outer save version stays **2** and the existing user-data directory is preserved when the visible title changes. Existing player names, appearances, schools, cards, resources, map positions, time and side quests remain usable.
+
+`campaign.chapter_state` adds its own schema version. It stores per-chapter quest completions, expedition and boss victories, resolution/ascent state, the pending scene, final revelation and ending choice. A scene is complete only after the dialogue finishes; pending scenes resume after loading. Saving during a pending resolution cannot award the next realm twice.
+
+Story checkpoints write and flush a temporary file before replacing the previous complete save. A failed or interrupted write therefore leaves the previous checkpoint available.
+
+Older advanced saves acknowledge chapters strictly below their current realm, so players need not restart. Migration does not manufacture current-chapter completion, rewards or a final revelation. Old ending and boss-unlock labels map to stable IDs. The prior `second_truth` flag never counts as having viewed the new final quest.
+
+Separate side-quest counters, visited settlements, depth clears and inventory remain in their existing fields. Internal IDs and art paths are stable even when display names change.
 
 ## 14. Values to Playtest
 
 * XP curve, meditation and seclusion values, pacing target for the Clock
 * Depth unlock count of 3 clears, Beast Tide frequency of 30 days
-* Gate material drop rates, Core grade requirements, Heartmark percentages
+* Gate material drop rates, Core grade requirements, Riftmark percentages
 * Pillar Assist and Ravak phase 2 HP of 60 percent
 * Content still to design from the notes: the three Realm 6 passives, the twelve Dao passives, the Spirit Stone economy and stage pill prices, NPC roster, interface flow, art and audio

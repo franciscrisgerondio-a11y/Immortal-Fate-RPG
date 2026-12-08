@@ -3,7 +3,8 @@ extends RefCounted
 
 const ARENA: String = "BB03-10"
 const TRIBULATION: String = "BB10-04"
-const HARVEST_GATE: String = "BB10-08"
+const FINAL_GATE: String = "BB10-08"
+const HARVEST_GATE: String = FINAL_GATE # Compatibility key; never a displayed location name.
 const SETTLEMENT: String = "BB01-01"
 const WILDS: String = "BB02-01"
 const TRAINING: String = "BB03-02"
@@ -96,9 +97,14 @@ static func for_maw(zone: int) -> String:
 
 
 static func for_boss(enemy: EnemyGenome) -> String:
-	var echo: int = TianxuWorld.ECHOES.find(enemy.display_name)
-	if echo >= 0:
-		return ALTARS[echo]
+	if enemy.id.begins_with("final_ravak_"):
+		return FINAL_GATE
+	if enemy.id.begins_with("tribulation_"):
+		var chapter_index: int = enemy.id.get_slice("_", 1).to_int() - 1
+		if chapter_index >= 0 and chapter_index < ALTARS.size():
+			return ALTARS[chapter_index]
+	if enemy.id == "foundation_tribulation_boss":
+		return ALTARS[0]
 	if enemy.id.begins_with("maw_"):
 		return for_maw(enemy.id.get_slice("_", 1).to_int() - 1)
 	return TRIBULATION

@@ -8,6 +8,7 @@ signal maw_requested(zone: int, depth: int)
 signal settlement_reached(id: String)
 signal panel_required()
 signal world_duel_finished(summary: String)
+signal story_scene_requested(scene_id: String)
 
 var profile: PlayerProfile
 var world: TianxuMaps
@@ -40,10 +41,14 @@ var _arena_intro: AcceptDialog
 var _intro_text: Label
 var _arena_tiles: GridContainer
 var _breakthrough_prompt: ConfirmationDialog
+var _scene_in_flight: bool = false
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ChapterProgress.normalize(profile)
+	ChapterProgress.clear_interrupted_attempt(profile)
+	profile.campaign.get_or_add("harvest_start", profile.total_days)
 	_rng.seed = Config.DEFAULT_GAME_SEED + profile.total_days
 	StoryUi.backdrop(self, "BB01-01")
 	_build_hub()
@@ -60,7 +65,7 @@ func _ready() -> void:
 	_arena_intro.theme = _hub.theme
 	_arena_intro.get_ok_button().text = "Begin Duel"
 	_arena_intro.confirmed.connect(_begin_battle)
-	_arena_intro.close_requested.connect(func() -> void: _encounter.clear())
+	_arena_intro.close_requested.connect(_cancel_battle_preview)
 	add_child(_arena_intro)
 	var intro: VBoxContainer = VBoxContainer.new()
 	_arena_intro.add_child(intro)
@@ -77,21 +82,15 @@ func _ready() -> void:
 	_breakthrough_prompt.confirmed.connect(_prepare_echo)
 	add_child(_breakthrough_prompt)
 
-	if not bool(profile.campaign.get("prologue_done", false)):
-		profile.campaign["prologue_done"] = true
-		profile.campaign["harvest_start"] = profile.total_days
-		profile.campaign["story_flags"] = {"prologue_done": true}
-	if _days_left() == 0:
-		_after_action(0)
-	else:
-		_render()
+	_render()
+
 
 
 static func begin_profile(player: PlayerProfile, school: String, preset: String, name_text: String, appearance_id: int) -> void:
 	player.create_default()
 	player.given_name = name_text.strip_edges().left(24)
 	if player.given_name.is_empty():
-		player.given_name = "Lantern"
+		player.given_name = TianxuCast.DEFAULT_PLAYER_NAME
 	player.appearance = appearance_id
 	player.main_school = school
 	player.schools = [school]
@@ -104,6 +103,165 @@ static func begin_profile(player: PlayerProfile, school: String, preset: String,
 	player.initialize_collection()
 	player.deck = RealmPreview.make_deck(school, 0)
 	player.hp = player.get_max_hp()
+	ChapterProgress.normalize(player)
+
+
+func check_deadline_after_load() -> void:
+	if _days_left() == 0 and pending_story_scene().is_empty():
+		_after_action(0)
+
+
+func pending_story_scene() -> String:
+	return ChapterProgress.pending_scene(profile)
+
+
+func resume_story_scene() -> bool:
+	var scene_id: String = pending_story_scene()
+	if scene_id.is_empty() or _scene_in_flight or _screen.visible:
+		return false
+	if ChapterStory.scene(scene_id).is_empty():
+		ChapterProgress.state(profile)["pending_scene"] = {}
+		_message = "That story scene is unavailable. Your quest progress has been retained."
+		_render()
+		return false
+	_scene_in_flight = true
+	story_scene_requested.emit(scene_id)
+	return true
+
+
+func _checkpoint_story() -> bool:
+	profile.campaign["harvest_days_left"] = _days_left()
+	profile.campaign["highest_zone"] = profile.realm + 1
+	if SaveService.save_game(profile):
+		return true
+	_message = "Your progress could not be saved. Try Save Story before continuing."
+	return false
+
+
+func _request_story_scene(scene_id: String, purpose: String) -> bool:
+	if _scene_in_flight or not _encounter.is_empty() or _screen.visible:
+		return false
+	if _days_left() == 0 and purpose != "replay" and not ChapterProgress.final_prerequisites(profile):
+		_after_action(0)
+		return false
+	if not ChapterProgress.request_scene(profile, scene_id, purpose):
+		return false
+	if not _checkpoint_story():
+		ChapterProgress.state(profile)["pending_scene"] = {}
+		_render()
+		return false
+	return resume_story_scene()
+
+
+func complete_story_scene(scene_id: String) -> void:
+	if scene_id != pending_story_scene():
+		return
+	var pending: Dictionary = ChapterProgress.state(profile)["pending_scene"]
+	if pending.get("purpose") == "resolution" and profile.realm < 8 and not _gate_blocker(true).is_empty():
+		_scene_in_flight = false
+		_message = _gate_blocker(true)
+		_render()
+		return
+	var purpose: String = ChapterProgress.finish_scene(profile, scene_id)
+	if purpose.is_empty():
+		return
+	_scene_in_flight = false
+	_section = "Quests"
+	match purpose:
+		"resolution":
+			if profile.realm < 8:
+				_win_echo()
+			else:
+				_win_final()
+			return
+		"expedition":
+			if _checkpoint_story():
+				_start_story_mission()
+			return
+		"challenge":
+			if _checkpoint_story():
+				_prepare_echo()
+			return
+		"revelation":
+			if _checkpoint_story():
+				_request_story_scene("c09_choice", "choice")
+			return
+	_checkpoint_story()
+	_render()
+
+
+func _request_story_resolution() -> bool:
+	if not pending_story_scene().is_empty():
+		return resume_story_scene()
+	var scene_id: String = ChapterProgress.chapter_id(profile.realm) + "_resolution"
+	if profile.realm == 8:
+		scene_id = str(ChapterStory.ending(ChapterProgress.final_choice(profile)).get("scene", "c09_resolution"))
+	return _request_story_scene(scene_id, "resolution")
+
+
+func _cancel_battle_preview() -> void:
+	_encounter.clear()
+	ChapterProgress.clear_interrupted_attempt(profile)
+	_checkpoint_story()
+	_render()
+
+
+func _start_story_mission() -> void:
+	if not _encounter.is_empty() or not pending_story_scene().is_empty() or _screen.visible or _days_left() == 0:
+		return
+	var names: Array[String] = ["Debt Collector's Captain", "Registry Enforcer", "Furnace Convoy Overseer",
+		"Floodgate Warden", "Warband Tracker", "Archive Custodian", "Regent's Quartermaster",
+		"Tribunal Vault Sentinel", "Maw Anchor Ravager"]
+	var schools: Array[String] = ["spear", "water", "fire", "wood", "fist", "wind", "earth", "thunder", "fire"]
+	var locations: Array[String] = ["Evacuation Road", "Registry Transfer", "Furnace Convoy", "Floodgate Rescue",
+		"Fangspine Refuge", "Whisper Archive", "Regent's Supply Road", "Tribunal Record Vault", "Maw Seal Anchor"]
+	var backdrops: Array[String] = ["BB02-01", "BB01-09", "BB06-02", "BB08-02", "BB08-08", "BB07-03", "BB05-09", "BB04-10", "BB06-10"]
+	var enemy: EnemyGenome = EnemyGenome.new()
+	enemy.id = "story_mission_" + ChapterProgress.chapter_id(profile.realm)
+	enemy.display_name = names[profile.realm]
+	enemy.asset_id = "depth_armored_beast_guard" if profile.realm == 8 else "city_guard"
+	enemy.realm = profile.realm
+	enemy.stage = profile.stage
+	enemy.main_school = schools[profile.realm]
+	enemy.schools = [enemy.main_school]
+	enemy.deck = RealmPreview.make_deck(enemy.main_school, enemy.realm)
+	var token: Dictionary = ChapterProgress.begin_attempt(profile, "story_mission", enemy.id)
+	if token.is_empty():
+		return
+	_encounter = {"kind": "story_mission", "enemy": enemy, "story_attempt": token,
+		"location": locations[profile.realm], "backdrop": backdrops[profile.realm]}
+	if not _checkpoint_story():
+		_encounter.clear()
+		ChapterProgress.clear_interrupted_attempt(profile)
+		return
+	_begin_battle()
+
+
+func _final_quest_panel() -> void:
+	if not _half_step():
+		_line("Reach Ascension Late to begin the final quest, The Ninth Oath.")
+		return
+	if not ChapterProgress.identity_revealed(profile):
+		_button("Begin the final quest · The Ninth Oath", _start_final)
+		return
+	if not bool(ChapterProgress.chapter_state(profile).get("choice_scene_done", false)):
+		_button("Hear the witnesses", _start_final)
+		return
+	var choice: String = ChapterProgress.final_choice(profile)
+	if choice.is_empty():
+		_line("The truth is before you. Choose the oath you will carry into the confrontation.")
+		for path: String in ["Defy", "Bind", "Obey"]:
+			_button(path, choose_final_path.bind(path))
+	else:
+		_line("Chosen oath · " + str(ChapterProgress.FINAL_PATHS[choice]))
+		_button("Confront · " + ChapterStory.boss_name(8), _start_final)
+
+
+func choose_final_path(path: String) -> void:
+	if not ChapterProgress.choose_final(profile, path):
+		return
+	if _checkpoint_story():
+		_start_final()
 
 
 func _build_hub() -> void:
@@ -256,20 +414,21 @@ func _after_action(previous_days: int) -> void:
 		return
 	for threshold: int in TianxuWorld.WARNING_DAYS:
 		if previous_days > threshold and _days_left() <= threshold:
-			_message += "\nThe Harvest Bell sounds. %d year(s) remain." % floori(threshold / 365.0)
+			_message += "\nThe Twelvefold Seal trembles. %d year(s) remain before the Great Breach." % floori(threshold / 365.0)
 	_update_tide(previous_days)
 	if _days_left() == 0:
-		if not _half_step():
-			_end_story("Harvested", "Harvest Day has come. Ravak claims the unripe Seed. Load your last save to try again.")
-		elif str(profile.campaign["path"]).is_empty():
-			_section = "Quests"
-			_message = "The Harvest Bell is ringing. Choose your path now."
-			_at_settlement = true
-			panel_required.emit()
-			show()
-		else:
-			_start_final()
+		if profile.realm == 8 and ChapterProgress.completed_quests(profile) == 4:
+			_request_story_resolution()
 			return
+		if not ChapterProgress.final_prerequisites(profile):
+			_end_story("breach", str(ChapterStory.ending("breach")["text"]))
+			return
+		_section = "Quests"
+		_at_settlement = true
+		panel_required.emit()
+		show()
+		_start_final()
+		return
 	_render()
 
 
@@ -301,7 +460,7 @@ func _render() -> void:
 	_game_menu.set_item_disabled(_game_menu.get_item_index(0), ended)
 	_close_button.disabled = ended
 	if ended:
-		_line(str(profile.campaign["result"]))
+		_line(ChapterProgress.ending_title(str(profile.campaign["result"])))
 		_line(str(profile.campaign.get("ending_text", "")))
 		_button("Load Last Save", func() -> void:
 			var saved: PlayerProfile = PlayerProfile.new()
@@ -325,7 +484,7 @@ func _render() -> void:
 				_quests(place)
 			else:
 				var objectives: VBoxContainer = _content_panel(_list, "Breakthrough Objectives")
-				_add_gate_objectives(objectives, mini(profile.realm, TianxuWorld.GATE_QUESTS.size() - 1))
+				_add_gate_objectives(objectives, profile.realm)
 				StoryUi.caption(objectives, "Visit a settlement to continue your quests.")
 		"Side Quests":
 			var objectives: VBoxContainer = _content_panel(_list, "Active Requests")
@@ -358,16 +517,23 @@ func _render() -> void:
 
 
 func _journal() -> void:
-	var prologue: VBoxContainer = _content_panel(_list, "The Eighteenth Lantern")
+	var opening: VBoxContainer = _content_panel(_list, ChapterStory.TITLE)
 	for paragraph: String in TianxuWorld.prologue(profile):
-		_line(paragraph, prologue)
-	for realm: int in range(1, 9):
-		if profile.campaign["story_flags"].has("echo_%d" % realm):
-			_line(TianxuWorld.realm_story(realm, profile), _content_panel(_list, _realms[realm].display_name))
-	if profile.campaign["story_flags"].get("second_truth", false) and profile.realm < 7:
-		_line(TianxuWorld.second_truth(profile), _content_panel(_list, "The Second Truth"))
+		_line(paragraph, opening)
+	for realm: int in range(profile.realm + 1):
+		var chapter: Dictionary = ChapterStory.chapter(realm)
+		var page: VBoxContainer = _content_panel(_list, "Chapter %d · %s" % [realm + 1, chapter["title"]])
+		_line(str(chapter["summary"]), page)
+		if bool(ChapterProgress.chapter_state(profile, realm).get("legacy_import", false)):
+			_line("Your earlier journey through this realm is acknowledged.", page)
+		for quest: Dictionary in chapter["quests"]:
+			var scene_id: String = str(quest["scene"])
+			if ChapterProgress.scene_seen(profile, scene_id):
+				_button("Read · " + str(quest["title"]), _request_story_scene.bind(scene_id, "replay"), true, page)
+	if ChapterProgress.identity_revealed(profile) and ChapterProgress.scene_seen(profile, "c09_revelation"):
+		_button("Read · The Ninth Oath", _request_story_scene.bind("c09_revelation", "replay"))
 	if not str(profile.campaign["result"]).is_empty():
-		_line(str(profile.campaign.get("ending_text", "")), _content_panel(_list, str(profile.campaign["result"])))
+		_line(str(profile.campaign.get("ending_text", "")), _content_panel(_list, ChapterProgress.ending_title(str(profile.campaign["result"]))))
 
 
 func _settlement(place: Dictionary) -> void:
@@ -498,7 +664,7 @@ func _stage_breakthrough() -> void:
 			return
 	_message = _cultivation.attempt_stage_breakthrough(_rng)
 	if _half_step():
-		_message += "\nThe Harvest Gate opens."
+		_message += "\nThe final quest is within reach. Complete the witnesses' testimony at the seal."
 	_after_action(before)
 
 
@@ -756,9 +922,19 @@ func _school_duel(kind: String, manual: String = "") -> void:
 
 
 func _begin_battle() -> void:
-	if _encounter.is_empty() or _screen.visible:
+	if _encounter.is_empty() or _screen.visible or _scene_in_flight or not pending_story_scene().is_empty():
 		return
 	var enemy: EnemyGenome = _encounter["enemy"]
+	var encounter_kind: String = str(_encounter["kind"])
+	if encounter_kind in ["story_mission", "echo", "final"]:
+		var valid: bool = ChapterProgress.attempt_matches(profile, _encounter.get("story_attempt", {}), enemy.id)
+		if encounter_kind == "echo":
+			valid = valid and _gate_blocker(true).is_empty()
+		if encounter_kind == "final":
+			valid = valid and ChapterProgress.final_prerequisites(profile) and ChapterProgress.identity_revealed(profile)
+		if not valid:
+			_cancel_battle_preview()
+			return
 	panel_required.emit()
 	show()
 	_hub.hide()
@@ -769,8 +945,11 @@ func _begin_battle() -> void:
 		location = TianxuWorld.ALTARS[profile.realm]
 		backdrop = BattleBackdrops.ALTARS[profile.realm]
 	elif kind == "final":
-		location = "Harvest Gate · " + str(profile.campaign["path"])
-		backdrop = BattleBackdrops.HARVEST_GATE
+		location = "The Ninth Oath · " + str(profile.campaign["path"])
+		backdrop = BattleBackdrops.FINAL_GATE
+	elif kind == "story_mission":
+		location = str(_encounter["location"])
+		backdrop = str(_encounter["backdrop"])
 	elif _encounter.has("zone"):
 		location = "%s · Depth %d" % [TianxuWorld.MAW_NAMES[int(_encounter["zone"])], _encounter["depth"]]
 		backdrop = BattleBackdrops.for_maw(int(_encounter["zone"]))
@@ -794,58 +973,62 @@ func _begin_battle() -> void:
 
 
 func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) -> void:
+	if _encounter.is_empty():
+		return
 	var before: int = _days_left()
 	var enemy: EnemyGenome = _encounter["enemy"]
-	var kind: String = _encounter["kind"]
-	if kind == "final" and won and profile.campaign["path"] == "Defy" and int(_encounter["phase"]) == 1:
+	var kind: String = str(_encounter["kind"])
+	var story_battle: bool = kind in ["story_mission", "echo", "final"]
+	var token: Dictionary = _encounter.get("story_attempt", {})
+	if story_battle and (state != _battle._state or not state.battle_over or won != (state.winner_side == 0)
+		or not ChapterProgress.attempt_matches(profile, token, enemy.id)):
+		return
+	if kind == "final" and won and ChapterProgress.final_choice(profile) == "defy" and int(_encounter.get("phase", 1)) == 1:
+		var phase_token: Dictionary = ChapterProgress.advance_final_phase(profile, token)
+		if phase_token.is_empty():
+			return
 		_encounter["phase"] = 2
+		_encounter["story_attempt"] = phase_token
 		_encounter["assist_used"] = _battle.campaign_assist_used
 		_encounter["round_offset"] = state.round_number
-		var transformed: EnemyGenome = TianxuWorld.hunt_enemy(8, 10, 2)
-		transformed.display_name = "Ravak, Unbound"
-		transformed.asset_id = "ravak"
-		transformed.starting_hp_fraction = 0.60
-		_encounter["enemy"] = transformed
+		_encounter["enemy"] = TianxuWorld.final_enemy("defy", 2)
 		profile.hp = maxi(1, int(state.combatants[0]["hp"]))
-		_begin_battle.call_deferred()
+		if _checkpoint_story():
+			_begin_battle.call_deferred()
 		return
-
+	if story_battle and not ChapterProgress.finish_attempt(profile, token, enemy.id, won):
+		return
 	_cultivation.advance_time_slot()
 	_message = ("Victory over " if won else "Defeat against ") + enemy.display_name + "."
 	profile.hp = profile.get_max_hp()
-	if won:
-		if kind == "echo":
-			_win_echo()
-		elif kind == "final":
-			_win_final()
-		else:
-			var k: int = enemy.realm * 3 + enemy.stage + 1
-			var gap: float = clampf(1.0 - 0.25 * (profile.realm - enemy.realm), 0.0, 1.25)
-			var previous_xp: int = profile.xp
-			var stones: int = Config.battle_stones(k)
-			_cultivation.grant_xp(roundi(20.0 * pow(1.22, k - 1) * gap))
-			profile.stones += stones
-			match kind:
-				"hunt", "quest_hunt":
-					_hunt_rewards(enemy, int(_encounter["zone"]), int(_encounter["depth"]))
-					var beast_id: String = str(_encounter.get("beast", ""))
-					if not beast_id.is_empty():
-						var defeated: Dictionary = profile.campaign.get_or_add("beast_defeated_day", {})
-						defeated[beast_id] = int(_encounter["start_day"])
-				"village", "tournament":
-					var school: String = _encounter["school"]
-					var task_id: String = profile.map_id if kind == "village" else "tournament_" + school
-					if not profile.campaign["tasks"].has(task_id):
-						profile.campaign["tasks"][task_id] = true
-						_reputation(school)
-				"world_duel":
-					var rematches: Dictionary = profile.campaign.get_or_add("duelist_rematches", {})
-					rematches[str(_encounter["npc"])] = profile.total_days + 7
-					_message += " Gained %d XP and %d Spirit Stones." % [profile.xp - previous_xp, stones]
-				"visitor": _visitor_reward(str(_encounter["school"]))
-				"tide": _advance_tide()
-			_record_card_quests(state, events)
-	elif kind == "echo":
+	if won and kind not in ["echo", "final"]:
+		var k: int = enemy.realm * 3 + enemy.stage + 1
+		var gap: float = clampf(1.0 - 0.25 * (profile.realm - enemy.realm), 0.0, 1.25)
+		var previous_xp: int = profile.xp
+		var stones: int = Config.battle_stones(k)
+		_cultivation.grant_xp(roundi(20.0 * pow(1.22, k - 1) * gap))
+		profile.stones += stones
+		match kind:
+			"hunt", "quest_hunt":
+				_hunt_rewards(enemy, int(_encounter["zone"]), int(_encounter["depth"]))
+				var beast_id: String = str(_encounter.get("beast", ""))
+				if not beast_id.is_empty():
+					var defeated: Dictionary = profile.campaign.get_or_add("beast_defeated_day", {})
+					defeated[beast_id] = int(_encounter["start_day"])
+			"village", "tournament":
+				var school: String = _encounter["school"]
+				var task_id: String = profile.map_id if kind == "village" else "tournament_" + school
+				if not profile.campaign["tasks"].has(task_id):
+					profile.campaign["tasks"][task_id] = true
+					_reputation(school)
+			"world_duel":
+				var rematches: Dictionary = profile.campaign.get_or_add("duelist_rematches", {})
+				rematches[str(_encounter["npc"])] = profile.total_days + 7
+				_message += " Gained %d XP and %d Spirit Stones." % [profile.xp - previous_xp, stones]
+			"visitor": _visitor_reward(str(_encounter["school"]))
+			"tide": _advance_tide()
+		_record_card_quests(state, events)
+	elif not won and kind == "echo":
 		profile.tribulation_cooldown_until_day = profile.total_days + 1
 		_message += " Gate materials kept. Retry after one day."
 	if not won and kind in ["world_duel", "hunt"] and profile.campaign.get("walk_map", "") != profile.map_id:
@@ -854,17 +1037,20 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 			_message += " You recovered at %s." % _settlements[profile.map_id]["name"]
 	if kind == "tide" and not won:
 		profile.campaign.get("tide", {})["wave"] = 1
-	if kind != "final" or won:
-		_encounter.clear()
-	else:
-		_encounter.clear()
-		if _days_left() == 0:
-			_end_story("Harvested", "The Harvest Gate closes. Load your last save to try again.")
+	_encounter.clear()
 	_hub.show()
+	if kind == "final" and not won and _days_left() == 0:
+		_end_story("breach", str(ChapterStory.ending("breach")["text"]))
+		return
+	if won and kind in ["echo", "final"] and (kind == "final" or _days_left() > 0):
+		_request_story_resolution()
+		return
+	if story_battle and _days_left() > 0:
+		_checkpoint_story()
 	if kind == "world_duel":
 		hide()
 	_after_action(before)
-	# Harvest Day can open a required panel or start the final battle.
+	# The deadline may open a required panel or begin the final quest.
 	if kind == "world_duel" and not visible:
 		world_duel_finished.emit(_message)
 
@@ -902,13 +1088,19 @@ func _hunt_rewards(enemy: EnemyGenome, zone: int, depth: int) -> void:
 
 func main_objective() -> String:
 	if not str(profile.campaign.get("result", "")).is_empty():
-		return str(profile.campaign["result"])
-	if profile.realm == 8:
-		return "The Harvest\nEnter the Harvest Gate." if _half_step() else "The Harvest\nReach Ascension Late."
-	var next_realm: String = _realms[profile.realm + 1].display_name
-	if profile.stage < 2 or not profile.bottleneck:
-		return "%s breakthrough\nReach Late stage and fill its XP bar." % next_realm
-	return "%s breakthrough\nComplete the chain at %s." % [next_realm, TianxuWorld.ALTARS[profile.realm]]
+		return ChapterProgress.ending_title(str(profile.campaign["result"]))
+	var chapter: Dictionary = ChapterStory.chapter(profile.realm)
+	var count: int = ChapterProgress.completed_quests(profile)
+	var heading: String = "Chapter %d · %s" % [profile.realm + 1, chapter["title"]]
+	if count >= 5:
+		return heading + "\nComplete your realm ascent."
+	var quest: Dictionary = chapter["quests"][count]
+	if profile.realm == 8 and count == 3:
+		if not _half_step():
+			return heading + "\nReach Ascension Late to begin The Ninth Oath."
+		if ChapterProgress.identity_revealed(profile) and ChapterProgress.final_choice(profile).is_empty():
+			return heading + "\nHear the witnesses, then choose your oath."
+	return heading + "\n" + str(quest["title"]) + " · " + str(quest["objective"])
 
 
 func side_objectives() -> Array[String]:
@@ -957,58 +1149,75 @@ func deliver_village_dispatches() -> int:
 func _quests(place: Dictionary) -> void:
 	if bool(profile.campaign.get("sovereign", false)):
 		_line("Sovereign Mode · Free roam and hunts")
-	elif profile.realm < 8:
-		_realm_chain(place)
-	else:
-		var harvest: VBoxContainer = _content_panel(_list, "The Harvest")
-		_line("Realm 9 Late is the Half Step. The Harvest Gate opens when you reach it.", harvest)
-		var path: String = profile.campaign["path"]
-		if path.is_empty():
-			for option: String in ["Defy", "Bind", "Obey"]:
-				_button(option, func() -> void:
-					profile.campaign["path"] = option
-					_after_action(_days_left())
-				)
-		else:
-			_line("Chosen path · " + path)
-			_button("Enter the Harvest Gate", _start_final, _half_step())
+		return
+	var chapter: Dictionary = ChapterStory.chapter(profile.realm)
+	var objectives: VBoxContainer = _content_panel(_list, "Chapter %d · %s" % [profile.realm + 1, chapter["title"]])
+	_line(str(chapter["summary"]), objectives)
+	_add_gate_objectives(objectives, profile.realm)
+	if not pending_story_scene().is_empty():
+		_button("Continue the story", resume_story_scene)
+		return
+	var count: int = ChapterProgress.completed_quests(profile)
+	var prefix: String = ChapterProgress.chapter_id(profile.realm)
+	var quests: Array = chapter["quests"]
+	match count:
+		0: _button(str(quests[0]["title"]), _request_story_scene.bind(prefix + "_briefing", "briefing"))
+		1:
+			if ChapterProgress.scene_seen(profile, prefix + "_expedition"):
+				_button("Undertake · " + str(quests[1]["title"]), _start_story_mission)
+			else:
+				_button(str(quests[1]["title"]), _request_story_scene.bind(prefix + "_expedition", "expedition"))
+		2: _button(str(quests[2]["title"]), _request_story_scene.bind(prefix + "_testimony", "testimony"))
+		3:
+			if profile.realm < 8:
+				_realm_chain(place)
+			else:
+				_final_quest_panel()
+		4: _button(str(quests[4]["title"]), _request_story_resolution)
+		5:
+			if profile.realm < 8:
+				_button("Complete realm ascent", _win_echo)
+			else:
+				_button("Complete the final oath", _win_final)
+
 
 func _add_gate_objectives(parent: VBoxContainer, realm: int) -> void:
-	for quest: String in TianxuWorld.GATE_QUESTS[realm].split("|"):
-		_line("•  " + quest, parent)
+	var completed: int = ChapterProgress.completed_quests(profile, realm)
+	var quests: Array = ChapterStory.chapter(realm)["quests"]
+	for index: int in range(quests.size()):
+		var status: String = "Complete" if index < completed else ("Current" if index == completed else "Locked")
+		_line("%d. %s · %s" % [index + 1, quests[index]["title"], status], parent)
 
 
 func _realm_chain(place: Dictionary) -> void:
 	var realm: int = profile.realm
-	var objectives: VBoxContainer = _content_panel(_list, "%s Breakthrough" % _realms[realm + 1].display_name)
-	StoryUi.caption(objectives, TianxuWorld.ALTARS[realm])
-	_add_gate_objectives(objectives, realm)
+	var objectives: VBoxContainer = _content_panel(_list, "%s · Realm preparation" % _realms[realm].display_name)
+	StoryUi.caption(objectives, "Resolve this chapter and defeat %s before ascending to %s." % [ChapterStory.boss_name(realm), _realms[realm + 1].display_name])
 	if profile.stage < 2 or not profile.bottleneck:
-		StoryUi.caption(objectives, "Fill your Late-stage XP before preparing this breakthrough.")
+		StoryUi.caption(objectives, "Reach Late stage and fill its XP bar. Stage breakthroughs remain available at the Meditation Hall.")
 		return
-
 	var quest_flags: Dictionary = profile.campaign["quests"]
+	if _path_options().is_empty():
+		profile.next_gate_choice = ""
 	if realm in [1, 2, 3, 4, 5]:
 		var depth: int = 10 if realm == 4 else 4
 		if realm != 4 or profile.get_item_count("spirit_trial") < 3:
 			var zone: int = mini(realm + 1, 6)
-			_button("Quest expedition · " + TianxuWorld.MAW_NAMES[zone], func() -> void: _hunt(zone, depth, "quest_hunt"))
-	if realm == 5 and not quest_flags.has("scribe"):
-		_button("Read the Silent Scribe's record", func() -> void:
+			_button("Material expedition · " + TianxuWorld.MAW_NAMES[zone], func() -> void: _hunt(zone, depth, "quest_hunt"))
+	if realm == 5 and not bool(quest_flags.get("scribe", false)):
+		_button("Authenticate the recovered archive record", func() -> void:
 			quest_flags["scribe"] = true
-			_message = TianxuWorld.realm_story(6, profile)
+			_message = "The record is authenticated. Its evidence can be presented at the tribunal."
 			_render()
 		, profile.get_item_count("dao_fragment") >= 3)
-	if realm == 6 and not quest_flags.has("relic"):
-		_button("Open your mentor's Void Relic", func() -> void:
+	if realm == 6 and profile.get_item_count("void_relic") < 1:
+		_button("Prepare a Void anchor relic", func() -> void:
 			quest_flags["relic"] = true
-			profile.campaign["story_flags"]["second_truth"] = true
 			profile.add_item("void_relic", 1)
-			_message = TianxuWorld.second_truth(profile)
+			_message = "The relief council provides a warded relic for the Void gate."
 			_render()
 		)
-	var paths: Array[String] = _path_options()
-	for option: String in paths:
+	for option: String in _path_options():
 		var chosen: bool = profile.next_gate_choice == option
 		_button(("%s (selected)" if chosen else "%s") % option, func() -> void:
 			profile.next_gate_choice = option
@@ -1019,16 +1228,17 @@ func _realm_chain(place: Dictionary) -> void:
 		_line(missing)
 		return
 	var prepared: String = "seclusion_%d" % realm
-	if not quest_flags.has(prepared):
+	if not bool(quest_flags.get(prepared, false)):
 		var duration: int = 7 if realm == 0 else 30
-		_button("Final Quest · Seclude %d days" % duration, func() -> void:
-			quest_flags[prepared] = true
+		_button("Prepare for the realm boss · Seclude %d days" % duration, func() -> void:
 			_seclude(duration)
-			if _gate_blocker(true).is_empty() and profile.campaign["result"] == "":
-				_offer_breakthrough()
+			if str(profile.campaign["result"]).is_empty():
+				quest_flags[prepared] = true
+				_checkpoint_story()
+				_render()
 		, bool(place["city"]) and place["school"] == profile.main_school)
 	else:
-		_button("Open Breakthrough Prompt", _offer_breakthrough)
+		_button("Challenge · " + ChapterStory.boss_name(realm), _offer_breakthrough)
 
 
 func _path_options() -> Array[String]:
@@ -1087,45 +1297,64 @@ func _has_items(required: Dictionary) -> bool:
 
 
 func _gate_blocker(require_prepared: bool) -> String:
+	if profile.realm < 0 or profile.realm >= Config.REALM_COUNT - 1:
+		return "This realm has no further realm ascent."
+	if not str(profile.campaign.get("result", "")).is_empty() or _days_left() == 0:
+		return "The Twelvefold Seal can no longer support this ascent."
+	if ChapterProgress.completed_quests(profile) < 3:
+		return "Complete this chapter's briefing, field mission, and testimony first."
 	if profile.stage < 2 or not profile.bottleneck:
 		return "Reach the Late-stage bottleneck."
 	if profile.total_days < profile.tribulation_cooldown_until_day:
 		return "Recover until day %d." % profile.tribulation_cooldown_until_day
-	if not _path_options().is_empty() and profile.next_gate_choice.is_empty():
-		return "Choose a breakthrough path."
+	var options: Array[String] = _path_options()
+	if not options.is_empty() and profile.next_gate_choice not in options:
+		return "Choose a valid breakthrough path."
+	if options.is_empty() and not profile.next_gate_choice.is_empty():
+		return "Clear the obsolete breakthrough path before continuing."
 	var quests: Dictionary = profile.campaign["quests"]
-	if profile.realm in [2, 3] and not quests.has("audience_%d" % profile.realm):
+	if profile.realm in [2, 3] and not bool(quests.get("audience_%d" % profile.realm, false)):
 		return "Attend the audience in your home Pillar Hall."
-	if profile.realm == 5 and not quests.has("scribe"):
-		return "Read the Silent Scribe's record."
-	var required: Dictionary = _gate_items()
+	if profile.realm == 5 and not bool(quests.get("scribe", false)):
+		return "Authenticate the recovered archive record."
 	var missing: PackedStringArray = []
-	for id: String in required:
-		var count: int = int(required[id]) - profile.get_item_count(id)
+	for id: String in _gate_items():
+		var count: int = int(_gate_items()[id]) - profile.get_item_count(id)
 		if count > 0:
 			missing.append("%d %s" % [count, id.replace("_", " ")])
 	if not missing.is_empty():
 		return "Still needed: " + ", ".join(missing)
-	if require_prepared and not quests.has("seclusion_%d" % profile.realm):
-		return "Complete the Final Quest seclusion."
+	if require_prepared and not bool(quests.get("seclusion_%d" % profile.realm, false)):
+		return "Complete the realm preparation seclusion."
 	return ""
 
 
 func _offer_breakthrough() -> void:
-	if not _gate_blocker(true).is_empty():
+	if not _gate_blocker(true).is_empty() or ChapterProgress.completed_quests(profile) != 3:
 		return
-	_breakthrough_prompt.dialog_text = "Your cultivation has reached the threshold of %s. Begin your breakthrough now?" % _realms[profile.realm + 1].display_name
+	_breakthrough_prompt.dialog_text = "The chapter's evidence is ready. Challenge %s? Realm ascent follows only after victory and the chapter's resolution." % ChapterStory.boss_name(profile.realm)
 	_breakthrough_prompt.popup_centered(Vector2i(850, 0))
 
 
 func _prepare_echo() -> void:
-	if not _gate_blocker(true).is_empty():
+	if not _gate_blocker(true).is_empty() or not _encounter.is_empty() or ChapterProgress.completed_quests(profile) != 3:
+		return
+	var scene_id: String = ChapterProgress.chapter_id(profile.realm) + "_challenge"
+	if not ChapterProgress.scene_seen(profile, scene_id):
+		_request_story_scene(scene_id, "challenge")
 		return
 	var enemy: EnemyGenome = TianxuWorld.echo(profile)
-	_encounter = {"kind": "echo", "enemy": enemy}
+	var token: Dictionary = ChapterProgress.begin_attempt(profile, "echo", enemy.id)
+	if token.is_empty():
+		return
+	_encounter = {"kind": "echo", "enemy": enemy, "story_attempt": token}
+	if not _checkpoint_story():
+		_encounter.clear()
+		ChapterProgress.clear_interrupted_attempt(profile)
+		return
 	var map: MapDef = TianxuWorld.ascension_map(profile.realm)
 	_arena_intro.title = map.display_name
-	_intro_text.text = "%s stands before you. Heaven remembers its strongest." % enemy.display_name
+	_intro_text.text = "%s awaits. This duel will decide the chapter's final dispute." % enemy.display_name
 	_render_ascension_map(map)
 	_arena_intro.popup_centered(Vector2i(850, 0))
 
@@ -1148,13 +1377,18 @@ func _render_ascension_map(map: MapDef) -> void:
 			_arena_tiles.add_child(tile)
 
 
-func _win_echo() -> void:
+func _win_echo() -> bool:
+	if not ChapterProgress.can_ascend(profile) or not _gate_blocker(true).is_empty():
+		return false
+	var source: int = profile.realm
 	var required: Dictionary = _gate_items()
-	for id: String in required:
-		profile.add_item(id, -int(required[id]))
-	var next: int = profile.realm + 1
 	var choice: String = profile.next_gate_choice
 	var paths: Array[String] = _path_options()
+	if not ChapterProgress.mark_ascended(profile):
+		return false
+	for id: String in required:
+		profile.add_item(id, -int(required[id]))
+	var next: int = source + 1
 	if not choice.is_empty():
 		profile.realm_choices[str(next)] = choice
 		if next in [1, 4]:
@@ -1162,6 +1396,7 @@ func _win_echo() -> void:
 		if next == 3:
 			profile.core_qi_bonus = paths.find(choice)
 	profile.next_gate_choice = ""
+	profile.campaign["story_flags"]["echo_%d" % next] = true
 	profile.realm = next
 	profile.stage = 0
 	profile.xp = 0
@@ -1184,64 +1419,80 @@ func _win_echo() -> void:
 				break
 		if not filled:
 			break
-	profile.campaign["story_flags"]["echo_%d" % next] = true
-	if next == 3:
-		profile.campaign["story_flags"]["acting_head"] = true
-	if next == 8:
-		profile.campaign["story_flags"]["twelfth_lantern"] = true
-	_section = "Settlement"
-	_message = TianxuWorld.realm_story(next, profile)
+	_section = "Quests"
+	_message = "Chapter %d resolved. You have reached %s Early." % [source + 1, _realms[next].display_name]
+	_checkpoint_story()
+	_render()
+	return true
 
 
 func _start_final() -> void:
-	if not _half_step() or profile.campaign["path"] == "" or not _encounter.is_empty():
+	if not ChapterProgress.final_prerequisites(profile) or not str(profile.campaign["result"]).is_empty() or not _encounter.is_empty():
 		return
-	var enemy: EnemyGenome = TianxuWorld.hunt_enemy(8, 10, 0)
-	enemy.asset_id = "ravak"
-	match str(profile.campaign["path"]):
-		"Defy": enemy.display_name = "Ravak, the Myriad Beast God"
-		"Bind": enemy.display_name = "Ravak's Shade"
-		"Obey":
-			enemy.display_name = "Eleven Lantern Avatar"
-			enemy.asset_id = "lantern_avatar"
-			var schools: Array[String] = TianxuWorld.GRID.duplicate()
-			schools.erase(profile.main_school)
-			var chosen: Array[String] = []
-			for index: int in range(3):
-				var school: String = schools.pop_at(_rng.randi_range(0, schools.size() - 1))
-				chosen.append(school)
-			enemy.main_school = chosen[0]
-			enemy.schools = chosen
-			enemy.deck = RealmPreview.make_deck(chosen[0], 8, chosen[1])
-			enemy.deck[0] = chosen[2] + "_a1"
-			enemy.deck[2] = chosen[2] + "_a2"
-	_encounter = {"kind": "final", "enemy": enemy, "phase": 1}
+	if not pending_story_scene().is_empty():
+		resume_story_scene()
+		return
+	if ChapterProgress.completed_quests(profile) == 4:
+		_request_story_resolution()
+		return
+	if ChapterProgress.completed_quests(profile) != 3:
+		return
+	if not ChapterProgress.identity_revealed(profile):
+		_request_story_scene("c09_revelation", "revelation")
+		return
+	if not bool(ChapterProgress.chapter_state(profile).get("choice_scene_done", false)):
+		_request_story_scene("c09_choice", "choice")
+		return
+	var path: String = ChapterProgress.final_choice(profile)
+	if path.is_empty():
+		_section = "Quests"
+		_render()
+		return
+	var enemy: EnemyGenome = TianxuWorld.final_enemy(path)
+	var token: Dictionary = ChapterProgress.begin_attempt(profile, "final", enemy.id)
+	if token.is_empty():
+		return
+	_encounter = {"kind": "final", "enemy": enemy, "phase": 1, "story_attempt": token}
+	if not _checkpoint_story():
+		_encounter.clear()
+		ChapterProgress.clear_interrupted_attempt(profile)
+		return
 	_begin_battle()
 
 
-func _win_final() -> void:
-	match str(profile.campaign["path"]):
-		"Defy":
-			profile.campaign["sovereign"] = true
-			profile.stage = 0
-			profile.hp = profile.get_max_hp()
-			_end_story("The Sovereign", "The eleven Pillars hold the Seal. Ravak falls and Tianxu enters a new age. Sovereign Mode is open.")
-		"Bind":
-			_end_story("The Last Lantern", "You take your mentor's place and bind Ravak again. The Twelve Lanterns hold.")
-		"Obey":
-			_end_story("The Beast Throne", "The Eleven Lantern Avatar falls. The Seal breaks and Ravak claims the throne.")
+func _win_final() -> bool:
+	if profile.realm != 8 or not ChapterProgress.chapter_completed(profile, 8) or not ChapterProgress.identity_revealed(profile):
+		return false
+	var result: String = ChapterProgress.final_choice(profile)
+	if result.is_empty() or not str(profile.campaign["result"]).is_empty():
+		return false
+	if result == "defy":
+		profile.campaign["sovereign"] = true
+		profile.stage = 0
+		profile.hp = profile.get_max_hp()
+	_end_story(result, str(ChapterStory.ending(result)["text"]))
+	_checkpoint_story()
+	return true
 
 
 func _end_story(result: String, narrative: String) -> void:
-	if result in BossDuelsScreen.FINAL_RESULTS:
-		SaveService.record_boss_unlock(result)
-	profile.ending = result
-	profile.campaign["result"] = result
+	var id: String = ChapterProgress.ending_id(result)
+	if id.is_empty() or not str(profile.campaign.get("result", "")).is_empty():
+		return
+	if id in ChapterProgress.FINAL_PATHS:
+		if not ChapterProgress.chapter_completed(profile, 8) or not ChapterProgress.identity_revealed(profile):
+			return
+		SaveService.record_boss_unlock(id)
+	profile.ending = id
+	profile.campaign["result"] = id
 	profile.campaign["ending_text"] = narrative
+	ChapterProgress.state(profile)["pending_scene"] = {}
+	ChapterProgress.clear_interrupted_attempt(profile)
+	_scene_in_flight = false
 	_section = "Settlement"
 	panel_required.emit()
 	show()
-	_message = result + "\n" + narrative
+	_message = ChapterProgress.ending_title(id) + "\n" + narrative
 	_render()
 
 

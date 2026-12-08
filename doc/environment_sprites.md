@@ -26,7 +26,10 @@ The opening conversation uses the portrait and directional idle art of the selec
 
 The shared [interface theme](../views/storyUi.gd) supplies the panel palette, type, borders and control states. The title, Arena, Boss Duels and campaign screens reuse registered battlebacks under a shade for text legibility. Portraits, campaign section icons, atlas symbols and inventory card art come from the [asset manifest](../assets/assetManifest.json) and retain nearest-neighbor sampling. Menu and HUD accents complement the existing dialogue frame, battle card frames and combat meters. See [interface design](game_design.md#interface-design) for the screen layouts and references.
 
-The opening splash layers the registered Lantern, Lin Yue, Qiu Lan, and Ravak portraits over the Cloud Observatory battleback. The portrait shader fades the lower edge of each bust into the scenery while preserving the sprite’s pixel sampling. New Game draws its hero and mentor previews from the current appearance and school. [Splash composition](../views/titleSplash.gd)
+The opening splash layers the registered Shen Yu, Bai Qinglan, Tang Mingxia, and Ravak portraits over the Cloud Observatory battleback. The portrait shader fades the lower edge of each bust into the scenery while preserving the sprite’s pixel sampling. New Game draws its hero and mentor previews from the current appearance and school. [Splash composition](../views/titleSplash.gd)
+
+
+The Ninth Oath renames cast display names while retaining existing sprite identifiers and PNG paths. `TianxuCast` maps the new names to the existing mentor, instructor, supporting-cast and boss art. In particular, the old `echo_of_the_seed` files now depict Gu Wuxiang, the Unwritten Judge; those filenames are compatibility keys, not an early revelation. Multi-speaker dialogue resolves portraits from explicit IDs. Historical generation prompts below retain their original working titles. [Current narrative](story.md) · [Implementation](chapters.md)
 
 ## Shared terrain
 

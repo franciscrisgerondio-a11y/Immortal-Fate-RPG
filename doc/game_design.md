@@ -1,4 +1,4 @@
-# The Twelve Lanterns of Tianxu
+# The Ninth Oath
 
 Current game plan for the testing branch. Tianxu is a single-player xianxia RPG with a tile-based overworld, turn-based card duels, and cultivation progression. The AI implementation is the project's focus. The campaign puts the agents into gameplay, and the Arena lets players observe and compare them directly.
 
@@ -21,7 +21,7 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 
 ## Interface design
 
-Tianxu’s interface uses dark jade panels, brass borders, parchment text and serif headings. The title has a single menu column on the left and a layered portrait composition of Lantern, Lin Yue, Qiu Lan, and Ravak on the right. **New Game** opens a separate setup and previews the selected hero and school mentor. **Playtest** holds the legacy realm selector. Use **Main Menu** or Esc from either setup to return to the title. Illustrated battlebacks stage the Arena, Boss Duels and campaign menus. The Arena displays both fighters and their decks, and the boss register shows portraits and access status.
+Tianxu’s interface uses dark jade panels, brass borders, parchment text and serif headings. The title has a single menu column on the left and a layered portrait composition of Shen Yu, Bai Qinglan, Tang Mingxia, and Ravak on the right. **New Game** opens a separate setup and previews the selected hero and school mentor. **Playtest** holds the legacy realm selector. Use **Main Menu** or Esc from either setup to return to the title. Illustrated battlebacks stage the Arena, Boss Duels and campaign menus. The Arena displays both fighters and their decks, and the boss register shows portraits and access status.
 
 The title design references the character-led composition and vertical action list in The Witcher 3, and the separate character setup and large preview in Baldur’s Gate 3. [The Witcher 3 title screenshot](https://media.gdcvault.com/gdc2018/presentations/Hemovich_Vanessa_SchemaMightierThanSword.pdf#page=21) · [Baldur’s Gate 3 character creation](https://playcraft.space/gallery/baldur-s-gate-3/create-hero-character-creation/)
 
@@ -43,17 +43,23 @@ The settlement layout follows the principle of tying services to recognizable bu
 - The Hollow Maw uses separate depth maps reached through settlement Rift Gates. Gate menus offer exploration and Quick Hunts. Zone access follows cultivation, depths unlock through clears, and the ninth zone is reserved for the final act.
 - The 16 × 16 overworld tiles render at 480 × 270 inside the 1920 × 1080 interface. The default window is 1440 × 810. The Tianxu atlas supplies dominion ground, paths, forest, water, cliffs, bridge decks, and interior floors.
 - All 48 settlements have fixed, distinct layouts. Bends lead to sect courts, market stalls, restaurants, inns, training grounds and housing. Capitals add civic, academy and clinic districts. Villages group their buildings around a common with a Rift Gate. Many landmarks use gardens, farm beds, ponds or canals. Building façades use straight stone foundations and clickable entrances, and interiors have a clear aisle to the service. The mainland uses grid-aligned shores and cliffs, and forest floors are walkable between visible trunks. FastNoiseLite shapes and shades the Hollow Maw depth maps from a single layout seed. [Reference review and asset audit](overworld_review.md)
-- New Story uses the saved hero appearance for walking, dialogue, and battles. New character sheets supply directional movement, idle loops and portraits. Actors face each other and hold their standing pose during dialogue. Gate wardens, market stewards, instructors and gardeners have fixed posts, and household residents stay indoors. Su Lanqing appears as the Azure Innkeeper in the legacy playtest.
+- New Story uses the saved hero appearance for walking, dialogue, and battles. New character sheets supply directional movement, idle loops and portraits. Actors face each other and hold their standing pose during dialogue. Gate wardens, market stewards, instructors and gardeners have fixed posts, and household residents stay indoors. Ruan Qinghe appears as the Azure Innkeeper in the legacy playtest.
 - NPC interaction shows the portrait beside Talk, Attack, and Nevermind. Characters turn toward each other on the map and hold their idle poses. The dialogue box spans the full width at the bottom, with character portraits resting on its top border and the speaker named inside. Angled portraits face inward.
 - A new story opens at the home Rift Gate with the selected school’s mentor beside the hero. Their conversation uses the same named portraits and facing as ordinary NPC dialogue. The guest actor leaves as the final narration begins, and walking resumes from the same tile without using an action slot.
 
 ## Cultivation, quests, and story
 
-- The campaign has nine standard realms, each with Early, Mid, and Late stages. Meditation and combat earn XP. Breakthrough chains, materials, and Tribulation Echoes gate realm advancement.
-- The right-side overworld tracker shows the main objective and up to two active side quests. Q opens the quest log. Main quests cover breakthroughs and the Harvest. School Hall Instructors offer card unlock quests.
-- Village Task Givers start dispatch quests. Interact with the capital Notice Board in the same dominion to deliver each dispatch for 15 spirit stones once. Acceptance and turn-in are free. Standard travel costs apply.
-- The Harvest Clock drives the campaign deadline. The final paths are Bind, Obey, and Defy. The campaign includes the Harvested outcome and Sovereign free roam.
-- On Harvest Day, the Half-Step player must choose a path if one is still pending. Losing the final duel on the deadline ends the run. Loading the last save from an ending restores its encounter seed and location.
+**The Ninth Oath** is the current campaign. Its nine chapters correspond to Qi Gathering, Foundation, Crystal Condensation, Golden Core, Nascent Soul, Spirit Severing, Dao Comprehension, Void Refinement and Ascension. Every chapter has a named antagonist who becomes its realm boss, with motives and evidence connecting one chapter to the next. [Complete story and dialogue](story.md)
+
+- Each chapter has five main quests with saved progress, an authored story encounter, conversations and a resolution. The overworld tracker and Q quest log show the chapter and actual next objective. Existing school-card and village dispatch quests remain side quests.
+- Early/Mid/Late cultivation still uses the existing XP, pill, cost and pity rules. Advancing into another realm requires the current chapter's prerequisites, exact boss victory and completed resolution. [Progression contract](chapters.md)
+- Scenes display individual speakers and their portraits, use the selected mentor and instructor, and preserve the player's chosen name and appearance. Mandatory scenes finish through Continue; a reload replays a pending scene instead of treating cancellation as completion. The Journal includes only scenes that have actually completed.
+- The publicly visible seal fracture starts the thirty-year Great Breach countdown. The mentor's death is followed by the living instructor taking the home hall, not by the mentor respawning.
+- The protagonist's origin is confirmed only in Chapter 9's final quest. The reveal precedes the informed choice between Defy, Bind and Obey. All three routes face Ravak. The endings are A Heaven Unowned, The Last Watch and The Sovereign's Vessel; expiry gives The Broken Sky without revealing the secret.
+- The final-quest gate is shared by manual entry, deadline entry, reload and retry. Sovereign free roam remains the Defy reward, at effective stage index 28 rather than a tenth playable realm.
+- Existing version-2 saves migrate without resetting character progress or inventing the current chapter's completion. Cast display names use a separate mapping from art IDs. The visible application title changes, while its save-directory path remains compatible.
+
+The narrative takes broad structural inspiration from late-2010s cultivation fiction: resources create rivalries, advancement changes social responsibility, mentors leave lasting consequences, and mysteries unfold alongside immediate problems. Its characters, causal chain, nine oaths and ending dialogue are original. Sources and access limits appear in the story's research appendix.
 
 ## Combat and AI
 
@@ -83,8 +89,10 @@ godot --headless --editor --path . --import
 godot --headless --path . --script res://tests/run_tests.gd
 godot --headless --path . --script res://tests/testPreview.gd
 godot --headless --path . --script res://tests/testMaps.gd
+godot --headless --path . res://tests/testChapters.tscn
 godot --headless --fixed-fps 60 --path . res://tests/smokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
+godot --headless --fixed-fps 60 --path . res://tests/storyPresentationRunner.tscn
 ```
 
 Run the game in a window for visual verification. Confirm that the title shows the vertical action list. Open **New Game**, change the appearance and school, and press Esc to return to its menu item. Open **Playtest** and check that it shows the starting stage. Check the title and setup at the default and a smaller window size. Change the Arena schools, then use both Boss Duels tabs and leave a fight through **Back to Boss Duels**. In a campaign, open the travel atlas and use Tab and the arrow keys, check card art and actions in Deck, and open a conversation and a Rift Gate. Check the Playtest character screen and market, and inspect the battle hand and HUD.

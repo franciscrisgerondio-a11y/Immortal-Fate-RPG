@@ -100,7 +100,7 @@ var path_bonus: float = 0.0
 var next_gate_choice: String = ""
 var realm_choices: Dictionary = {}
 var gate_victories: int = 0
-var given_name: String = "Lantern"
+var given_name: String = TianxuCast.DEFAULT_PLAYER_NAME
 var appearance: int = 0
 var campaign: Dictionary = {}
 var cooldown_card: String = ""
@@ -211,7 +211,7 @@ func create_default() -> void:
 	next_gate_choice = ""
 	realm_choices = {}
 	gate_victories = 0
-	given_name = "Lantern"
+	given_name = TianxuCast.DEFAULT_PLAYER_NAME
 	appearance = 0
 	campaign = {}
 	cooldown_card = ""
@@ -347,7 +347,7 @@ func from_dict(data: Dictionary) -> void:
 	gate_victories = int(data.get("gate_victories", 0))
 	var stored_campaign: Variant = data.get("campaign")
 	campaign = stored_campaign.duplicate(true) if stored_campaign is Dictionary else {}
-	given_name = str(data.get("given_name", "Lantern"))
+	given_name = str(data.get("given_name", TianxuCast.DEFAULT_PLAYER_NAME))
 	appearance = int(data.get("appearance", 0))
 	cooldown_card = str(data.get("cooldown_card", ""))
 	last_respec_realm = int(data.get("last_respec_realm", -1))
@@ -397,4 +397,5 @@ func from_dict(data: Dictionary) -> void:
 			int(raw_respawn.get("y", Config.INTERIOR_DOOR_SPAWN.y))
 		)
 	tribulation_cooldown_until_day = int(data.get("tribulation_cooldown_until_day", 0))
+	ChapterProgress.normalize(self)
 	profile_loaded.emit()

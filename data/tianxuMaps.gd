@@ -49,6 +49,7 @@ var _region_rows: Dictionary[String, Array] = {}
 var _chunks: Dictionary = {}
 var _terrain_generator: TerrainGenerator
 var _entrances: Dictionary = {}
+var _profile: PlayerProfile
 
 
 func _init(world_seed: int, settlements: Dictionary) -> void:
@@ -57,6 +58,20 @@ func _init(world_seed: int, settlements: Dictionary) -> void:
 	_terrain_generator = TerrainGenerator.new(LAYOUT_SEED)
 	_build_anchors()
 	_build_passes()
+
+
+func bind_profile(profile: PlayerProfile) -> void:
+	_profile = profile
+
+
+func pillar_contact(school: String) -> Dictionary:
+	var steward: bool = _profile != null and _profile.is_campaign() \
+		and _profile.main_school == school and bool(_profile.campaign.get("prologue_done", false))
+	return {
+		"name": TianxuCast.instructor_name(school) if steward else TianxuCast.mentor_name(school),
+		"asset": TianxuCast.instructor_asset(school) if steward else TianxuCast.mentor_asset(school),
+		"steward": steward,
+	}
 
 
 func _seed_for(id: String) -> int:
@@ -419,16 +434,21 @@ func interior(id: String, outside: MapDef) -> MapDef:
 	}
 	if roles.has(name_text):
 		var person: String = "Task Giver" if name_text == "Task Hall" else name_text
+		var contact: Dictionary = {}
 		if name_text == "School Hall":
-			person = TianxuWorld.DOMINIONS[outside.biome][6]
+			person = TianxuCast.instructor_name(outside.biome)
 		elif name_text == "Pillar Hall":
-			person = TianxuWorld.DOMINIONS[outside.biome][5]
+			contact = pillar_contact(outside.biome)
+			person = str(contact["name"])
 		var service: Dictionary = _npc("service", person, Vector2i(door.x, 3), roles[name_text])
 		var service_art: Dictionary = {
 			"Alchemist": "alchemist", "Alchemy House": "alchemist", "Clinic": "clinic_healer",
-			"Inn": "inn_keeper", "Pillar Hall": person.to_lower().replace(" ", "_"),
+			"Inn": "inn_keeper", "School Hall": TianxuCast.instructor_asset(outside.biome),
 		}
-		if service_art.has(name_text):
+		if name_text == "Pillar Hall":
+			service["asset_id"] = str(contact["asset"])
+			service["steward"] = bool(contact["steward"])
+		elif service_art.has(name_text):
 			service["asset_id"] = service_art[name_text]
 		map.npcs.append(service)
 	elif name_text == "Restaurant":

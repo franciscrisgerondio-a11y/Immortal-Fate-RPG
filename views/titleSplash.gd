@@ -47,8 +47,7 @@ func show_setup(appearance: int, school: String, show_mentor: bool) -> void:
 	_setup.show()
 	_hero.texture = AssetRegistry.sprite_preview(AssetRegistry.hero_sprite(appearance))
 	_hero.flip_h = AssetRegistry.portrait_faces_left(_hero.texture)
-	var mentor_name: String = TianxuWorld.DOMINIONS[school][5]
-	_mentor.texture = AssetRegistry.sprite_preview(mentor_name.to_lower().replace(" ", "_")) if show_mentor else null
+	_mentor.texture = AssetRegistry.sprite_preview(TianxuCast.mentor_asset(school)) if show_mentor else null
 	_mentor.visible = _mentor.texture != null
 	_mentor.flip_h = not AssetRegistry.portrait_faces_left(_mentor.texture)
 

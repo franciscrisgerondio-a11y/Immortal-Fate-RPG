@@ -1,0 +1,98 @@
+# The Ninth Oath: chapter implementation
+
+This is the implementation contract for the current campaign. The complete narrative, quest names, character arcs and dialogue are in [story.md](story.md). Material costs, cultivation bonuses and combat rules are in [mechanics.md](mechanics.md).
+
+## Content and state
+
+`data/chapterStory.gd` is the source of player-facing chapter content. It defines nine chapter records, five quest records per chapter, individual speaker/text/portrait entries for each scene, and ending prose. `data/tianxuCast.gd` resolves display names independently of stable asset keys. Both male and female appearances use the same narrative and retain the player's chosen name.
+
+`models/chapterProgress.gd` owns saved narrative state. `controllers/tianxuCampaign.gd` connects it to the existing cultivation, inventory, combat, quest panel and journal. `controllers/gameController.gd` presents scenes through `DialogueBox` and reports completion only after the last line.
+
+| Layer | Responsibility |
+|---|---|
+| `ChapterStory` | Chapter titles, antagonists, quest objectives, scenes and endings |
+| `TianxuCast` | Mentor/instructor names by school, explicit portrait IDs and old-name compatibility |
+| `ChapterProgress` | Ordered quests, allowed scenes, encounter attempt identity, completion and migration |
+| `TianxuCampaign` | Playable actions, gate validation, mission/boss encounters, resources, ascent and ending transactions |
+| `GameController` / `DialogueBox` | Speaker changes, portraits, safe name substitution, opening staging and scene completion |
+
+The nine chapter IDs are `c01` through `c09`. Quest IDs append `_q01` through `_q05`. Existing `tribulation_1` through `tribulation_8` encounter IDs remain compatible; their numbers refer to the target realm index, while the chapter itself belongs to the realm being completed.
+
+## Chapters 1–8
+
+Each chapter follows this playable sequence:
+
+1. **Briefing.** Hear the immediate problem and the people affected. Completing the scene completes quest one.
+2. **Expedition.** Read the mission's setup and win its dedicated story encounter. The encounter has its own `story_mission_cNN` identity. Ordinary hunts or side-quest wins do not satisfy it.
+3. **Testimony.** Hear what the recovered evidence or rescued witnesses establish. This requires the expedition victory and completes quest three.
+4. **Confrontation.** Reach the current realm's Late-stage bottleneck, collect the existing gate resources, make its path choices, attend any required audience and finish the preparation seclusion. Complete the antagonist's challenge scene, then win that exact chapter's boss duel.
+5. **Resolution.** Settle the chapter's consequences and establish the next lead. The scene must finish before gate items are spent or the realm rises.
+
+Early-to-Mid and Mid-to-Late cultivation remains possible throughout the chapter. Requiring the entire chapter before those advances would prevent reaching the Late-stage boss. Chapter completion gates only the transition to another realm.
+
+The system distinguishes a boss being challengeable from the chapter being complete. It never requires completion before the boss that completes it. Defeat retains materials, records no victory and applies the existing retry cooldown. The actor's resources and path choice are checked again before committing the ascent.
+
+Each active story battle has a serial, source realm, encounter kind and exact enemy ID. A result must match the active attempt. Duplicate, stale, wrong-boss or exhibition results cannot award a quest. Defy's second phase has its own final encounter ID and cannot be confused with a normal zone-nine enemy.
+
+The advancement transaction marks the current chapter ascended, consumes its resources once, applies the selected existing bonuses, increments the realm, resets stage cultivation, restores HP and maintains the owned-card deck rules. Loading the pending resolution resumes the scene; loading after the transaction starts in the next chapter. Repeating the completion callback cannot advance twice.
+
+## Final quest and revelation
+
+Ascension is Chapter 9. Its briefing, dedicated field encounter and testimony establish the alliance and ward preparations. At Ascension Late, the player can enter **The Ninth Oath**, the final quest.
+
+The entry order is enforced:
+
+1. Complete Chapter 9's first three quests and reach the Half Step.
+2. Finish `c09_revelation`. This is the only scene that first confirms the protagonist's origin.
+3. Finish `c09_choice`, which makes the consequences of Defy, Bind and Obey explicit.
+4. Select a path and confront Ravak. Every path uses Ravak as the realm boss.
+5. Finish the branch's ending scene. Only then finalize the chapter and ending.
+
+Defy requires both Ravak phases; a first-phase victory cannot award the ending. Bind holds the seal after the confrontation. Obey accepts reclamation after the retreat is protected. Their display titles are **A Heaven Unowned**, **The Last Watch** and **The Sovereign's Vessel**, stored as `defy`, `bind` and `obey`.
+
+The Great Breach countdown begins with the opening seal fracture and retains its 10,950-day duration. An eligible deadline arrival uses the same final-quest entry flow. An ineligible arrival, or a final defeat at expiry, produces **The Broken Sky**, stored as `breach`. This failure text does not reveal the protagonist's origin. Reloading never resets the deadline or skips a pending revelation.
+
+Sovereign remains Defy's post-ending effective stage index 28, with the saved realm still Ascension. There is no tenth main chapter.
+
+## Presentation and spoiler boundaries
+
+Scenes consist of short speaker turns, not a paragraph assigned to one narrator. Speakers use explicit portrait IDs; the player's appearance and selected school determine hero, mentor and instructor art. Custom names are substituted literally, including names containing braces or matching an NPC name.
+
+Mandatory scenes use Continue, click, Space or Enter. Right-click does not mark an unread scene complete. A saved pending scene replays from its start on load. Ordinary optional NPC conversations retain their usual dismissal behavior.
+
+The opening places the selected mentor beside the protagonist, then removes that guest actor before the aftermath. Only finishing the opening marks `prologue_done`. The living instructor acts as steward in the home Pillar Hall afterward. Other schools retain their living Pillars.
+
+The Main Quest tracker displays the numbered chapter and next objective. The quest panel presents a five-entry checklist and the appropriate next action. The Journal exposes completed scenes only; visiting a realm or reading an earlier archive does not unlock the finale's text. Legacy `second_truth` data cannot substitute for the new revelation.
+
+The normal Boss Duels roster hides locked story names and portraits. Exhibition trials retain access to combat testing with the new spoiler-safe names; they grant no campaign quest progress. Stable asset filenames such as `echo_of_the_seed` remain for compatibility, but they are never displayed as the current character's identity.
+
+## Existing saves
+
+The outer save envelope remains version 2. `campaign.chapter_state` has a separate internal version, with chapter entries, scene history, pending scene, active attempt and next attempt serial. The visible application title changes to The Ninth Oath while its existing user-data directory remains unchanged.
+
+Checkpoints write and flush a temporary file, check the write result, and replace the prior save only after that succeeds. First-save and overwrite behavior, along with pending-scene restoration, are covered by the chapter suite.
+
+When an older save has no chapter state, chapters strictly below its current realm receive legacy acknowledgments. The current chapter still requires its new quests. This preserves already-earned cultivation without fabricating rewards or claiming the player viewed the new scenes. Old completed endings keep their ending/free-roam status and global unlocks as legacy outcomes; migration does not pretend their rewritten finale dialogue was read.
+
+Old display-title ending keys are accepted as aliases for the stable new IDs. The protagonist's custom name, appearance, inventory, cards, school choices, map position, elapsed time and side quests remain in their existing fields. The old early path selection is not treated as an informed choice in an unfinished new finale.
+
+## Verification
+
+Run from the Godot project root after importing assets:
+
+```sh
+godot --headless --editor --path . --import
+godot --headless --path . res://tests/testChapters.tscn
+godot --headless --fixed-fps 60 --path . res://tests/storyPresentationRunner.tscn
+godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
+```
+
+The chapter suite checks ordering, gate conditions, exact encounter matching, duplicate callbacks, materials, migration and final-quest entry. The presentation runner checks the actual speaker/portrait flow, mandatory dialogue completion, custom names, school selection and save recovery. The existing story smoke suite continues to cover the broader world, combat presentation, services and campaign integration.
+
+Manual playthroughs should also check dialogue readability at small windows, all twelve school openings, loss/retry pacing, the costs of each cultivation path and the emotional continuity between chapters. Automated state checks establish that transitions work; they do not establish that the new campaign's combat difficulty or total duration is balanced.
+
+## Scope of this implementation
+
+The chapter missions are playable through authored dialogue, dedicated card battles and saved quest consequences on the existing world. Rescue routes, the furnace operation, the flood conflict and the archive are represented by those encounters and conversations. The rewrite does not add separate escort AI, flood-control puzzles, voiced dialogue or new cinematic maps. The existing art, nine realm systems, 144 school skills and combat engine provide the presentation and battles; their broader balance remains a playtest concern.
+
+There are 52 authored scene arrays. The three final paths use their own ending scenes; `c09_resolution` remains a fallback. The Great Breach currently displays its concise ending summary instead of the additional `ending_breach` dialogue array. The full writing includes both, without claiming every array is a separate reachable conversation.

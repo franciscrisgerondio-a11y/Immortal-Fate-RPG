@@ -38,13 +38,13 @@ func _ready() -> void:
 
 func configure(data: Dictionary) -> void:
 	npc_id = str(data.get("id", ""))
-	npc_name = str(data.get("name", "Cultivator"))
+	npc_name = TianxuCast.rename_legacy(str(data.get("name", "Cultivator")))
 	role = str(data.get("role", ""))
 	var alert_id: String = "beast" if role.begins_with("maw_") else "duelist"
 	_alert_sprite.texture = AssetRegistry.get_texture("sprite_marker_" + alert_id + "_alert")
 	if _alert_sprite.texture != null:
 		_alert_sprite.scale = Vector2.ONE * (14.0 / _alert_sprite.texture.get_size().x)
-	var named_art: String = npc_name.to_lower().replace(" ", "_")
+	var named_art: String = TianxuCast.asset_for_name(npc_name)
 	asset_id = str(data.get("asset_id", named_art))
 	var resident: String = AssetRegistry.resident_sprite(int(data.get("portrait_serial", npc_id.hash())))
 	fallback_asset_id = SERVICE_ART.get(role, resident)
@@ -66,7 +66,7 @@ func configure(data: Dictionary) -> void:
 	var raw_dialogue: Variant = data.get("dialogue", [])
 	if raw_dialogue is Array:
 		for line: Variant in raw_dialogue:
-			dialogue_lines.append(str(line))
+			dialogue_lines.append(TianxuCast.rename_legacy(str(line)))
 	refresh_sprite_frames()
 	home_tile = tile_pos
 	place_at_tile(tile_pos)

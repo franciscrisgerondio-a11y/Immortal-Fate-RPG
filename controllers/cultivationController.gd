@@ -127,6 +127,8 @@ func attempt_stage_breakthrough(rng: RandomNumberGenerator) -> String:
 func check_tribulation_ready(realms: Array[RealmDef]) -> Dictionary:
 	if profile == null:
 		return {"ok": false, "reason": "No profile."}
+	if profile.is_campaign():
+		return {"ok": false, "reason": "Complete the current chapter at the Breakthrough Altar."}
 	if profile.realm >= Config.REALM_COUNT - 1:
 		return {"ok": false, "reason": "You have already reached the Ascension realm."}
 	if profile.stage < Config.STAGES_PER_REALM - 1:
@@ -144,6 +146,10 @@ func check_tribulation_ready(realms: Array[RealmDef]) -> Dictionary:
 func complete_realm_breakthrough(realms: Array[RealmDef]) -> String:
 	if profile == null:
 		return ""
+	# Campaign advancement belongs to its chapter transaction. A legacy map,
+	# preview duel or replayed combat callback must never bypass the main quest.
+	if profile.is_campaign():
+		return "Complete the current chapter at the Breakthrough Altar."
 	var gate_item: String = realms[profile.realm].gate_item_id
 	if not gate_item.is_empty():
 		profile.add_item(gate_item, -RealmPreview.material_count(profile.realm))

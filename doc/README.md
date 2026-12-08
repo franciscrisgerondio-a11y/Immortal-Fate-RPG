@@ -7,7 +7,10 @@
 | [Game logic audit](game_logic_audit.md) | Prioritized findings, proposed fixes, school quest review, and verification results |
 | [Original corrected design notes](original_design_notes.md) | Markdown conversion of the original design PDF |
 | [Tale of Immortal reference](tale_of_immortal_reference.md) | Markdown conversion of the external genre reference |
-| [Story](story.md) | Setting, characters, and campaign |
+| [Story](story.md) | The Ninth Oath: full plot, cast, nine chapters, quests, dialogue and research |
+| [Dialogue manuscript](dialogue_script.md) | Complete per-speaker script, generated from the playable content |
+| [Chapter implementation](chapters.md) | Main-quest state, realm gates, final revelation, migration and verification |
+| [Narrative verification](narrative_verification.md) | Recorded engine tests, content review and practical limits |
 | [Mechanics](mechanics.md) | Progression, quests, and campaign rules |
 | [World building](world_building.md) | Generation, exploration, and overworld systems |
 | [Environment sprites](environment_sprites.md) | Terrain, buildings, props, and effects checklist |

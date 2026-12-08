@@ -82,18 +82,20 @@ func _run() -> void:
 	var profile: PlayerProfile = campaign.profile
 	var mentor: NpcActor = game._prologue_mentor
 	var dialogue: DialogueBox = game._dialogue_box
-	_check("opening conversation shows Lin Yue beside the hero and both portraits face inward",
+	dialogue.advance()
+	dialogue.advance()
+	_check("opening conversation shows Bai Qinglan beside the hero and both portraits face inward",
 		is_instance_valid(mentor) and mentor in game._npcs
 		and mentor.tile_pos - game._player_actor.tile_pos == game._player_actor.facing_dir
 		and mentor.facing_dir == -game._player_actor.facing_dir
-		and dialogue._speaker.text == "Lin Yue" and dialogue._listener.text == "Aster"
+		and dialogue._speaker.text == TianxuCast.mentor_name("sword") and dialogue._listener.text == "Aster"
 		and dialogue._speaker_portrait.visible and dialogue._listener_portrait.visible
 		and dialogue._speaker_portrait.flip_h and not dialogue._listener_portrait.flip_h)
 	var saw_aftermath: bool = false
-	for advance: int in range(12):
+	for advance: int in range(2 * (ChapterStory.scene("prologue").size() + ChapterStory.scene("prologue_aftermath").size()) + 4):
 		if game._state != GameController.GameState.DIALOGUE:
 			break
-		if dialogue._speaker.text == "The Eighteenth Lantern":
+		if dialogue._line_index == game._prologue_narration_index:
 			saw_aftermath = game._prologue_mentor == null and mentor not in game._npcs and not dialogue._speaker_portrait.visible
 		dialogue.advance()
 	_check("the mentor leaves before the prologue aftermath and walking resumes at the original start",
@@ -119,7 +121,7 @@ func _run() -> void:
 	var new_character_art: bool = AssetRegistry.sprite_preview("su_lanqing") != null
 	for id: String in AssetRegistry.TOWN_RESIDENTS:
 		new_character_art = new_character_art and AssetRegistry.sprite_preview(id) != null
-	_check("townsfolk and Su Lanqing have loaded portraits", new_character_art)
+	_check("townsfolk and Ruan Qinghe have loaded portraits", new_character_art)
 	_check("the selected hero supplies the portrait and directional walk frames",
 		profile.appearance == 1 and game._player_actor.asset_id == "hero_female"
 		and game._player_actor.portrait == AssetRegistry.sprite_preview("hero_female")
@@ -127,7 +129,8 @@ func _run() -> void:
 	await _check_portrait_layout(game)
 	_check_dialogue_facing(game)
 	_check("overworld shows a separate Main Quest and Side Quests tracker", game._quest_tracker.visible
-		and "Foundation" in game._quest_tracker._main.text and game._quest_tracker._side.text == "No active side quests.")
+		and "Chapter 1" in game._quest_tracker._main.text and "The Empty Place" in game._quest_tracker._main.text
+		and game._quest_tracker._side.text == "No active side quests.")
 	_check_world_area(game._world_generator)
 	_check_fixed_tile_art(game)
 	_check_walkable_grove(game)
@@ -224,11 +227,15 @@ func _run() -> void:
 	profile.bottleneck = true
 	profile.next_gate_choice = "Mortal"
 	profile.add_item("foundation_pill", 1)
+	_check("realm altar requires the chapter main quests", not campaign._gate_blocker(false).is_empty())
+	_fixture_chapter_preparations(profile)
 	_check("realm altar requires final seclusion", not campaign._gate_blocker(true).is_empty())
 	profile.campaign["quests"]["seclusion_0"] = true
-	_check("completed chain enables Echo", campaign._gate_blocker(true).is_empty() and TianxuWorld.echo(profile).display_name == "Echo of the Hollow Disciple")
+	_check("completed preparations enable the chapter antagonist", campaign._gate_blocker(true).is_empty()
+		and TianxuWorld.echo(profile).display_name == ChapterStory.boss_name(0))
+	_fixture_boss_resolution(profile)
 	campaign._win_echo()
-	_check("Echo victory consumes gate items", profile.realm == 1 and profile.stage == 0
+	_check("completed boss resolution consumes gate items", profile.realm == 1 and profile.stage == 0
 		and profile.get_item_count("foundation_pill") == 0 and profile.campaign["story_flags"].has("echo_1"))
 
 	var restored: PlayerProfile = PlayerProfile.new()
@@ -246,30 +253,38 @@ func _run() -> void:
 	_check("three-day stage breakthrough and pity", profile.total_days == start_day + 3 and profile.stage == 1)
 	profile.total_days += TianxuWorld.HARVEST_DAYS
 	campaign._after_action(1)
-	_check("Harvested ending", profile.ending == "Harvested" and campaign._game_menu.is_item_disabled(0)
+	_check("Great Breach ending", profile.ending == "breach" and campaign._game_menu.is_item_disabled(0)
 		and campaign._close_button.disabled)
 	TianxuCampaign.begin_profile(profile, "sword", "Balanced", "Aster", 0)
 	profile.realm = 8
 	profile.stage = 2
+	profile.campaign["prologue_done"] = true
 	profile.campaign["harvest_start"] = 1
 	profile.total_days = TianxuWorld.HARVEST_DAYS + 1
+	_fixture_chapter_preparations(profile)
 	campaign.hide()
 	campaign._after_action(1)
-	_check("Harvest Day opens the required path choice", campaign.visible and campaign._section == "Quests")
+	_check("the deadline opens the final revelation before a path choice", game._story_scene_id == "c09_revelation"
+		and not ChapterProgress.identity_revealed(profile) and ChapterProgress.final_choice(profile).is_empty())
+	_finish_story_dialogue(game)
 	profile.total_days -= 1
 	profile.time_slot = 2
-	profile.campaign["path"] = "Bind"
-	campaign._encounter = {"kind": "final", "enemy": TianxuWorld.hunt_enemy(8, 10, 0)}
-	campaign._resolve_battle(false, BattleState.new(), [])
-	_check("final defeat on the deadline ends the story", profile.ending == "Harvested" and campaign._encounter.is_empty())
+	campaign.choose_final_path("Bind")
+	for frame: int in range(FRAME_LIMIT):
+		if not campaign._battle._busy:
+			break
+		await get_tree().process_frame
+	campaign._battle._state.winner_side = 1
+	campaign._battle._finish_battle()
+	_check("final defeat on the deadline ends the story", profile.ending == "breach" and campaign._encounter.is_empty())
 	for path: String in ["Bind", "Obey", "Defy"]:
 		TianxuCampaign.begin_profile(profile, "sword", "Balanced", "Aster", 0)
 		profile.realm = 8
 		profile.stage = 2
-		profile.campaign["path"] = path
+		_fixture_chapter_preparations(profile)
+		_fixture_boss_resolution(profile, path)
 		campaign._win_final()
-		var expected: Dictionary = {"Bind": "The Last Lantern", "Obey": "The Beast Throne", "Defy": "The Sovereign"}
-		_check(path + " ending", profile.ending == expected[path])
+		_check(path + " ending uses its stable saved ID", profile.ending == path.to_lower())
 	_check("Sovereign is stage index 28", profile.get_stage_index() == 28)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 42
@@ -282,6 +297,50 @@ func _run() -> void:
 		and board.combatants[0]["qi"] == 0 and board.cards_played_this_turn == 0
 		and not (board.combatants[0]["discard_pile"] as Array).has("blade_s3"))
 	get_tree().quit(1 if _failed else 0)
+
+
+func _fixture_chapter_preparations(profile: PlayerProfile) -> void:
+	var prefix: String = ChapterProgress.chapter_id(profile.realm)
+	for purpose: String in ["briefing", "expedition"]:
+		ChapterProgress.request_scene(profile, prefix + "_" + purpose, purpose)
+		ChapterProgress.finish_scene(profile, prefix + "_" + purpose)
+	var enemy_id: String = "story_mission_" + prefix
+	var attempt: Dictionary = ChapterProgress.begin_attempt(profile, "story_mission", enemy_id)
+	ChapterProgress.finish_attempt(profile, attempt, enemy_id, true)
+	ChapterProgress.request_scene(profile, prefix + "_testimony", "testimony")
+	ChapterProgress.finish_scene(profile, prefix + "_testimony")
+
+
+func _fixture_boss_resolution(profile: PlayerProfile, path: String = "") -> void:
+	var prefix: String = ChapterProgress.chapter_id(profile.realm)
+	var enemy_id: String = "tribulation_%d" % (profile.realm + 1)
+	var kind: String = "echo"
+	var resolution: String = prefix + "_resolution"
+	if profile.realm < 8:
+		ChapterProgress.request_scene(profile, prefix + "_challenge", "challenge")
+		ChapterProgress.finish_scene(profile, prefix + "_challenge")
+	else:
+		for purpose: String in ["revelation", "choice"]:
+			ChapterProgress.request_scene(profile, "c09_" + purpose, purpose)
+			ChapterProgress.finish_scene(profile, "c09_" + purpose)
+		ChapterProgress.choose_final(profile, path)
+		enemy_id = "final_ravak_" + path.to_lower()
+		kind = "final"
+		resolution = str(ChapterStory.ending(path.to_lower())["scene"])
+	var attempt: Dictionary = ChapterProgress.begin_attempt(profile, kind, enemy_id)
+	if path == "Defy":
+		attempt = ChapterProgress.advance_final_phase(profile, attempt)
+		enemy_id = "final_ravak_defy_phase_2"
+	ChapterProgress.finish_attempt(profile, attempt, enemy_id, true)
+	ChapterProgress.request_scene(profile, resolution, "resolution")
+	ChapterProgress.finish_scene(profile, resolution)
+
+
+func _finish_story_dialogue(game: GameController) -> void:
+	for line: int in range(500):
+		if game._story_scene_id.is_empty():
+			return
+		game._dialogue_box.advance()
 
 
 func _click_world_tile(game: GameController, tile: Vector2i, button: MouseButton) -> void:
@@ -487,10 +546,11 @@ func _check_pixel_pack(map_view: MapView) -> void:
 	var female_seed: PlayerProfile = PlayerProfile.new()
 	female_seed.appearance = 1
 	female_seed.realm = 7
-	_check("school-specific hero poses and the female Seed use replacement sheets",
+	_check("school-specific hero poses and the Unwritten Judge use explicit replacement sheets",
 		hero != null and hero.has_animation(&"attack_blade") and hero.has_animation(&"cast_fire")
-		and hero.has_animation(&"guard_sword") and TianxuWorld.echo(female_seed).asset_id == "echo_of_the_seed_female"
-		and AssetRegistry.get_combat_frames("echo_of_the_seed_female") != null)
+		and hero.has_animation(&"guard_sword") and TianxuWorld.echo(female_seed).asset_id == "echo_of_the_seed"
+		and TianxuWorld.echo(female_seed).display_name == ChapterStory.boss_name(7)
+		and AssetRegistry.get_combat_frames("echo_of_the_seed") != null)
 
 
 func _check_walkable_grove(game: GameController) -> void:
