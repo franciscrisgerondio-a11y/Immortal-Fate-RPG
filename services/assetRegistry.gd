@@ -75,6 +75,17 @@ func get_status_description(id: String) -> String:
 	return _status_descriptions.get(id, "")
 
 
+func get_effect_motion(id: String) -> String:
+	var entry: Dictionary = _sheets.get(id, {})
+	var motion: String = str(entry.get("effectMotion", ""))
+	return motion if motion in ["projectile", "target", "eruption", "descent", "movement"] else "target"
+
+
+func effect_anchors_to_caster(id: String) -> bool:
+	var entry: Dictionary = _sheets.get(id, {})
+	return entry.get("effectAnchor") == "caster"
+
+
 func _load_battlebacks() -> void:
 	var file: FileAccess = FileAccess.open(BATTLEBACK_ROOT + "all_battlebacks.json", FileAccess.READ)
 	if file == null:
@@ -204,10 +215,20 @@ func hero_sprite(appearance: int) -> String:
 func portrait_faces_left(art: Texture2D) -> bool:
 	while art is AtlasTexture:
 		art = (art as AtlasTexture).atlas
-	return art != null and art.resource_path.get_file().get_basename() in LEFT_FACING_PORTRAITS
+	if art == null:
+		return false
+	var basename: String = art.resource_path.get_file().get_basename()
+	var entry: Dictionary = _sheets.get("sprite_" + basename, {})
+	return str(entry["pixelSuiteFacing"]) == "left" if entry.has("pixelSuiteFacing") else basename in LEFT_FACING_PORTRAITS
 
 
 func faces_left(id: String, field: bool = false) -> bool:
+	var suffix: String = "_idle_side" if field else "_idle"
+	var entry: Dictionary = _sheets.get("sprite_" + id + suffix, {})
+	if field and not entry.has("pixelSuiteFacing"):
+		entry = _sheets.get("sprite_" + id + "_walk_side", {})
+	if entry.has("pixelSuiteFacing"):
+		return str(entry["pixelSuiteFacing"]) == "left"
 	return id in LEFT_FACING_BEASTS or (field and id.begins_with("hero_"))
 
 
@@ -234,12 +255,16 @@ func get_field_frames(id: String) -> SpriteFrames:
 				var textures: Array[Texture2D] = get_sheet_frames(prefix + "_" + candidate)
 				if textures.is_empty():
 					continue
-				# Idle sheets can contain alternate references or scales after the standing pose.
 				var walking: bool = action == "walk"
-				_add_animation(frames, pose, textures, 6.0 if walking else 3.0, walking, textures.size() if walking else 1)
+				var entry: Dictionary = _sheets.get(prefix + "_" + candidate, {})
+				var idle_cycle: bool = candidate.begins_with("idle") and bool(entry.get("pixelSuiteLoop", false))
+				var loop: bool = walking or idle_cycle
+				_add_animation(frames, pose, textures, 6.0 if walking else 3.0, loop, textures.size() if loop else 1)
 				break
 	if frames.has_animation(&"idle_down"):
 		frames.remove_animation(&"default")
+		var front: Texture2D = frames.get_frame_texture(&"idle_down", 0)
+		frames.set_meta("source_feet", front.get_image().get_used_rect().end.y)
 	else:
 		var prop: Texture2D = get_texture(prefix)
 		if prop == null:
@@ -255,13 +280,21 @@ func get_combat_frames(id: String) -> SpriteFrames:
 		return _sprite_frames_cache[cache_key]
 	var frames: SpriteFrames = SpriteFrames.new()
 	for pose: String in ["idle", "attack", "cast", "guard", "hurt", "ko"]:
-		var textures: Array[Texture2D] = get_sheet_frames("sprite_" + id + "_" + pose)
+		var sheet_id: String = "sprite_" + id + "_" + pose
+		var textures: Array[Texture2D] = get_sheet_frames(sheet_id)
 		if not textures.is_empty():
-			# Combat idle strips include alternate character scales. Use the full-size pose.
-			_add_animation(frames, pose, textures, 12.0, pose == "idle",
-				1 if pose == "idle" else textures.size())
+			var idle_cycle: bool = pose == "idle" and bool(_sheets[sheet_id].get("pixelSuiteLoop", false))
+			_add_animation(frames, pose, textures, 4.0 if idle_cycle else 12.0, pose == "idle",
+				textures.size() if pose != "idle" or idle_cycle else 1)
 	if not frames.has_animation(&"idle"):
 		return null
+	if id in ["hero_male", "hero_female"]:
+		for school: String in SchoolCards.NAMES:
+			for action: String in ["attack", "cast", "guard"]:
+				var pose: String = action + "_" + school
+				var textures: Array[Texture2D] = get_sheet_frames("sprite_" + id + "_" + pose)
+				if not textures.is_empty():
+					_add_animation(frames, pose, textures, 12.0, false, textures.size())
 	frames.remove_animation(&"default")
 	_sprite_frames_cache[cache_key] = frames
 	return frames

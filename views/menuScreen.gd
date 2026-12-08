@@ -18,6 +18,10 @@ signal close_requested()
 var _body_box: VBoxContainer = null
 var _feedback_label: Label = null
 var _active_tab: String = "Status"
+var _tabs: Dictionary[String, Button] = {}
+var _profile_name: Label
+var _profile_detail: Label
+var _profile_portrait: TextureRect
 
 
 func _ready() -> void:
@@ -26,7 +30,7 @@ func _ready() -> void:
 	theme = StoryUi.menu_theme()
 
 	var dimmer: ColorRect = ColorRect.new()
-	dimmer.color = Color(0.0, 0.0, 0.0, 0.65)
+	dimmer.color = StoryUi.SHADE
 	add_child(dimmer)
 	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -52,6 +56,16 @@ func _ready() -> void:
 	var root_vbox: VBoxContainer = VBoxContainer.new()
 	root_vbox.add_theme_constant_override("separation", 16)
 	margins.add_child(root_vbox)
+	var banner := HBoxContainer.new()
+	banner.add_theme_constant_override("separation", 16)
+	root_vbox.add_child(banner)
+	_profile_portrait = StoryUi.artwork(banner, null)
+	_profile_portrait.custom_minimum_size = Vector2(84, 84)
+	var identity := VBoxContainer.new()
+	identity.alignment = BoxContainer.ALIGNMENT_CENTER
+	banner.add_child(identity)
+	_profile_name = StoryUi.heading(identity, "Character", 42)
+	_profile_detail = StoryUi.caption(identity, "")
 
 	var nav: HBoxContainer = HBoxContainer.new()
 	nav.add_theme_constant_override("separation", 12)
@@ -60,11 +74,14 @@ func _ready() -> void:
 	for tab_name: String in ["Status", "Deck", "Cultivation", "Bag"]:
 		var btn: Button = Button.new()
 		btn.text = tab_name
+		btn.theme_type_variation = &"TianxuTab"
+		btn.toggle_mode = true
 		btn.pressed.connect(func() -> void:
 			_active_tab = tab_name
 			tab_selected.emit(tab_name)
 		)
 		nav.add_child(btn)
+		_tabs[tab_name] = btn
 
 	var spacer: Control = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -72,25 +89,30 @@ func _ready() -> void:
 
 	var save_btn: Button = Button.new()
 	save_btn.text = "Save"
+	save_btn.theme_type_variation = &"TianxuPrimary"
 	save_btn.pressed.connect(func() -> void: save_requested.emit())
 	nav.add_child(save_btn)
 
 	var close_btn: Button = Button.new()
 	close_btn.text = "Close"
+	close_btn.theme_type_variation = &"TianxuQuiet"
 	close_btn.pressed.connect(func() -> void: close_requested.emit())
 	nav.add_child(close_btn)
+	root_vbox.add_child(HSeparator.new())
 
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	root_vbox.add_child(scroll)
 
 	_body_box = VBoxContainer.new()
+	_body_box.add_theme_constant_override("separation", 8)
 	_body_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_body_box)
 
-	_feedback_label = Label.new()
+	_feedback_label = StoryUi.caption(root_vbox, "")
 	_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root_vbox.add_child(_feedback_label)
 
 
 func set_feedback(msg: String) -> void:
@@ -104,33 +126,17 @@ func get_active_tab() -> String:
 
 func render(profile: PlayerProfile, realms: Array[RealmDef], items: Dictionary, cultivation: CultivationController) -> void:
 	for child: Node in _body_box.get_children():
+		_body_box.remove_child(child)
 		child.queue_free()
 
 	var realm_name: String = realms[profile.realm].display_name
+	_profile_name.text = profile.given_name if not profile.given_name.is_empty() else "Disciple"
+	_profile_detail.text = "%s · %s %s" % [profile.main_school.capitalize(), realm_name, profile.get_stage_label()]
+	_profile_portrait.texture = AssetRegistry.sprite_preview(AssetRegistry.hero_sprite(profile.appearance))
+	for tab: String in _tabs:
+		_tabs[tab].set_pressed_no_signal(tab == _active_tab)
 	if _active_tab == "Status":
-		_add_line("Realm: %s (%s)" % [realm_name, profile.get_stage_label()])
-		_add_line("Stage Index (k): %d / 27" % profile.get_stage_index())
-		_add_line("XP: %d / %d %s" % [
-			profile.xp,
-			profile.get_stage_max_xp(),
-			"[BOTTLENECK]" if profile.bottleneck else "",
-		])
-		_add_line("HP: %d / %d | ATK: %d | DEF: %d" % [
-			profile.hp,
-			profile.get_max_hp(),
-			profile.get_atk(),
-			profile.get_def(),
-		])
-		_add_line("Max Qi: %d | Qi Regen: %d" % [profile.get_max_qi(), profile.get_qi_regen()])
-		_add_line("Spirit Stones: %d" % profile.stones)
-		_add_line("Time: Month %d, Day %d, Slot %d/%d" % [
-			profile.month,
-			profile.day,
-			profile.time_slot + 1,
-			Config.SLOTS_PER_DAY,
-		])
-		_add_line("Location: %s (%d, %d)" % [profile.map_id, profile.tile_pos.x, profile.tile_pos.y])
-		_add_line("Respawn: %s (%d, %d)" % [profile.respawn_map_id, profile.respawn_tile_pos.x, profile.respawn_tile_pos.y])
+		_render_status(profile)
 	elif _active_tab == "Deck":
 		_add_line("Current Deck (%d / %d):" % [profile.deck.size(), Config.deck_size(profile.realm)])
 		for i: int in range(profile.deck.size()):
@@ -232,6 +238,55 @@ func render(profile: PlayerProfile, realms: Array[RealmDef], items: Dictionary, 
 				if items.has(item_id):
 					item_name = str(items[item_id]["name"])
 				_add_line("%s x%d" % [item_name, cnt])
+
+
+func _render_status(profile: PlayerProfile) -> void:
+	var vital := HBoxContainer.new()
+	vital.add_theme_constant_override("separation", 16)
+	_body_box.add_child(vital)
+	var health: VBoxContainer = _stat_tile(vital, "Vitality", "%d / %d HP" % [profile.hp, profile.get_max_hp()])
+	_add_meter(health, profile.hp, profile.get_max_hp(), Color("#c2756c"))
+	var stage_title: String = "Cultivation · Stage %d / 27" % profile.get_stage_index()
+	if profile.bottleneck:
+		stage_title += " · Bottleneck"
+	var progress: VBoxContainer = _stat_tile(vital, stage_title, "%d / %d XP" % [profile.xp, profile.get_stage_max_xp()])
+	_add_meter(progress, profile.xp, profile.get_stage_max_xp(), StoryUi.JADE)
+	var combat := HBoxContainer.new()
+	combat.add_theme_constant_override("separation", 12)
+	_body_box.add_child(combat)
+	_stat_tile(combat, "Attack", str(profile.get_atk()))
+	_stat_tile(combat, "Defense", str(profile.get_def()))
+	_stat_tile(combat, "Max Qi", str(profile.get_max_qi()))
+	_stat_tile(combat, "Qi Recovery", str(profile.get_qi_regen()))
+	_stat_tile(combat, "Spirit Stones", str(profile.stones))
+	StoryUi.heading(_body_box, "Journey", 28)
+	StoryUi.caption(_body_box, "Month %d · Day %d · Slot %d/%d" % [profile.month, profile.day, profile.time_slot + 1, Config.SLOTS_PER_DAY])
+	StoryUi.caption(_body_box, "Location · %s (%d, %d)" % [profile.map_id.replace("_", " ").capitalize(), profile.tile_pos.x, profile.tile_pos.y])
+	StoryUi.caption(_body_box, "Respawn · %s (%d, %d)" % [profile.respawn_map_id.replace("_", " ").capitalize(), profile.respawn_tile_pos.x, profile.respawn_tile_pos.y])
+
+
+func _stat_tile(parent: HBoxContainer, title: String, value: String) -> VBoxContainer:
+	var frame := PanelContainer.new()
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	StoryUi.framed(frame, 14, StoryUi.BRASS.darkened(0.20))
+	parent.add_child(frame)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 5)
+	frame.add_child(content)
+	StoryUi.caption(content, title)
+	StoryUi.heading(content, value, 30)
+	return content
+
+
+func _add_meter(parent: Container, value: int, maximum: int, tint: Color) -> void:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.max_value = maximum
+	bar.value = value
+	bar.custom_minimum_size.y = 12
+	bar.add_theme_stylebox_override("background", StoryUi.box(StoryUi.INK, StoryUi.BRASS.darkened(0.35), 0))
+	bar.add_theme_stylebox_override("fill", StoryUi.box(tint, tint, 0))
+	parent.add_child(bar)
 
 
 func _add_endings(profile: PlayerProfile) -> void:

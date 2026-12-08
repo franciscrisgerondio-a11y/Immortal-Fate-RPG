@@ -15,13 +15,17 @@ This file defines the world, progression and quest layer to implement. All comba
 
 This section records the current playtest rules where they supersede the original design notes.
 
-- The second fighter begins with Shield equal to 10% of max HP, rounded to the nearest point. This is added to any encounter-specific opening Shield before either fighter acts. Normal Shield decay applies on the fighter’s first turn, and their opening Qi recovery grants +1 Qi up to the usual cap.
+- The second fighter begins with Shield equal to 12.5% of max HP, rounded to the nearest point. This is added to any encounter-specific opening Shield before either fighter acts. Normal Shield decay applies on the fighter’s first turn, and their opening Qi recovery grants +1 Qi up to the usual cap.
 - In an Arena two-game set, the fighters keep their decks and seed and each opens one game. A 1–1 set is a draw. In an individual duel that reaches the round-20 backstop, the higher remaining HP percentage wins. An exact tie goes to the fighter who opened second.
 - End Turn replaces the battle Meditate action. Both fighters recover 2 Qi up to their maximum and draw one card if the hand has fewer than seven cards and a draw is available. Clear Spirit grants an extra Qi in round one. Overworld cultivation meditation still spends an action slot and grants XP.
 - Click a playable card to use it. The remaining hand lowers and straightens during skill animations, then fans out when control returns to the player. During the enemy turn, click a card to raise the hand for inspection and click that same card again to lower it.
-- Each school art has a dedicated combat effect. The battle event sequence drives the fighter poses, the effect's target, and the impact reactions. Individual hits in a multi-hit card retain their existing battle timing and resolution rules.
+- Each school art declares its release motion. Tier I cards charge for 0.50 seconds, release over 0.70 seconds, and resolve in a 0.30-second impact. Tiers II and III take 1.65 and 1.90 seconds, with longer charges and larger finishes. Projectile art crosses the arena. Ground effects rise from the designated fighter’s feet, falling strikes drop directly above that fighter, and fixed effects form in place. Guard and movement effects can gather around the caster even when a card also deals damage. The HUD reveals the resolved HP and Shield at impact, and multi-hit cards show successive bursts inside the impact window. Basic Strike uses a short swing.
+- HP damage shows a red slash at the affected fighter and a floating red number for the HP actually lost after Shield. A multi-hit card shows the total HP lost across its hits. Fully absorbed hits use the guard reaction.
 - Hover a status icon for its description and, where applicable, its stack count and remaining turns.
-- Earth retains 75% of its Shield at turn start. Sword detonators and Intent Release can spend the Bleed and Intent applied by starter techniques.
+- Dawn Edge applies Bleed and builds Intent, Twin Gleam applies two Bleed, and Poised Stance counters while building Shield and Intent. The same timed stacks appear in the HUD and feed Quick Reaping, Phantom Blade Rain, Orbiting Swords and Intent Release. A Sword card that lands at least two hits generates one Intent once per turn. Bleed deals 3.5% of the attacker’s ATK per stack at the afflicted turn start and loses one stack. Intent adds 6% damage per stack to Sword arts and Basic Strike.
+- Detonators keep their base attack and add damage for each stack spent on the first landed hit. A fully evaded attack leaves both fighters' stacks and conversion Shield intact. Hits absorbed by Shield still apply their marks. Shield Burst has base damage and spends only enough Shield to reach its conversion cap. Heavy arts and Divine cards gain damage from up to four existing enemy stacks. Divine cards become available on turn three or four, then Exhaust after use. Total damage per card is capped at 40% of the target’s max HP.
+- Thunder hits gain 10% damage per Shock and preserve it for Thunder detonators. Other hits, including Basic Strike, discharge Shock for 12% per stack. Frost reduces damage by 4% per stack and remains available when the target Freezes. Finger's Seal spends three stacks to drain one Qi at turn start, while Void Burst Strike and Void Sundering Finger provide stronger Qi disruption after setup.
+- Gash increases Blade damage by 2% per stack, and Internal Injury increases Palm damage by 6% per stack. Burn increases Fire damage by 3.5% per stack and ticks for 4.5% of the attacker’s ATK per stack. Poison deals 0.75% max HP per stack, and Bloom heals 0.5% max HP per stack. Fist converts 8% of its damage to Shield. Earth retains 68% of Shield at turn start, and Stone Skin adds six percentage points of damage reduction per stack within the usual cap.
 
 ## 2. World Map Data
 
@@ -44,16 +48,20 @@ Settlement IDs and names are in story.md section 4. Use the format dominion_city
 Main city:
 * School Hall: card collection, deck builder, quest NPC (the school Instructor)
 * Pillar Hall: audience with the Pillar (story beats, Reputation quests)
-* Alchemist: stage pills and gate items
+* Alchemist: special pills and elixirs for realm advancement
+* Market Hall: general supplies and basic pills
 * Meditation Hall: meditate and seclusion
+* Training Ground and Sparring Ring: talk to the instructor to enter the city tournament
 * Rift Gate
 * Breakthrough Altar: opens when a realm chain is ready
 
 Village:
 * Rift Gate
-* One village task giver (a task gives school Reputation)
+* A Task Hall with a Task Giver who offers a dispatch and the village challenge
 * A small shop (basic pills)
-* Meditation spot
+* A school branch and outdoor training ground
+
+Both layouts include a walk-in inn, a restaurant with local dialogue, and homes with residents. A village inn offers meditation and stage breakthroughs. In the campaign panel, the illustrated settlement directory shows where these services are. Enter the building and talk to its attendant to use a service. [Settlement layouts](world_building.md#9-settlement-generation)
 
 Entering a Border Pass or arriving at a different settlement uses one action slot each. Walking on the mainland, leaving a pass or settlement, and returning to the same settlement before visiting another are free. From Realm 4, interacting with the capital's Lantern Tower opens the network and allows travel to a visited capital for one slot. The atlas opened with M shows your position, settlement locations and pass mouths. [Travel and gate layout](world_building.md#10-routes-border-passes-and-the-seal-wall)
 
@@ -88,7 +96,7 @@ At creation the player picks:
 
 Starting state follows the notes: Realm 1 Early, one school, two copies each of that school's A1, A2, A3 and Motion cards, and two Qi Shield.
 
-Mentor: the Pillar of the home school (story.md section 4). The mentor appears only in the Prologue.
+The mentor is the Pillar of the home school. The Prologue starts with that mentor beside the hero at the Rift Gate. The scene advances through dialogue and a final narration and spends no action slots. [Pillars and prologue](story.md)
 
 Acting head: at Realm 4 the home school makes the player acting head. This grants a free Pillar Hall audience and unlocks the Lantern Network. At Realm 9 Early the player becomes a full Pillar (the twelfth Lantern).
 

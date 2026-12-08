@@ -43,6 +43,9 @@ var _title_screen: TitleScreen = null
 var _dialogue_box: DialogueBox = null
 var _npc_interaction: NpcInteraction
 var _selected_npc: NpcActor
+var _facing_npc: NpcActor
+var _prologue_mentor: NpcActor
+var _prologue_narration_index: int = -1
 var _battle_screen: BattleScreen = null
 var _menu_screen: MenuScreen = null
 var _shop_screen: ShopScreen = null
@@ -138,16 +141,22 @@ func _build_ui() -> void:
 	_location_hud.hide()
 	_location_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_location_hud.theme = StoryUi.menu_theme()
-	_location_hud.add_theme_stylebox_override("panel", StoryUi.box(Color("#14252ce8"), Color("#759385"), 14))
+	_location_hud.add_theme_stylebox_override("panel", StoryUi.box(Color("#142220f2"), StoryUi.BRASS, 14))
 	_ui_layer.add_child(_location_hud)
 	StoryUi.bounds(_location_hud, Vector4(0.015, 0.025, 0.015, 0.025))
+	var location_badge := HBoxContainer.new()
+	location_badge.add_theme_constant_override("separation", 10)
+	_location_hud.add_child(location_badge)
+	var crest := StoryUi.artwork(location_badge, AssetRegistry.get_texture("sprite_marker_city"))
+	crest.custom_minimum_size = Vector2(39, 45)
 	var location_lines: VBoxContainer = VBoxContainer.new()
-	_location_hud.add_child(location_lines)
+	location_badge.add_child(location_lines)
 	_location_name = Label.new()
-	_location_name.add_theme_color_override("font_color", Color("#e6c794"))
+	_location_name.theme_type_variation = &"TianxuHeading"
 	_location_name.add_theme_font_size_override("font_size", 28)
 	location_lines.add_child(_location_name)
 	_location_details = Label.new()
+	_location_details.theme_type_variation = &"TianxuCaption"
 	_location_details.add_theme_font_size_override("font_size", 20)
 	location_lines.add_child(_location_details)
 
@@ -156,7 +165,7 @@ func _build_ui() -> void:
 	_interact_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_interact_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_interact_prompt.theme = StoryUi.menu_theme()
-	_interact_prompt.add_theme_stylebox_override("normal", StoryUi.box(Color("#14252cf2"), Color("#759385"), 12))
+	_interact_prompt.add_theme_stylebox_override("normal", StoryUi.box(Color("#142220f2"), StoryUi.BRASS, 12))
 	_interact_prompt.add_theme_font_size_override("font_size", 24)
 	_ui_layer.add_child(_interact_prompt)
 	StoryUi.bounds(_interact_prompt, Vector4(0.31, 0.87, 0.69, 0.87))
@@ -200,6 +209,7 @@ func _build_ui() -> void:
 	_dialogue_box = DialogueBox.new()
 	_ui_layer.add_child(_dialogue_box)
 	_dialogue_box.dialogue_finished.connect(_on_dialogue_finished)
+	_dialogue_box.line_changed.connect(_on_dialogue_line_changed)
 	_npc_interaction = NpcInteraction.new()
 	_ui_layer.add_child(_npc_interaction)
 	_npc_interaction.talk_requested.connect(_talk_to_npc)
@@ -240,8 +250,7 @@ func _enter_title() -> void:
 	_menu_screen.visible = false
 	_battle_screen.visible = false
 	_dialogue_box.visible = false
-	_title_screen.visible = true
-	_title_screen.refresh_save_state()
+	_title_screen.present_main_menu()
 
 
 func _new_story() -> void:
@@ -296,7 +305,7 @@ func _open_campaign() -> void:
 	else:
 		_resume_campaign_walk()
 		if needs_prologue:
-			_show_dialogue(TianxuWorld.prologue(_profile), GameState.OVERWORLD, "The Eighteenth Lantern")
+			_show_prologue()
 
 
 func _campaign_map(id: String) -> MapDef:
@@ -359,7 +368,9 @@ func _show_campaign_panel(section: String, zone: int = -1) -> void:
 		_campaign.world_position = _world_generator.anchors[_profile.map_id]
 	if section in ["Travel", "Lantern Network"]:
 		_campaign._travel_school = ""
-	_campaign.present(section, _campaign_places.has(_current_map.id) or _current_map.id.contains("@"), zone)
+	var in_town: bool = _campaign_places.has(_current_map.id) or _current_map.id.contains("@")
+	_campaign.settlement_map = _campaign_map(_profile.map_id) if in_town else null
+	_campaign.present(section, in_town, zone)
 
 
 func _show_world_duel_result(summary: String) -> void:
@@ -494,6 +505,7 @@ func _enter_overworld() -> void:
 
 
 func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
+	_release_dialogue_pose()
 	_current_map = _maps[map_id]
 	_world_root.modulate = Color.WHITE
 	if _campaign == null or _campaign_places.has(map_id):
@@ -514,10 +526,7 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	for npc_data: Dictionary in _current_map.npcs:
 		if int(defeated_beasts.get(str(npc_data["id"]), 0)) == _profile.total_days:
 			continue
-		var npc: NpcActor = NpcActor.new()
-		_world_root.add_child(npc)
-		npc.configure(npc_data)
-		_npcs.append(npc)
+		_add_map_npc(npc_data)
 
 	_player_actor.asset_id = AssetRegistry.hero_sprite(_profile.appearance)
 	_player_actor.portrait = AssetRegistry.sprite_preview(_player_actor.asset_id)
@@ -533,6 +542,14 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	_camera.limit_bottom = int(map_size.y)
 	_camera.force_update_scroll()
 	_update_debug_overlay()
+
+
+func _add_map_npc(data: Dictionary) -> NpcActor:
+	var npc := NpcActor.new()
+	_world_root.add_child(npc)
+	npc.configure(data)
+	_npcs.append(npc)
+	return npc
 
 
 func _process(_delta: float) -> void:
@@ -1258,7 +1275,7 @@ func _try_interact_with_npc(tile: Vector2i) -> bool:
 
 
 func _open_npc_interaction(npc: NpcActor) -> void:
-	_face_npc(npc)
+	_face_npc(npc, true)
 	_selected_npc = npc
 	_state = GameState.NPC_INTERACTION
 	_touch_controls.hide()
@@ -1275,6 +1292,7 @@ func _can_attack_npc(npc: NpcActor) -> bool:
 
 
 func _dismiss_npc() -> void:
+	_release_dialogue_pose()
 	_npc_interaction.hide()
 	_selected_npc = null
 	_enter_overworld()
@@ -1287,16 +1305,27 @@ func _talk_to_npc() -> void:
 	_dismiss_npc()
 	match npc.role:
 		"campaign_village":
-			_show_npc_dialogue(npc, [_campaign.offer_village_dispatch()])
-		"campaign_shop", "campaign_meditation", "campaign_rest", "campaign_sparring":
-			_show_campaign_panel("Settlement")
+			_campaign._message = _campaign.offer_village_dispatch()
+			_show_campaign_panel("Village Tasks")
+		"campaign_shop":
+			_show_campaign_panel("Alchemy" if _current_map.display_name in ["Alchemist", "Alchemy House"] else "Market")
+		"campaign_meditation":
+			_show_campaign_panel("Cultivation")
+		"campaign_rest":
+			if not bool(_campaign_places[_profile.map_id]["city"]):
+				_show_campaign_panel("Cultivation")
+			elif _current_map.display_name == "Inn":
+				_show_npc_dialogue(npc, ["The inn is quiet tonight. The Meditation Hall has rooms for seclusion."])
+			else:
+				_show_npc_dialogue(npc, ["Rest here a moment. You'll find stage pills at the general shop."])
+		"campaign_sparring":
+			_show_campaign_panel("Training Ground")
 		"campaign_instructor":
 			_show_campaign_panel("Instructor")
 		"campaign_altar":
 			_show_campaign_panel("Quests")
 		"campaign_pillar":
-			_campaign._audience()
-			_show_campaign_panel("Settlement")
+			_show_campaign_panel("Pillar Hall")
 		"innkeeper":
 			_profile.hp = _profile.get_max_hp()
 			_profile.respawn_map_id = _current_map.id
@@ -1330,16 +1359,59 @@ func _attack_npc() -> void:
 		await _start_battle_with_fade(npc.enemy_id, npc.flag_id, false)
 
 
-func _face_npc(npc: NpcActor) -> void:
+func _face_npc(npc: NpcActor, hold_pose: bool = false) -> void:
 	var offset: Vector2i = npc.tile_pos - _player_actor.tile_pos
 	var direction: Vector2i = Vector2i(signi(offset.x), 0) if absi(offset.x) >= absi(offset.y) else Vector2i(0, signi(offset.y))
 	_player_actor.face_direction(direction, false)
 	npc.face_direction(-direction, false)
+	if hold_pose:
+		_facing_npc = npc
+		_player_actor.set_dialogue_pose(true)
+		npc.set_dialogue_pose(true)
+
+
+func _release_dialogue_pose() -> void:
+	if not is_instance_valid(_facing_npc):
+		return
+	_facing_npc.set_dialogue_pose(false)
+	_player_actor.set_dialogue_pose(false)
+	_facing_npc = null
 
 
 func _show_npc_dialogue(npc: NpcActor, lines: Array[String]) -> void:
-	_face_npc(npc)
+	_face_npc(npc, true)
 	_show_dialogue(lines, GameState.OVERWORLD, npc.npc_name, npc.portrait)
+
+
+func _show_prologue() -> void:
+	var mentor: String = TianxuWorld.DOMINIONS[_profile.main_school][5]
+	var lines: Array[String] = TianxuWorld.prologue_conversation(_profile)
+	_prologue_narration_index = lines.size() - 1
+	for direction: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+		var tile: Vector2i = _player_actor.tile_pos + direction
+		if _is_tile_walkable(tile) and _current_map.get_tile_char(tile) in [".", ":", "g"]:
+			_prologue_mentor = _add_map_npc({"id": "prologue_mentor", "name": mentor, "pos": tile})
+			_update_debug_overlay()
+			_show_npc_dialogue(_prologue_mentor, lines)
+			return
+	_show_dialogue(lines, GameState.OVERWORLD, mentor, AssetRegistry.sprite_preview(mentor.to_lower().replace(" ", "_")))
+
+
+func _on_dialogue_line_changed(index: int) -> void:
+	if index == _prologue_narration_index:
+		_clear_prologue_mentor()
+		_dialogue_box.set_participants("The Eighteenth Lantern")
+
+
+func _clear_prologue_mentor() -> void:
+	if not is_instance_valid(_prologue_mentor):
+		return
+	_release_dialogue_pose()
+	_npcs.erase(_prologue_mentor)
+	_prologue_mentor.hide()
+	_prologue_mentor.queue_free()
+	_prologue_mentor = null
+	_update_debug_overlay()
 
 
 func _show_dialogue(
@@ -1352,6 +1424,9 @@ func _show_dialogue(
 
 
 func _on_dialogue_finished() -> void:
+	_clear_prologue_mentor()
+	_prologue_narration_index = -1
+	_release_dialogue_pose()
 	if is_instance_valid(_pending_world_duelist):
 		var npc: NpcActor = _pending_world_duelist
 		_pending_world_duelist = null

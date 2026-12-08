@@ -29,6 +29,8 @@ enum CardType {
 @export var self_stacks: int = 0
 @export var consume_enemy: int = 0
 @export var consume_self: bool = false
+@export var enemy_stack_bonus: float = 0.0
+@export var self_stack_bonus: float = 0.0
 @export var exhaust: bool = false
 @export var evade: bool = false
 @export var true_damage: bool = false

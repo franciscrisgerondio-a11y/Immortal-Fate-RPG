@@ -39,3 +39,7 @@ func to_dict() -> Dictionary:
 		"message": message,
 		"animation_ms": animation_ms,
 	}
+
+
+func hp_damage() -> int:
+	return int(details.get("hp_damage", maxi(0, amount - int(details.get("blocked", 0)))))

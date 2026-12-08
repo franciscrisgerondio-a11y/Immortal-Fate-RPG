@@ -100,6 +100,8 @@ func start_battle(
 		var school: Array = TianxuWorld.DOMINIONS.get(enemy.main_school, TianxuWorld.DOMINIONS["sword"])
 		enemy_art = str(school[5]).to_lower().replace(" ", "_")
 	_screen.battle_stage.configure(player_art, enemy_art)
+	_screen.set_fighter_portraits(player_art, enemy_art)
+	_screen.style_enemy_hp(enemy.is_boss)
 	_screen.visible = true
 	if _first_agent == null and opening_side == 1:
 		await _run_enemy_turn()
@@ -295,28 +297,60 @@ func _run_agent_actions(side: int, agent: Agent) -> void:
 
 
 func _play_events(events: Array[BattleEvent]) -> void:
-	var animates_hand: bool = events.any(func(ev: BattleEvent) -> bool:
-		return ev.type == "card_played" and ev.actor_side == 0
-	)
+	if events.is_empty():
+		return
+	var first: BattleEvent = events[0]
+	var card: CardDef = _battle_cards.get(first.card_id) if first.type == "card_played" else null
+	var animates_hand: bool = card != null and first.actor_side == 0
 	if animates_hand:
 		_screen.set_skill_animating(true)
 	if _profile.is_campaign():
 		_campaign_events.append_array(events)
-		if not events.is_empty():
-			_snapshot_campaign_combat()
-	for ev: BattleEvent in events:
-		_screen.record_event(_state.round_number, ev)
-		_screen.set_log(ev.message)
+		_snapshot_campaign_combat()
+	var playback: float = 0.35 if _first_agent != null else 1.0
+	var next_event: int = 0
+	if card != null:
+		next_event = await _play_card_sequence(events, card, playback)
+		if animates_hand:
+			_screen.set_skill_animating(false)
+	for index: int in range(next_event, events.size()):
+		var ev: BattleEvent = events[index]
+		_show_event(ev)
 		_screen.render_state(_state, false)
-		var sec: float = maxf(0.05, float(ev.animation_ms) / 1000.0)
-		if _first_agent != null:
-			sec *= 0.35
+		var sec: float = maxf(0.05, float(ev.animation_ms) / 1000.0) * playback
 		if ev.type != "battle_ended" or int(_state.combatants[ev.target_side]["hp"]) <= 0:
-			_screen.battle_stage.play_event(ev, _battle_cards.get(ev.card_id), sec)
+			_screen.battle_stage.play_event(ev, sec)
 		var timer: SceneTreeTimer = get_tree().create_timer(sec)
 		await timer.timeout
-	if animates_hand:
-		_screen.set_skill_animating(false)
+
+
+func _play_card_sequence(events: Array[BattleEvent], card: CardDef, playback: float) -> int:
+	var played: BattleEvent = events[0]
+	var next_event: int = 1
+	var hits: int = 0
+	var hp_damage: int = 0
+	var blocked: bool = true
+	# The engine reports a card's direct damage before its other results.
+	while next_event < events.size() and events[next_event].type == "damage":
+		var damage: BattleEvent = events[next_event]
+		hits += int(damage.details.get("hits", 1))
+		hp_damage += damage.hp_damage()
+		blocked = blocked and int(damage.details.get("blocked", 0)) >= damage.amount
+		next_event += 1
+	_show_event(played)
+	await _screen.battle_stage.play_skill(card, played.actor_side, played.target_side, hits, blocked, playback,
+		func() -> void:
+			for index: int in range(1, next_event):
+				_show_event(events[index])
+			_screen.render_state(_state, false)
+			_screen.battle_stage.show_damage(played.target_side, hp_damage)
+	)
+	return next_event
+
+
+func _show_event(event: BattleEvent) -> void:
+	_screen.record_event(_state.round_number, event)
+	_screen.set_log(event.message)
 
 
 func _snapshot_campaign_combat() -> void:
@@ -338,8 +372,6 @@ func _observed_stacks(fighter: Dictionary) -> Dictionary:
 	var counts: Dictionary = {}
 	for key: String in fighter["statuses"]:
 		counts[key] = SchoolCombat.stacks(fighter, key)
-	counts["intent"] = int(counts.get("intent", 0)) + int(fighter["intent_stacks"])
-	counts["bleed"] = int(counts.get("bleed", 0)) + int(fighter["bleed_stacks"])
 	return counts
 
 

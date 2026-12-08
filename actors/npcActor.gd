@@ -20,6 +20,7 @@ var beast_roll: int = 0
 var home_tile: Vector2i = Vector2i.ZERO
 var dialogue_lines: Array[String] = []
 var alert_label: Label = null
+var _alert_sprite: Sprite2D
 
 
 func _ready() -> void:
@@ -29,12 +30,20 @@ func _ready() -> void:
 	alert_label.position = Vector2(4, -35)
 	alert_label.visible = false
 	add_child(alert_label)
+	_alert_sprite = Sprite2D.new()
+	_alert_sprite.position = Vector2(0.0, -35.0)
+	_alert_sprite.hide()
+	add_child(_alert_sprite)
 
 
 func configure(data: Dictionary) -> void:
 	npc_id = str(data.get("id", ""))
 	npc_name = str(data.get("name", "Cultivator"))
 	role = str(data.get("role", ""))
+	var alert_id: String = "beast" if role.begins_with("maw_") else "duelist"
+	_alert_sprite.texture = AssetRegistry.get_texture("sprite_marker_" + alert_id + "_alert")
+	if _alert_sprite.texture != null:
+		_alert_sprite.scale = Vector2.ONE * (14.0 / _alert_sprite.texture.get_size().x)
 	var named_art: String = npc_name.to_lower().replace(" ", "_")
 	asset_id = str(data.get("asset_id", named_art))
 	var resident: String = AssetRegistry.resident_sprite(int(data.get("portrait_serial", npc_id.hash())))
@@ -65,4 +74,5 @@ func configure(data: Dictionary) -> void:
 
 func show_alert(show_it: bool) -> void:
 	if alert_label != null:
-		alert_label.visible = show_it
+		_alert_sprite.visible = show_it and _alert_sprite.texture != null
+		alert_label.visible = show_it and _alert_sprite.texture == null

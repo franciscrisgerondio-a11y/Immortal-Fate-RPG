@@ -33,11 +33,21 @@ static func make_deck(school: String, realm_index: int, secondary: String = "") 
 	]
 	if realm_index >= 1:
 		deck.append_array([school + "_a3", school + "_m"])
+	if realm_index >= 2:
+		deck[9] = school + "_s3"
 	if realm_index >= 3:
 		if secondary.is_empty() or secondary == school:
-			deck.append_array([school + "_s3", school + "_s1"])
+			deck.append_array([school + "_s1", school + "_s2"])
 		else:
 			deck.append_array([secondary + "_a1", secondary + "_a2"])
+	if realm_index >= 4:
+		deck[8] = school + "_d1"
+	if realm_index >= 6:
+		deck[3] = school + "_s5"
+		deck[7] = school + "_s6"
+	if realm_index >= 7:
+		deck[1] = school + "_d2"
+		deck[3] = school + "_a2"
 	return deck
 
 

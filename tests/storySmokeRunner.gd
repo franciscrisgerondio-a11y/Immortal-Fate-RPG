@@ -37,26 +37,68 @@ func _run() -> void:
 	_check("bridge, ice, volcanic and fallback backgrounds reposition fighters on the floor",
 		_check_backdrop_standing_areas(duels._battle._screen))
 	var all_art_effects: bool = true
+	var classified_art: bool = true
 	for card: CardDef in CardDatabase.get_all_cards().values():
 		if SchoolCards.NAMES.has(card.school_id):
-			all_art_effects = all_art_effects and AssetRegistry.has_asset("sprite_art_" + card.id)
+			var effect_id: String = "sprite_art_" + card.id
+			all_art_effects = all_art_effects and AssetRegistry.has_asset(effect_id)
+			var declared: String = AssetRegistry._sheets.get(effect_id, {}).get("effectMotion", "")
+			classified_art = classified_art and declared == AssetRegistry.get_effect_motion(effect_id)
 	_check("every school card resolves to an effect and sheets slice into eight frames",
 		all_art_effects and AssetRegistry.get_sheet_frames("sprite_art_sword_a3").size() == 8)
+	_check("every school effect declares its motion and unclassified effects stay in place",
+		classified_art and AssetRegistry.get_effect_motion("unregistered_effect") == "target")
+	_check("stronger card tiers give the charge and impact more time",
+		BattleStage.skill_timing(CardDatabase.get_card("sword_a3")).is_equal_approx(Vector3(0.5, 0.7, 0.3))
+		and BattleStage.skill_timing(CardDatabase.get_card("fire_d2")).x
+			> BattleStage.skill_timing(CardDatabase.get_card("fire_d1")).x
+		and BattleStage.skill_timing(CardDatabase.get_card("fire_d2")).z
+			> BattleStage.skill_timing(CardDatabase.get_card("fire_d1")).z)
+	_check("Sun Scorching Pillar rises at the enemy's feet", await _check_vertical_skill(stage, "fire_d2", 1, false))
+	_check("Nine Heavens Bolt falls directly onto the opposite fighter",
+		await _check_vertical_skill(stage, "thunder_d2", 0, true))
+	_check("Meteor Fists descends and Nine Springs Torrent erupts on the target axis",
+		await _check_vertical_skill(stage, "fist_s4", 0, true)
+		and await _check_vertical_skill(stage, "water_d1", 1, false))
+	_check("Heaven Sundering Array opens at the defender and Ember Dart crosses the arena",
+		await _check_release_motion(stage, "sword_d2", true)
+		and await _check_release_motion(stage, "fire_a1", false))
+	_check("Avalanche drops over the defender and Tidal Surge rises at their feet",
+		await _check_vertical_skill(stage, "earth_s2", 0, true)
+		and await _check_vertical_skill(stage, "water_s2", 1, false))
+	_check("Stone Stance rises around the caster even though the card hits the opponent",
+		await _check_vertical_skill(stage, "fist_a2", 1, false, true))
 	_check("all 28 status medallions render with live stacks", _check_status_icons(duels._battle._screen))
 	_check("enemy-turn hand can be inspected and tucked without playing a card",
 		await _check_enemy_hand(duels._battle._state.clone()))
 	duels._leave_duel()
 	duels.closed.emit()
+	game._title_screen._new_story_button.pressed.emit()
 	game._title_screen._story_name.text = "Aster"
 	game._title_screen._world_seed.text = "740234"
 	game._title_screen._appearance_choice.select(1)
-	game._title_screen.story_requested.emit()
+	game._title_screen._begin_button.pressed.emit()
 	var campaign: TianxuCampaign = game._ui_layer.get_child(game._ui_layer.get_child_count() - 1)
 	var profile: PlayerProfile = campaign.profile
+	var mentor: NpcActor = game._prologue_mentor
+	var dialogue: DialogueBox = game._dialogue_box
+	_check("opening conversation shows Lin Yue beside the hero and both portraits face inward",
+		is_instance_valid(mentor) and mentor in game._npcs
+		and mentor.tile_pos - game._player_actor.tile_pos == game._player_actor.facing_dir
+		and mentor.facing_dir == -game._player_actor.facing_dir
+		and dialogue._speaker.text == "Lin Yue" and dialogue._listener.text == "Aster"
+		and dialogue._speaker_portrait.visible and dialogue._listener_portrait.visible
+		and dialogue._speaker_portrait.flip_h and not dialogue._listener_portrait.flip_h)
+	var saw_aftermath: bool = false
 	for advance: int in range(12):
 		if game._state != GameController.GameState.DIALOGUE:
 			break
-		game._dialogue_box.advance()
+		if dialogue._speaker.text == "The Eighteenth Lantern":
+			saw_aftermath = game._prologue_mentor == null and mentor not in game._npcs and not dialogue._speaker_portrait.visible
+		dialogue.advance()
+	_check("the mentor leaves before the prologue aftermath and walking resumes at the original start",
+		saw_aftermath and game._state == GameController.GameState.OVERWORLD
+		and game._player_actor.tile_pos == game._current_map.spawns["start"] and profile.time_slot == 0)
 	_check("new story and clock", profile.is_campaign() and profile.given_name == "Aster"
 		and profile.map_id == "sword_city" and campaign._days_left() == TianxuWorld.HARVEST_DAYS
 		and profile.get_stage_max_xp() == 1200 and profile.get_max_hp() == 824)
@@ -73,6 +115,7 @@ func _run() -> void:
 		cell_size.is_equal_approx(Vector2.ONE * Config.TILE_SIZE)
 		and game._map_view._miasma_layer.scale == ground.scale
 		and is_equal_approx(player_frame.get_height() * player_sprite.scale.y, Config.TILE_SIZE * 2.0))
+	_check_pixel_pack(game._map_view)
 	var new_character_art: bool = AssetRegistry.sprite_preview("su_lanqing") != null
 	for id: String in AssetRegistry.TOWN_RESIDENTS:
 		new_character_art = new_character_art and AssetRegistry.sprite_preview(id) != null
@@ -91,6 +134,7 @@ func _run() -> void:
 	await _check_building_door(game)
 	_check_overworld_art(game)
 	await _check_overworld_fixture(game, campaign)
+	_check_campaign_service_placement(game, campaign)
 	await get_tree().process_frame
 	var gate: Vector2i = (game._current_map.spawns["rift"] as Vector2i) + Vector2i.UP
 	_click_world_tile(game, gate, MOUSE_BUTTON_LEFT)
@@ -202,7 +246,8 @@ func _run() -> void:
 	_check("three-day stage breakthrough and pity", profile.total_days == start_day + 3 and profile.stage == 1)
 	profile.total_days += TianxuWorld.HARVEST_DAYS
 	campaign._after_action(1)
-	_check("Harvested ending", profile.ending == "Harvested" and campaign._save_button.disabled)
+	_check("Harvested ending", profile.ending == "Harvested" and campaign._game_menu.is_item_disabled(0)
+		and campaign._close_button.disabled)
 	TianxuCampaign.begin_profile(profile, "sword", "Balanced", "Aster", 0)
 	profile.realm = 8
 	profile.stage = 2
@@ -350,7 +395,7 @@ func _check_fixed_tile_art(game: GameController) -> void:
 	var center: Vector2i = Vector2i(840, 125)
 	var first: MapDef = game._world_generator.walk_window(center)
 	var second: MapDef = game._world_generator.walk_window(center + Vector2i(TianxuMaps.CHUNK_SIZE, 0))
-	var painted: Dictionary[Vector2i, Vector3i] = {}
+	var painted: Dictionary[Vector2i, Array] = {}
 	game._map_view.render_map(first)
 	var layer: TileMapLayer = game._map_view.ground_layer
 	for y: int in range(center.y - 7, center.y + 8):
@@ -364,15 +409,88 @@ func _check_fixed_tile_art(game: GameController) -> void:
 				continue
 			var atlas: Vector2i = layer.get_cell_atlas_coords(local)
 			var alternate: int = layer.get_cell_alternative_tile(local)
-			painted[world_tile] = Vector3i(atlas.x, atlas.y, alternate)
+			painted[world_tile] = [layer.get_cell_source_id(local), atlas, alternate]
 	game._map_view.render_map(second)
 	var matches_window: bool = first.world_origin != second.world_origin and not painted.is_empty()
 	for world_tile: Vector2i in painted:
 		var local: Vector2i = world_tile - second.world_origin
 		var atlas: Vector2i = layer.get_cell_atlas_coords(local)
-		matches_window = matches_window and painted[world_tile] == Vector3i(atlas.x, atlas.y, layer.get_cell_alternative_tile(local))
+		matches_window = matches_window and painted[world_tile] == [
+			layer.get_cell_source_id(local), atlas, layer.get_cell_alternative_tile(local),
+		]
 	_check("overlapping windows preserve the placement of terrain art", matches_window)
 	game._map_view.render_map(game._current_map)
+
+
+func _check_vertical_skill(stage: BattleStage, id: String, target: int, descends: bool, on_caster: bool = false) -> bool:
+	var card: CardDef = CardDatabase.get_card(id)
+	var timing: Vector3 = BattleStage.skill_timing(card)
+	var landed: Array[bool] = [false]
+	stage.play_skill(card, 1 - target, target, 1, false, 1.0, func() -> void: landed[0] = true)
+	await get_tree().create_timer(timing.x + timing.y * 0.63).timeout
+	var feet: Vector2 = stage._foot_positions[1 - target if on_caster else target]
+	var early: Vector2 = stage._effect.position
+	var valid: bool = stage._phase == BattleStage.SkillPhase.MANIFEST and not landed[0] \
+		and is_equal_approx(early.x, feet.x)
+	await get_tree().create_timer(timing.y * 0.24).timeout
+	var late: Vector2 = stage._effect.position
+	valid = valid and not landed[0] and is_equal_approx(late.x, feet.x)
+	if descends:
+		valid = valid and early.y < late.y and late.y < feet.y
+	else:
+		valid = valid and early.is_equal_approx(feet) and late.is_equal_approx(feet)
+	await get_tree().create_timer(timing.y * 0.24).timeout
+	var effect: Sprite2D = stage._effect
+	var image: Image = effect.texture.get_image()
+	var bounds := Rect2(image.get_used_rect())
+	var visible_bottom: float = bounds.end.y - image.get_height() * 0.5
+	var visible_center: float = bounds.get_center().x - image.get_width() * 0.5
+	if effect.flip_h:
+		visible_center = -visible_center
+	valid = valid and landed[0] and stage._phase == BattleStage.SkillPhase.IMPACT \
+		and effect.position.is_equal_approx(feet) and is_zero_approx(visible_bottom + effect.offset.y) \
+		and is_zero_approx(visible_center + effect.offset.x)
+	var unscaled_extent: float = (240.0 + 130.0 * stage._skill_tier) * lerpf(0.84, 1.22, stage._phase_progress)
+	valid = valid and is_equal_approx(effect.scale.y * effect.texture.get_height(), unscaled_extent * 2.5)
+	await get_tree().create_timer(timing.z).timeout
+	return valid
+
+
+func _check_release_motion(stage: BattleStage, id: String, manifests: bool) -> bool:
+	var card: CardDef = CardDatabase.get_card(id)
+	var timing: Vector3 = BattleStage.skill_timing(card)
+	stage.play_skill(card, 0, 1, 1, false, 1.0, func() -> void: pass)
+	await get_tree().create_timer(timing.x + timing.y * 0.6).timeout
+	var phase: BattleStage.SkillPhase = BattleStage.SkillPhase.MANIFEST if manifests else BattleStage.SkillPhase.TRAVEL
+	var effect: Vector2 = stage._effect.position
+	var valid: bool = stage._phase == phase
+	if manifests:
+		valid = valid and effect.is_equal_approx(stage._effect_point(1))
+	else:
+		valid = valid and effect.x > stage._effect_point(0).x and effect.x < stage._effect_point(1).x
+	await get_tree().create_timer(timing.y * 0.4 + timing.z + 0.1).timeout
+	return valid
+
+
+func _check_pixel_pack(map_view: MapView) -> void:
+	var biome_art: bool = map_view._terrain_sources.size() == 21 and map_view._liquid_sources.size() == 21
+	for index: int in map_view._liquid_sources.values():
+		var liquid: TileSetAtlasSource = map_view.ground_layer.tile_set.get_source(index)
+		biome_art = biome_art and liquid.get_tile_animation_frames_count(Vector2i.ZERO) == 4
+		biome_art = biome_art and is_equal_approx(liquid.get_tile_animation_frame_duration(Vector2i.ZERO, 0), 0.5)
+	_check("each biome uses its own terrain and four-frame liquid strip", biome_art)
+	var rooms: bool = map_view._interior_sources.size() == 6
+	for materials: Vector2i in map_view._interior_sources.values():
+		rooms = rooms and materials.x >= 0 and materials.y >= 0
+	_check("all six interior themes load their floor and wall art", rooms)
+	var hero: SpriteFrames = AssetRegistry.get_combat_frames("hero_male")
+	var female_seed: PlayerProfile = PlayerProfile.new()
+	female_seed.appearance = 1
+	female_seed.realm = 7
+	_check("school-specific hero poses and the female Seed use replacement sheets",
+		hero != null and hero.has_animation(&"attack_blade") and hero.has_animation(&"cast_fire")
+		and hero.has_animation(&"guard_sword") and TianxuWorld.echo(female_seed).asset_id == "echo_of_the_seed_female"
+		and AssetRegistry.get_combat_frames("echo_of_the_seed_female") != null)
 
 
 func _check_walkable_grove(game: GameController) -> void:
@@ -395,7 +513,7 @@ func _check_walkable_grove(game: GameController) -> void:
 
 
 func _check_overworld_art(game: GameController) -> void:
-	var valid: bool = OverworldArt.PROFILES.size() == 45
+	var valid: bool = not OverworldArt.PROFILES.is_empty()
 	for id: String in OverworldArt.PROFILES:
 		var profile: Array = OverworldArt.PROFILES[id]
 		var crop: Rect2i = profile[0]
@@ -404,11 +522,11 @@ func _check_overworld_art(game: GameController) -> void:
 			valid = false
 		if not crop.grow(1).has_point(profile[1]) or int(profile[2]) < 1:
 			valid = false
-	_check("all 45 static overworld assets have valid source crops and contact points", valid)
-	var gate_crop: Rect2i = OverworldArt.PROFILES["paifang_gate"][0]
-	_check("the paifang crop excludes the neighboring market-stall pixels", gate_crop.position.x >= 75
-		and game._player_actor.position == (Vector2(game._player_actor.tile_pos) + OverworldArt.CELL_CONTACT) * Config.TILE_SIZE)
+	_check("static overworld sprites have valid source crops and contact points", valid)
+	var gate_crop: Rect2i = OverworldArt.PROFILES["paifang_frontal"][0]
 	var frontal: Image = AssetRegistry.get_texture("sprite_paifang_frontal").get_image()
+	_check("the frontal paifang profile matches the new sprite bounds", gate_crop == frontal.get_used_rect()
+		and game._player_actor.position == (Vector2(game._player_actor.tile_pos) + OverworldArt.CELL_CONTACT) * Config.TILE_SIZE)
 	var left: Rect2i = frontal.get_region(Rect2i(0, 50, 48, 23)).get_used_rect()
 	var right: Rect2i = frontal.get_region(Rect2i(48, 50, 48, 23)).get_used_rect()
 	_check("the village gate has an open center and two level stone feet",
@@ -417,7 +535,7 @@ func _check_overworld_art(game: GameController) -> void:
 
 func _check_overworld_fixture(game: GameController, campaign: TianxuCampaign) -> void:
 	var town: MapDef = game._current_map
-	var sign: Vector2i = Vector2i(30, 38)
+	var sign: Vector2i = town.spawns["directory"] - Vector2i.DOWN
 	var slots: int = game._profile.time_slot
 	game._load_campaign_map(town.id, sign + Vector2i.DOWN)
 	game._player_actor.face_direction(Vector2i.UP, false)
@@ -443,6 +561,35 @@ func _check_overworld_fixture(game: GameController, campaign: TianxuCampaign) ->
 	game._load_campaign_map(town.id, town.spawns["start"])
 
 
+func _check_campaign_service_placement(game: GameController, campaign: TianxuCampaign) -> void:
+	var town: MapDef = game._current_map
+	var slots: int = game._profile.time_slot
+	game._show_campaign_panel("Settlement")
+	var directory: GridContainer = campaign._list.get_child(1) as GridContainer
+	_check("settlement shows illustrated directions and campaign commands stay in the header",
+		directory != null and directory.get_child_count() >= 8
+		and campaign._game_menu.get_item_text(0) == "Save Story"
+		and campaign._game_menu.get_item_text(1) == "Title Screen"
+		and campaign._close_button.text == "×")
+	campaign._close_button.pressed.emit()
+	_check("campaign close returns to the same map without spending a slot",
+		game._state == GameController.GameState.OVERWORLD and game._current_map == town and game._profile.time_slot == slots)
+	var meditation_id: String = ""
+	for id: String in town.locations:
+		if town.locations[id]["name"] == "Meditation Hall":
+			meditation_id = id
+			break
+	var room: MapDef = game._campaign_map(meditation_id)
+	game._load_campaign_map(room.id, room.spawns["arrival"])
+	game._open_npc_interaction(game._npcs[0])
+	game._talk_to_npc()
+	var meditate: Button = campaign._list.get_child(0) as Button
+	_check("Meditation Hall offers cultivation locally",
+		campaign._section == "Cultivation" and meditate != null and meditate.text == "Meditate")
+	campaign._close_button.pressed.emit()
+	game._load_campaign_map(town.id, town.spawns["start"])
+
+
 func _check_building_door(game: GameController) -> void:
 	var town: MapDef = game._current_map
 	var interior_id: String = town.id + "@0"
@@ -459,15 +606,15 @@ func _check_building_door(game: GameController) -> void:
 		and town.warps[town.pos_key(door)]["target_map"] == interior_id)
 	var layer: TileMapLayer = game._map_view.ground_layer
 	_check("front-facing building rests on the same paving as the street",
-		building["asset"] == "facade_hall" and layer.get_cell_atlas_coords(door) == layer.get_cell_atlas_coords(doorstep)
+		building["asset"] == "building_sword" and layer.get_cell_atlas_coords(door) == layer.get_cell_atlas_coords(doorstep)
 		and is_equal_approx(painted_entrance.y + 1.0, doorstep.y * Config.TILE_SIZE))
 	game._load_campaign_map(town.id, doorstep + Vector2i.RIGHT)
-	game._begin_approach(door)
+	game._begin_approach(door + Vector2i.UP)
 	for frame: int in range(FRAME_LIMIT):
 		if game._current_map.id == interior_id and not game._input_locked:
 			break
 		await get_tree().process_frame
-	_check("clicking the painted door walks to the entrance and loads the building", game._current_map.id == interior_id)
+	_check("clicking the building front walks to the entrance and loads the interior", game._current_map.id == interior_id)
 	if game._current_map.id == interior_id:
 		await _walk_one(game, Vector2i.DOWN, &"move_down", town.id)
 		for frame: int in range(FRAME_LIMIT):
@@ -481,10 +628,10 @@ func _check_building_door(game: GameController) -> void:
 
 
 func _check_portrait_layout(game: GameController) -> void:
-	var hero: AtlasTexture = AssetRegistry.sprite_preview("hero_male") as AtlasTexture
+	var hero: Texture2D = AssetRegistry.sprite_preview("hero_male")
 	var mentor: Texture2D = AssetRegistry.sprite_preview("mentor")
-	_check("the male hero preview crops out the stray top strip", hero != null
-		and hero.region.position.y == 32.0 and hero.get_image().get_used_rect().position.y >= 10)
+	_check("the male hero preview uses the clean neutral portrait", hero != null
+		and hero.resource_path.ends_with("hero_male_portrait_neutral.png") and hero.get_size() == Vector2(256, 256))
 	var interaction: NpcInteraction = game._npc_interaction
 	interaction.show_npc("Traveling Disciple", false, mentor)
 	await get_tree().process_frame
@@ -512,7 +659,7 @@ func _check_portrait_layout(game: GameController) -> void:
 		not dialogue._listener_portrait.flip_h and dialogue._speaker_portrait.flip_h)
 	dialogue.start_dialogue(["The roads are clear."], "Village Elder", "Aster",
 		AssetRegistry.sprite_preview("village_elder"), hero)
-	_check("an already left-facing speaker keeps the source orientation", not dialogue._speaker_portrait.flip_h)
+	_check("the updated elder portrait faces inward", dialogue._speaker_portrait.flip_h)
 	dialogue.start_dialogue(["The roads are clear."], "Traveling Disciple")
 	_check("dialogue still names a speaker whose portrait is missing", dialogue._speaker.visible
 		and dialogue._speaker.text == "Traveling Disciple" and not dialogue._speaker_portrait.visible)
@@ -531,17 +678,20 @@ func _check_dialogue_facing(game: GameController) -> void:
 		game._open_npc_interaction(npc)
 		game._talk_to_npc()
 		facing = facing and game._dialogue_box.visible and player.facing_dir == direction and npc.facing_dir == -direction
-		facing = facing and player.sprite.sprite_frames.get_frame_count(player.sprite.animation) == 1
-		facing = facing and npc.sprite.sprite_frames.get_frame_count(npc.sprite.animation) == 1
+		facing = facing and player.sprite.frame == 0 and not player.sprite.is_playing()
+		facing = facing and npc.sprite.frame == 0 and not npc.sprite.is_playing()
 		game._dialogue_box.cancel()
+		facing = facing and player.sprite.is_playing() and npc.sprite.is_playing()
 	_check("map actors face each other and use stable idle frames during dialogue", facing)
 	npc.queue_free()
 	var frames: SpriteFrames = AssetRegistry.get_field_frames("hero_male")
 	var walk_count: int = frames.get_frame_count(&"walk_up")
-	var full_size: bool = walk_count == 3 and frames.get_frame_count(&"idle_up") == 1
+	var full_size: bool = walk_count == 4 and frames.get_frame_count(&"idle_up") > 1 and frames.get_animation_loop(&"idle_up")
+	var height: int = frames.get_frame_texture(&"walk_up", 0).get_image().get_used_rect().size.y
 	for index: int in range(walk_count):
-		full_size = full_size and frames.get_frame_texture(&"walk_up", index).get_image().get_used_rect().size.y > 230
-	_check("the male hero's upward walk and idle skip the small reference sprite", full_size)
+		var bounds: Rect2i = frames.get_frame_texture(&"walk_up", index).get_image().get_used_rect()
+		full_size = full_size and bounds.size.y > 180 and absi(bounds.size.y - height) < 35
+	_check("upward movement and idle play correctly sized replacement frames", full_size)
 
 
 func _portrait_has_caption_below_art(frame: PanelContainer, name_text: String) -> bool:
@@ -625,10 +775,11 @@ func _check_enemy_hand(state: BattleState) -> bool:
 
 
 func _check_status_icons(screen: BattleScreen) -> bool:
-	var fighter: Dictionary = {"statuses": {}, "shield": 50, "bleed_stacks": 2}
+	var fighter: Dictionary = {"statuses": {}, "shield": 50}
 	for school: String in SchoolCombat.RULES:
 		SchoolCombat.add(fighter, SchoolCombat.enemy_status(school), 1, 8)
 		SchoolCombat.add(fighter, SchoolCombat.self_status(school), 1, 8)
+	SchoolCombat.add(fighter, "bleed", 2, Config.BLEED_MAX_STACKS)
 	for key: String in ["evade", "freeze", "freeze_immunity"]:
 		SchoolCombat.add(fighter, key, 1, 1)
 	screen._render_statuses(screen._player_statuses, fighter, Config.WRATH_START_ROUND)

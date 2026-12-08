@@ -2,6 +2,7 @@ class_name DialogueBox
 extends Control
 
 signal dialogue_finished()
+signal line_changed(index: int)
 
 const PANEL_HEIGHT: float = 272.0
 const PORTRAIT_LIMIT: Vector2 = Vector2(320, 252)
@@ -23,11 +24,12 @@ var _is_typing: bool = false
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = StoryUi.menu_theme()
 	hide()
 	gui_input.connect(_on_dialogue_input)
 
 	var shade: ColorRect = ColorRect.new()
-	shade.color = Color("#0b1218a8")
+	shade.color = StoryUi.SHADE
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -85,6 +87,7 @@ func _ready() -> void:
 
 func _make_name(parent: HBoxContainer) -> Label:
 	var label: Label = Label.new()
+	label.theme_type_variation = &"TianxuHeading"
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", 31)
 	label.add_theme_color_override("font_color", Color("#f0cb86"))
@@ -123,7 +126,7 @@ func _dock_portrait(portrait: TextureRect, art: Texture2D, on_right: bool) -> vo
 	portrait.offset_bottom = 2.0
 
 
-func start_dialogue(lines: Array[String], speaker: String = "", listener: String = "",
+func set_participants(speaker: String = "", listener: String = "",
 	speaker_art: Texture2D = null, listener_art: Texture2D = null) -> void:
 	_dock_portrait(_speaker_portrait, speaker_art if not speaker.is_empty() else null, true)
 	_dock_portrait(_listener_portrait, listener_art if not listener.is_empty() and not speaker.is_empty() else null, false)
@@ -133,6 +136,11 @@ func start_dialogue(lines: Array[String], speaker: String = "", listener: String
 	_speaker.visible = not speaker.is_empty()
 	_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if _speaker_portrait.visible else HORIZONTAL_ALIGNMENT_LEFT
 	_speaker.get_parent().visible = _speaker.visible or _listener.visible
+
+
+func start_dialogue(lines: Array[String], speaker: String = "", listener: String = "",
+	speaker_art: Texture2D = null, listener_art: Texture2D = null) -> void:
+	set_participants(speaker, listener, speaker_art, listener_art)
 	_lines = lines.duplicate()
 	if _lines.is_empty():
 		dialogue_finished.emit()
@@ -147,6 +155,7 @@ func _show_current_line() -> void:
 	_label.visible_characters = 0
 	_visible_chars = 0.0
 	_is_typing = true
+	line_changed.emit(_line_index)
 
 
 func _process(delta: float) -> void:

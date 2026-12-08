@@ -12,10 +12,11 @@ var _attack: Button
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = StoryUi.menu_theme()
 	hide()
 
 	var shade: ColorRect = ColorRect.new()
-	shade.color = Color("#0b151bd9")
+	shade.color = StoryUi.SHADE
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -25,7 +26,7 @@ func _ready() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel: PanelContainer = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", StoryUi.box(Color("#1b2b32"), Color("#74847a"), 24))
+	StoryUi.framed(panel, 26)
 	center.add_child(panel)
 	var content: HBoxContainer = HBoxContainer.new()
 	content.add_theme_constant_override("separation", 22)
@@ -52,10 +53,11 @@ func _ready() -> void:
 	var dismiss: Button = Button.new()
 	dismiss.text = "Nevermind"
 	StoryUi.style_button(dismiss)
+	dismiss.theme_type_variation = &"TianxuQuiet"
 	dismiss.pressed.connect(func() -> void: dismiss_requested.emit())
 	options.add_child(dismiss)
 
-	_portrait = StoryUi.portrait(content, Color("#304650"))
+	_portrait = StoryUi.portrait(content, Color("#182e27"))
 	_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 

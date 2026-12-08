@@ -107,6 +107,8 @@ Your mentor says: "You were made, child. But I raised you, and no one made that 
 
 Beast hordes pour through the gate that same night. Your mentor walks out to meet them, burns the last of a failing vitality and throws a blow that cracks even Ravak's vanguard. For one night the Pillars and Ravak stand even. Your mentor dies at dawn, and eleven Pillars remain at the Seal.
 
+In play, the mentor stands beside the hero at the Rift Gate and speaks in the dialogue box. The final page narrates the beast tide after the mentor leaves the scene.
+
 ### Act 1: Borrowed Years (Realms 2 and 3, Foundation and Crystal Condensation)
 
 You are an orphan nobody knows what to do with. The elders of your school argue about you. You tour the dominions as a visiting disciple and learn how each school thinks. You earn your first reputation by turning back a beast tide at a village you chose to defend. The hardliners watch you from a distance. Tribulation Echoes appear for the first time at your foundation gate.

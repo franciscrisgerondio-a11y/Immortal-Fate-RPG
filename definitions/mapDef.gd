@@ -13,6 +13,7 @@ var interactables: Dictionary[Vector2i, Dictionary] = {}
 var landmarks: Array[Dictionary] = []
 var ledges: Dictionary[Vector2i, Vector2i] = {}
 var terrain_underlays: Dictionary[Vector2i, String] = {}
+var terrain_fringe: Dictionary[Vector2i, String] = {}
 var elevation_bands: PackedByteArray = []
 
 @export var id: String = ""
@@ -45,6 +46,12 @@ func get_tile_char(pos: Vector2i) -> String:
 	if not is_in_bounds(pos):
 		return "#"
 	return rows[pos.y].substr(pos.x, 1)
+
+
+func get_terrain_char(pos: Vector2i) -> String:
+	if not is_in_bounds(pos):
+		return terrain_fringe.get(pos, "#")
+	return terrain_underlays.get(pos, rows[pos.y][pos.x])
 
 
 func ledge_direction(pos: Vector2i) -> Vector2i:

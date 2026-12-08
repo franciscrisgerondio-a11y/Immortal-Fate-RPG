@@ -96,6 +96,12 @@ static func prologue(profile: PlayerProfile) -> Array[String]:
 	]
 
 
+static func prologue_conversation(profile: PlayerProfile) -> Array[String]:
+	var lines: Array[String] = prologue(profile)
+	lines[0] = "Happy eighteenth birthday, %s. Take this card. Before you go, there is something you need to know." % profile.given_name
+	return lines
+
+
 static func realm_story(realm: int, profile: PlayerProfile) -> String:
 	match realm:
 		1:
@@ -157,6 +163,8 @@ static func echo(profile: PlayerProfile) -> EnemyGenome:
 	enemy.display_name = ECHOES[profile.realm]
 	enemy.asset_id = ECHO_ART[profile.realm]
 	if target == 8:
+		if profile.appearance == 1:
+			enemy.asset_id = "echo_of_the_seed_female"
 		enemy.main_school = profile.main_school
 		enemy.schools = [profile.main_school]
 		enemy.deck = RealmPreview.make_deck(profile.main_school, target)

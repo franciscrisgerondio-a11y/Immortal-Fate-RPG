@@ -11,6 +11,7 @@ signal world_duel_finished(summary: String)
 
 var profile: PlayerProfile
 var world: TianxuMaps
+var settlement_map: MapDef
 var world_position: Vector2i
 var _cultivation: CultivationController
 var _battle: BattleController
@@ -20,7 +21,11 @@ var _realms: Array[RealmDef] = WorldCatalog.build_realms()
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _hub: MarginContainer
 var _header: Label
-var _save_button: Button
+var _place_heading: Label
+var _section_heading: Label
+var _navigation: Dictionary[String, Button] = {}
+var _game_menu: PopupMenu
+var _close_button: Button
 var _news: Label
 var _list: VBoxContainer
 var _section: String = "Settlement"
@@ -40,10 +45,7 @@ var _breakthrough_prompt: ConfirmationDialog
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_rng.seed = Config.DEFAULT_GAME_SEED + profile.total_days
-	var background: ColorRect = ColorRect.new()
-	background.color = Color(0.10, 0.12, 0.16)
-	add_child(background)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	StoryUi.backdrop(self, "BB01-01")
 	_build_hub()
 	_cultivation = CultivationController.new()
 	add_child(_cultivation)
@@ -76,8 +78,6 @@ func _ready() -> void:
 	add_child(_breakthrough_prompt)
 
 	if not bool(profile.campaign.get("prologue_done", false)):
-		var beats: Array[String] = TianxuWorld.prologue(profile)
-		_message = "\n\n".join(beats)
 		profile.campaign["prologue_done"] = true
 		profile.campaign["harvest_start"] = profile.total_days
 		profile.campaign["story_flags"] = {"prologue_done": true}
@@ -107,55 +107,100 @@ static func begin_profile(player: PlayerProfile, school: String, preset: String,
 
 
 func _build_hub() -> void:
-	_hub = MarginContainer.new()
+	_hub = StoryUi.margins(42)
 	_hub.theme = StoryUi.menu_theme()
-	for side: String in ["top", "bottom", "left", "right"]:
-		_hub.add_theme_constant_override("margin_" + side, 28)
 	add_child(_hub)
 	_hub.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var layout: VBoxContainer = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 16)
 	_hub.add_child(layout)
+	var banner_frame := PanelContainer.new()
+	StoryUi.framed(banner_frame, 14)
+	layout.add_child(banner_frame)
 	var banner: HBoxContainer = HBoxContainer.new()
-	layout.add_child(banner)
+	banner_frame.add_child(banner)
 	banner.add_theme_constant_override("separation", 18)
-	var portrait: TextureRect = TextureRect.new()
-	portrait.texture = AssetRegistry.sprite_preview(AssetRegistry.hero_sprite(profile.appearance))
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.custom_minimum_size = Vector2(108, 108)
-	banner.add_child(portrait)
-	_header = Label.new()
-	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var portrait := StoryUi.artwork(banner, AssetRegistry.sprite_preview(AssetRegistry.hero_sprite(profile.appearance)))
+	portrait.custom_minimum_size = Vector2(104, 98)
+	var campaign_header := VBoxContainer.new()
+	campaign_header.alignment = BoxContainer.ALIGNMENT_CENTER
+	campaign_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	banner.add_child(campaign_header)
+	_place_heading = StoryUi.heading(campaign_header, "", 42)
+	_header = StoryUi.caption(campaign_header, "")
 	_header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	banner.add_child(_header)
-	var nav: HBoxContainer = HBoxContainer.new()
-	layout.add_child(nav)
-	nav.add_theme_constant_override("separation", 10)
-	for caption: String in ["Settlement", "Travel", "Rift Gate", "Quests", "Side Quests", "Deck", "Bag", "Journal"]:
-		_button(caption, func() -> void: _section = caption; _render(), true, nav)
+	var game_button := MenuButton.new()
+	game_button.text = "Menu"
+	game_button.tooltip_text = "Campaign menu"
+	game_button.custom_minimum_size = Vector2(106, 54)
+	game_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	game_button.focus_mode = Control.FOCUS_ALL
+	banner.add_child(game_button)
+	_game_menu = game_button.get_popup()
+	_game_menu.add_item("Save Story", 0)
+	_game_menu.add_item("Title Screen", 1)
+	_game_menu.id_pressed.connect(func(id: int) -> void:
+		if id == 0:
+			_save()
+		else:
+			closed.emit()
+	)
+	_close_button = Button.new()
+	_close_button.text = "×"
+	_close_button.tooltip_text = "Close and return to walking (Esc)"
+	_close_button.accessibility_name = "Close and return to walking"
+	_close_button.theme_type_variation = &"TianxuQuiet"
+	_close_button.add_theme_font_size_override("font_size", 33)
+	_close_button.custom_minimum_size = Vector2(56, 54)
+	_close_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_close_button.pressed.connect(func() -> void: walk_requested.emit())
+	banner.add_child(_close_button)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 18)
+	layout.add_child(body)
+	var sidebar := PanelContainer.new()
+	StoryUi.framed(sidebar, 14)
+	sidebar.custom_minimum_size.x = 254
+	body.add_child(sidebar)
+	var nav := VBoxContainer.new()
+	nav.add_theme_constant_override("separation", 8)
+	sidebar.add_child(nav)
+	var navigation_art: Dictionary = {
+		"Settlement": "sprite_marker_city", "Travel": "sprite_marker_pass", "Rift Gate": "sprite_rift_gate_glowing",
+		"Quests": "sprite_notice_board", "Side Quests": "sprite_marker_village", "Deck": "card_sword_a1",
+		"Bag": "sprite_chest_closed", "Journal": "sprite_stone_stele",
+	}
+	for caption: String in navigation_art:
+		var tab := _button(caption, func() -> void: _section = caption; _render(), true, nav)
+		tab.theme_type_variation = &"TianxuTab"
+		tab.toggle_mode = true
+		tab.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		tab.icon = AssetRegistry.get_texture(navigation_art[caption])
+		tab.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_navigation[caption] = tab
+	var page := PanelContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	StoryUi.framed(page, 24)
+	body.add_child(page)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 16)
+	page.add_child(content)
+	_section_heading = StoryUi.heading(content, "", 44)
+	content.add_child(HSeparator.new())
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	layout.add_child(scroll)
+	scroll.follow_focus = true
+	content.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
 	_list.add_theme_constant_override("separation", 9)
-	_news = Label.new()
+	_news = StoryUi.caption(content, "")
 	_news.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_news.max_lines_visible = 2
 	_news.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	layout.add_child(_news)
-	var footer: HBoxContainer = HBoxContainer.new()
-	layout.add_child(footer)
-	footer.add_theme_constant_override("separation", 12)
-	_save_button = Button.new()
-	_save_button.text = "Save Story"
-	_save_button.pressed.connect(_save)
-	footer.add_child(_save_button)
-	_button("Back to Walk", func() -> void: walk_requested.emit(), true, footer)
-	_button("Title Screen", func() -> void: closed.emit(), true, footer)
 
 
 func present(section: String, at_settlement: bool, maw_zone: int = -1) -> void:
@@ -169,14 +214,18 @@ func present(section: String, at_settlement: bool, maw_zone: int = -1) -> void:
 	show()
 
 
-func _button(caption: String, action: Callable, enabled: bool = true, parent: Container = null) -> void:
+func _button(caption: String, action: Callable, enabled: bool = true, parent: Container = null) -> Button:
 	var button: Button = Button.new()
 	button.text = caption
 	button.disabled = not enabled
 	if parent is HBoxContainer or parent is GridContainer:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if parent == null:
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.theme_type_variation = &"TianxuRoster"
 	button.pressed.connect(action)
 	(_list if parent == null else parent).add_child(button)
+	return button
 
 
 func _line(value: String, parent: Container = null) -> void:
@@ -190,6 +239,7 @@ func _save() -> void:
 	profile.campaign["harvest_days_left"] = _days_left()
 	profile.campaign["highest_zone"] = profile.realm + 1
 	_news.text = "Story saved." if SaveService.save_game(profile) else "The save could not be written."
+	_news.show()
 
 
 func _days_left() -> int:
@@ -237,13 +287,19 @@ func _render() -> void:
 		realm_name = "Sovereign"
 		stage_name = ""
 		clock = "Free roam"
-	_header.text = "%s · %s\n%s %s   |   XP %d/%d   |   %d Stones\nDay %d · %d/3 slots used   |   %s" % [
-		profile.given_name, place["name"], realm_name, stage_name, profile.xp,
+	_place_heading.text = "%s · %s" % [profile.given_name, place["name"]]
+	_header.text = "%s %s   ·   XP %d/%d   ·   %d Stones\nDay %d   ·   %d/3 slots used   ·   %s" % [
+		realm_name, stage_name, profile.xp,
 		profile.get_stage_max_xp(), profile.stones, profile.total_days, profile.time_slot, clock,
 	]
-	_news.text = "" if _section == "Settlement" else _message.get_slice("\n", 0)
+	_news.text = _message.get_slice("\n", 0)
+	_news.visible = not _news.text.is_empty()
+	_section_heading.text = "Lantern Network" if _at_lantern else _section
+	for caption: String in _navigation:
+		_navigation[caption].set_pressed_no_signal(caption == _section)
 	var ended: bool = profile.campaign["result"] != "" and not bool(profile.campaign.get("sovereign", false))
-	_save_button.disabled = ended
+	_game_menu.set_item_disabled(_game_menu.get_item_index(0), ended)
+	_close_button.disabled = ended
 	if ended:
 		_line(str(profile.campaign["result"]))
 		_line(str(profile.campaign.get("ending_text", "")))
@@ -253,6 +309,7 @@ func _render() -> void:
 				reload_requested.emit()
 			else:
 				_news.text = "No story save is available."
+				_news.show()
 		, SaveService.has_save())
 		return
 	match _section:
@@ -267,66 +324,145 @@ func _render() -> void:
 			if _at_settlement:
 				_quests(place)
 			else:
-				for quest: String in TianxuWorld.GATE_QUESTS[mini(profile.realm, TianxuWorld.GATE_QUESTS.size() - 1)].split("|"):
-					_line(quest)
-				_line("Visit a settlement to continue your quests.")
+				var objectives: VBoxContainer = _content_panel(_list, "Breakthrough Objectives")
+				_add_gate_objectives(objectives, mini(profile.realm, TianxuWorld.GATE_QUESTS.size() - 1))
+				StoryUi.caption(objectives, "Visit a settlement to continue your quests.")
 		"Side Quests":
+			var objectives: VBoxContainer = _content_panel(_list, "Active Requests")
 			var entries: Array[String] = side_objectives()
 			if entries.is_empty():
-				_line("Talk to a village Task Giver or School Hall Instructor.")
+				_line("Talk to a village Task Giver or School Hall Instructor.", objectives)
 			for entry: String in entries:
-				_line(entry)
+				_line(entry, objectives)
+			if _at_settlement:
+				_delivery_tasks()
 		"Instructor": _instructor(str(place["school"]))
+		"Cultivation": _cultivation_service(bool(place["city"]))
+		"Market", "Alchemy": _market_service(place)
+		"Pillar Hall": _pillar_service()
+		"Training Ground":
+			if bool(place["city"]):
+				_button("City Tournament", func() -> void: _school_duel("tournament"))
+			else:
+				_line("The village disciples practice their forms here. Ask the Task Giver about village challenges.")
+		"Village Tasks":
+			_button("Village Challenge", func() -> void: _school_duel("village"), not profile.campaign["tasks"].has(profile.map_id))
 		"Deck": _deck()
 		"Bag":
-			_line("%d spirit stones" % profile.stones)
+			var contents: VBoxContainer = _content_panel(_list, "%d Spirit Stones" % profile.stones)
+			if profile.bag.is_empty():
+				StoryUi.caption(contents, "Your bag is empty.")
 			for item_id: String in profile.bag:
-				_line("%s × %d" % [item_id.replace("_", " ").capitalize(), profile.get_item_count(item_id)])
+				_line("%s × %d" % [item_id.replace("_", " ").capitalize(), profile.get_item_count(item_id)], contents)
 		"Journal": _journal()
 
 
 func _journal() -> void:
-	_line("The Eighteenth Lantern")
+	var prologue: VBoxContainer = _content_panel(_list, "The Eighteenth Lantern")
 	for paragraph: String in TianxuWorld.prologue(profile):
-		_line(paragraph)
+		_line(paragraph, prologue)
 	for realm: int in range(1, 9):
 		if profile.campaign["story_flags"].has("echo_%d" % realm):
-			_line(TianxuWorld.realm_story(realm, profile))
+			_line(TianxuWorld.realm_story(realm, profile), _content_panel(_list, _realms[realm].display_name))
 	if profile.campaign["story_flags"].get("second_truth", false) and profile.realm < 7:
-		_line(TianxuWorld.second_truth(profile))
+		_line(TianxuWorld.second_truth(profile), _content_panel(_list, "The Second Truth"))
 	if not str(profile.campaign["result"]).is_empty():
-		_line(str(profile.campaign.get("ending_text", "")))
+		_line(str(profile.campaign.get("ending_text", "")), _content_panel(_list, str(profile.campaign["result"])))
 
 
 func _settlement(place: Dictionary) -> void:
 	var school: String = place["school"]
-	_line(str(TianxuWorld.DOMINIONS[school][0]) + " · Reputation %d/5" % int(profile.campaign["reputation"].get(school, 0)))
-	if not _message.is_empty():
-		_line(_message)
-	_button("Meditate", _meditate)
-	if bool(place["city"]):
-		for duration: int in TianxuWorld.SECLUSION_DAYS:
-			_button("Seclusion · %d days" % duration, func() -> void: _seclude(duration))
-		_button("School Hall", func() -> void: _section = "Deck"; _render())
-		_button("Pillar Hall", _audience)
-		_button("City Tournament", func() -> void: _school_duel("tournament"))
-		_button("Breakthrough Altar", func() -> void: _section = "Quests"; _render())
-	else:
-		_button("Village Task", func() -> void: _school_duel("village"), not profile.campaign["tasks"].has(profile.map_id))
+	StoryUi.caption(_list, "%s · Reputation %d/5" % [TianxuWorld.DOMINIONS[school][0], int(profile.campaign["reputation"].get(school, 0))])
 	_render_tide(place)
-	_delivery_tasks(place)
-	var price: int = Config.pill_price(profile.get_stage_index())
-	var stock_day: int = int(profile.campaign.get("shop_recovery", {}).get(profile.map_id, 0))
-	_button("Buy Stage Pill · %d Stones" % price, func() -> void: _buy("stage_pill", price), profile.stones >= price and profile.total_days >= stock_day)
-	if bool(place["city"]) and profile.realm == 0:
-		_button("Buy Foundation Pill · %d Stones" % price, func() -> void: _buy("foundation_pill", price), profile.stones >= price)
-	if bool(place["city"]) and profile.realm == 1:
-		_button("Brew Condensation Elixir", _brew_elixir, profile.get_item_count("maw_treasure") >= 4 and profile.get_item_count("condensation_elixir") == 0)
-	if bool(place["city"]) and profile.realm == 3:
-		_button("Buy Soul Elixir · %d Stones" % price, func() -> void: _buy("soul_elixir", price), profile.stones >= price)
+	if settlement_map == null or settlement_map.id != profile.map_id:
+		return
+	var directory := GridContainer.new()
+	directory.columns = 3
+	directory.add_theme_constant_override("h_separation", 14)
+	directory.add_theme_constant_override("v_separation", 14)
+	_list.add_child(directory)
+	var services := {
+		"School Hall": "Instructor and school arts", "Pillar Hall": "Pillar audience and builds",
+		"Meditation Hall": "Meditation and seclusion", "Breakthrough Altar": "Realm breakthrough",
+		"Alchemist": "Special pills and elixirs", "General Shop": "Stage pills", "Village Shop": "Stage pills",
+		"Inn": "Meditation" if not bool(place["city"]) else "Lodging", "Restaurant": "Local dishes",
+		"Sparring Ring": "City tournament", "Task Hall": "Village requests and challenges",
+	}
+	var town_size := Vector2i(settlement_map.get_width(), settlement_map.get_height())
+	var directions: Array[String] = [
+		"Northwest", "North", "Northeast", "West", "Center", "East", "Southwest", "South", "Southeast",
+	]
+	for landmark: Dictionary in settlement_map.landmarks:
+		var key: String = "%s@%d" % [settlement_map.id, landmark["index"]]
+		var building: String = settlement_map.locations[key]["name"]
+		if not services.has(building):
+			continue
+		var tile: Vector2i = landmark["tile"]
+		var column: int = clampi(floori(tile.x * 3.0 / town_size.x), 0, 2)
+		var row: int = clampi(floori(tile.y * 3.0 / town_size.y), 0, 2)
+		_add_directory_card(directory, building, services[building], directions[row * 3 + column], landmark["asset"])
+
+
+func _add_directory_card(directory: GridContainer, title: String, service: String, direction: String, asset: String) -> void:
+	var frame := PanelContainer.new()
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	StoryUi.framed(frame, 14, StoryUi.BRASS.darkened(0.18))
+	directory.add_child(frame)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	frame.add_child(row)
+	var texture: Texture2D = AssetRegistry.get_texture("sprite_" + asset)
+	var crop: Array = OverworldArt.PROFILES.get(asset, [])
+	if texture != null and not crop.is_empty():
+		var trimmed := AtlasTexture.new()
+		trimmed.atlas = texture
+		trimmed.region = crop[0]
+		trimmed.filter_clip = true
+		texture = trimmed
+	var artwork: TextureRect = StoryUi.artwork(row, texture)
+	artwork.custom_minimum_size = Vector2(105, 102)
+	var labels := VBoxContainer.new()
+	labels.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(labels)
+	StoryUi.heading(labels, title, 25)
+	StoryUi.caption(labels, service)
+	StoryUi.caption(labels, direction).add_theme_color_override("font_color", StoryUi.JADE)
+
+
+func _cultivation_service(city: bool) -> void:
+	_button("Meditate", _meditate)
+	if city:
+		var periods := HBoxContainer.new()
+		periods.add_theme_constant_override("separation", 12)
+		StoryUi.heading(_list, "Seclusion", 29)
+		_list.add_child(periods)
+		for duration: int in TianxuWorld.SECLUSION_DAYS:
+			_button("%d days" % duration, func() -> void: _seclude(duration), true, periods)
 	if not bool(profile.campaign.get("sovereign", false)):
 		_button("Stage Breakthrough", _stage_breakthrough, profile.bottleneck and profile.stage < 2)
-	if bool(place["city"]) and profile.realm > 0 and profile.last_respec_realm != profile.realm:
+
+
+func _market_service(place: Dictionary) -> void:
+	var price: int = Config.pill_price(profile.get_stage_index())
+	if _section == "Market":
+		var stock_day: int = int(profile.campaign.get("shop_recovery", {}).get(profile.map_id, 0))
+		_button("Buy Stage Pill · %d Stones" % price, func() -> void: _buy("stage_pill", price), profile.stones >= price and profile.total_days >= stock_day)
+		return
+	if not bool(place["city"]):
+		return
+	if profile.realm == 0:
+		_button("Buy Foundation Pill · %d Stones" % price, func() -> void: _buy("foundation_pill", price), profile.stones >= price)
+	elif profile.realm == 1:
+		_button("Brew Condensation Elixir", _brew_elixir, profile.get_item_count("maw_treasure") >= 4 and profile.get_item_count("condensation_elixir") == 0)
+	elif profile.realm == 3:
+		_button("Buy Soul Elixir · %d Stones" % price, func() -> void: _buy("soul_elixir", price), profile.stones >= price)
+	else:
+		_line("The alchemist has no preparations available for your realm.")
+
+
+func _pillar_service() -> void:
+	_button("Request an Audience", _audience)
+	if profile.realm > 0 and profile.last_respec_realm != profile.realm:
 		_line("Respec once this realm")
 		for preset: String in ["Balanced", "Vanguard", "Guardian", "Mystic"]:
 			_button(preset, func() -> void:
@@ -390,6 +526,7 @@ func _travel() -> void:
 	layout.add_theme_constant_override("separation", 24)
 	_list.add_child(layout)
 	var atlas: TianxuAtlas = TianxuAtlas.new()
+	atlas.name = "DominionMap"
 	atlas.world = world
 	atlas.player_tile = world_position
 	atlas.visited = profile.campaign["visited"]
@@ -418,12 +555,26 @@ func _travel() -> void:
 		], details)
 		if _at_lantern and visited and uses_network and profile.map_id != id:
 			_button("Travel to %s · 1 slot" % place["name"], func() -> void: _take_trip(id, 1, true), true, details)
-	_line("Gold ring  Your location     Square  Capital     Dot  Village     Bar  Border pass")
+	var legend := HFlowContainer.new()
+	legend.add_theme_constant_override("h_separation", 22)
+	_list.add_child(legend)
+	var marker_labels := {"player": "Your location", "city": "Capital", "village": "Village", "pass": "Border Pass"}
+	for marker: String in marker_labels:
+		var entry := HBoxContainer.new()
+		legend.add_child(entry)
+		var icon: TextureRect = StoryUi.artwork(entry, AssetRegistry.get_texture("sprite_marker_" + marker))
+		icon.custom_minimum_size = Vector2(24, 24)
+		StoryUi.caption(entry, marker_labels[marker])
 
 
 func _select_dominion(school: String) -> void:
+	var focused_atlas: bool = get_viewport().gui_get_focus_owner() is TianxuAtlas
 	_travel_school = school
 	_render()
+	if focused_atlas:
+		var atlas: Node = _list.find_child("DominionMap", true, false)
+		if atlas is TianxuAtlas:
+			atlas.grab_focus.call_deferred()
 
 
 func _take_trip(id: String, cost: int, uses_network: bool = false) -> void:
@@ -551,7 +702,7 @@ func _advance_tide() -> void:
 	_message += " All five waves repelled."
 
 
-func _delivery_tasks(_place: Dictionary) -> void:
+func _delivery_tasks() -> void:
 	var quests: Dictionary = profile.campaign["quests"]
 	if profile.map_id == "finger_village2" and quests.has("finger_s5") and int(quests["finger_s5"]) < 3:
 		_button("Deliver 3 Qi Orbs", func() -> void:
@@ -809,8 +960,8 @@ func _quests(place: Dictionary) -> void:
 	elif profile.realm < 8:
 		_realm_chain(place)
 	else:
-		_line("The Harvest")
-		_line("Realm 9 Late is the Half Step. The Harvest Gate opens when you reach it.")
+		var harvest: VBoxContainer = _content_panel(_list, "The Harvest")
+		_line("Realm 9 Late is the Half Step. The Harvest Gate opens when you reach it.", harvest)
 		var path: String = profile.campaign["path"]
 		if path.is_empty():
 			for option: String in ["Defy", "Bind", "Obey"]:
@@ -822,15 +973,18 @@ func _quests(place: Dictionary) -> void:
 			_line("Chosen path · " + path)
 			_button("Enter the Harvest Gate", _start_final, _half_step())
 
+func _add_gate_objectives(parent: VBoxContainer, realm: int) -> void:
+	for quest: String in TianxuWorld.GATE_QUESTS[realm].split("|"):
+		_line("•  " + quest, parent)
 
 
 func _realm_chain(place: Dictionary) -> void:
 	var realm: int = profile.realm
-	_line("%s breakthrough · %s" % [_realms[realm + 1].display_name, TianxuWorld.ALTARS[realm]])
-	for quest: String in TianxuWorld.GATE_QUESTS[realm].split("|"):
-		_line(quest)
+	var objectives: VBoxContainer = _content_panel(_list, "%s Breakthrough" % _realms[realm + 1].display_name)
+	StoryUi.caption(objectives, TianxuWorld.ALTARS[realm])
+	_add_gate_objectives(objectives, realm)
 	if profile.stage < 2 or not profile.bottleneck:
-		_line("Fill your Late-stage XP before preparing this breakthrough.")
+		StoryUi.caption(objectives, "Fill your Late-stage XP before preparing this breakthrough.")
 		return
 
 	var quest_flags: Dictionary = profile.campaign["quests"]
@@ -839,8 +993,6 @@ func _realm_chain(place: Dictionary) -> void:
 		if realm != 4 or profile.get_item_count("spirit_trial") < 3:
 			var zone: int = mini(realm + 1, 6)
 			_button("Quest expedition · " + TianxuWorld.MAW_NAMES[zone], func() -> void: _hunt(zone, depth, "quest_hunt"))
-	if realm == 2 or realm == 3:
-		_button("Attend Pillar Hall", _audience, bool(place["city"]) and place["school"] == profile.main_school)
 	if realm == 5 and not quest_flags.has("scribe"):
 		_button("Read the Silent Scribe's record", func() -> void:
 			quest_flags["scribe"] = true
@@ -1105,22 +1257,35 @@ func _card_unlocked(id: String) -> bool:
 
 
 func _deck() -> void:
-	_line("Equipped · %d/%d" % [profile.deck.size(), Config.deck_size(profile.realm)])
+	var layout := HBoxContainer.new()
+	layout.add_theme_constant_override("separation", 20)
+	_list.add_child(layout)
+	var equipped: VBoxContainer = _content_panel(layout, "Equipped · %d/%d" % [profile.deck.size(), Config.deck_size(profile.realm)])
+	var collection: VBoxContainer = _content_panel(layout, "Collection")
+	if profile.deck.is_empty():
+		StoryUi.caption(equipped, "Equip cards from your collection.")
 	for index: int in range(profile.deck.size()):
 		var id: String = profile.deck[index]
 		var card: CardDef = CardDatabase.get_card(id)
 		if card != null:
-			_button("Remove " + card.display_name, func() -> void: profile.deck.remove_at(index); _render())
-	_line("Collection")
+			var row: HBoxContainer = _deck_row(equipped, card, "%d Qi" % card.qi_cost)
+			var remove: Button = _button("Remove", func() -> void:
+				profile.deck.remove_at(index)
+				_render()
+			, true, row)
+			remove.size_flags_horizontal = Control.SIZE_SHRINK_END
+			remove.theme_type_variation = &"TianxuQuiet"
 	for id: String in profile.collection:
 		var card: CardDef = CardDatabase.get_card(id)
 		if card == null:
 			continue
 		var owned: int = int(profile.collection[id])
-		if not _card_unlocked(id):
-			_line("%s ×%d · Locked" % [card.display_name, owned])
+		var unlocked: bool = _card_unlocked(id)
+		var detail: String = "×%d · %d Qi" % [owned, card.qi_cost] if unlocked else "×%d · Locked" % owned
+		var row: HBoxContainer = _deck_row(collection, card, detail)
+		if not unlocked:
 			continue
-		_button("Equip %s ×%d" % [card.display_name, owned], func() -> void:
+		var equip: Button = _button("Equip", func() -> void:
 			if card.school_id != "universal" and card.school_id not in profile.schools:
 				var limit: int = 3 if profile.realm >= 5 else (2 if profile.realm >= 1 else 1)
 				if profile.schools.size() >= limit:
@@ -1130,14 +1295,47 @@ func _deck() -> void:
 				profile.schools.append(card.school_id)
 			profile.deck.append(id)
 			_render()
-		, profile.deck.size() < Config.deck_size(profile.realm) and profile.deck.count(id) < mini(owned, Config.MAX_COPIES_PER_CARD))
+		, profile.deck.size() < Config.deck_size(profile.realm) and profile.deck.count(id) < mini(owned, Config.MAX_COPIES_PER_CARD), row)
+		equip.size_flags_horizontal = Control.SIZE_SHRINK_END
 		var level: int = int(profile.upgrades.get(id, 0))
 		var cost: int = (level + 1) * Config.UPGRADE_STONE_PER_LEVEL
 		if owned >= Config.MAX_OWNED_COPIES and level < Config.MAX_UPGRADE_LEVEL:
-			_button("Upgrade %s · %d Stones" % [card.display_name, cost], func() -> void:
+			var upgrade: Button = _button("Upgrade · %d" % cost, func() -> void:
 				profile.upgrade_card(id)
 				_render()
-			, profile.stones >= cost)
+			, profile.stones >= cost, row)
+			upgrade.size_flags_horizontal = Control.SIZE_SHRINK_END
+			upgrade.tooltip_text = "%d Spirit Stones" % cost
+
+
+func _content_panel(parent: Container, title: String) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	StoryUi.framed(panel, 16, StoryUi.BRASS.darkened(0.20))
+	parent.add_child(panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 8)
+	panel.add_child(content)
+	StoryUi.heading(content, title, 29)
+	content.add_child(HSeparator.new())
+	return content
+
+
+func _deck_row(parent: VBoxContainer, card: CardDef, detail: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.tooltip_text = card.effect_text
+	parent.add_child(row)
+	var icon: TextureRect = StoryUi.artwork(row, AssetRegistry.get_card_texture(card))
+	icon.custom_minimum_size = Vector2(58, 52)
+	var labels := VBoxContainer.new()
+	labels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	labels.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(labels)
+	StoryUi.heading(labels, card.display_name, 25)
+	StoryUi.caption(labels, detail)
+	return row
 
 
 func _visitor_reward(school: String) -> void:

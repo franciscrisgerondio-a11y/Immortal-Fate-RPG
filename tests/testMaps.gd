@@ -26,7 +26,7 @@ func _init() -> void:
 	var mainland_connected: bool = _validate_mainland_routes()
 	print("%s: all 48 mainland settlements and 17 passes connect by road" % ["PASS" if mainland_connected else "FAIL"])
 	var districts_connected: bool = _validate_districts()
-	print("%s: all settlement gates, fixtures and building entrances are connected" % ["PASS" if districts_connected else "FAIL"])
+	print("%s: 48 unique settlements have connected services, training grounds and spaced NPC posts" % ["PASS" if districts_connected else "FAIL"])
 	var all_passed: bool = complete and passed == maps.size() and mainland_connected and districts_connected
 	print("%s: %d/%d maps passed" % ["PASS" if all_passed else "FAIL", passed, maps.size()])
 	quit(0 if all_passed else 1)
@@ -66,15 +66,21 @@ func _validate_mainland_routes() -> bool:
 
 func _validate_districts() -> bool:
 	var generator: TianxuMaps = TianxuMaps.new(0, TianxuWorld.settlements())
+	var addresses: Dictionary = {}
+	var posts: Dictionary = {}
 	for id: String in generator.places:
 		var town: MapDef = generator.settlement(id)
+		var city: bool = generator.places[id]["city"]
+		if not _validate_town_layout(town, city, addresses, posts):
+			return false
 		var reachable: Dictionary = _walkable_area(town, town.spawns["start"])
+		var streets: Dictionary = _walkable_area(town, town.spawns["start"], [":", "R", "="])
 		var doors: Dictionary = {}
 		for side: String in TianxuMaps.TOWN_GATES:
 			var step: Vector2i = town.spawns[side]
 			var edge: Vector2i = step + (TianxuMaps.TOWN_GATES[side] as Vector2i)
 			var warp: Dictionary = town.warps[town.pos_key(edge)]
-			if not reachable.has(step) or warp["target_spawn"] != side:
+			if not streets.has(step) or warp["target_spawn"] != side:
 				print("Unreachable town gate: ", id, " ", side)
 				return false
 		for tile: Vector2i in town.interactables:
@@ -84,22 +90,74 @@ func _validate_districts() -> bool:
 		for room_id: String in town.locations:
 			var building: Dictionary = town.locations[room_id]
 			var door: Vector2i = building["door"]
-			if doors.has(door) or not reachable.has(building["outside"]):
+			if doors.has(door) or not streets.has(building["outside"]) or town.get_tile_char(door) != "D":
 				print("Overlapping or inaccessible building: ", room_id)
 				return false
 			doors[door] = true
 			var interior: MapDef = generator.interior(room_id, town)
 			var floor: Dictionary = _walkable_area(interior, interior.spawns["arrival"])
+			if building["name"] in ["School Hall", "Inn", "Restaurant", "General Shop", "Village Shop"] and interior.npcs.is_empty():
+				print("Unstaffed service: ", room_id)
+				return false
 			for person: Dictionary in interior.npcs:
 				if not _has_reachable_side(person["pos"], floor):
 					print("Unreachable interior service: ", room_id)
 					return false
-		if not reachable.has(town.spawns["rift"]):
+		for person: Dictionary in town.npcs:
+			if not _has_reachable_side(person["pos"], reachable):
+				print("Unreachable resident: ", id, " ", person["id"])
+				return false
+		if not streets.has(town.spawns["rift"]):
 			return false
 	return true
 
 
-func _walkable_area(map: MapDef, start: Vector2i) -> Dictionary:
+func _validate_town_layout(town: MapDef, city: bool, addresses: Dictionary, posts: Dictionary) -> bool:
+	var footprints: Dictionary = {}
+	var street_addresses: Array[Vector2i] = []
+	var roster: Array[Vector2i] = []
+	var roles: Array[String] = []
+	var catalog: Array[String] = TianxuDistricts.CITY_BUILDINGS if city else TianxuDistricts.VILLAGE_BUILDINGS
+	if town.locations.size() != catalog.size():
+		print("Missing settlement buildings: ", town.id)
+		return false
+	for index: int in catalog.size():
+		var address: Dictionary = town.locations.get("%s@%d" % [town.id, index], {})
+		if address.get("name") != catalog[index]:
+			print("Changed building address: ", town.id, "@", index)
+			return false
+		street_addresses.append(address["door"])
+		var lot: Rect2i = town.landmarks[index]["lot"]
+		for y: int in range(lot.position.y, lot.end.y):
+			for x: int in range(lot.position.x, lot.end.x):
+				var tile := Vector2i(x, y)
+				if footprints.has(tile) or town.get_tile_char(tile) not in ["D", "#"]:
+					print("Building footprint overlap: ", town.id, " ", tile)
+					return false
+				footprints[tile] = true
+	for person: Dictionary in town.npcs:
+		var tile: Vector2i = person["pos"]
+		if town.spawns.values().has(tile) or town.get_tile_char(tile) not in [".", "g", ":"]:
+			print("NPC blocks essential space: ", town.id, " ", tile)
+			return false
+		for other: Vector2i in roster:
+			if tile.distance_squared_to(other) < 9:
+				print("Crowded NPC posts: ", town.id, " ", tile, " ", other)
+				return false
+		roster.append(tile)
+		roles.append(person["role"])
+	if roles.count("world_guard") != (2 if city else 1) or roles.count("campaign_sparring") != 1:
+		print("Missing gate or training posts: ", town.id)
+		return false
+	if addresses.has(street_addresses) or posts.has(roster):
+		print("Duplicate settlement placements: ", town.id)
+		return false
+	addresses[street_addresses] = true
+	posts[roster] = true
+	return true
+
+
+func _walkable_area(map: MapDef, start: Vector2i, tiles: Array[String] = [".", ":", "g", "R", "="]) -> Dictionary:
 	var occupied: Dictionary = {}
 	for npc: Dictionary in map.npcs:
 		occupied[npc["pos"]] = true
@@ -111,7 +169,7 @@ func _walkable_area(map: MapDef, start: Vector2i) -> Dictionary:
 		index += 1
 		for direction: Vector2i in DIRECTIONS:
 			var neighbor: Vector2i = tile + direction
-			if not reachable.has(neighbor) and not occupied.has(neighbor) and map.get_tile_char(neighbor) in [".", ":", "g", "R", "="]:
+			if not reachable.has(neighbor) and not occupied.has(neighbor) and map.get_tile_char(neighbor) in tiles:
 				reachable[neighbor] = true
 				queue.append(neighbor)
 	return reachable

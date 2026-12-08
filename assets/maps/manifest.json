@@ -1,0 +1,698 @@
+[
+  {
+    "id": "tianxu_world",
+    "title": "Tianxu Overworld (All 12 Dominions)",
+    "category": "Overworld",
+    "biome": "all",
+    "size": "1280x960",
+    "image": "/map_previews/tianxu_world.png"
+  },
+  {
+    "id": "hamlet",
+    "title": "Azure Hamlet",
+    "category": "Playtest & Story",
+    "biome": "sword",
+    "size": "45x30",
+    "image": "/map_previews/hamlet.png"
+  },
+  {
+    "id": "route_one",
+    "title": "Route One",
+    "category": "Playtest & Story",
+    "biome": "spear",
+    "size": "45x30",
+    "image": "/map_previews/route_one.png"
+  },
+  {
+    "id": "tribulation_hall",
+    "title": "Tribulation Hall",
+    "category": "Playtest & Story",
+    "biome": "sword",
+    "size": "20x15",
+    "image": "/map_previews/tribulation_hall.png"
+  },
+  {
+    "id": "inn",
+    "title": "Azure Inn",
+    "category": "Playtest & Story",
+    "biome": "sword",
+    "size": "20x15",
+    "image": "/map_previews/inn.png"
+  },
+  {
+    "id": "market",
+    "title": "Azure Market",
+    "category": "Playtest & Story",
+    "biome": "sword",
+    "size": "20x15",
+    "image": "/map_previews/market.png"
+  },
+  {
+    "id": "sect_hall",
+    "title": "Sect Hall",
+    "category": "Playtest & Story",
+    "biome": "sword",
+    "size": "20x15",
+    "image": "/map_previews/sect_hall.png"
+  },
+  {
+    "id": "region_wind",
+    "title": "Wind Dominion",
+    "category": "Dominion Regions",
+    "biome": "wind",
+    "size": "320x320",
+    "image": "/map_previews/region_wind.png"
+  },
+  {
+    "id": "region_thunder",
+    "title": "Thunder Dominion",
+    "category": "Dominion Regions",
+    "biome": "thunder",
+    "size": "320x320",
+    "image": "/map_previews/region_thunder.png"
+  },
+  {
+    "id": "region_spear",
+    "title": "Spear Dominion",
+    "category": "Dominion Regions",
+    "biome": "spear",
+    "size": "320x320",
+    "image": "/map_previews/region_spear.png"
+  },
+  {
+    "id": "region_blade",
+    "title": "Blade Dominion",
+    "category": "Dominion Regions",
+    "biome": "blade",
+    "size": "320x320",
+    "image": "/map_previews/region_blade.png"
+  },
+  {
+    "id": "region_wood",
+    "title": "Wood Dominion",
+    "category": "Dominion Regions",
+    "biome": "wood",
+    "size": "320x320",
+    "image": "/map_previews/region_wood.png"
+  },
+  {
+    "id": "region_palm",
+    "title": "Palm Dominion",
+    "category": "Dominion Regions",
+    "biome": "palm",
+    "size": "320x320",
+    "image": "/map_previews/region_palm.png"
+  },
+  {
+    "id": "region_sword",
+    "title": "Sword Dominion",
+    "category": "Dominion Regions",
+    "biome": "sword",
+    "size": "320x320",
+    "image": "/map_previews/region_sword.png"
+  },
+  {
+    "id": "region_fist",
+    "title": "Fist Dominion",
+    "category": "Dominion Regions",
+    "biome": "fist",
+    "size": "320x320",
+    "image": "/map_previews/region_fist.png"
+  },
+  {
+    "id": "region_water",
+    "title": "Water Dominion",
+    "category": "Dominion Regions",
+    "biome": "water",
+    "size": "320x320",
+    "image": "/map_previews/region_water.png"
+  },
+  {
+    "id": "region_earth",
+    "title": "Earth Dominion",
+    "category": "Dominion Regions",
+    "biome": "earth",
+    "size": "320x320",
+    "image": "/map_previews/region_earth.png"
+  },
+  {
+    "id": "region_finger",
+    "title": "Finger Dominion",
+    "category": "Dominion Regions",
+    "biome": "finger",
+    "size": "320x320",
+    "image": "/map_previews/region_finger.png"
+  },
+  {
+    "id": "region_fire",
+    "title": "Fire Dominion",
+    "category": "Dominion Regions",
+    "biome": "fire",
+    "size": "320x320",
+    "image": "/map_previews/region_fire.png"
+  },
+  {
+    "id": "wind_city",
+    "title": "Galehaven",
+    "category": "Villages",
+    "biome": "wind",
+    "size": "64x64",
+    "image": "/map_previews/settlement_wind_city.png"
+  },
+  {
+    "id": "wind_village1",
+    "title": "Driftwood",
+    "category": "Villages",
+    "biome": "wind",
+    "size": "32x32",
+    "image": "/map_previews/settlement_wind_village1.png"
+  },
+  {
+    "id": "wind_village2",
+    "title": "Sandwhisper",
+    "category": "Villages",
+    "biome": "wind",
+    "size": "32x32",
+    "image": "/map_previews/settlement_wind_village2.png"
+  },
+  {
+    "id": "wind_village3",
+    "title": "Kitefall",
+    "category": "Villages",
+    "biome": "wind",
+    "size": "32x32",
+    "image": "/map_previews/settlement_wind_village3.png"
+  },
+  {
+    "id": "thunder_city",
+    "title": "Stormcrown",
+    "category": "Villages",
+    "biome": "thunder",
+    "size": "64x64",
+    "image": "/map_previews/settlement_thunder_city.png"
+  },
+  {
+    "id": "thunder_village1",
+    "title": "Static Row",
+    "category": "Villages",
+    "biome": "thunder",
+    "size": "32x32",
+    "image": "/map_previews/settlement_thunder_village1.png"
+  },
+  {
+    "id": "thunder_village2",
+    "title": "Bolt Rest",
+    "category": "Villages",
+    "biome": "thunder",
+    "size": "32x32",
+    "image": "/map_previews/settlement_thunder_village2.png"
+  },
+  {
+    "id": "thunder_village3",
+    "title": "Copperfield",
+    "category": "Villages",
+    "biome": "thunder",
+    "size": "32x32",
+    "image": "/map_previews/settlement_thunder_village3.png"
+  },
+  {
+    "id": "spear_city",
+    "title": "Dragonrest",
+    "category": "Villages",
+    "biome": "spear",
+    "size": "64x64",
+    "image": "/map_previews/settlement_spear_city.png"
+  },
+  {
+    "id": "spear_village1",
+    "title": "Thornfield",
+    "category": "Villages",
+    "biome": "spear",
+    "size": "32x32",
+    "image": "/map_previews/settlement_spear_village1.png"
+  },
+  {
+    "id": "spear_village2",
+    "title": "Lancewatch",
+    "category": "Villages",
+    "biome": "spear",
+    "size": "32x32",
+    "image": "/map_previews/settlement_spear_village2.png"
+  },
+  {
+    "id": "spear_village3",
+    "title": "Mistcross",
+    "category": "Villages",
+    "biome": "spear",
+    "size": "32x32",
+    "image": "/map_previews/settlement_spear_village3.png"
+  },
+  {
+    "id": "blade_city",
+    "title": "Redmoon Citadel",
+    "category": "Villages",
+    "biome": "blade",
+    "size": "64x64",
+    "image": "/map_previews/settlement_blade_city.png"
+  },
+  {
+    "id": "blade_village1",
+    "title": "Rustwater",
+    "category": "Villages",
+    "biome": "blade",
+    "size": "32x32",
+    "image": "/map_previews/settlement_blade_village1.png"
+  },
+  {
+    "id": "blade_village2",
+    "title": "Ashen Forge",
+    "category": "Villages",
+    "biome": "blade",
+    "size": "32x32",
+    "image": "/map_previews/settlement_blade_village2.png"
+  },
+  {
+    "id": "blade_village3",
+    "title": "Bell Hollow",
+    "category": "Villages",
+    "biome": "blade",
+    "size": "32x32",
+    "image": "/map_previews/settlement_blade_village3.png"
+  },
+  {
+    "id": "wood_city",
+    "title": "Bloomwell",
+    "category": "Villages",
+    "biome": "wood",
+    "size": "64x64",
+    "image": "/map_previews/settlement_wood_city.png"
+  },
+  {
+    "id": "wood_village1",
+    "title": "Thornhollow",
+    "category": "Villages",
+    "biome": "wood",
+    "size": "32x32",
+    "image": "/map_previews/settlement_wood_village1.png"
+  },
+  {
+    "id": "wood_village2",
+    "title": "Sproutmere",
+    "category": "Villages",
+    "biome": "wood",
+    "size": "32x32",
+    "image": "/map_previews/settlement_wood_village2.png"
+  },
+  {
+    "id": "wood_village3",
+    "title": "Petalrest",
+    "category": "Villages",
+    "biome": "wood",
+    "size": "32x32",
+    "image": "/map_previews/settlement_wood_village3.png"
+  },
+  {
+    "id": "palm_city",
+    "title": "Lotusrise",
+    "category": "Villages",
+    "biome": "palm",
+    "size": "64x64",
+    "image": "/map_previews/settlement_palm_city.png"
+  },
+  {
+    "id": "palm_village1",
+    "title": "Pale Step",
+    "category": "Villages",
+    "biome": "palm",
+    "size": "32x32",
+    "image": "/map_previews/settlement_palm_village1.png"
+  },
+  {
+    "id": "palm_village2",
+    "title": "Soft Rain",
+    "category": "Villages",
+    "biome": "palm",
+    "size": "32x32",
+    "image": "/map_previews/settlement_palm_village2.png"
+  },
+  {
+    "id": "palm_village3",
+    "title": "Quiet Ferry",
+    "category": "Villages",
+    "biome": "palm",
+    "size": "32x32",
+    "image": "/map_previews/settlement_palm_village3.png"
+  },
+  {
+    "id": "sword_city",
+    "title": "Starcut",
+    "category": "Villages",
+    "biome": "sword",
+    "size": "64x64",
+    "image": "/map_previews/settlement_sword_city.png"
+  },
+  {
+    "id": "sword_village1",
+    "title": "Quietbrook",
+    "category": "Villages",
+    "biome": "sword",
+    "size": "32x32",
+    "image": "/map_previews/settlement_sword_village1.png"
+  },
+  {
+    "id": "sword_village2",
+    "title": "Moonglass",
+    "category": "Villages",
+    "biome": "sword",
+    "size": "32x32",
+    "image": "/map_previews/settlement_sword_village2.png"
+  },
+  {
+    "id": "sword_village3",
+    "title": "Sheathe",
+    "category": "Villages",
+    "biome": "sword",
+    "size": "32x32",
+    "image": "/map_previews/settlement_sword_village3.png"
+  },
+  {
+    "id": "fist_city",
+    "title": "Titangate",
+    "category": "Villages",
+    "biome": "fist",
+    "size": "64x64",
+    "image": "/map_previews/settlement_fist_city.png"
+  },
+  {
+    "id": "fist_village1",
+    "title": "Boulder Ford",
+    "category": "Villages",
+    "biome": "fist",
+    "size": "32x32",
+    "image": "/map_previews/settlement_fist_village1.png"
+  },
+  {
+    "id": "fist_village2",
+    "title": "Ironrest",
+    "category": "Villages",
+    "biome": "fist",
+    "size": "32x32",
+    "image": "/map_previews/settlement_fist_village2.png"
+  },
+  {
+    "id": "fist_village3",
+    "title": "Gravel End",
+    "category": "Villages",
+    "biome": "fist",
+    "size": "32x32",
+    "image": "/map_previews/settlement_fist_village3.png"
+  },
+  {
+    "id": "water_city",
+    "title": "Springmere",
+    "category": "Villages",
+    "biome": "water",
+    "size": "64x64",
+    "image": "/map_previews/settlement_water_city.png"
+  },
+  {
+    "id": "water_village1",
+    "title": "Frostpier",
+    "category": "Villages",
+    "biome": "water",
+    "size": "32x32",
+    "image": "/map_previews/settlement_water_village1.png"
+  },
+  {
+    "id": "water_village2",
+    "title": "Rippleford",
+    "category": "Villages",
+    "biome": "water",
+    "size": "32x32",
+    "image": "/map_previews/settlement_water_village2.png"
+  },
+  {
+    "id": "water_village3",
+    "title": "Deepwell",
+    "category": "Villages",
+    "biome": "water",
+    "size": "32x32",
+    "image": "/map_previews/settlement_water_village3.png"
+  },
+  {
+    "id": "earth_city",
+    "title": "Stonehearth",
+    "category": "Villages",
+    "biome": "earth",
+    "size": "64x64",
+    "image": "/map_previews/settlement_earth_city.png"
+  },
+  {
+    "id": "earth_village1",
+    "title": "Quarry End",
+    "category": "Villages",
+    "biome": "earth",
+    "size": "32x32",
+    "image": "/map_previews/settlement_earth_village1.png"
+  },
+  {
+    "id": "earth_village2",
+    "title": "Deepfurrow",
+    "category": "Villages",
+    "biome": "earth",
+    "size": "32x32",
+    "image": "/map_previews/settlement_earth_village2.png"
+  },
+  {
+    "id": "earth_village3",
+    "title": "Cairnwatch",
+    "category": "Villages",
+    "biome": "earth",
+    "size": "32x32",
+    "image": "/map_previews/settlement_earth_village3.png"
+  },
+  {
+    "id": "finger_city",
+    "title": "Needlegate",
+    "category": "Villages",
+    "biome": "finger",
+    "size": "64x64",
+    "image": "/map_previews/settlement_finger_city.png"
+  },
+  {
+    "id": "finger_village1",
+    "title": "Sealwick",
+    "category": "Villages",
+    "biome": "finger",
+    "size": "32x32",
+    "image": "/map_previews/settlement_finger_village1.png"
+  },
+  {
+    "id": "finger_village2",
+    "title": "Meridian Rest",
+    "category": "Villages",
+    "biome": "finger",
+    "size": "32x32",
+    "image": "/map_previews/settlement_finger_village2.png"
+  },
+  {
+    "id": "finger_village3",
+    "title": "Pale Thread",
+    "category": "Villages",
+    "biome": "finger",
+    "size": "32x32",
+    "image": "/map_previews/settlement_finger_village3.png"
+  },
+  {
+    "id": "fire_city",
+    "title": "Cinderhold",
+    "category": "Villages",
+    "biome": "fire",
+    "size": "64x64",
+    "image": "/map_previews/settlement_fire_city.png"
+  },
+  {
+    "id": "fire_village1",
+    "title": "Kilnside",
+    "category": "Villages",
+    "biome": "fire",
+    "size": "32x32",
+    "image": "/map_previews/settlement_fire_village1.png"
+  },
+  {
+    "id": "fire_village2",
+    "title": "Smokefold",
+    "category": "Villages",
+    "biome": "fire",
+    "size": "32x32",
+    "image": "/map_previews/settlement_fire_village2.png"
+  },
+  {
+    "id": "fire_village3",
+    "title": "Embergrass",
+    "category": "Villages",
+    "biome": "fire",
+    "size": "32x32",
+    "image": "/map_previews/settlement_fire_village3.png"
+  },
+  {
+    "id": "pass_wind_thunder",
+    "title": "Wind–Thunder Pass",
+    "category": "Border Passes",
+    "biome": "wind",
+    "size": "20x40",
+    "image": "/map_previews/pass_wind_thunder.png"
+  },
+  {
+    "id": "pass_wind_wood",
+    "title": "Wind–Wood Pass",
+    "category": "Border Passes",
+    "biome": "wind",
+    "size": "20x40",
+    "image": "/map_previews/pass_wind_wood.png"
+  },
+  {
+    "id": "pass_thunder_spear",
+    "title": "Thunder–Spear Pass",
+    "category": "Border Passes",
+    "biome": "thunder",
+    "size": "20x40",
+    "image": "/map_previews/pass_thunder_spear.png"
+  },
+  {
+    "id": "pass_thunder_palm",
+    "title": "Thunder–Palm Pass",
+    "category": "Border Passes",
+    "biome": "thunder",
+    "size": "20x40",
+    "image": "/map_previews/pass_thunder_palm.png"
+  },
+  {
+    "id": "pass_spear_blade",
+    "title": "Spear–Blade Pass",
+    "category": "Border Passes",
+    "biome": "spear",
+    "size": "20x40",
+    "image": "/map_previews/pass_spear_blade.png"
+  },
+  {
+    "id": "pass_spear_sword",
+    "title": "Spear–Sword Pass",
+    "category": "Border Passes",
+    "biome": "spear",
+    "size": "20x40",
+    "image": "/map_previews/pass_spear_sword.png"
+  },
+  {
+    "id": "pass_blade_fist",
+    "title": "Blade–Fist Pass",
+    "category": "Border Passes",
+    "biome": "blade",
+    "size": "20x40",
+    "image": "/map_previews/pass_blade_fist.png"
+  },
+  {
+    "id": "pass_wood_palm",
+    "title": "Wood–Palm Pass",
+    "category": "Border Passes",
+    "biome": "wood",
+    "size": "20x40",
+    "image": "/map_previews/pass_wood_palm.png"
+  },
+  {
+    "id": "pass_wood_water",
+    "title": "Wood–Water Pass",
+    "category": "Border Passes",
+    "biome": "wood",
+    "size": "20x40",
+    "image": "/map_previews/pass_wood_water.png"
+  },
+  {
+    "id": "pass_palm_sword",
+    "title": "Palm–Sword Pass",
+    "category": "Border Passes",
+    "biome": "palm",
+    "size": "20x40",
+    "image": "/map_previews/pass_palm_sword.png"
+  },
+  {
+    "id": "pass_palm_earth",
+    "title": "Palm–Earth Pass",
+    "category": "Border Passes",
+    "biome": "palm",
+    "size": "20x40",
+    "image": "/map_previews/pass_palm_earth.png"
+  },
+  {
+    "id": "pass_sword_fist",
+    "title": "Sword–Fist Pass",
+    "category": "Border Passes",
+    "biome": "sword",
+    "size": "20x40",
+    "image": "/map_previews/pass_sword_fist.png"
+  },
+  {
+    "id": "pass_sword_finger",
+    "title": "Sword–Finger Pass",
+    "category": "Border Passes",
+    "biome": "sword",
+    "size": "20x40",
+    "image": "/map_previews/pass_sword_finger.png"
+  },
+  {
+    "id": "pass_fist_fire",
+    "title": "Fist–Fire Pass",
+    "category": "Border Passes",
+    "biome": "fist",
+    "size": "20x40",
+    "image": "/map_previews/pass_fist_fire.png"
+  },
+  {
+    "id": "pass_water_earth",
+    "title": "Water–Earth Pass",
+    "category": "Border Passes",
+    "biome": "water",
+    "size": "20x40",
+    "image": "/map_previews/pass_water_earth.png"
+  },
+  {
+    "id": "pass_earth_finger",
+    "title": "Earth–Finger Pass",
+    "category": "Border Passes",
+    "biome": "earth",
+    "size": "20x40",
+    "image": "/map_previews/pass_earth_finger.png"
+  },
+  {
+    "id": "pass_finger_fire",
+    "title": "Finger–Fire Pass",
+    "category": "Border Passes",
+    "biome": "finger",
+    "size": "20x40",
+    "image": "/map_previews/pass_finger_fire.png"
+  },
+  {
+    "id": "maw_zone_1",
+    "title": "Ashgrass Fringe · Depth 1",
+    "category": "Hollow Maw",
+    "biome": "maw",
+    "size": "45x45",
+    "image": "/map_previews/maw_zone_1.png"
+  },
+  {
+    "id": "maw_zone_4",
+    "title": "Cinder Furnace · Depth 1",
+    "category": "Hollow Maw",
+    "biome": "maw",
+    "size": "60x60",
+    "image": "/map_previews/maw_zone_4.png"
+  },
+  {
+    "id": "maw_zone_8",
+    "title": "Voidtooth Rift · Depth 1",
+    "category": "Hollow Maw",
+    "biome": "maw",
+    "size": "85x85",
+    "image": "/map_previews/maw_zone_8.png"
+  }
+]

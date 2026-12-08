@@ -58,7 +58,7 @@ const BASIC_STRIKE_POWER: float = 0.40
 const END_TURN_QI_GAIN: int = 2
 const END_TURN_DRAW_GAIN: int = 1
 
-const SECOND_PLAYER_OPENING_SHIELD: float = 0.10
+const SECOND_PLAYER_OPENING_SHIELD: float = 0.125
 const SHIELD_DECAY_RATIO: float = 0.50
 const DR_CAP: float = 0.60
 const DR_DENOM_B_MULT: float = 10.0
@@ -67,9 +67,9 @@ const BUFF_CLAMP_MIN: float = 0.50
 const BUFF_CLAMP_MAX: float = 2.00
 
 const BLEED_MAX_STACKS: int = 8
-const BLEED_ATK_PCT_PER_STACK: float = 0.02
+const BLEED_ATK_PCT_PER_STACK: float = 0.035
 const INTENT_MAX_STACKS: int = 6
-const INTENT_DMG_PCT_PER_STACK: float = 0.04
+const INTENT_DMG_PCT_PER_STACK: float = 0.06
 
 const BREAKTHROUGH_BASE_CHANCE: float = 0.70
 const BREAKTHROUGH_FAIL_BONUS: float = 0.10

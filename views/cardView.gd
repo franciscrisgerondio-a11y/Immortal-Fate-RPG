@@ -40,7 +40,7 @@ func _ready() -> void:
 	add_child(_face)
 
 	_play_button = Button.new()
-	_play_button.size = HAND_SIZE
+	_play_button.size = FACE_SIZE
 	_play_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for style: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 		_play_button.add_theme_stylebox_override(style, StyleBoxEmpty.new())
@@ -98,7 +98,7 @@ func bind_card(card: CardDef, hand_index: int, cooldown_remaining: int, playable
 	var cost_badge := Rect2(0.080, 0.065, 0.105, 0.064)
 	_panel(cost_badge, Color("#211b18"), Color("#ad8f58"), 5)
 	_label(str(card.qi_cost), cost_badge, 17, PARCHMENT, true)
-	_outline = _panel(Rect2(0.005, 0.005, 0.99, 0.99), Color.TRANSPARENT, Color("#a2e7ed"), 8)
+	_outline = _panel(Rect2(0.005, 0.005, 0.99, 0.99), Color.TRANSPARENT, StoryUi.JADE, 8)
 
 	_action_label = _label("", Rect2(0.08, 1.002, 0.84, 0.065), 14, Color("#c9e9e1"))
 	_action_label.hide()

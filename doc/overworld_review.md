@@ -16,11 +16,19 @@ This review covers original Tianxu map design, asset registration, and release c
 
 Keep locations that are important to progression recognizable from multiple approaches. A school gate, a road sign and a building interior should name or visually identify the same destination. Scene composition and reachable return paths also help side quests feel tied to a place. [Situating Quests](https://users.soe.ucsc.edu/~ejw/papers/smith-situating-quests-icids-2011.pdf)
 
+## Settlement drone review
+
+The original drone views showed repeated street crosses, long building rows and scattered curbside residents. Current maps use authored offsets and service blocks. Starcut's sect court, Springmere's central quay, and Cinderhold's kiln yard give each city a landmark you can navigate by. Villages group market services, a school yard, housing and a named common around a stepped junction.
+
+The 87 refreshed PNGs under `assets/maps/` use the current Godot renderer with the replacement pixel pack. The set includes a mainland overview, 12 dominion regions, six legacy playtest maps, 48 settlements, 17 Border Passes and depth one of Hollow Maw zones 1, 4 and 8. Individual maps use 16 pixels per tile. The mainland overview uses two and the regional images use three. The manifest records current map titles and grid sizes. Godot excludes this reference folder from runtime asset imports. [Preview manifest](../assets/maps/manifest.json)
+
+The town-mapping reference groups buildings by their reason for being there. Ecruteak uses separate landmarks to orient the player, and the Zenonia town art shows how a district's terrain and façades identify its function. Tianxu uses these principles with its own layouts and assets. [RPG Maker town mapping](https://www.rpgmakerweb.com/blog/mapping-towns) · [Ecruteak landmarks](https://bulbapedia.bulbagarden.net/wiki/Ecruteak) · [Zenonia 2 town gallery](https://www.mobygames.com/game/52768/zenonia-2-the-lost-memories/screenshots/android/) · [Sunmin Kim’s Zenonia 4 and 5 environments](https://sunkim.artstation.com/projects/b31bm)
+
 ## Static art audit
 
-All 39 prop and 6 object PNGs have individual runtime crop, ground contact, width and shadow settings. Source images are preserved. The original paifang and stall files contained neighboring objects. Several trees, towers, signs, wells and item sprites also needed tighter source crops. Faces, roofs and canopies may extend above a tile. Actors and props sort at their ground contact. [Placement table](../data/overworldArt.gd) · [Godot Y sorting](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-property-y-sort-enabled) · [Tiled object origins](https://doc.mapeditor.org/en/stable/manual/objects/)
+The current placement table gives 42 base prop and object sprites individual crops, ground contacts, widths and shadows. The earlier audit found neighboring artwork in the paifang and stall sheets and tightened the crops for trees, towers, signs, wells and item sprites. Faces, roofs and canopies may extend above a tile. Actors and props sort at their ground contact. [Placement table](../data/overworldArt.gd) · [Godot Y sorting](https://docs.godotengine.org/en/stable/classes/class_canvasitem.html#class-canvasitem-property-y-sort-enabled) · [Tiled object origins](https://doc.mapeditor.org/en/stable/manual/objects/)
 
-The 48 loose terrain PNGs pixel-match the 48 cells of the shared atlas. The asset audit also checked the listed frame dimensions and counts of 121 hero, townsfolk, NPC and creature idle and directional walk files against their PNGs. Character preview crops and playable frame selection remain in the [asset manifest](../assets/assetManifest.json). The atlas layout below follows source order left to right. [Atlas](../assets/tilesets/tileset_tianxu.png) · [Godot TileSets](https://docs.godotengine.org/en/stable/tutorials/2d/using_tilesets.html)
+The current pack replaces the static props and character sheets and uses the shared atlas alongside 21 biome atlases. The renderer selects 32 px cells and scales them to the 16 px movement grid. Facing and idle-loop metadata live in the [asset manifest](../assets/assetManifest.json). The table below records the shared atlas order. [Atlas](../assets/tilesets/tileset_tianxu.png) · [Godot TileSets](https://docs.godotengine.org/en/stable/tutorials/2d/using_tilesets.html)
 
 | Row | Cells 0–7 |
 |---|---|
@@ -34,7 +42,8 @@ The 48 loose terrain PNGs pixel-match the 48 cells of the shared atlas. The asse
 ## Walkthrough checks
 
 - Start at Starcut. Read the directory, inspect the Rift Gate and fountain, and use the notice board. Check that fixtures rest on their plinth or ground and can be activated at their feet.
-- Reach the Clinic from the east and west along the frontage. Enter at the center step and exit to the same sidewalk.
+- Follow the directory to the market or school. Click the front of a building to approach its center step, then exit to the same sidewalk. The map suite checks paved routes from all four gates to all exterior doors, and verifies NPC spacing and unique placement across all 48 settlements.
+- Check one capital and one village for distinct school, market, housing and training districts. Talk to a guard on the gate shoulder and the host inside a restaurant. Watch for props covering doorsteps or NPCs standing in the center of the street.
 - Walk through a settlement gate, turn around and reenter. The arrival should match the gate used. Continue through a Border Pass and check the destination sign and arrival cost.
 - Cross Mistcross's bridge in both directions. Read its sign from the bank. Walk beside the pond to check that the shallow edge and bridge remain distinguishable.
 - Follow the side road to Starwatch Cairn, read the marker and open the chest. Leaving the stream window and returning should retain the opened chest.

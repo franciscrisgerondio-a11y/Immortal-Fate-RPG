@@ -46,7 +46,8 @@ func refresh_sprite_frames() -> void:
 		var extent: Vector2 = frames.get_frame_texture(animation, 0).get_size()
 		var render_scale: float = minf(Config.TILE_SIZE * 2.0 / extent.y, Config.TILE_SIZE * 2.5 / extent.x)
 		sprite.scale = Vector2.ONE * render_scale
-		sprite.position.y = Config.TILE_SIZE * (1.0 - OverworldArt.CELL_CONTACT.y) - extent.y * render_scale * 0.5
+		var source_feet: float = frames.get_meta("source_feet", extent.y)
+		sprite.position.y = Config.TILE_SIZE * (1.0 - OverworldArt.CELL_CONTACT.y) - (source_feet - extent.y * 0.5) * render_scale
 	sprite.sprite_frames = frames
 	if frames != null:
 		_update_animation(false)
@@ -83,6 +84,15 @@ func face_direction(dir: Vector2i, animate_turn: bool = true) -> void:
 		var timer: SceneTreeTimer = get_tree().create_timer(Config.TURN_DURATION_SEC)
 		await timer.timeout
 		is_moving = false
+
+
+func set_dialogue_pose(frozen: bool) -> void:
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	_update_animation(false)
+	if frozen:
+		sprite.set_frame_and_progress(0, 0.0)
+		sprite.pause()
 
 
 func step_to_tile(target_tile: Vector2i, duration_sec: float) -> void:

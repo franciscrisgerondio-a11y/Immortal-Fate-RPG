@@ -9,32 +9,15 @@
       "schoolLabel": "Sword · Enemy",
       "polarity": "enemy",
       "maxStacks": 8,
-      "durationRule": "3 turns (refreshed on gain)",
-      "effectText": "2% ATK DoT per stack at turn start (Sword enemy stack).",
+      "durationRule": "3 turns; loses 1 stack at the afflicted turn start",
+      "effectText": "3.5% of the attacker?s ATK per stack at turn start. Shield absorbs Bleed. Sword finishers can spend these stacks.",
       "colors": {
         "primary": "#F43F5E",
         "secondary": "#9F1239",
         "highlight": "#FDA4AF"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/bleed_x8.png",
-        "hud128Clean": "hud_medallion_128_clean/bleed.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/bleed_x8.png",
-        "hud64Clean": "hud_medallion_64_clean/bleed.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/bleed_x8.png",
-        "frameless64Clean": "frameless_64_clean/bleed.png",
-        "svgHud": "svg_sources/hud_medallion/bleed.svg",
-        "svgFrameless": "svg_sources/frameless/bleed.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/bleed/bleed_x1.png",
-          "2": "stack_variants_64/bleed/bleed_x2.png",
-          "3": "stack_variants_64/bleed/bleed_x3.png",
-          "4": "stack_variants_64/bleed/bleed_x4.png",
-          "5": "stack_variants_64/bleed/bleed_x5.png",
-          "6": "stack_variants_64/bleed/bleed_x6.png",
-          "7": "stack_variants_64/bleed/bleed_x7.png",
-          "8": "stack_variants_64/bleed/bleed_x8.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/bleed.png"
       }
     },
     {
@@ -46,29 +29,14 @@
       "polarity": "self",
       "maxStacks": 6,
       "durationRule": "3 turns (refreshed on gain)",
-      "effectText": "+4% damage per stack; +1 from 3+ hit cards once/turn (Sword self stack).",
+      "effectText": "+6% damage per stack for Sword attacks and Basic Strike. Landing at least two hits with one Sword card grants 1 Intent once per turn.",
       "colors": {
         "primary": "#2DD4BF",
         "secondary": "#0F766E",
         "highlight": "#99F6E4"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/intent_x6.png",
-        "hud128Clean": "hud_medallion_128_clean/intent.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/intent_x6.png",
-        "hud64Clean": "hud_medallion_64_clean/intent.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/intent_x6.png",
-        "frameless64Clean": "frameless_64_clean/intent.png",
-        "svgHud": "svg_sources/hud_medallion/intent.svg",
-        "svgFrameless": "svg_sources/frameless/intent.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/intent/intent_x1.png",
-          "2": "stack_variants_64/intent/intent_x2.png",
-          "3": "stack_variants_64/intent/intent_x3.png",
-          "4": "stack_variants_64/intent/intent_x4.png",
-          "5": "stack_variants_64/intent/intent_x5.png",
-          "6": "stack_variants_64/intent/intent_x6.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/intent.png"
       }
     },
     {
@@ -80,24 +48,14 @@
       "polarity": "enemy",
       "maxStacks": 1,
       "durationRule": "Triggered at 5 Frost",
-      "effectText": "Consumes all Frost; target loses 2 plays next turn (min 3 plays).",
+      "effectText": "At 5 Frost, the target loses 2 plays on its next turn, to a minimum of 3 plays. Frost stays available to Water finishers.",
       "colors": {
         "primary": "#7DD3FC",
         "secondary": "#0284C7",
         "highlight": "#E0F2FE"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/freeze_x1.png",
-        "hud128Clean": "hud_medallion_128_clean/freeze.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/freeze_x1.png",
-        "hud64Clean": "hud_medallion_64_clean/freeze.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/freeze_x1.png",
-        "frameless64Clean": "frameless_64_clean/freeze.png",
-        "svgHud": "svg_sources/hud_medallion/freeze.svg",
-        "svgFrameless": "svg_sources/frameless/freeze.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/freeze/freeze_x1.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/freeze.png"
       }
     },
     {
@@ -109,29 +67,14 @@
       "polarity": "enemy",
       "maxStacks": 6,
       "durationRule": "3 turns (refreshed on gain)",
-      "effectText": "Marker stack detonated by Blade Specials for burst damage.",
+      "effectText": "The target takes 2% more Blade damage per stack. Blade finishers can spend Gash.",
       "colors": {
         "primary": "#FB7185",
         "secondary": "#881337",
         "highlight": "#FECDD3"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/gash_x6.png",
-        "hud128Clean": "hud_medallion_128_clean/gash.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/gash_x6.png",
-        "hud64Clean": "hud_medallion_64_clean/gash.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/gash_x6.png",
-        "frameless64Clean": "frameless_64_clean/gash.png",
-        "svgHud": "svg_sources/hud_medallion/gash.svg",
-        "svgFrameless": "svg_sources/frameless/gash.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/gash/gash_x1.png",
-          "2": "stack_variants_64/gash/gash_x2.png",
-          "3": "stack_variants_64/gash/gash_x3.png",
-          "4": "stack_variants_64/gash/gash_x4.png",
-          "5": "stack_variants_64/gash/gash_x5.png",
-          "6": "stack_variants_64/gash/gash_x6.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/gash.png"
       }
     },
     {
@@ -150,22 +93,7 @@
         "highlight": "#FED7AA"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/ferocity_x6.png",
-        "hud128Clean": "hud_medallion_128_clean/ferocity.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/ferocity_x6.png",
-        "hud64Clean": "hud_medallion_64_clean/ferocity.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/ferocity_x6.png",
-        "frameless64Clean": "frameless_64_clean/ferocity.png",
-        "svgHud": "svg_sources/hud_medallion/ferocity.svg",
-        "svgFrameless": "svg_sources/frameless/ferocity.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/ferocity/ferocity_x1.png",
-          "2": "stack_variants_64/ferocity/ferocity_x2.png",
-          "3": "stack_variants_64/ferocity/ferocity_x3.png",
-          "4": "stack_variants_64/ferocity/ferocity_x4.png",
-          "5": "stack_variants_64/ferocity/ferocity_x5.png",
-          "6": "stack_variants_64/ferocity/ferocity_x6.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/ferocity.png"
       }
     },
     {
@@ -184,21 +112,7 @@
         "highlight": "#BAE6FD"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/rend_x5.png",
-        "hud128Clean": "hud_medallion_128_clean/rend.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/rend_x5.png",
-        "hud64Clean": "hud_medallion_64_clean/rend.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/rend_x5.png",
-        "frameless64Clean": "frameless_64_clean/rend.png",
-        "svgHud": "svg_sources/hud_medallion/rend.svg",
-        "svgFrameless": "svg_sources/frameless/rend.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/rend/rend_x1.png",
-          "2": "stack_variants_64/rend/rend_x2.png",
-          "3": "stack_variants_64/rend/rend_x3.png",
-          "4": "stack_variants_64/rend/rend_x4.png",
-          "5": "stack_variants_64/rend/rend_x5.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/rend.png"
       }
     },
     {
@@ -217,20 +131,7 @@
         "highlight": "#DBEAFE"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/momentum_x4.png",
-        "hud128Clean": "hud_medallion_128_clean/momentum.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/momentum_x4.png",
-        "hud64Clean": "hud_medallion_64_clean/momentum.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/momentum_x4.png",
-        "frameless64Clean": "frameless_64_clean/momentum.png",
-        "svgHud": "svg_sources/hud_medallion/momentum.svg",
-        "svgFrameless": "svg_sources/frameless/momentum.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/momentum/momentum_x1.png",
-          "2": "stack_variants_64/momentum/momentum_x2.png",
-          "3": "stack_variants_64/momentum/momentum_x3.png",
-          "4": "stack_variants_64/momentum/momentum_x4.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/momentum.png"
       }
     },
     {
@@ -249,22 +150,7 @@
         "highlight": "#FFEDD5"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/fracture_x6.png",
-        "hud128Clean": "hud_medallion_128_clean/fracture.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/fracture_x6.png",
-        "hud64Clean": "hud_medallion_64_clean/fracture.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/fracture_x6.png",
-        "frameless64Clean": "frameless_64_clean/fracture.png",
-        "svgHud": "svg_sources/hud_medallion/fracture.svg",
-        "svgFrameless": "svg_sources/frameless/fracture.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/fracture/fracture_x1.png",
-          "2": "stack_variants_64/fracture/fracture_x2.png",
-          "3": "stack_variants_64/fracture/fracture_x3.png",
-          "4": "stack_variants_64/fracture/fracture_x4.png",
-          "5": "stack_variants_64/fracture/fracture_x5.png",
-          "6": "stack_variants_64/fracture/fracture_x6.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/fracture.png"
       }
     },
     {
@@ -275,25 +161,15 @@
       "schoolLabel": "Fist & Universal · Defense",
       "polarity": "combat",
       "maxStacks": 1,
-      "durationRule": "Decays 50%/turn (25% Earth)",
-      "effectText": "Absorbs incoming damage before HP; Fist turns 10% damage into Shield.",
+      "durationRule": "Loses 50% at turn start (32% for Earth)",
+      "effectText": "Absorbs incoming damage before HP. Fist gains Shield equal to 8% of Fist damage.",
       "colors": {
         "primary": "#FBBF24",
         "secondary": "#92400E",
         "highlight": "#FEF3C7"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/shield_x1.png",
-        "hud128Clean": "hud_medallion_128_clean/shield.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/shield_x1.png",
-        "hud64Clean": "hud_medallion_64_clean/shield.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/shield_x1.png",
-        "frameless64Clean": "frameless_64_clean/shield.png",
-        "svgHud": "svg_sources/hud_medallion/shield.svg",
-        "svgFrameless": "svg_sources/frameless/shield.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/shield/shield_x1.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/shield.png"
       }
     },
     {
@@ -305,29 +181,14 @@
       "polarity": "enemy",
       "maxStacks": 6,
       "durationRule": "3 turns (refreshed on gain)",
-      "effectText": "Marker stack detonated by Palm Specials for heavy burst damage.",
+      "effectText": "The target takes 6% more Palm damage per stack. Palm finishers can spend Internal Injury.",
       "colors": {
         "primary": "#F472B6",
         "secondary": "#9D174D",
         "highlight": "#FBCFE8"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/internal_injury_x6.png",
-        "hud128Clean": "hud_medallion_128_clean/internal_injury.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/internal_injury_x6.png",
-        "hud64Clean": "hud_medallion_64_clean/internal_injury.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/internal_injury_x6.png",
-        "frameless64Clean": "frameless_64_clean/internal_injury.png",
-        "svgHud": "svg_sources/hud_medallion/internal_injury.svg",
-        "svgFrameless": "svg_sources/frameless/internal_injury.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/internal_injury/internal_injury_x1.png",
-          "2": "stack_variants_64/internal_injury/internal_injury_x2.png",
-          "3": "stack_variants_64/internal_injury/internal_injury_x3.png",
-          "4": "stack_variants_64/internal_injury/internal_injury_x4.png",
-          "5": "stack_variants_64/internal_injury/internal_injury_x5.png",
-          "6": "stack_variants_64/internal_injury/internal_injury_x6.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/internal_injury.png"
       }
     },
     {
@@ -346,22 +207,7 @@
         "highlight": "#FAE8FF"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/inner_force_x6.png",
-        "hud128Clean": "hud_medallion_128_clean/inner_force.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/inner_force_x6.png",
-        "hud64Clean": "hud_medallion_64_clean/inner_force.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/inner_force_x6.png",
-        "frameless64Clean": "frameless_64_clean/inner_force.png",
-        "svgHud": "svg_sources/hud_medallion/inner_force.svg",
-        "svgFrameless": "svg_sources/frameless/inner_force.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/inner_force/inner_force_x1.png",
-          "2": "stack_variants_64/inner_force/inner_force_x2.png",
-          "3": "stack_variants_64/inner_force/inner_force_x3.png",
-          "4": "stack_variants_64/inner_force/inner_force_x4.png",
-          "5": "stack_variants_64/inner_force/inner_force_x5.png",
-          "6": "stack_variants_64/inner_force/inner_force_x6.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/inner_force.png"
       }
     },
     {
@@ -373,29 +219,14 @@
       "polarity": "enemy",
       "maxStacks": 6,
       "durationRule": "3 turns (refreshed on gain)",
-      "effectText": "Drains 1 Qi per 2 stacks at turn start (max 3/turn).",
+      "effectText": "At turn start, 3 Seal are spent to drain 1 Qi when the target has Qi available. Finger finishers can spend Seal for further effects.",
       "colors": {
         "primary": "#A78BFA",
         "secondary": "#5B21B6",
         "highlight": "#EDE9FE"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/seal_x6.png",
-        "hud128Clean": "hud_medallion_128_clean/seal.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/seal_x6.png",
-        "hud64Clean": "hud_medallion_64_clean/seal.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/seal_x6.png",
-        "frameless64Clean": "frameless_64_clean/seal.png",
-        "svgHud": "svg_sources/hud_medallion/seal.svg",
-        "svgFrameless": "svg_sources/frameless/seal.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/seal/seal_x1.png",
-          "2": "stack_variants_64/seal/seal_x2.png",
-          "3": "stack_variants_64/seal/seal_x3.png",
-          "4": "stack_variants_64/seal/seal_x4.png",
-          "5": "stack_variants_64/seal/seal_x5.png",
-          "6": "stack_variants_64/seal/seal_x6.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/seal.png"
       }
     },
     {
@@ -414,21 +245,7 @@
         "highlight": "#E0E7FF"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/open_meridian_x5.png",
-        "hud128Clean": "hud_medallion_128_clean/open_meridian.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/open_meridian_x5.png",
-        "hud64Clean": "hud_medallion_64_clean/open_meridian.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/open_meridian_x5.png",
-        "frameless64Clean": "frameless_64_clean/open_meridian.png",
-        "svgHud": "svg_sources/hud_medallion/open_meridian.svg",
-        "svgFrameless": "svg_sources/frameless/open_meridian.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/open_meridian/open_meridian_x1.png",
-          "2": "stack_variants_64/open_meridian/open_meridian_x2.png",
-          "3": "stack_variants_64/open_meridian/open_meridian_x3.png",
-          "4": "stack_variants_64/open_meridian/open_meridian_x4.png",
-          "5": "stack_variants_64/open_meridian/open_meridian_x5.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/open_meridian.png"
       }
     },
     {
@@ -440,29 +257,14 @@
       "polarity": "enemy",
       "maxStacks": 6,
       "durationRule": "Loses 1 stack/turn (max 3t)",
-      "effectText": "3% ATK DoT per stack that bypasses Shield (Fire enemy stack).",
+      "effectText": "The target takes 3.5% more Fire damage per stack. Burn ticks for 4.5% of the attacker?s ATK per stack and bypasses Shield.",
       "colors": {
         "primary": "#EF4444",
         "secondary": "#991B1B",
         "highlight": "#FDE047"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/burn_x6.png",
-        "hud128Clean": "hud_medallion_128_clean/burn.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/burn_x6.png",
-        "hud64Clean": "hud_medallion_64_clean/burn.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/burn_x6.png",
-        "frameless64Clean": "frameless_64_clean/burn.png",
-        "svgHud": "svg_sources/hud_medallion/burn.svg",
-        "svgFrameless": "svg_sources/frameless/burn.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/burn/burn_x1.png",
-          "2": "stack_variants_64/burn/burn_x2.png",
-          "3": "stack_variants_64/burn/burn_x3.png",
-          "4": "stack_variants_64/burn/burn_x4.png",
-          "5": "stack_variants_64/burn/burn_x5.png",
-          "6": "stack_variants_64/burn/burn_x6.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/burn.png"
       }
     },
     {
@@ -481,21 +283,7 @@
         "highlight": "#FEF08A"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/kindle_x5.png",
-        "hud128Clean": "hud_medallion_128_clean/kindle.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/kindle_x5.png",
-        "hud64Clean": "hud_medallion_64_clean/kindle.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/kindle_x5.png",
-        "frameless64Clean": "frameless_64_clean/kindle.png",
-        "svgHud": "svg_sources/hud_medallion/kindle.svg",
-        "svgFrameless": "svg_sources/frameless/kindle.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/kindle/kindle_x1.png",
-          "2": "stack_variants_64/kindle/kindle_x2.png",
-          "3": "stack_variants_64/kindle/kindle_x3.png",
-          "4": "stack_variants_64/kindle/kindle_x4.png",
-          "5": "stack_variants_64/kindle/kindle_x5.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/kindle.png"
       }
     },
     {
@@ -507,28 +295,14 @@
       "polarity": "enemy",
       "maxStacks": 5,
       "durationRule": "Triggers Freeze at 5",
-      "effectText": "6% less ATK per stack; reaching 5 triggers Freeze.",
+      "effectText": "4% less damage per stack. At 5 Frost, the target can Freeze. Frost remains after a Freeze.",
       "colors": {
         "primary": "#38BDF8",
         "secondary": "#0369A1",
         "highlight": "#E0F2FE"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/frost_x4.png",
-        "hud128Clean": "hud_medallion_128_clean/frost.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/frost_x4.png",
-        "hud64Clean": "hud_medallion_64_clean/frost.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/frost_x4.png",
-        "frameless64Clean": "frameless_64_clean/frost.png",
-        "svgHud": "svg_sources/hud_medallion/frost.svg",
-        "svgFrameless": "svg_sources/frameless/frost.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/frost/frost_x1.png",
-          "2": "stack_variants_64/frost/frost_x2.png",
-          "3": "stack_variants_64/frost/frost_x3.png",
-          "4": "stack_variants_64/frost/frost_x4.png",
-          "5": "stack_variants_64/frost/frost_x5.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/frost.png"
       }
     },
     {
@@ -547,21 +321,7 @@
         "highlight": "#CFFAFE"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/tide_x5.png",
-        "hud128Clean": "hud_medallion_128_clean/tide.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/tide_x5.png",
-        "hud64Clean": "hud_medallion_64_clean/tide.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/tide_x5.png",
-        "frameless64Clean": "frameless_64_clean/tide.png",
-        "svgHud": "svg_sources/hud_medallion/tide.svg",
-        "svgFrameless": "svg_sources/frameless/tide.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/tide/tide_x1.png",
-          "2": "stack_variants_64/tide/tide_x2.png",
-          "3": "stack_variants_64/tide/tide_x3.png",
-          "4": "stack_variants_64/tide/tide_x4.png",
-          "5": "stack_variants_64/tide/tide_x5.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/tide.png"
       }
     },
     {
@@ -573,27 +333,14 @@
       "polarity": "enemy",
       "maxStacks": 4,
       "durationRule": "Consumed on next hit",
-      "effectText": "Next incoming hit deals +12% damage per stack, then consumed.",
+      "effectText": "Thunder hits gain 10% damage per stack and keep Shock available for Thunder detonators. Basic Strike and hits from other schools discharge Shock for 12% more damage per stack.",
       "colors": {
         "primary": "#FACC15",
         "secondary": "#A16207",
         "highlight": "#FEF9C3"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/shock_x4.png",
-        "hud128Clean": "hud_medallion_128_clean/shock.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/shock_x4.png",
-        "hud64Clean": "hud_medallion_64_clean/shock.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/shock_x4.png",
-        "frameless64Clean": "frameless_64_clean/shock.png",
-        "svgHud": "svg_sources/hud_medallion/shock.svg",
-        "svgFrameless": "svg_sources/frameless/shock.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/shock/shock_x1.png",
-          "2": "stack_variants_64/shock/shock_x2.png",
-          "3": "stack_variants_64/shock/shock_x3.png",
-          "4": "stack_variants_64/shock/shock_x4.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/shock.png"
       }
     },
     {
@@ -612,21 +359,7 @@
         "highlight": "#FEF08A"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/static_x5.png",
-        "hud128Clean": "hud_medallion_128_clean/static.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/static_x5.png",
-        "hud64Clean": "hud_medallion_64_clean/static.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/static_x5.png",
-        "frameless64Clean": "frameless_64_clean/static.png",
-        "svgHud": "svg_sources/hud_medallion/static.svg",
-        "svgFrameless": "svg_sources/frameless/static.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/static/static_x1.png",
-          "2": "stack_variants_64/static/static_x2.png",
-          "3": "stack_variants_64/static/static_x3.png",
-          "4": "stack_variants_64/static/static_x4.png",
-          "5": "stack_variants_64/static/static_x5.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/static.png"
       }
     },
     {
@@ -645,20 +378,7 @@
         "highlight": "#D1FAE5"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/buffet_x4.png",
-        "hud128Clean": "hud_medallion_128_clean/buffet.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/buffet_x4.png",
-        "hud64Clean": "hud_medallion_64_clean/buffet.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/buffet_x4.png",
-        "frameless64Clean": "frameless_64_clean/buffet.png",
-        "svgHud": "svg_sources/hud_medallion/buffet.svg",
-        "svgFrameless": "svg_sources/frameless/buffet.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/buffet/buffet_x1.png",
-          "2": "stack_variants_64/buffet/buffet_x2.png",
-          "3": "stack_variants_64/buffet/buffet_x3.png",
-          "4": "stack_variants_64/buffet/buffet_x4.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/buffet.png"
       }
     },
     {
@@ -677,20 +397,7 @@
         "highlight": "#ECFDF5"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/tailwind_x4.png",
-        "hud128Clean": "hud_medallion_128_clean/tailwind.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/tailwind_x4.png",
-        "hud64Clean": "hud_medallion_64_clean/tailwind.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/tailwind_x4.png",
-        "frameless64Clean": "frameless_64_clean/tailwind.png",
-        "svgHud": "svg_sources/hud_medallion/tailwind.svg",
-        "svgFrameless": "svg_sources/frameless/tailwind.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/tailwind/tailwind_x1.png",
-          "2": "stack_variants_64/tailwind/tailwind_x2.png",
-          "3": "stack_variants_64/tailwind/tailwind_x3.png",
-          "4": "stack_variants_64/tailwind/tailwind_x4.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/tailwind.png"
       }
     },
     {
@@ -709,20 +416,7 @@
         "highlight": "#FDE68A"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/sluggish_x4.png",
-        "hud128Clean": "hud_medallion_128_clean/sluggish.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/sluggish_x4.png",
-        "hud64Clean": "hud_medallion_64_clean/sluggish.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/sluggish_x4.png",
-        "frameless64Clean": "frameless_64_clean/sluggish.png",
-        "svgHud": "svg_sources/hud_medallion/sluggish.svg",
-        "svgFrameless": "svg_sources/frameless/sluggish.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/sluggish/sluggish_x1.png",
-          "2": "stack_variants_64/sluggish/sluggish_x2.png",
-          "3": "stack_variants_64/sluggish/sluggish_x3.png",
-          "4": "stack_variants_64/sluggish/sluggish_x4.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/sluggish.png"
       }
     },
     {
@@ -734,28 +428,14 @@
       "polarity": "self",
       "maxStacks": 5,
       "durationRule": "3 turns (refreshed on gain)",
-      "effectText": "+8% Damage Reduction per stack (added before 60% cap).",
+      "effectText": "Adds 6 percentage points of damage reduction per stack, up to the damage reduction cap.",
       "colors": {
         "primary": "#CA8A04",
         "secondary": "#713F12",
         "highlight": "#FEF08A"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/stone_skin_x5.png",
-        "hud128Clean": "hud_medallion_128_clean/stone_skin.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/stone_skin_x5.png",
-        "hud64Clean": "hud_medallion_64_clean/stone_skin.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/stone_skin_x5.png",
-        "frameless64Clean": "frameless_64_clean/stone_skin.png",
-        "svgHud": "svg_sources/hud_medallion/stone_skin.svg",
-        "svgFrameless": "svg_sources/frameless/stone_skin.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/stone_skin/stone_skin_x1.png",
-          "2": "stack_variants_64/stone_skin/stone_skin_x2.png",
-          "3": "stack_variants_64/stone_skin/stone_skin_x3.png",
-          "4": "stack_variants_64/stone_skin/stone_skin_x4.png",
-          "5": "stack_variants_64/stone_skin/stone_skin_x5.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/stone_skin.png"
       }
     },
     {
@@ -767,31 +447,14 @@
       "polarity": "enemy",
       "maxStacks": 8,
       "durationRule": "No decay; expires 3t after last gain",
-      "effectText": "1% max HP DoT per stack with no per-turn loss (Wood enemy stack).",
+      "effectText": "0.75% of maximum HP per stack at turn start. Shield absorbs Poison.",
       "colors": {
         "primary": "#4ADE80",
         "secondary": "#166534",
         "highlight": "#DCFCE7"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/poison_x8.png",
-        "hud128Clean": "hud_medallion_128_clean/poison.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/poison_x8.png",
-        "hud64Clean": "hud_medallion_64_clean/poison.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/poison_x8.png",
-        "frameless64Clean": "frameless_64_clean/poison.png",
-        "svgHud": "svg_sources/hud_medallion/poison.svg",
-        "svgFrameless": "svg_sources/frameless/poison.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/poison/poison_x1.png",
-          "2": "stack_variants_64/poison/poison_x2.png",
-          "3": "stack_variants_64/poison/poison_x3.png",
-          "4": "stack_variants_64/poison/poison_x4.png",
-          "5": "stack_variants_64/poison/poison_x5.png",
-          "6": "stack_variants_64/poison/poison_x6.png",
-          "7": "stack_variants_64/poison/poison_x7.png",
-          "8": "stack_variants_64/poison/poison_x8.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/poison.png"
       }
     },
     {
@@ -803,28 +466,14 @@
       "polarity": "self",
       "maxStacks": 5,
       "durationRule": "3 turns (refreshed on gain)",
-      "effectText": "Heal 1% max HP per stack at turn start (+1 from Heal cards).",
+      "effectText": "Heal 0.5% of maximum HP per stack at turn start. Verdant Burst can spend Bloom for a larger heal.",
       "colors": {
         "primary": "#10B981",
         "secondary": "#065F46",
         "highlight": "#A7F3D0"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/bloom_x5.png",
-        "hud128Clean": "hud_medallion_128_clean/bloom.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/bloom_x5.png",
-        "hud64Clean": "hud_medallion_64_clean/bloom.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/bloom_x5.png",
-        "frameless64Clean": "frameless_64_clean/bloom.png",
-        "svgHud": "svg_sources/hud_medallion/bloom.svg",
-        "svgFrameless": "svg_sources/frameless/bloom.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/bloom/bloom_x1.png",
-          "2": "stack_variants_64/bloom/bloom_x2.png",
-          "3": "stack_variants_64/bloom/bloom_x3.png",
-          "4": "stack_variants_64/bloom/bloom_x4.png",
-          "5": "stack_variants_64/bloom/bloom_x5.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/bloom.png"
       }
     },
     {
@@ -843,17 +492,7 @@
         "highlight": "#F0FDFA"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/evade_x1.png",
-        "hud128Clean": "hud_medallion_128_clean/evade.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/evade_x1.png",
-        "hud64Clean": "hud_medallion_64_clean/evade.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/evade_x1.png",
-        "frameless64Clean": "frameless_64_clean/evade.png",
-        "svgHud": "svg_sources/hud_medallion/evade.svg",
-        "svgFrameless": "svg_sources/frameless/evade.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/evade/evade_x1.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/evade.png"
       }
     },
     {
@@ -872,19 +511,7 @@
         "highlight": "#F1F5F9"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/freeze_immunity_x3.png",
-        "hud128Clean": "hud_medallion_128_clean/freeze_immunity.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/freeze_immunity_x3.png",
-        "hud64Clean": "hud_medallion_64_clean/freeze_immunity.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/freeze_immunity_x3.png",
-        "frameless64Clean": "frameless_64_clean/freeze_immunity.png",
-        "svgHud": "svg_sources/hud_medallion/freeze_immunity.svg",
-        "svgFrameless": "svg_sources/frameless/freeze_immunity.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/freeze_immunity/freeze_immunity_x1.png",
-          "2": "stack_variants_64/freeze_immunity/freeze_immunity_x2.png",
-          "3": "stack_variants_64/freeze_immunity/freeze_immunity_x3.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/freeze_immunity.png"
       }
     },
     {
@@ -903,24 +530,7 @@
         "highlight": "#F3E8FF"
       },
       "files": {
-        "hud128WithStacks": "hud_medallion_128_with_stacks/heavens_wrath_x4.png",
-        "hud128Clean": "hud_medallion_128_clean/heavens_wrath.png",
-        "hud64WithStacks": "hud_medallion_64_with_stacks/heavens_wrath_x4.png",
-        "hud64Clean": "hud_medallion_64_clean/heavens_wrath.png",
-        "frameless128WithStacks": "frameless_128_with_stacks/heavens_wrath_x4.png",
-        "frameless64Clean": "frameless_64_clean/heavens_wrath.png",
-        "svgHud": "svg_sources/hud_medallion/heavens_wrath.svg",
-        "svgFrameless": "svg_sources/frameless/heavens_wrath.svg",
-        "stackVariants64": {
-          "1": "stack_variants_64/heavens_wrath/heavens_wrath_x1.png",
-          "2": "stack_variants_64/heavens_wrath/heavens_wrath_x2.png",
-          "3": "stack_variants_64/heavens_wrath/heavens_wrath_x3.png",
-          "4": "stack_variants_64/heavens_wrath/heavens_wrath_x4.png",
-          "5": "stack_variants_64/heavens_wrath/heavens_wrath_x5.png",
-          "6": "stack_variants_64/heavens_wrath/heavens_wrath_x6.png",
-          "7": "stack_variants_64/heavens_wrath/heavens_wrath_x7.png",
-          "8": "stack_variants_64/heavens_wrath/heavens_wrath_x8.png"
-        }
+        "hud64Clean": "hud_medallion_64_clean/heavens_wrath.png"
       }
     }
   ]

@@ -10,12 +10,12 @@ static func allowance(card: CardDef) -> float:
 
 
 static func loadout(card: CardDef) -> float:
-	return _effect_points(card) + _power_scale(card) * card.power
+	return _effect_points(card) + 100.0 * card.hit_count * card.power
 
 
 static func fit(card: CardDef) -> void:
-	var scale: float = _power_scale(card)
-	if scale > 0.0 and loadout(card) > allowance(card):
+	var scale: float = 100.0 * card.hit_count
+	if card.power > 0.0 and scale > 0.0 and loadout(card) > allowance(card):
 		card.power = maxf(0.0, floorf((allowance(card) - _effect_points(card)) * 100.0 / scale) / 100.0)
 		if not card.school_effects:
 			card.effect_text = "%d%% ATK × %d. %d Intent, %d Bleed, draw %d." % [
@@ -23,23 +23,13 @@ static func fit(card: CardDef) -> void:
 			]
 
 
-static func _power_scale(card: CardDef) -> float:
-	var hits: int = card.hit_count
-	match card.slot_code:
-		"S1", "S3":
-			hits = mini(card.consume_enemy, STACK_REFERENCE)
-		"S4":
-			hits += floori(mini(card.consume_enemy, STACK_REFERENCE) / 2.0)
-		"S6":
-			hits = STACK_REFERENCE
-	return 100.0 * hits
-
-
 static func _effect_points(card: CardDef) -> float:
+	var enemy_reference: int = mini(STACK_REFERENCE, card.consume_enemy) if card.consume_enemy > 0 else STACK_REFERENCE
+	var enemy_stack_cost: float = 18.0 if card.school_id == "fire" else 20.0
 	return (
 		card.shield_power * 100.0 + card.heal_fraction * 700.0
-		+ (card.enemy_stacks + card.self_stacks + card.intent_gain + card.bleed_apply) * 25.0
+		+ (card.enemy_stacks + card.bleed_apply) * enemy_stack_cost + (card.self_stacks + card.intent_gain) * 20.0
 		+ card.draw_cards * 40.0 + card.qi_gain * 50.0 + card.cleanse * 15.0
 		+ (75.0 if card.evade else 0.0) - card.hp_cost * 600.0
-		+ (STACK_REFERENCE * 25.0 if card.consume_self and card.school_id != "fist" else 0.0)
+		+ 100.0 * (enemy_reference * card.enemy_stack_bonus + STACK_REFERENCE * card.self_stack_bonus)
 	)

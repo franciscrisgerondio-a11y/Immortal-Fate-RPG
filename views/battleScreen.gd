@@ -10,8 +10,9 @@ signal rematch_requested()
 signal arena_pause_changed(paused: bool)
 signal assist_requested(card_id: String)
 
-const HAND_CARD_SCALE: float = 0.98
-const HAND_BOTTOM_MARGIN: float = 26.0
+const HAND_CARD_SCALE: float = 1.22
+const HAND_TOP_CLEARANCE: float = 56.0
+const ACTION_TOP_INSET: int = 30
 const FIGHTER_STATUS_GAP: float = 14.0
 const FIGHTER_BUTTON_GAP: float = 10.0
 
@@ -33,12 +34,15 @@ var _player_qi_bar: ProgressBar = null
 var _player_qi_label: Label = null
 var _player_plays_label: Label
 var _player_statuses: HFlowContainer
+var _turn_markers: Array[TextureRect] = []
+var _fighter_portraits: Array[TextureRect] = []
 
 var _history_dialog: AcceptDialog
 var _history_text: TextEdit
 var _history_diagnostics: CheckBox
 var _history: Array[Dictionary] = []
 var _arena_toolbar: HBoxContainer
+var _arena_back_button: Button
 var _rematch_button: Button
 var _pause_button: Button
 var _assist_button: MenuButton
@@ -77,7 +81,7 @@ func _ready() -> void:
 	theme = StoryUi.menu_theme()
 
 	var bg: ColorRect = ColorRect.new()
-	bg.color = Color("#151c22")
+	bg.color = StoryUi.INK
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
@@ -93,7 +97,7 @@ func _ready() -> void:
 	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_backdrop_clip.add_child(_backdrop)
 	var shade := ColorRect.new()
-	shade.color = Color("#10182070")
+	shade.color = Color("#0d171b55")
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -103,7 +107,7 @@ func _ready() -> void:
 	battle_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var margins: MarginContainer = MarginContainer.new()
-	for side: String in ["left", "right", "top", "bottom"]:
+	for side: String in ["left", "right", "top"]:
 		margins.add_theme_constant_override("margin_" + side, 24)
 	add_child(margins)
 	margins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -126,6 +130,7 @@ func _ready() -> void:
 	root_vbox.add_child(toolbar)
 	toolbar.add_theme_constant_override("separation", 16)
 	_location_label = Label.new()
+	_location_label.theme_type_variation = &"TianxuHeading"
 	_location_label.hide()
 	_location_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_location_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -133,16 +138,17 @@ func _ready() -> void:
 	_location_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var history_button: Button = Button.new()
 	history_button.text = "Battle History"
+	history_button.theme_type_variation = &"TianxuQuiet"
 	history_button.pressed.connect(_show_history)
 	toolbar.add_child(history_button)
 	toolbar.add_child(_location_label)
 	_arena_toolbar = HBoxContainer.new()
 	_arena_toolbar.hide()
 	toolbar.add_child(_arena_toolbar)
-	var back: Button = Button.new()
-	back.text = "Back to Arena"
-	back.pressed.connect(func() -> void: arena_back_requested.emit())
-	_arena_toolbar.add_child(back)
+	_arena_back_button = Button.new()
+	_arena_back_button.text = "Back to Arena"
+	_arena_back_button.pressed.connect(func() -> void: arena_back_requested.emit())
+	_arena_toolbar.add_child(_arena_back_button)
 	_rematch_button = Button.new()
 	_rematch_button.text = "Same-seed Rematch"
 	_rematch_button.pressed.connect(func() -> void: rematch_requested.emit())
@@ -162,45 +168,41 @@ func _ready() -> void:
 	root_vbox.add_child(top_hbox)
 
 	_player_statuses = _make_status_row()
-	var player_panel: VBoxContainer = _make_combatant_panel(top_hbox, Color("#72bfa7"), _player_statuses)
+	var player_panel: VBoxContainer = _make_combatant_panel(top_hbox, StoryUi.JADE, _player_statuses, false)
 	_player_name_label = Label.new()
+	_player_name_label.theme_type_variation = &"TianxuHeading"
 	_player_name_label.add_theme_font_size_override("font_size", 32)
-	player_panel.add_child(_player_name_label)
-	var p_hp: Dictionary = _make_bar_row(player_panel)
+	_add_title_row(player_panel, _player_name_label, "turn_player")
+	var p_hp: Dictionary = _make_bar_row(player_panel, "hp")
 	_player_hp_bar = p_hp["bar"]
 	_player_hp_label = p_hp["label"]
-	_player_hp_bar.modulate = Color("#83bc9c")
-	var p_sh: Dictionary = _make_bar_row(player_panel)
+	var p_sh: Dictionary = _make_bar_row(player_panel, "shield")
 	_player_shield_bar = p_sh["bar"]
 	_player_shield_label = p_sh["label"]
-	_player_shield_bar.modulate = Color("#b2c6eb")
-	var p_qi: Dictionary = _make_bar_row(player_panel)
+	var p_qi: Dictionary = _make_bar_row(player_panel, "qi")
 	_player_qi_bar = p_qi["bar"]
 	_player_qi_label = p_qi["label"]
-	_player_qi_bar.modulate = Color("#e5bf79")
 	_player_plays_label = Label.new()
 	player_panel.add_child(_player_plays_label)
 
 	_enemy_statuses = _make_status_row()
-	var enemy_panel: VBoxContainer = _make_combatant_panel(top_hbox, Color("#d88579"), _enemy_statuses)
+	var enemy_panel: VBoxContainer = _make_combatant_panel(top_hbox, Color("#d5907c"), _enemy_statuses, true)
 	_enemy_name_label = Label.new()
+	_enemy_name_label.theme_type_variation = &"TianxuHeading"
 	_enemy_name_label.add_theme_font_size_override("font_size", 32)
-	enemy_panel.add_child(_enemy_name_label)
-	var e_hp: Dictionary = _make_bar_row(enemy_panel)
+	_add_title_row(enemy_panel, _enemy_name_label, "turn_enemy")
+	var e_hp: Dictionary = _make_bar_row(enemy_panel, "hp")
 	_enemy_hp_bar = e_hp["bar"]
 	_enemy_hp_label = e_hp["label"]
-	_enemy_hp_bar.modulate = Color("#e09b8e")
-	var e_sh: Dictionary = _make_bar_row(enemy_panel)
+	var e_sh: Dictionary = _make_bar_row(enemy_panel, "shield")
 	_enemy_shield_bar = e_sh["bar"]
 	_enemy_shield_label = e_sh["label"]
-	_enemy_shield_bar.modulate = Color("#b2c6eb")
-	var e_qi: Dictionary = _make_bar_row(enemy_panel)
+	var e_qi: Dictionary = _make_bar_row(enemy_panel, "qi")
 	_enemy_qi_bar = e_qi["bar"]
 	_enemy_qi_label = e_qi["label"]
-	_enemy_qi_bar.modulate = Color("#e5bf79")
 
 	var stage_space: Control = root_vbox.add_spacer(false)
-	stage_space.custom_minimum_size.y = 200.0
+	stage_space.custom_minimum_size.y = 140.0
 
 	_log_label = Label.new()
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -210,6 +212,8 @@ func _ready() -> void:
 	root_vbox.add_child(_log_label)
 
 	_tutorial_label = Label.new()
+	_tutorial_label.theme_type_variation = &"TianxuCaption"
+	_tutorial_label.add_theme_stylebox_override("normal", StoryUi.box(Color("#142220e8"), StoryUi.BRASS, 8))
 	_tutorial_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tutorial_label.hide()
 	root_vbox.add_child(_tutorial_label)
@@ -218,10 +222,13 @@ func _ready() -> void:
 	hand_row.add_theme_constant_override("separation", 10)
 	layout.add_child(hand_row)
 
+	var left_slot := MarginContainer.new()
+	left_slot.add_theme_constant_override("margin_top", ACTION_TOP_INSET)
+	hand_row.add_child(left_slot)
 	var left_actions := VBoxContainer.new()
 	left_actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	left_actions.custom_minimum_size.x = 220
-	hand_row.add_child(left_actions)
+	left_slot.add_child(left_actions)
 
 	_strike_btn = Button.new()
 	_strike_btn.text = "Basic Strike (0 Qi)"
@@ -241,12 +248,14 @@ func _ready() -> void:
 
 	_hand_box = Control.new()
 	_hand_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hand_box.custom_minimum_size.y = ceilf((CardView.HAND_SIZE.y + HAND_BOTTOM_MARGIN) * HAND_CARD_SCALE + 24.0)
 	_hand_box.clip_contents = true
 	_hand_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hand_box.resized.connect(_layout_hand)
 	hand_row.add_child(_hand_box)
 
+	var right_slot := MarginContainer.new()
+	right_slot.add_theme_constant_override("margin_top", ACTION_TOP_INSET)
+	hand_row.add_child(right_slot)
 	_end_turn_btn = Button.new()
 	_end_turn_btn.text = "End Turn"
 	_end_turn_btn.tooltip_text = "Gain %d Qi, draw %d card, and end your turn." % [
@@ -256,11 +265,13 @@ func _ready() -> void:
 	_end_turn_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	StoryUi.style_gold_button(_end_turn_btn)
 	_end_turn_btn.pressed.connect(func() -> void: end_turn_requested.emit())
-	hand_row.add_child(_end_turn_btn)
+	right_slot.add_child(_end_turn_btn)
+	resized.connect(_layout_hand)
 	_status_panels = top_hbox
 	for control: Control in [_backdrop_clip, _status_panels, _strike_btn, _end_turn_btn]:
 		control.item_rect_changed.connect(_align_fighters)
 	_align_fighters.call_deferred()
+	_layout_hand.call_deferred()
 
 
 func _align_fighters() -> void:
@@ -317,8 +328,9 @@ func configure_assist(cards: Array[String], ready_round: int) -> void:
 	_assist_button.visible = not cards.is_empty()
 
 
-func configure_arena(spectating: bool) -> void:
+func configure_arena(spectating: bool, exit_caption: String = "Back to Arena") -> void:
 	_spectating = spectating
+	_arena_back_button.text = exit_caption
 	_arena_toolbar.show()
 	_pause_button.visible = spectating
 
@@ -409,15 +421,29 @@ func _append_history(round_number: int, message: String, diagnostic: bool) -> vo
 		_history_text.insert_text_at_caret(("\n" if not _history_text.text.is_empty() else "") + _history.back()["message"])
 
 
-func _make_combatant_panel(row: HBoxContainer, accent: Color, statuses: HFlowContainer) -> VBoxContainer:
+func _make_combatant_panel(row: HBoxContainer, accent: Color, statuses: HFlowContainer, opponent: bool) -> VBoxContainer:
 	var field: PanelContainer = PanelContainer.new()
 	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	field.add_theme_stylebox_override("panel", StoryUi.box(Color("#182127bb"), accent.darkened(0.36), 16))
+	var frame := StoryUi.box(Color("#131e1ee0"), accent.darkened(0.34), 14)
+	frame.border_width_top = 3
+	field.add_theme_stylebox_override("panel", frame)
 	row.add_child(field)
-
+	var contents := HBoxContainer.new()
+	contents.add_theme_constant_override("separation", 14)
+	field.add_child(contents)
+	var portrait_frame := PanelContainer.new()
+	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	portrait_frame.add_theme_stylebox_override("panel", StoryUi.box(Color("#192421"), accent.darkened(0.4), 6))
+	contents.add_child(portrait_frame)
+	var portrait := StoryUi.artwork(portrait_frame, null)
+	portrait.custom_minimum_size = Vector2(96, 110)
+	_fighter_portraits.append(portrait)
 	var stack: VBoxContainer = VBoxContainer.new()
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.add_theme_constant_override("separation", 4)
-	field.add_child(stack)
+	contents.add_child(stack)
+	if opponent:
+		contents.move_child(portrait_frame, -1)
 	var status_area: MarginContainer = MarginContainer.new()
 	status_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(status_area)
@@ -425,7 +451,39 @@ func _make_combatant_panel(row: HBoxContainer, accent: Color, statuses: HFlowCon
 	return stack
 
 
-func _make_bar_row(parent: VBoxContainer) -> Dictionary:
+func set_fighter_portraits(player: String, enemy: String) -> void:
+	_fighter_portraits[0].texture = AssetRegistry.sprite_preview(player)
+	_fighter_portraits[1].texture = AssetRegistry.sprite_preview(enemy)
+
+
+func _add_title_row(parent: VBoxContainer, label: Label, asset: String) -> void:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var icon := TextureRect.new()
+	icon.texture = AssetRegistry.get_texture("sprite_" + asset)
+	icon.custom_minimum_size = Vector2(30, 30)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	row.add_child(label)
+	_turn_markers.append(icon)
+
+
+func style_enemy_hp(boss: bool) -> void:
+	_style_meter(_enemy_hp_bar, "boss_hp" if boss else "hp")
+
+
+func _style_meter(bar: ProgressBar, asset: String) -> void:
+	var frame: StyleBoxTexture = StoryUi.asset_box(asset + "_bar_frame", Vector4(12, 6, 12, 6), 0)
+	var fill: StyleBoxTexture = StoryUi.asset_box(asset + "_bar_fill", Vector4(3, 3, 3, 3), 0)
+	if frame != null and fill != null:
+		fill.set_expand_margin_all(-3.0)
+		bar.add_theme_stylebox_override("background", frame)
+		bar.add_theme_stylebox_override("fill", fill)
+
+
+func _make_bar_row(parent: VBoxContainer, asset: String) -> Dictionary:
 	var hbox: HBoxContainer = HBoxContainer.new()
 	parent.add_child(hbox)
 	var bar: ProgressBar = ProgressBar.new()
@@ -433,6 +491,7 @@ func _make_bar_row(parent: VBoxContainer) -> Dictionary:
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.show_percentage = false
+	_style_meter(bar, asset)
 	hbox.add_child(bar)
 	var lbl: Label = Label.new()
 	lbl.custom_minimum_size.x = 205
@@ -529,36 +588,35 @@ func _render_hand(state: BattleState, input_enabled: bool) -> void:
 
 
 func _layout_hand() -> void:
+	var card_scale: float = _hand_card_scale()
+	_hand_box.custom_minimum_size.y = ceilf((CardView.FACE_SIZE.y + HAND_TOP_CLEARANCE) * card_scale)
 	var count: int = _hand_box.get_child_count()
 	if count == 0:
 		return
-	var card_size: Vector2 = CardView.HAND_SIZE
-	var card_scale: float = _hand_card_scale()
-	var width: float = card_size.x * card_scale
+	var width: float = CardView.FACE_SIZE.x * card_scale
 	var steps: int = count - 1
-	var spread: float = minf(_hand_box.size.x * 0.8, _hand_box.size.x - 100.0 * card_scale)
+	var spread: float = minf(_hand_box.size.x * 0.9, _hand_box.size.x - 100.0 * card_scale)
 	var spacing: float = clampf((spread - width) / maxi(1, steps), 0.0, width * 0.66)
-	var left: float = (_hand_box.size.x - width - spacing * steps) * 0.5
-	var top: float = _raised_hand_top(card_scale)
-	var lowered_top: float = _hand_box.size.y - CardView.FACE_SIZE.y * card_scale * 0.5
+	var first_center: float = (_hand_box.size.x - spacing * steps) * 0.5
+	var label_space: float = (CardView.HAND_SIZE.y - CardView.FACE_SIZE.y) * card_scale if _mulligan_mode else 0.0
+	var tucked_pivot: float = _hand_box.size.y + CardView.FACE_SIZE.y * card_scale * 0.5
 	for index: int in range(count):
 		var card: CardView = _hand_box.get_child(index)
 		var angle: float = 0.0 if steps == 0 else (2.0 * index / steps - 1.0)
 		card.rotation_degrees = angle * minf(9.0, steps * 2.8) * (1.0 - _hand_pose)
 		card.set_highlight_enabled(not _hand_lowered and _hand_pose <= 0.0)
 		card.scale = Vector2.ONE * card_scale
-		# Scaling a Control also scales the distance from its pivot to its top-left.
-		var raised_top: float = top + angle * angle * 28.0 * card_scale
-		card.position = Vector2(left + index * spacing, lerpf(raised_top, lowered_top, _hand_pose))
-		card.position -= card.pivot_offset * (1.0 - card_scale)
+		var fan_dip: float = 12.0 * angle * angle * card_scale
+		if _mulligan_mode:
+			fan_dip = -absf(sin(card.rotation)) * width * 0.5
+		var raised_pivot: float = _hand_box.size.y + fan_dip - label_space
+		card.position = Vector2(first_center + index * spacing, lerpf(raised_pivot, tucked_pivot, _hand_pose)) - card.pivot_offset
 
 
 func _hand_card_scale() -> float:
-	return minf(HAND_CARD_SCALE, _hand_box.size.x / (CardView.HAND_SIZE.x + 80.0))
-
-
-func _raised_hand_top(card_scale: float) -> float:
-	return _hand_box.size.y - (CardView.HAND_SIZE.y + HAND_BOTTOM_MARGIN) * card_scale
+	var width_fit: float = _hand_box.size.x / (CardView.FACE_SIZE.x + 80.0)
+	var height_fit: float = size.y * 0.46 / (CardView.FACE_SIZE.y + HAND_TOP_CLEARANCE)
+	return clampf(minf(width_fit, height_fit), 0.01, HAND_CARD_SCALE)
 
 
 func _make_status_row() -> HFlowContainer:
@@ -572,10 +630,7 @@ func _make_status_row() -> HFlowContainer:
 
 func _render_statuses(row: HFlowContainer, fighter: Dictionary, round_number: int) -> void:
 	var wrath_active: bool = Config.WRATH_ENABLED and round_number >= Config.WRATH_START_ROUND
-	var status_snapshot: Array = [
-		fighter["statuses"].duplicate(true), fighter.get("bleed_stacks", 0),
-		fighter.get("intent_stacks", 0), fighter["shield"], wrath_active,
-	]
+	var status_snapshot: Array = [fighter["statuses"].duplicate(true), fighter["shield"], wrath_active]
 	if row.get_meta("status_snapshot", []) == status_snapshot:
 		return
 	row.set_meta("status_snapshot", status_snapshot)
@@ -585,23 +640,17 @@ func _render_statuses(row: HFlowContainer, fighter: Dictionary, round_number: in
 
 	var statuses: Dictionary = fighter["statuses"]
 	var keys: Array = statuses.keys()
-	for legacy: String in ["bleed", "intent"]:
-		if not keys.has(legacy):
-			keys.append(legacy)
 	keys.sort()
 	for key: String in keys:
 		var count: int = SchoolCombat.stacks(fighter, key)
-		var legacy_count: int = int(fighter.get(key + "_stacks", 0))
-		if count + legacy_count <= 0:
+		if count <= 0:
 			continue
 		var turns: int = int(statuses.get(key, {}).get("turns", 0))
 		var icon_id: String = {"injury": "internal_injury", "meridian": "open_meridian"}.get(key, key)
-		var caption: String = "%s ×%d" % [icon_id.capitalize(), count + legacy_count]
+		var caption: String = "%s ×%d" % [icon_id.capitalize(), count]
 		if turns > 0:
 			caption += " · %d turns left" % turns
-		if legacy_count > 0 and count > 0:
-			caption += "\n%d timed and %d classic stacks" % [count, legacy_count]
-		_add_status_icon(row, icon_id, caption, count + legacy_count)
+		_add_status_icon(row, icon_id, caption, count)
 
 	var shield: int = int(fighter["shield"])
 	if shield > 0:
@@ -663,6 +712,8 @@ func render_state(state: BattleState, input_enabled: bool) -> void:
 	_update_hand_pose()
 	var p: Dictionary = state.combatants[0]
 	var e: Dictionary = state.combatants[1]
+	for side: int in _turn_markers.size():
+		_turn_markers[side].modulate.a = 1.0 if not state.battle_over and state.active_side == side else 0.24
 
 	_player_name_label.text = "%s · Round %d" % [str(p["name"]), state.round_number]
 	_player_hp_bar.max_value = int(p["max_hp"])

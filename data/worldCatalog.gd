@@ -117,6 +117,9 @@ static func build_maps() -> Dictionary:
 	maps["inn"] = _build_interior("inn", "Azure Inn", "inn_front", "innkeeper", "Innkeeper", ["Welcome to the Azure Inn."])
 	maps["market"] = _build_interior("market", "Azure Market", "market_front", "merchant", "Merchant", ["Stage Pills for sale."])
 	maps["sect_hall"] = _build_interior("sect_hall", "Sect Hall", "sect_hall_front", "sect_elder", "Sect Elder", ["Train diligently, disciple."])
+	for id: String in maps:
+		var map: MapDef = maps[id]
+		map.biome = "spear" if id == "route_one" else "sword"
 	return maps
 
 

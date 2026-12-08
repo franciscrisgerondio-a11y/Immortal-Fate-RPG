@@ -4,6 +4,7 @@ extends SceneTree
 func _init() -> void:
 	var all_passed: bool = true
 	all_passed = _test_damage_pipeline() and all_passed
+	all_passed = _test_hp_damage_events() and all_passed
 	all_passed = _test_cooldown_counter() and all_passed
 	all_passed = _test_opening_order() and all_passed
 	all_passed = _test_unseen_draw_order() and all_passed
@@ -45,6 +46,38 @@ func _test_damage_pipeline() -> bool:
 		int(res["final_damage"]),
 		int(res["new_hp"]),
 	])
+	return passed
+
+
+func _test_hp_damage_events() -> bool:
+	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
+	var profile := PlayerProfile.new()
+	profile.create_default()
+	var enemy := EnemyGenome.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42
+	var state: BattleState = BattleEngine.create_initial_state(profile, enemy, cards, rng)
+	var shielded: BattleState = state.clone()
+	shielded.combatants[1]["shield"] = 5000
+	var block: BattleEvent = BattleEngine.play_basic_strike(shielded, 0)[0]
+	var lethal: BattleState = state.clone()
+	lethal.combatants[1]["hp"] = 1
+	lethal.combatants[1]["shield"] = 0
+	var hit: BattleEvent = BattleEngine.play_basic_strike(lethal, 0)[0]
+	var passed: bool = block.hp_damage() == 0 and int(block.details["blocked"]) == block.amount \
+		and hit.hp_damage() == 1
+	for card_id: String in ["sword_a3", "fire_d2"]:
+		var duel: BattleState = state.clone()
+		duel.combatants[0]["hand"] = [card_id]
+		duel.combatants[0]["qi"] = 7
+		duel.combatants[1]["shield"] = 10
+		var before: int = int(duel.combatants[1]["hp"])
+		var total: int = 0
+		for event: BattleEvent in BattleEngine.play_card(duel, 0, 0, cards, rng):
+			if event.type == "damage":
+				total += event.hp_damage()
+		passed = passed and total > 0 and total == before - int(duel.combatants[1]["hp"])
+	print("%s: damage events report actual HP lost through Shield and on overkill" % ("PASS" if passed else "FAIL"))
 	return passed
 
 
@@ -159,7 +192,8 @@ func _test_opening_order() -> bool:
 		var enemy_shield: int = roundi(state.combatants[1]["max_hp"] * enemy.starting_shield_fraction)
 		checks = checks and state.active_side == opening_side and state.clone().opening_side == opening_side
 		checks = checks and first["shield"] == (enemy_shield if opening_side == 1 else 0)
-		checks = checks and second["shield"] == roundi(second["max_hp"] * 0.10) + (enemy_shield if opening_side == 0 else 0)
+		checks = checks and second["shield"] == roundi(second["max_hp"] * Config.SECOND_PLAYER_OPENING_SHIELD) \
+			+ (enemy_shield if opening_side == 0 else 0)
 		BattleEngine.start_turn(state, opening_side, rng)
 		checks = checks and first["qi"] == first["qi_regen"] and state.round_number == 1
 		var before_attack: int = second["shield"]

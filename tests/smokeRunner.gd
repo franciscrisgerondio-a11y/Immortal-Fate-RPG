@@ -28,10 +28,9 @@ func _run() -> void:
 	add_child(_game)
 	await get_tree().process_frame
 	var visible_area: Rect2 = get_viewport().get_visible_rect()
-	if not _report("ui", "1920 × 1080 viewport and visible title choices", (
+	if not _report("ui", "1920 × 1080 viewport and a separate New Game setup", (
 		visible_area.size == Vector2(Config.VIEWPORT_WIDTH, Config.VIEWPORT_HEIGHT)
-		and visible_area.encloses(_game._title_screen._preset_choice.get_global_rect())
-		and _game._title_screen._preset_choice.size.x > 0.0
+		and await _check_title_flow(visible_area)
 	)):
 		return
 	if not _report("card art", "all 144 school cards and Qi Shield load their own illustrations and icons", _check_card_art()):
@@ -39,7 +38,8 @@ func _run() -> void:
 	if not _report("arena", "tutorial, history, spectator match, rematch and AI comparison", await _check_arena()):
 		return
 	_game._rng.seed = TEST_SEED
-	_game._title_screen.new_game_requested.emit()
+	_game._title_screen._playtest_button.pressed.emit()
+	_game._title_screen._begin_button.pressed.emit()
 	if not _report("a", "new game starts in Hamlet", (
 		_game._state == GameController.GameState.OVERWORLD
 		and _game._current_map != null
@@ -110,6 +110,45 @@ func _check_card_art() -> bool:
 	)
 
 
+func _check_title_flow(visible_area: Rect2) -> bool:
+	var title: TitleScreen = _game._title_screen
+	var valid: bool = title._main.is_visible_in_tree() and not title._setup.is_visible_in_tree()
+	var left: float = title._continue_button.get_global_rect().position.x
+	var last_y: float = -1.0
+	for action: Button in title._menu.get_children():
+		var bounds: Rect2 = action.get_global_rect()
+		valid = valid and visible_area.encloses(bounds) and is_equal_approx(bounds.position.x, left) and bounds.position.y > last_y
+		last_y = bounds.position.y
+	valid = valid and title._splash._cast.is_visible_in_tree() and not title._story_name.is_visible_in_tree()
+	title._new_story_button.pressed.emit()
+	await get_tree().process_frame
+	valid = valid and title._setup.is_visible_in_tree() and not title._main.is_visible_in_tree() \
+		and title._story_name.is_visible_in_tree() and not title._preview_choice.is_visible_in_tree() \
+		and visible_area.encloses(title._preset_choice.get_global_rect())
+	title._appearance_choice.select(1)
+	title._appearance_choice.item_selected.emit(1)
+	valid = valid and title._splash._hero.texture == AssetRegistry.sprite_preview(AssetRegistry.hero_sprite(1))
+	title._appearance_choice.select(0)
+	var original_school: int = title._school_choice.selected
+	for index: int in range(title._school_choice.item_count):
+		if title._school_choice.get_item_metadata(index) == "water":
+			title._school_choice.select(index)
+			title._school_choice.item_selected.emit(index)
+			break
+	valid = valid and title._splash._mentor.texture == AssetRegistry.sprite_preview("shui_lan") \
+		and "Shui Lan" in title._school_caption.text
+	title._school_choice.select(original_school)
+	var cancel := InputEventAction.new()
+	cancel.action = &"ui_cancel"
+	cancel.pressed = true
+	title._unhandled_input(cancel)
+	valid = valid and title._main.is_visible_in_tree() and title._new_story_button.has_focus()
+	title._playtest_button.pressed.emit()
+	valid = valid and title._preview_choice.is_visible_in_tree() and not title._story_name.is_visible_in_tree()
+	title.present_main_menu()
+	return valid
+
+
 func _check_arena() -> bool:
 	_game._title_screen.arena_requested.emit()
 	var arena: ArenaScreen
@@ -125,13 +164,24 @@ func _check_arena() -> bool:
 	if not await _wait_for_arena_turn(battle) or screen._tutorial_card != "universal_qi_shield":
 		return false
 	var hand: Array = battle._state.combatants[0]["hand"]
+	var initial_shield: float = screen._player_shield_bar.value
 	_click_hand_card(screen, hand.find("universal_qi_shield"))
 	if not screen._hand_lowered:
 		print("FAIL: a played card must lower the hand during its animation")
 		return false
+	await get_tree().create_timer(0.75).timeout
+	var stage: BattleStage = screen.battle_stage
+	if stage._phase != BattleStage.SkillPhase.MANIFEST or screen._player_shield_bar.value != initial_shield \
+		or not stage._effect.position.is_equal_approx(stage._effect_point(0)) or stage._effect.modulate.a <= 0.0:
+		print("FAIL: Qi Shield must form around the caster and resolve after the charge")
+		return false
 	if not await _wait_for_arena_turn(battle) or screen._tutorial_card != "sword_a3":
 		return false
-	_click_hand_card(screen, hand.find("sword_a3"))
+	battle._state.combatants[1]["shield"] = 10
+	screen.render_state(battle._state, true)
+	if not await _check_skill_sequence(screen, hand.find("sword_a3")):
+		print("FAIL: Twin Gleam must reveal HP loss with a number and slash at impact")
+		return false
 	if not await _wait_for_arena_turn(battle) or not screen._tutorial_end_only:
 		return false
 	if screen._hand_tween != null and screen._hand_tween.is_running():
@@ -142,8 +192,8 @@ func _check_arena() -> bool:
 	if card.scale.x <= 0.0 or card.rotation >= next_card.rotation or next_card.position.x - card.position.x >= card.size.x:
 		print("FAIL: battle cards must overlap and fan out")
 		return false
-	if not viewport_rect.encloses(card._play_button.get_global_rect()):
-		print("FAIL: the card action must fit inside the viewport")
+	if card.scale.x <= 1.0 or not _hand_meets_bottom(screen._hand_box, viewport_rect):
+		print("FAIL: the cards must share one scale and fan along the bottom edge")
 		return false
 	var hand_rect: Rect2 = screen._hand_box.get_global_rect()
 	if screen._strike_btn.get_global_rect().end.x > hand_rect.position.x or screen._end_turn_btn.get_global_rect().position.x < hand_rect.end.x:
@@ -217,6 +267,48 @@ func _check_arena() -> bool:
 	arena.closed.emit()
 	await get_tree().process_frame
 	return _game._title_screen.visible
+
+
+func _hand_meets_bottom(hand_box: Control, viewport: Rect2) -> bool:
+	var card_scale: Vector2 = hand_box.get_child(0).scale
+	var cropped: bool = false
+	for view: CardView in hand_box.get_children():
+		var button: Button = view._play_button
+		var transform: Transform2D = button.get_global_transform()
+		var bottom_center: Vector2 = transform * Vector2(button.size.x * 0.5, button.size.y)
+		var left: Vector2 = transform * Vector2(0.0, button.size.y)
+		var right: Vector2 = transform * button.size
+		if not view.scale.is_equal_approx(card_scale) or bottom_center.y < viewport.end.y - 1.0 \
+			or bottom_center.y > viewport.end.y + 20.0 or not viewport.has_point(transform.origin):
+			return false
+		cropped = cropped or maxf(left.y, right.y) > viewport.end.y + 1.0
+	return cropped
+
+
+func _check_skill_sequence(screen: BattleScreen, hand_index: int) -> bool:
+	var stage: BattleStage = screen.battle_stage
+	var initial_hp: float = screen._enemy_hp_bar.value
+	var initial_shield: float = screen._enemy_shield_bar.value
+	_click_hand_card(screen, hand_index)
+	await get_tree().create_timer(0.25).timeout
+	var charges: bool = stage._phase == BattleStage.SkillPhase.CHARGE
+	await get_tree().create_timer(0.55).timeout
+	var projectile_x: float = stage._effect.position.x
+	var travels: bool = stage._phase == BattleStage.SkillPhase.TRAVEL \
+		and projectile_x > stage._foot_positions[0].x and projectile_x < stage._foot_positions[1].x
+	var waits_for_impact: bool = screen._enemy_hp_bar.value == initial_hp and screen._enemy_shield_bar.value == initial_shield
+	waits_for_impact = waits_for_impact and stage._damage_anchors[1].get_child_count() == 0
+	await get_tree().create_timer(0.48).timeout
+	var target: Node2D = stage._damage_anchors[1]
+	if target.get_child_count() != 1:
+		return false
+	var feedback: Node2D = target.get_child(0)
+	var number: Label = feedback.get_child(1) as Label
+	var lost_hp: int = roundi(initial_hp - screen._enemy_hp_bar.value)
+	return charges and travels and waits_for_impact and stage._phase == BattleStage.SkillPhase.IMPACT \
+		and lost_hp > 0 and number != null and number.text == "-%d" % lost_hp \
+		and number.get_theme_color("font_color").is_equal_approx(BattleStage.DAMAGE_RED) \
+		and feedback.get_child(0) is Node2D
 
 
 func _check_arena_set(arena: ArenaScreen) -> bool:

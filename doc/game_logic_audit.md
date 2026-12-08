@@ -8,6 +8,8 @@ The first repair batch addresses the reproduced seed-recovery and deadline failu
 
 The asset integration replaces the old terrain mask lookup, uses the generated resident art assignments, connects appearance selection to saved hero art, and renders fighters and skill effects. These changes address parts of W02, the NPC presentation findings, and the interface and presentation findings. [Current implementation and verification](game_design.md)
 
+For U02’s title and appearance findings, see the current title menu and separate character setup. [Interface design](game_design.md#interface-design)
+
 | Severity | What to fix first |
 |---|---|
 | P0 | Preserve recoverable campaign saves, make the Harvest deadline authoritative, and clear or migrate invalid persistent state safely. |
@@ -131,6 +133,8 @@ Across all villages, the ordinary reputation task is a one-time menu duel. The d
 Generated residents use a small fixed name formula and largely repeat two location/sect lines. Story characters are defined in data, but the Pillar Hall always spawns the named Pillar, including the player's mentor after the prologue says they died. The generator assigns `portrait_serial`, yet `NpcActor.configure` uses a role/ID fallback and never reads it, so the guaranteed portrait coverage comment is not enforced. There are no scheduled jobs, quest/reputation/weather dialogue priorities, repeat suppression, resident injuries/clinic recovery or gatekeeper reactions. [Town NPCs](../data/tianxuMaps.gd#L420) · [Pillar Hall population](../data/tianxuMaps.gd#L477) · [NPC setup](../actors/npcActor.gd#L25) · [NPC requirements](world_building.md#14-npc-generation)
 
 **Fix.** Keep fixed story actors in an authored roster keyed by identity, with role changes and visitable locations driven by story state. Add schedule slots, home/work route and fallback service hours for generic roles. Give dialogue a priority list from active quest to event, rumor, reputation, weather, job and signature, with a small recent-dialogue memory. Use a real sprite/portrait identity map or remove unused generated assignment once the asset mapping has equivalent coverage. Persist only meaningful deviations. Verify the home mentor never reappears in person after the prologue, while other Pillars retain their intended roles, and check NPC job positions and the ability to turn in required quests in every slot.
+
+**Current playtest.** Towns use fixed outdoor posts and indoor households. Gate wardens, instructors, market stewards and gardeners are placed near the locations their dialogue describes. The map suite checks spacing and access. NPC schedules and story-driven replacements remain open. [Current population rules](world_building.md#14-npc-generation)
 
 ### Q07 · Duelists track dates but lack an identity and challenge lifecycle — P2 · Source and gap
 
@@ -348,7 +352,7 @@ In 120 seeded Realm 1 mirrors using the same school, starter deck and Random pol
 
 **Fix.** Add paired simulations that swap side and replay a controlled deal/decision seed per fighter. Log opening cards, first-round damage and resource differences, first lethal opportunity, turn-length distribution and ending cause. Compare the one-Qi opening compensation against candidates such as different opening hands, staggered first-round draw or a limited defensive benefit. Use exact same configurations and seed cohorts for each experiment and check across multiple policies and realms before selecting a rule. Tune pacing separately with the same standard starting conditions. Confirm that school-specific matchups, bosses and skill, Shield, draw and control archetypes remain viable after global changes.
 
-**Current playtest.** Arena sets alternate who starts. The headless balance runner reports paired mirrors by school and realm. With 10% opening Shield and the +1 Qi bonus, the first fighter won 2,182 of 4,320 Random mirrors in Realms 1, 4 and 7. Fourteen of 36 school and realm groups finished within 47–53%, with observed rates from 32.5% to 71.7%. The fixed-budget Minimax pilot covered six Realm 1 Sword matches. These runs leave school-specific tuning open. [Current rules and balance command](game_design.md#remaining-work-and-verification)
+**Earlier opening-balance run.** Arena sets alternate who starts. The headless balance runner reports paired mirrors by school and realm. With 10% opening Shield and the +1 Qi bonus, the first fighter won 2,182 of 4,320 Random mirrors in Realms 1, 4 and 7. Fourteen of 36 school and realm groups finished within 47–53%, with observed rates from 32.5% to 71.7%. The fixed-budget Minimax pilot covered six Realm 1 Sword matches. The current rules and the cross-school runner are documented separately. [Current rules and balance command](game_design.md#remaining-work-and-verification)
 
 ## 8. School quest correction matrix
 

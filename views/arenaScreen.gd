@@ -28,64 +28,41 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = StoryUi.menu_theme()
 
-	var backdrop: ColorRect = ColorRect.new()
-	backdrop.color = Color(0.09, 0.11, 0.15)
-	add_child(backdrop)
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	StoryUi.backdrop(self, "BB03-10")
 
 	var center: CenterContainer = CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_setup = PanelContainer.new()
-	_setup.custom_minimum_size.x = 980
+	_setup.custom_minimum_size.x = 1200
 	center.add_child(_setup)
+	StoryUi.framed(_setup, 28)
 
-	var padding: MarginContainer = MarginContainer.new()
-	for side: String in ["top", "bottom", "left", "right"]:
-		padding.add_theme_constant_override("margin_" + side, 36)
-	_setup.add_child(padding)
 	var form: VBoxContainer = VBoxContainer.new()
-	form.add_theme_constant_override("separation", 16)
-	padding.add_child(form)
-	var heading: Label = Label.new()
-	heading.text = "AI Arena"
+	form.add_theme_constant_override("separation", 18)
+	_setup.add_child(form)
+	var heading := StoryUi.heading(form, "AI Arena", 58)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 44)
-	form.add_child(heading)
-
-	var fields: GridContainer = GridContainer.new()
-	fields.columns = 2
-	fields.add_theme_constant_override("h_separation", 30)
-	fields.add_theme_constant_override("v_separation", 12)
-	form.add_child(fields)
-	_first_agent = _options(fields, "First side", ["You", "Minimax", "Random"])
-	_second_agent = _options(fields, "Second side", ["Minimax", "Random"])
-	var decks: Array[String] = []
-	for school: String in SchoolCards.NAMES:
-		decks.append(school.capitalize())
-	_first_deck = _options(fields, "First deck", decks)
-	_second_deck = _options(fields, "Second deck", decks)
-	_first_deck.select(decks.find("Sword"))
-	_second_deck.select(decks.find("Sword"))
-	var edit_buttons: HBoxContainer = HBoxContainer.new()
-	edit_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	form.add_child(edit_buttons)
-	_button(edit_buttons, "Edit First Deck", func() -> void: _open_deck_editor(0))
-	_button(edit_buttons, "Edit Second Deck", func() -> void: _open_deck_editor(1))
+	var sides := HBoxContainer.new()
+	sides.add_theme_constant_override("separation", 18)
+	form.add_child(sides)
+	_build_side(sides, 0)
+	_build_side(sides, 1)
 	_build_deck_editor()
 
-	var seed_label: Label = Label.new()
-	seed_label.text = "Battle seed"
-	fields.add_child(seed_label)
+	var match_options := HBoxContainer.new()
+	match_options.add_theme_constant_override("separation", 16)
+	form.add_child(match_options)
+	StoryUi.caption(match_options, "Battle seed").size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_seed = LineEdit.new()
 	_seed.text = str(Config.DEFAULT_GAME_SEED)
 	_seed.max_length = 20
 	_seed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fields.add_child(_seed)
+	match_options.add_child(_seed)
 	_paired_match = CheckBox.new()
 	_paired_match.text = "Two-game set · alternate who starts"
 	_paired_match.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	form.add_child(_paired_match)
+	match_options.add_child(_paired_match)
 
 	_feedback = Label.new()
 	_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -96,10 +73,58 @@ func _ready() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	form.add_child(buttons)
 	buttons.add_theme_constant_override("separation", 16)
-	_button(buttons, "Start Match", _start_selected)
+	StoryUi.style_gold_button(_button(buttons, "Start Match", _start_selected))
 	_button(buttons, "Combat Tutorial", _start_tutorial)
 	_button(buttons, "Compare AIs", _compare_agents)
 	_button(buttons, "Back", func() -> void: closed.emit())
+
+
+func _build_side(parent: HBoxContainer, side: int) -> void:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	StoryUi.framed(panel, 18, StoryUi.JADE.darkened(0.28) if side == 0 else Color("#b77963"))
+	parent.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	panel.add_child(column)
+	StoryUi.heading(column, "First Fighter" if side == 0 else "Second Fighter", 32)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	column.add_child(row)
+	var portrait := StoryUi.artwork(row, null)
+	portrait.custom_minimum_size = Vector2(140, 148)
+	var fields := GridContainer.new()
+	fields.columns = 2
+	fields.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fields.add_theme_constant_override("h_separation", 12)
+	fields.add_theme_constant_override("v_separation", 10)
+	row.add_child(fields)
+	var agents: Array[String] = ["Minimax", "Random"]
+	if side == 0:
+		agents.push_front("You")
+	var agent := _options(fields, "Control", agents)
+	var decks: Array[String] = []
+	for school: String in SchoolCards.NAMES:
+		decks.append(school.capitalize())
+	var deck := _options(fields, "School", decks)
+	deck.select(decks.find("Sword"))
+	var update_portrait: Callable = func(index: int) -> void:
+		var school: String = deck.get_item_text(index).to_lower()
+		var asset: String = str(TianxuWorld.DOMINIONS[school][5]).to_lower().replace(" ", "_")
+		portrait.texture = AssetRegistry.sprite_preview(asset)
+	update_portrait.call(deck.selected)
+	deck.item_selected.connect(update_portrait)
+	var edit := Button.new()
+	edit.text = "Edit First Deck" if side == 0 else "Edit Second Deck"
+	edit.theme_type_variation = &"TianxuQuiet"
+	edit.pressed.connect(_open_deck_editor.bind(side))
+	column.add_child(edit)
+	if side == 0:
+		_first_agent = agent
+		_first_deck = deck
+	else:
+		_second_agent = agent
+		_second_deck = deck
 
 
 func _options(parent: GridContainer, title: String, choices: Array[String]) -> OptionButton:
@@ -114,11 +139,12 @@ func _options(parent: GridContainer, title: String, choices: Array[String]) -> O
 	return options
 
 
-func _button(parent: HBoxContainer, title: String, action: Callable) -> void:
+func _button(parent: HBoxContainer, title: String, action: Callable) -> Button:
 	var button: Button = Button.new()
 	button.text = title
 	button.pressed.connect(action)
 	parent.add_child(button)
+	return button
 
 
 func _build_deck_editor() -> void:
@@ -171,6 +197,9 @@ func _populate_deck_editor(deck: Array[String]) -> void:
 			var option: int = selector.item_count - 1
 			selector.set_item_metadata(option, card.id)
 			selector.set_item_tooltip(option, card.effect_text)
+			var icon: Texture2D = AssetRegistry.get_card_texture(card)
+			if icon != null:
+				selector.set_item_icon(option, icon)
 			if card.id == deck[index]:
 				selector.select(option)
 	_validate_edited_deck()

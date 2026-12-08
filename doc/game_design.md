@@ -13,11 +13,23 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 
 | Mode | What it provides |
 |---|---|
-| New Story | Starts in the selected school’s capital on the fixed campaign map. Choose a name, school, build, hero appearance, and optional encounter seed. |
+| New Game | Opens the New Game setup with a name, school, build, hero appearance, and optional encounter seed. Begin Story starts in the selected school’s capital on the fixed campaign map. |
 | Continue | Loads the existing save slot. Campaign saves retain the encounter seed, location, cultivation, cards, and quest progress. |
 | AI Arena | Offers a tutorial, human and AI matches, starter deck editing, spectator play, same-seed rematches, two-game sets with alternating openers, match comparisons, and battle history. |
 | Boss Duels | Replays saved campaign victories against Tribulation Echoes and Depth Lords. Completed endings unlock their final bosses immediately. Trial opens the entire roster and supplies a realm-matched starter deck. Exhibition battles grant no campaign rewards or progression. |
-| Playtest | Opens the legacy Hamlet prototype with selectable realm previews. |
+| Playtest | Opens its own setup for school, build and starting stage, then starts the legacy Hamlet prototype. |
+
+## Interface design
+
+Tianxu’s interface uses dark jade panels, brass borders, parchment text and serif headings. The title has a single menu column on the left and a layered portrait composition of Lantern, Lin Yue, Qiu Lan, and Ravak on the right. **New Game** opens a separate setup and previews the selected hero and school mentor. **Playtest** holds the legacy realm selector. Use **Main Menu** or Esc from either setup to return to the title. Illustrated battlebacks stage the Arena, Boss Duels and campaign menus. The Arena displays both fighters and their decks, and the boss register shows portraits and access status.
+
+The title design references the character-led composition and vertical action list in The Witcher 3, and the separate character setup and large preview in Baldur’s Gate 3. [The Witcher 3 title screenshot](https://media.gdcvault.com/gdc2018/presentations/Hemovich_Vanessa_SchemaMightierThanSword.pdf#page=21) · [Baldur’s Gate 3 character creation](https://playcraft.space/gallery/baldur-s-gate-3/create-hero-character-creation/)
+
+The campaign groups the settlement directory, travel, Rift Gate, quests, deck, bag and journal under one icon navigation rail. The directory shows the current town’s buildings and their compass locations. Service actions open through the relevant NPC or fixture. The upper-right × or Esc closes the panel and resumes walking. The adjacent **Menu** contains **Save Story** and **Title Screen**. The deck shows equipped cards and collection art side by side. Realm objectives and journal chapters have their own reading panels. The legacy Playtest shares the same controls, with a portrait and HP and XP meters in the character screen and a merchant portrait in the market. The focused atlas accepts arrow keys as well as pointer selection.
+
+The research references were wuxia pixel-art presentation in [Wandering Sword](https://store.steampowered.com/app/1876890/Wandering_Sword/), scene-first framing in the [Octopath Traveler II screenshots](https://press.es.square-enix.com/Octopath-Traveller-II/Focus/Octopath-Traveller-II-screenshots) and [Sea of Stars press kit](https://sabotagestudio.com/presskits/sea-of-stars/), and Xbox guidelines for visible [focus](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112) and [contrast](https://learn.microsoft.com/en-in/gaming/accessibility/xbox-accessibility-guidelines/102).
+
+The settlement layout follows the principle of tying services to recognizable buildings, as shown in the [Tale of Immortal sect screenshot](https://cdn.cloudflare.steamstatic.com/steam/apps/1468810/ss_08b2e18dbb11333791d35fed9338a6e6eedd923a.1920x1080.jpg?t=1656671880). Save and title commands share a game menu, as in the [Divinity Engine game menu](https://docs.larian.com/Game_Menu).
 
 ## Overworld and interaction
 
@@ -30,9 +42,10 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 - Route and Border Pass duel victories show the result over the tile where the battle started. Dismiss the result to resume walking. Defeat returns the player to the last settlement before showing the result.
 - The Hollow Maw uses separate depth maps reached through settlement Rift Gates. Gate menus offer exploration and Quick Hunts. Zone access follows cultivation, depths unlock through clears, and the ninth zone is reserved for the final act.
 - The 16 × 16 overworld tiles render at 480 × 270 inside the 1920 × 1080 interface. The default window is 1440 × 810. The Tianxu atlas supplies dominion ground, paths, forest, water, cliffs, bridge decks, and interior floors.
-- Fixed settlement districts group services, gardens and work yards beside narrower streets. Canal bridges connect two banks. Front-facing façades join the street through straight stone foundations, and interior furnishings leave a clear aisle to the service. The mainland uses grid-aligned shores and cliffs, and forest floors are walkable between visible trunks. FastNoiseLite shapes and shades the Hollow Maw depth maps from a single layout seed. [Reference review and asset audit](overworld_review.md)
-- New Story uses the saved hero appearance for walking, dialogue, and battles. Generated residents use the townsfolk roster, while service NPCs and named characters use matching art where available. Su Lanqing appears as the Azure Innkeeper in the legacy playtest.
+- All 48 settlements have fixed, distinct layouts. Bends lead to sect courts, market stalls, restaurants, inns, training grounds and housing. Capitals add civic, academy and clinic districts. Villages group their buildings around a common with a Rift Gate. Many landmarks use gardens, farm beds, ponds or canals. Building façades use straight stone foundations and clickable entrances, and interiors have a clear aisle to the service. The mainland uses grid-aligned shores and cliffs, and forest floors are walkable between visible trunks. FastNoiseLite shapes and shades the Hollow Maw depth maps from a single layout seed. [Reference review and asset audit](overworld_review.md)
+- New Story uses the saved hero appearance for walking, dialogue, and battles. New character sheets supply directional movement, idle loops and portraits. Actors face each other and hold their standing pose during dialogue. Gate wardens, market stewards, instructors and gardeners have fixed posts, and household residents stay indoors. Su Lanqing appears as the Azure Innkeeper in the legacy playtest.
 - NPC interaction shows the portrait beside Talk, Attack, and Nevermind. Characters turn toward each other on the map and hold their idle poses. The dialogue box spans the full width at the bottom, with character portraits resting on its top border and the speaker named inside. Angled portraits face inward.
+- A new story opens at the home Rift Gate with the selected school’s mentor beside the hero. Their conversation uses the same named portraits and facing as ordinary NPC dialogue. The guest actor leaves as the final narration begins, and walking resumes from the same tile without using an action slot.
 
 ## Cultivation, quests, and story
 
@@ -45,12 +58,14 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 ## Combat and AI
 
 - Duels use the twelve-school card system, with Qi, Shield, cooldowns, deck construction, and school effects. Implementation choices for card effects and tuning are recorded in [DECISIONS.md](DECISIONS.md).
-- The second fighter gains Shield equal to 10% of max HP before the opening attack and gets +1 Qi at the start of their first turn. Encounter-specific Shield adds to the opening bonus.
+- Each school has starter attacks that apply its enemy stack. Detonators add to their base damage on a landed hit, and Divine arts earn a bonus from existing marks. Default Arena and realm-preview decks bring in finishers at their unlock tiers and keep stack builders in the deck. [Current battle mechanics](mechanics.md)
+- The second fighter gains Shield equal to 12.5% of max HP before the opening attack and gets +1 Qi at the start of their first turn. Encounter-specific Shield adds to the opening bonus.
 - Heaven’s Wrath starts in round 12 and applies true damage at each fighter’s own turn start. Round 20 is the backstop, and an exact HP-percentage tie favors the fighter who went second.
 - Minimax samples the acting fighter’s undrawn cards and the opponent’s hidden hand and pile independently of the live battle RNG. It searches the current turn, one reply and one follow-up within its budget. Minimax and Random replan when a real mid-turn draw changes the hand. Both use the same End Turn recovery as the player.
 - Enable **Two-game set** in the Arena to play both opening orders with the same decks and deal seed. A player can win 2–0 or draw 1–1. Compare AIs also alternates the opener for each seed.
-- Battles use location-specific backgrounds, all 144 school card illustrations, and 28 status icons with live counts and hover descriptions. Card faces place the illustration above the name and display live rules, Qi, cooldown, and realm values in the corresponding SVG frame. Basic Strike and End Turn flank the card fan. The hand lowers during skill animations and enemy turns, with click-to-inspect during the enemy turn.
-- Story, Arena, Boss Duels, and legacy encounters place fighters on the painted foreground beside the card fan. Narrow platforms pull fighters inward. Contact shadows and skill effects follow the fighters when the scene or window changes. All 144 school arts use their own effect sheets. Basic Strike and Qi Shield have separate effects.
+- Battles use location-specific backgrounds, all 144 school card illustrations, and 28 status icons with live counts and hover descriptions. Card faces place the illustration above the name and display live rules, Qi, cooldown, and realm values in the corresponding SVG frame. Basic Strike and End Turn flank the card fan. All cards use one scale, and the outer corners can extend below the viewport. The hand lowers during skill animations and enemy turns, with click-to-inspect during the enemy turn.
+- Story, Arena, Boss Duels, and legacy encounters place fighters on the painted foreground beside the card fan. Narrow platforms pull fighters inward. Contact shadows and skill effects follow the fighters when the scene or window changes. Heroes use school-specific combat poses, and all 144 school arts, Basic Strike and Qi Shield use their own effect sheets. The battle HUD uses the pack's HP, Shield and Qi meters and turn indicators.
+- Skill cards use a charge, release and impact sequence. The manifest declares the motion for every school sheet. Only projectile releases cross the arena. Eruptions grow from the selected fighter’s feet, falling strikes descend on their vertical axis, and seals and arrays manifest in place. Defensive stances can visually originate on their caster even when the card damages the defender. The stage draws skill effects and their accents at about 2.5× their former size at the standard viewport. Upper tiers gather more energy, dim the arena behind the fighters and release larger rings and bursts. Automated Arena spectating uses its accelerated playback.
 - Campaign battles use configured enemies and genomes derived from the Genetic Algorithm. Offline evolution exists in code. A pretrained hall of fame and full balance validation remain open.
 
 ## Remaining work and verification
@@ -61,15 +76,22 @@ The [game logic audit](game_logic_audit.md) records findings from this branch, w
 - Complete detailed NPC schedules, beast behavior and spawn tiers, seasonal event presentation, and bespoke encounters where the campaign uses representative battles.
 - The single-duel balance target is 47–53% first-player wins for equal-strength school and realm mirrors. Check each school and realm as its own group before tuning.
 
-From the project root, import the assets and run the four regression suites.
+From the project root, import the assets and run the regression suites.
 
 ```powershell
 godot --headless --editor --path . --import
 godot --headless --path . --script res://tests/run_tests.gd
+godot --headless --path . --script res://tests/testPreview.gd
 godot --headless --path . --script res://tests/testMaps.gd
 godot --headless --fixed-fps 60 --path . res://tests/smokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 ```
+
+Run the game in a window for visual verification. Confirm that the title shows the vertical action list. Open **New Game**, change the appearance and school, and press Esc to return to its menu item. Open **Playtest** and check that it shows the starting stage. Check the title and setup at the default and a smaller window size. Change the Arena schools, then use both Boss Duels tabs and leave a fight through **Back to Boss Duels**. In a campaign, open the travel atlas and use Tab and the arrow keys, check card art and actions in Deck, and open a conversation and a Rift Gate. Check the Playtest character screen and market, and inspect the battle hand and HUD.
+
+In a settlement, open the directory, check **Menu** for save and title actions, and use × to return to the same tile. Visit the Meditation Hall and speak to its attendant to open cultivation. The story smoke runner checks localized service access and verifies that Meteor Fists and Nine Springs Torrent stay on the defender’s vertical axis, Heaven Sundering Array forms in place, and Ember Dart travels across the arena.
+
+Start a new story with two different schools and check that the matching mentors speak beside the hero. Advance to the final narration or dismiss the conversation and confirm that the guest actor leaves. The story smoke runner checks the opening participant placement and motion metadata. It exercises Avalanche, Tidal Surge and Stone Stance and verifies the visible effect’s horizontal registration on both fighter sides.
 
 Use the same policy on both sides to check opening balance. This command runs 60 seed pairs per school in Realms 1, 4, and 7. Omit `--realms` to cover all nine realms, use `--school=sword` to focus on one school, and choose `--policy=search` for one-turn search or `--policy=minimax` for fixed-budget three-turn search. The report also counts distinct opening sequences and full action sequences that repeat for the same fighter later in a duel.
 
@@ -77,19 +99,33 @@ Use the same policy on both sides to check opening balance. This command runs 60
 godot --headless --path . --script res://tests/seatBalance.gd -- --policy=random --pairs=60 --realms=1,4,7
 ```
 
+Use the cross-school mode to compare the twelve preset decks across opponents. It runs each matchup with either school on the player side and either fighter opening.
+
+```powershell
+godot --headless --path . --script res://tests/seatBalance.gd -- --policy=random --pairs=6 --realms=1,4,7,8 --matchups=true
+```
+
+The preview runner verifies all 144 card budgets and plays a starter-to-finisher combo in every school. It checks that detonation keeps its base damage, landed attacks spend the listed stacks, Evade preserves the setup, and fully charged skills still obey the damage cap.
+
+Across Realms 1, 4, 7 and 8, the Random policy won 48.6% of 5,760 mirror duels as the opener. In 6,336 cross-school duels, the schools averaged 41.8–56.9% wins across the four realms. Individual school and realm groups varied more widely. A separate 96-duel Sword run with the one-turn search policy gave the opener 69.8% of wins.
+
 In the Arena, play Game 1 of a two-game set and select **Next Game**. The other fighter acts first in Game 2. Verify that the final set score includes both results. The unit runner verifies the opening Shield and Qi on either side and checks that changing hidden draws leaves the AI’s current plan intact.
 
-In New Story, choose each appearance and check both horizontal directions and the dialogue portrait. Enter a school building, cross a pass, and explore a Maw depth to check that art lines up with doors, terrain and beast positions. In the Arena tutorial, play Qi Shield and Twin Gleam to see a self-effect and two damage reactions. Open Boss Duels to check that the Echo and Maw bosses use their own fighter art.
+In New Game, choose each appearance and confirm it with Begin Story. Check both horizontal directions and the dialogue portrait. Enter a school building, cross a pass, and explore a Maw depth to check that art lines up with doors, terrain and beast positions. In the Arena tutorial, play Qi Shield and Twin Gleam to see a self-effect and two damage reactions. Open Boss Duels to check that the Echo and Maw bosses use their own fighter art.
 
 Check a rope bridge, an open courtyard, and a narrow ice arena. The feet and contact shadows should stay on the painted platform while the hand lowers and rises. Story smoke checks the foreground anchors for these types of scenes and for the fallback backdrop.
 
 Hover or inspect a card to check that the illustration fills the upper window and the live effect text and stat values are legible below it. The smoke suite checks all 144 school illustrations, including Crescent Cut, their separate deck icons and realm frames, and Qi Shield’s dedicated illustration and icon. [Card asset layout](environment_sprites.md)
 
-The map runner checks a walkable path from each settlement center to its four gates, building doorsteps and interactive fixtures. Story smoke verifies all 45 static crop profiles, the frontal gate's open center, sign interaction, the local gate round trip, and selecting a dominion on the atlas. The [overworld walkthrough checks](overworld_review.md#walkthrough-checks) cover placement and readability in the renderer.
+Play Twin Gleam, Sun Scorching Pillar and Nine Heavens Bolt to compare the horizontal projectile, ground eruption and overhead strike. Twin Gleam should show two bursts when both hits land. Check that HP and Shield change on contact, Qi Shield forms around the caster, and the card hand returns once the effect finishes. The smoke suites check the phase timing, the delayed HUD update, and that vertical strikes land on the target's ground position from either side.
+
+Check that the raised fan reaches the bottom of the battle viewport, uses the same card scale across the hand, and leaves both action buttons visible. In Mulligan mode, check that the Swap and Selected labels fit under their cards. At impact, check for a red slash on the target and a red number equal to the HP lost after Shield.
+
+The map runner checks a walkable path from each settlement center to its four gates, building doorsteps and interactive fixtures. Story smoke verifies the biome kits, animated liquids, interior themes, prop crop profiles, sign interaction, gate round trip and atlas selection. The [overworld walkthrough checks](overworld_review.md#walkthrough-checks) cover placement and readability in the renderer.
 
 Open the interaction menu and choose Talk. Verify that the dialogue box reaches both side edges and the bottom, and that portraits sit directly on its top border and face inward. Approach an NPC from different sides. Confirm both map sprites turn toward each other and hold a steady size. Check the male hero portrait for stray pixels above his hair.
 
-Start two stories with different encounter seeds and compare Starcut and its surrounding routes. Cross a chunk boundary and back to check that the terrain aligns. Walk through a grove and verify that the trunks block movement while the floor and canopy overhangs are passable. Check that the clinic base sits on the paving, click its door, and verify that leaving returns to the same doorstep. The map regression checks the road network across all 48 settlements and 17 passes.
+Start two stories with different encounter seeds and compare Starcut and its surrounding routes. Cross a chunk boundary and back to check that the terrain aligns. Walk through a grove and verify that the trunks block movement while the floor and canopy overhangs are passable. Compare Starcut, Springmere, Cinderhold and two villages for distinct street bends, service addresses, house lots and guard stations. Click a school façade and leave the room to check that both directions use the same doorstep. The map regression checks the road network, distinct building and NPC placements, occupied services, and paved access to every door and gate across all 48 settlements.
 
 With the hand raised, check each fighter's feet against the top of the cards and their center against the action button below. Inspect the hand during the enemy turn and check that the fighters stay in place as the cards rise and lower.
 

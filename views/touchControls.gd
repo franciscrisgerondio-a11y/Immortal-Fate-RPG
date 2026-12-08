@@ -21,6 +21,9 @@ func _make_action_button(
 ) -> void:
 	var btn: Button = Button.new()
 	btn.text = label_text
+	btn.theme_type_variation = &"TianxuPrimary" if action_name == "interact" else &"TianxuQuiet"
+	if not right_aligned:
+		btn.add_theme_font_size_override("font_size", 34)
 	btn.focus_mode = Control.FOCUS_NONE
 	if action_name == "interact":
 		btn.button_down.connect(func() -> void: _send_interact(true))

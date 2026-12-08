@@ -2,16 +2,17 @@ extends SceneTree
 
 
 func _init() -> void:
-	var options: Dictionary = {"policy": "random", "pairs": "20", "seed": "42000", "realms": "", "school": ""}
+	var options: Dictionary = {"policy": "random", "pairs": "20", "seed": "42000", "realms": "", "school": "", "matchups": "false"}
 	for argument: String in OS.get_cmdline_user_args():
 		var pair: PackedStringArray = argument.trim_prefix("--").split("=", true, 1)
 		if pair.size() != 2 or not options.has(pair[0]):
-			push_error("Use --policy, --pairs, --seed, --realms or --school with =value.")
+			push_error("Use --policy, --pairs, --seed, --realms, --school or --matchups with =value.")
 			quit(1)
 			return
 		options[pair[0]] = pair[1]
 	var policy: String = options["policy"]
 	var school: String = options["school"]
+	var matchups: bool = options["matchups"] == "true"
 	var pairs: int = options["pairs"].to_int()
 	var realms: Array[int] = []
 	if options["realms"].is_empty():
@@ -26,7 +27,8 @@ func _init() -> void:
 				return
 			realms.append(realm)
 	if not options["pairs"].is_valid_int() or pairs < 1 or not options["seed"].is_valid_int() \
-			or policy not in ["random", "search", "minimax"] or (not school.is_empty() and school not in SchoolCards.NAMES):
+			or policy not in ["random", "search", "minimax"] or (not school.is_empty() and school not in SchoolCards.NAMES) \
+			or options["matchups"] not in ["true", "false"] or (matchups and not school.is_empty()):
 		push_error("Expected positive pairs, integer seed, policy random/search/minimax and an existing school.")
 		quit(1)
 		return
@@ -38,6 +40,9 @@ func _init() -> void:
 	print("%s policy · %d paired seeds from %d · opening Shield %.0f%%" % [
 		policy, pairs, seed_value, Config.SECOND_PLAYER_OPENING_SHIELD * 100.0,
 	])
+	if matchups:
+		quit(0 if _run_matchups(realms, seed_value, pairs, agent, cards) else 1)
+		return
 	print("Realm,School,First wins,Completed,First win %,47–53% target,Distinct opener sequences,Repeated action turns,Action turns")
 	var total: Vector4i = Vector4i.ZERO
 	for realm: int in realms:
@@ -51,7 +56,8 @@ func _init() -> void:
 
 
 func _run_group(
-	realm: int, school: String, seed_value: int, pairs: int, agent: Agent, cards: Dictionary
+	realm: int, school: String, seed_value: int, pairs: int, agent: Agent, cards: Dictionary,
+	opponent: String = "", standings: Dictionary = {}
 ) -> Vector4i:
 	var profile: PlayerProfile = PlayerProfile.new()
 	profile.realm = realm - 1
@@ -60,8 +66,8 @@ func _run_group(
 	profile.deck = RealmPreview.make_deck(school, profile.realm)
 	var enemy: EnemyGenome = EnemyGenome.new()
 	enemy.realm = profile.realm
-	enemy.main_school = school
-	enemy.deck = profile.deck.duplicate()
+	enemy.main_school = school if opponent.is_empty() else opponent
+	enemy.deck = RealmPreview.make_deck(enemy.main_school, profile.realm)
 	var openings: Dictionary = {}
 	var totals: Vector4i = Vector4i.ZERO
 	for offset: int in range(pairs):
@@ -75,7 +81,8 @@ func _run_group(
 				BattleEngine.start_turn(state, side, rng)
 				if state.battle_over:
 					break
-				var sequence: String = _sequence(agent.play_turn(state, cards, rng))
+				var events: Array[BattleEvent] = agent.play_turn(state, cards, rng)
+				var sequence: String = _sequence(events) if opponent.is_empty() else ""
 				if turn == 0:
 					openings[sequence] = true
 				if not sequence.is_empty():
@@ -87,12 +94,38 @@ func _run_group(
 			if state.battle_over:
 				totals.x += int(state.winner_side == opener)
 				totals.y += 1
+				if not opponent.is_empty():
+					standings[school] += Vector2i(int(state.winner_side == 0), 1)
+					standings[opponent] += Vector2i(int(state.winner_side == 1), 1)
+	if not opponent.is_empty():
+		return totals
 	var rate: float = 100.0 * totals.x / maxi(1, totals.y)
 	print("%d,%s,%d,%d,%.1f,%s,%d,%d,%d" % [
 		realm, school, totals.x, totals.y, rate, "in range" if rate >= 47.0 and rate <= 53.0 else "outside",
 		openings.size(), totals.z, totals.w,
 	])
 	return totals
+
+
+func _run_matchups(realms: Array[int], seed_value: int, pairs: int, agent: Agent, cards: Dictionary) -> bool:
+	var schools: Array = SchoolCards.NAMES.keys()
+	var completed: int = 0
+	print("Realm,School,Wins,Completed,Win %")
+	for realm: int in realms:
+		var standings: Dictionary = {}
+		for school: String in schools:
+			standings[school] = Vector2i.ZERO
+		for school: String in schools:
+			for opponent: String in schools:
+				if school == opponent:
+					continue
+				completed += _run_group(realm, school, seed_value, pairs, agent, cards, opponent, standings).y
+		for school: String in schools:
+			var result: Vector2i = standings[school]
+			print("%d,%s,%d,%d,%.1f" % [realm, school, result.x, result.y, 100.0 * result.x / maxi(1, result.y)])
+	var expected: int = realms.size() * schools.size() * (schools.size() - 1) * pairs * 2
+	print("Completed %d/%d cross-school duels" % [completed, expected])
+	return completed == expected
 
 
 func _sequence(events: Array[BattleEvent]) -> String:

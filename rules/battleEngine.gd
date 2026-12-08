@@ -45,8 +45,6 @@ static func create_initial_state(
 		"draw_pile": p_deck,
 		"discard_pile": p_discard,
 		"cooldowns": {},
-		"bleed_stacks": 0,
-		"intent_stacks": 0,
 		"statuses": {},
 		"exhausted": {},
 		"play_limit": Config.MAX_CARDS_PER_TURN,
@@ -82,8 +80,6 @@ static func create_initial_state(
 		"draw_pile": e_deck,
 		"discard_pile": e_discard,
 		"cooldowns": {},
-		"bleed_stacks": 0,
-		"intent_stacks": 0,
 		"statuses": {},
 		"exhausted": {},
 		"play_limit": Config.MAX_CARDS_PER_TURN,
@@ -158,7 +154,7 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 	actor["dao_used"] = false
 	actor["wind_cards"] = 0
 	var old_shield: int = int(actor["shield"])
-	var decay: float = 0.75 if actor["main_school"] == "earth" else Config.SHIELD_DECAY_RATIO
+	var decay: float = 0.68 if actor["main_school"] == "earth" else Config.SHIELD_DECAY_RATIO
 	var decayed_shield: int = floori(old_shield * decay)
 	if state.round_number == 1 and actor["spirit"] == "Iron Spirit":
 		decayed_shield += roundi(int(actor["max_hp"]) * 0.08)
@@ -184,18 +180,18 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 
 	if actor["spirit"] == "Living Spirit":
 		actor["hp"] = mini(int(actor["max_hp"]), int(actor["hp"]) + roundi(int(actor["max_hp"]) * 0.02))
-	actor["play_limit"] = SchoolCombat.start_turn(actor, other)
+	actor["play_limit"] = SchoolCombat.start_turn(actor)
 	var dot_cap: int = floori(int(actor["max_hp"]) * 0.10)
-	var bleed: int = int(actor["bleed_stacks"]) + SchoolCombat.stacks(actor, "bleed")
+	var bleed: int = SchoolCombat.stacks(actor, "bleed")
 	if bleed > 0:
 		var bleed_dmg: int = maxi(1, int(round(Config.BLEED_ATK_PCT_PER_STACK * float(other["atk"]) * float(bleed))))
 		bleed_dmg = mini(dot_cap, bleed_dmg)
 		dot_cap -= bleed_dmg
 		var absorbed: int = mini(int(actor["shield"]), bleed_dmg)
-		var hp_dmg: int = bleed_dmg - absorbed
+		var hp_dmg: int = mini(int(actor["hp"]), bleed_dmg - absorbed)
 		actor["shield"] = int(actor["shield"]) - absorbed
 		actor["hp"] = maxi(0, int(actor["hp"]) - hp_dmg)
-		actor["bleed_stacks"] = maxi(0, int(actor["bleed_stacks"]) - 1)
+		SchoolCombat.spend(actor, "bleed", 1)
 		events.append(BattleEvent.new(
 			"bleed_tick",
 			1 - side,
@@ -205,13 +201,16 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 			"%s suffers %d Bleed damage (%d absorbed)." % [str(actor["name"]), bleed_dmg, absorbed],
 			Config.EVENT_ANIM_MEDIUM_MS
 		))
+		events.back().details = {"hp_damage": hp_dmg, "blocked": absorbed}
 		if int(actor["hp"]) <= 0:
 			_mark_victory(state, 1 - side, events)
 			return events
 
+	var hp_before_dot: int = int(actor["hp"])
 	var school_dot: int = SchoolCombat.tick_damage(actor, other, dot_cap)
 	if school_dot > 0:
 		events.append(BattleEvent.new("status_tick", 1 - side, side, "", school_dot, "%s takes %d status damage." % [actor["name"], school_dot]))
+		events.back().details = {"hp_damage": hp_before_dot - int(actor["hp"])}
 		if int(actor["hp"]) <= 0:
 			_mark_victory(state, 1 - side, events)
 			return events
@@ -258,12 +257,14 @@ static func _apply_wrath(state: BattleState, side: int, events: Array[BattleEven
 		roundi(max_hp * Config.WRATH_SLOPE * rounds_active),
 		floori(max_hp * Config.PER_CARD_HP_CAP_RATIO)
 	)
+	var hp_before: int = int(actor["hp"])
 	actor["hp"] = maxi(0, int(actor["hp"]) - damage)
 	events.append(BattleEvent.new(
 		"wrath_tick", side, side, "", damage,
 		"%s suffers %d true damage from Heaven's Wrath." % [str(actor["name"]), damage],
 		Config.EVENT_ANIM_SHORT_MS
 	))
+	events.back().details = {"hp_damage": hp_before - int(actor["hp"])}
 	if int(actor["hp"]) == 0:
 		_mark_victory(state, 1 - side, events)
 	return state.battle_over
@@ -348,36 +349,30 @@ static func play_card(
 
 	if card_def.school_effects:
 		var details: Dictionary = {}
+		var target_hp: int = int(target["hp"])
 		var dealt: int = SchoolCombat.damage_card(actor, target, card_def, details)
+		var gained_marks: int = SchoolCombat.apply_card(actor, target, card_def, dealt > 0)
 		if dealt > 0:
-			var damage_event: BattleEvent = BattleEvent.new("damage", side, target_side, card_id, dealt, "%s takes %d damage before Shield." % [target["name"], dealt], Config.EVENT_ANIM_MEDIUM_MS)
+			var message: String = "%s takes %d damage before Shield." % [target["name"], dealt]
+			var mark: String = SchoolCombat.enemy_status(card_def.school_id).capitalize()
+			if details.has("detonated"):
+				message += " Detonated %d %s." % [details["detonated"], mark]
+			if gained_marks > 0:
+				message += " Applied %d %s." % [gained_marks, mark]
+			var damage_event: BattleEvent = BattleEvent.new("damage", side, target_side, card_id, dealt, message, Config.EVENT_ANIM_MEDIUM_MS)
 			damage_event.details = details
+			details["hp_damage"] = target_hp - int(target["hp"])
 			events.append(damage_event)
-		if int(target["hp"]) <= 0:
-			_mark_victory(state, side, events)
-			return events
-		SchoolCombat.apply_card(actor, target, card_def)
 	elif card_def.power > 0.0:
 		var damage_left: int = floori(int(target["max_hp"]) * Config.PER_CARD_HP_CAP_RATIO)
 		for hit: int in range(card_def.hit_count):
 			if damage_left <= 0:
 				break
-			if SchoolCombat.stacks(target, "evade") > 0:
-				SchoolCombat.clear(target, "evade")
+			if SchoolCombat.evade_hit(target):
 				continue
-			var intent_bonus: float = float(actor["intent_stacks"]) * Config.INTENT_DMG_PCT_PER_STACK
-			var res: Dictionary = DamagePipeline.calculate_damage(
-				card_def.power,
-				int(actor["atk"]),
-				intent_bonus,
-				int(target["def"]),
-				float(target["base_b"]),
-				int(target["max_hp"]),
-				int(target["shield"]),
-				int(target["hp"])
-			)
-			var final_damage: int = mini(damage_left, int(res["final_damage"]))
+			var final_damage: int = mini(damage_left, SchoolCombat.hit_damage(actor, target, card_def.power))
 			var absorbed: int = mini(final_damage, int(target["shield"]))
+			var target_hp: int = int(target["hp"])
 			damage_left -= final_damage
 			target["shield"] = int(target["shield"]) - absorbed
 			target["hp"] = maxi(0, int(target["hp"]) - (final_damage - absorbed))
@@ -394,10 +389,9 @@ static func play_card(
 				],
 				Config.EVENT_ANIM_MEDIUM_MS
 			))
-			events.back().details = {"hits": 1, "blocked": absorbed}
+			events.back().details = {"hits": 1, "blocked": absorbed, "hp_damage": target_hp - int(target["hp"])}
 			if int(target["hp"]) <= 0:
-				_mark_victory(state, side, events)
-				return events
+				break
 
 	if card_def.shield_power > 0.0:
 		var gained_shield: int = maxi(1, int(round(card_def.shield_power * float(actor["atk"]))))
@@ -413,9 +407,9 @@ static func play_card(
 		))
 
 	if card_def.bleed_apply > 0:
-		var old_bleed: int = int(target["bleed_stacks"])
-		var new_bleed: int = mini(Config.BLEED_MAX_STACKS, old_bleed + card_def.bleed_apply)
-		target["bleed_stacks"] = new_bleed
+		var old_bleed: int = SchoolCombat.stacks(target, "bleed")
+		SchoolCombat.add(target, "bleed", card_def.bleed_apply, Config.BLEED_MAX_STACKS)
+		var new_bleed: int = SchoolCombat.stacks(target, "bleed")
 		events.append(BattleEvent.new(
 			"status_applied",
 			side,
@@ -427,9 +421,9 @@ static func play_card(
 		))
 
 	if card_def.intent_gain > 0:
-		var old_intent: int = int(actor["intent_stacks"])
-		var new_intent: int = mini(Config.INTENT_MAX_STACKS, old_intent + card_def.intent_gain)
-		actor["intent_stacks"] = new_intent
+		var old_intent: int = SchoolCombat.stacks(actor, "intent")
+		SchoolCombat.add(actor, "intent", card_def.intent_gain, Config.INTENT_MAX_STACKS)
+		var new_intent: int = SchoolCombat.stacks(actor, "intent")
 		events.append(BattleEvent.new(
 			"status_applied",
 			side,
@@ -441,6 +435,9 @@ static func play_card(
 		))
 
 	SchoolCombat.apply_dao(actor, card_def.school_id)
+	if int(target["hp"]) <= 0:
+		_mark_victory(state, side, events)
+		return events
 	var draw_count: int = card_def.draw_cards
 	if card_def.school_id == "wind":
 		actor["wind_cards"] = int(actor["wind_cards"]) + 1
@@ -509,37 +506,30 @@ static func play_basic_strike(state: BattleState, side: int) -> Array[BattleEven
 	var actor: Dictionary = state.combatants[side]
 	var target_side: int = 1 - side
 	var target: Dictionary = state.combatants[target_side]
-	if SchoolCombat.stacks(target, "evade") > 0:
-		SchoolCombat.clear(target, "evade")
+	if SchoolCombat.evade_hit(target):
 		events.append(BattleEvent.new("evaded", side, target_side, "basic_strike", 0, "%s evades Basic Strike." % target["name"]))
 		return events
-	var intent_bonus: float = float(actor["intent_stacks"]) * Config.INTENT_DMG_PCT_PER_STACK
-	var res: Dictionary = DamagePipeline.calculate_damage(
-		Config.BASIC_STRIKE_POWER,
-		int(actor["atk"]),
-		intent_bonus,
-		int(target["def"]),
-		float(target["base_b"]),
-		int(target["max_hp"]),
-		int(target["shield"]),
-		int(target["hp"])
-	)
-	target["shield"] = int(res["new_shield"])
-	target["hp"] = int(res["new_hp"])
+	var target_hp: int = int(target["hp"])
+	var cap: int = floori(int(target["max_hp"]) * Config.PER_CARD_HP_CAP_RATIO)
+	var damage: int = mini(cap, SchoolCombat.hit_damage(actor, target, Config.BASIC_STRIKE_POWER))
+	var blocked: int = mini(damage, int(target["shield"]))
+	target["shield"] = int(target["shield"]) - blocked
+	target["hp"] = maxi(0, target_hp - (damage - blocked))
 
 	events.append(BattleEvent.new(
 		"damage",
 		side,
 		target_side,
 		"basic_strike",
-		int(res["final_damage"]),
+		damage,
 		"%s uses Basic Strike for %d damage (%d blocked)." % [
 			str(actor["name"]),
-			int(res["final_damage"]),
-			int(res["absorbed"]),
+			damage,
+			blocked,
 		],
 		Config.EVENT_ANIM_MEDIUM_MS
 	))
+	events.back().details = {"blocked": blocked, "hp_damage": target_hp - int(target["hp"])}
 
 	if int(target["hp"]) <= 0:
 		_mark_victory(state, side, events)

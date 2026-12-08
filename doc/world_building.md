@@ -69,7 +69,7 @@ Right click:
 * Cancels, goes back and closes boxes. Right click on the overworld with nothing open does nothing.
 
 Other keys:
-* Esc opens the pause menu.
+* Esc opens the campaign panel while walking and closes it when open. Use the upper-right × to close it with the pointer. Save Story and Title Screen are in the Menu next to ×.
 * M opens and closes the mainland atlas. Choose a dominion on the atlas to see its capital, villages, and visited state.
 * Q opens the quest log.
 * C opens the card collection and deck builder.
@@ -166,41 +166,32 @@ Rules for terrain types:
 * Lava, deep void, and tree trunks are blocked. On the mainland `F` marks walkable forest floor and `T` marks a visible trunk. A canopy can cover nearby walkable tiles.
 * Updraft tiles (Wind biome and cliffs) carry the player up one cliff level with Glide.
 
-The target autotile set has 47 tiles for water, cliffs, paths, roads and tall grass. Water has four planned frames at 0.5 seconds each. Flowers and banners have two planned frames. The playtest uses shared atlas cells for fields, cliffs, water, and solid paving. Contiguous settlement surfaces use one atlas cell through the area. Gardens and other deliberate patches use alternate terrain art. Hollow Maw ground and water retain three elevation shades. Tile codes define movement and water depth.
+The renderer selects from 21 biome kits with 25 modular cells each, plus shared paving, bridge and wall art. Liquid surfaces run four 0.5-second frames, with lava or void art where the biome calls for it. Straight and corner shoreline pieces match cardinal neighbors where available. Hollow Maw ground and liquid retain elevation shades. The map tile codes still define movement and depth. Full 47-mask transitions and animated flowers and banners remain design targets.
 
 ## 9. Settlement Generation
 
-The playtest uses fixed city and village plans with paved streets connecting the building fronts. Clinic, inn, hall, and house façades use a shared front-facing projection and sit on grid-aligned paved foundations. Their centered steps end on the warp tile. The tile immediately south is the walkable doorstep and the return point from the interior. Actors and props sort by their ground contact. [Art placement profiles](../data/overworldArt.gd) · [Reference review](overworld_review.md)
+Each settlement has its own fixed district order, street positions and NPC posts. Cross streets shift at block boundaries. Side lanes and forecourts connect the building fronts to the four signed gates. Clinic, inn, hall, and house façades use a shared front-facing projection and sit on grid-aligned paved foundations. Click the façade to approach its centered step. Leaving the interior returns to the doorstep immediately south of the door. Existing interior IDs are retained. Actors and props sort by their ground contact. [Street and district plans](../data/tianxuSettlementPlans.gd) · [Art placement profiles](../data/overworldArt.gd)
 
 ### City (64 by 64 tiles)
 
-1. Draw three-tile main streets with a gate at each cardinal edge. Each gate has a sign and a matching walkable approach tile outside the settlement portal.
-2. Frame a small intersection with a Rift Gate precinct, notice board and fountain court. The two named public districts have separate spaces for their gardens, quays, courts, smithies or markets.
-3. Place the School Campus (section 15) in the half of the city nearest to the Pillar Hall slot, about 40 by 24 tiles.
-4. Place the interactive Lantern Tower beside the Rift Gate precinct. The planned story-driven visual states include a dark home tower after the Prologue and relighting at Realm 9 Early.
-5. Arrange the remaining lots in fixed rows along the four side streets.
-6. Fill lots in this priority order: Alchemist, Meditation Hall, Breakthrough Altar, Clinic, Inn, General Shop, Library, Sparring Ring, then Houses (8 to 12), then gardens.
-7. Add fences, trees, lamps and props from the biome list.
-8. Place residents on walkable tiles beside streets. Keep doorsteps, roads and gate approaches clear.
+Capitals have 23 buildings. Each has a sect court with School and Pillar Halls, an academy block with dormitories, a market hall and restaurant, a clinic and inn precinct, a training yard with meditation and sparring halls, and two residential neighborhoods with nine houses. Herb plots, courtyards, market stalls and landmark gardens separate the busy streets from quieter spaces.
 
-A city has 20 to 26 buildings.
+The civic court holds the Breakthrough Altar, Rift Gate, notice board, directory, spring and interactive Lantern Tower. Springmere's public district centers on its quay, Starcut's on its garden, and Cinderhold's on its kiln yard. The planned story-driven Lantern Tower visual states include dimming after the Prologue and relighting at Realm 9 Early.
+
+On a new story, the home capital’s Rift Gate court stages the opening conversation. The selected mentor occupies a free neighboring tile during the dialogue, then leaves before the final narration. [Prologue](story.md#prologue-the-eighteenth-lantern-realm-1-qi-gathering)
+
+The Settlement panel illustrates local destinations and shows their compass districts based on the authored doors. Cultivation, purchases, audiences and tournaments are opened by their in-world attendants. [Settlement service assignments](mechanics.md#3-settlement-services)
 
 ### Village (32 by 32 tiles)
 
-1. A crossroad of three-tile paths with signed exits on all four sides.
-2. A Gate Shrine in the middle holding the Rift Gate.
-3. A Task Hall, a small shop, a meditation spot (open area with a mat) and a well.
-4. Five houses in fixed lots.
-5. Fields or gardens that fit the biome.
-
-The three villages of each dominion have distinct commons with a pond, canal, grove, herb garden, market, smithy or memorial. Bridges run across water between two banks. The Task Hall, shop and houses keep fixed addresses.
+Villages have ten buildings. Each places its Task Hall and school branch beside an outdoor training ground, the shop, restaurant and inn around a market lane, and five residences around a shared garden. The common holds the Rift Gate, well and notice board. Its landmark may be a pond, canal, grove, orchard, stalls, smithy or memorial. Canal bridges connect both banks. The four district positions, crooked junction, doorstep coordinates and staffed gate are fixed separately for every village.
 
 ### Interiors
 
 * Houses: 10 by 8 tiles (small), 14 by 10 (middle) or 18 by 12 (large).
-* Shops, the Alchemist, the Inn and the Clinic: 16 by 12.
+* Shops, the Alchemist, the Inn, Restaurant and Clinic: 16 by 12.
 * School Hall and Pillar Hall: 24 by 16.
-* Each interior uses a fixed template for its building type. Furnishings follow the service or room type and leave the central aisle free. The door is on the south wall and acts as the exit.
+* Each interior uses a fixed template for its building type. Furnishings follow the service or room type and leave the central aisle free. Restaurants have a hearth, two dining areas and a host who describes the local dish. Houses include an indoor resident. The door is on the south wall and acts as the exit.
 
 ## 10. Routes, Border Passes and the Seal Wall
 
@@ -340,8 +331,8 @@ NPC groups:
 * Duelists: any NPC who fights (section 16).
 
 Population:
-* City: 40 to 56 NPCs. About 16 fixed (Pillar, Instructor, service roles, 3 to 5 sparring Elders). Then 14 to 24 disciples, 8 to 14 villagers, 2 to 4 merchants, 1 to 3 wanderers and 2 to 4 children.
-* Village: 8 to 14 NPCs. 3 fixed (Task Giver, Shopkeeper, Gate Warden), 5 to 9 villagers and 1 to 2 rotating disciples.
+* City: two stationed gate wardens, a sect disciple, market steward, training instructor, apothecary assistant, gardeners and a visitor have outdoor posts. The Pillar, Instructor, shop staff, restaurant host and household residents work or live indoors.
+* Village: a gate warden, market steward, training instructor and kitchen gardener have outdoor posts. The task giver, school instructor, other service staff and household residents are inside. Outdoor posts are spaced and kept off doors and gate arrivals.
 * Border Pass: 2 guards and up to 2 wanderers.
 * Disciple ranks in each school roster: outer 60 percent, inner 25 percent, elders 8 percent, instructors and others 7 percent.
 
@@ -391,7 +382,7 @@ Death and injury:
 
 ## 15. School Generation
 
-The 12 schools are fixed content. What is generated is how each campus is laid out and who lives in it.
+The 12 schools are fixed content. Each capital has its own school, academy and training districts. A school branch and a smaller training ground serve each village.
 
 Campus layout (inside the city, about 40 by 24 tiles):
 * Gate Arch with the school banner
@@ -403,7 +394,7 @@ Campus layout (inside the city, about 40 by 24 tiles):
 * Pillar Hall at the back of the campus
 * Memorial Garden. In the home school, after the Prologue, it holds the mentor's grave.
 
-The campus uses the school's architecture style and a fixed placement grid for building lots.
+Each sect court uses its school's front-facing hall sprite. Inns, clinics and houses share service façades with fixed placements and color accents. The gate arch and memorial for the home mentor remain story targets.
 
 School data:
 * name, sect syllable, primary and secondary colors, banner icon
@@ -511,15 +502,14 @@ Chests and hidden items:
 
 ## 21. HUD and Town Map
 
-HUD (top of the screen, small):
-* Top left: realm and stage name with a thin XP bar
-* Top right: three slot orbs (filled for each slot not used today), the date as year, season and day, and the Harvest Clock as years left
+The current overworld HUD uses jade panels and brass accents shared with the campaign menus. The location plaque shows the area, weather, time of day, remaining action slots and the map shortcut. The campaign profile header shows realm, stage XP, Spirit Stones and the Harvest Clock.
+
 * The right-side overworld tracker separates the Main Quest from active Side Quests. It shows up to two side quests at a time. Open the quest log with Q for the full list.
 * No minimap. The Town Map replaces it.
 
 Town Map (M key):
 * Shows the 12 dominions, 17 marked Border Passes, all 48 settlement locations, and the player's current mainland position or nearest portal.
-* Select a dominion to see its settlements and visited status. Visit an unlocked Lantern Tower at Realm 4 or later to travel to a previously visited capital for one action slot.
+* Select a dominion with the pointer or use the arrow keys when the atlas has focus. The detail panel lists its settlements and visited status, and the atlas legend shows the marker art used for capitals, villages, passes and the player. Visit an unlocked Lantern Tower at Realm 4 or later to travel to a previously visited capital for one action slot.
 * Rift Gate menus show the Maw zones and available depths.
 
 ## 22. Audio

@@ -4,6 +4,27 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Turned the opening Rift Gate scene into a conversation with the selected school’s mentor. The mentor stands beside the hero and both portraits face inward. The final narration clears the guest actor and returns control at the same tile.
+- Assigned an explicit release motion to all 144 school effects. Avalanche drops over the defender, Tidal Surge rises at their feet, and stance effects such as Stone Stance stay with the caster. Anchored effects compensate for transparent frame padding on both sides of the arena. Unclassified effects stay in place.
+
+- Rebuilt the opening screen as a single vertical menu beside a cast splash with Lantern, Lin Yue, Qiu Lan, and Ravak. New Game opens its own setup with a live hero and mentor preview. Playtest opens its separate realm setup. Back or Esc returns to the title menu.
+
+- Replaced the Settlement action list with an illustrated directory that uses each town’s building art and positions. Cultivation, shops, Pillar audiences, tournaments and village requests open through their local NPCs. The upper-right × resumes walking, and the adjacent Menu contains Save Story and Title Screen.
+- Reviewed all 144 school effect sheets and corrected motion on 27. Falling attacks such as Meteor Fists descend onto the defender, eruptions such as Nine Springs Torrent start at their feet, and arrays and seals such as Heaven Sundering Array form on the defender. Projectile effects still cross the arena.
+
+- Redesigned the title, AI Arena, Boss Duels, campaign, character menu, shop, overworld HUD, travel atlas, NPC interaction, dialogue, touch controls and battle HUD around Tianxu’s palette and existing pixel art. Boss Duels now previews the selected fighter and their unlock status. The campaign shows illustrated deck and collection panels, and the character screen shows vitality, cultivation and combat stats at a glance. The atlas includes matching map symbols and supports arrow-key selection when focused.
+
+- Rebalanced the twelve schools' builders, detonators and Divine cards. Dawn Edge and Twin Gleam now build the same visible Bleed that Sword finishers spend. Finishers keep their base hit, and a missed attack leaves its stacks and conversion Shield available. Updated school passives, late-realm preset decks, the AI's valuation of combat stacks, and the second fighter's opening Shield, now 12.5% of max HP.
+
+- Gave all cards in the battle hand the same scale and let angled cards extend below the viewport. Hits that reduce HP now show a red slash and a floating red number for the HP lost after Shield.
+
+- Enlarged battle skill effects to about 2.5× at the standard viewport, including the charge glows, trails and impact rings. Increased the size of the battle cards and aligned the raised fan with the bottom of the screen.
+
+- Gave skill cards a continuous charge, release and impact sequence. Tier I skills run for 1.50 seconds. Higher tiers build longer and land with larger shockwaves. Pillars, eruptions and falling strikes now form at the enemy's position. HP and Shield update at impact, and defensive and movement skills resolve around the caster.
+
+- Integrated the latest Immortal Fate pixel pack. Heroes, townsfolk, enemies and bosses use the new frames and portraits, and heroes use school-specific combat poses. Added 21 biome palettes with animated liquids and stable shore edges at streaming boundaries, school-specific halls, themed room furnishings, field obstacles, HUD meters and map markers. Removed obsolete sheets, unused resident combat poses, redundant beast walks, duplicate terrain and status exports, and unused battleback resolutions. Refreshed the 87 drone views with the replacement art.
+- Replaced the 87 drone-view PNGs with current Godot renders, including every redesigned capital and village. Updated the preview manifest with the current map titles and grid sizes.
+- Rebuilt all 12 capitals and 36 villages around distinct street plans. Added village school branches, inns, restaurants and training grounds, and grouped capital sect courts, market halls, clinics, housing, gardens and services into neighborhoods. Gate wardens and other outdoor NPCs now have spaced posts tied to a place. Building fronts open their existing doorways and interiors.
 - Integrated all 144 replacement school card illustrations, including Crescent Cut, with the realm frames and live card rules. Removed duplicate full-card renders, separate frameless icons, copied backdrops, and the old raster card frames and back.
 - Added Qi Shield’s dedicated illustration and deck icon. Its battle card uses the Spirit frame and live card rules.
 - Gave the second fighter opening Shield equal to 10% of max HP while retaining the first-turn +1 Qi. Added Arena two-game sets with alternating openers and a seeded balance report by school and realm.

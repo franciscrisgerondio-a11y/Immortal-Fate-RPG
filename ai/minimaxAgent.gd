@@ -231,8 +231,10 @@ func _score(state: BattleState, side: int) -> float:
 	var shield: float = float(me["shield"]) / int(me["max_hp"]) - float(foe["shield"]) / int(foe["max_hp"])
 	var qi: float = _usable_qi(me) - _usable_qi(foe)
 	var status: float = 0.0
-	for key: String in ["bleed", "burn", "poison", "seal", "buffet", "sluggish"]:
-		status += (SchoolCombat.stacks(foe, key) - SchoolCombat.stacks(me, key)) / 30.0
+	for key: String in ["bleed", "burn", "poison", "seal", "buffet", "sluggish", "frost", "rend", "shock", "gash", "fracture", "injury"]:
+		status += (SchoolCombat.stacks(foe, key) - SchoolCombat.stacks(me, key)) / 42.0
+	for key: String in ["ferocity", "momentum", "intent", "inner_force", "meridian", "kindle", "tide", "static", "tailwind", "stone_skin", "bloom", "evade"]:
+		status += (SchoolCombat.stacks(me, key) - SchoolCombat.stacks(foe, key)) / 52.0
 	return (
 		_weights[0] * (health - opposing_health) + _weights[1] * shield + _weights[2] * qi * 0.5
 		+ _weights[3] * status + _weights[4] * maxf(0.0, 0.25 - opposing_health)

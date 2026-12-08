@@ -72,8 +72,8 @@ static func build_default_cards() -> Dictionary:
 	)
 	cards["sword_a2"] = _make_card(
 		"sword_a2", "Poised Stance", "sword", "A2",
-		CardDef.CardType.DEFENSE, 1, 1, 0.0, 1, 0.50, 0, 2, 0, 1, false,
-		"Gain 50% ATK Shield and 2 Intent. Cooldown 1."
+		CardDef.CardType.DEFENSE, 1, 1, 0.24, 1, 0.40, 0, 2, 0, 1, false,
+		"Counter for 24% ATK. Gain 40% ATK Shield and 2 Intent."
 	)
 	cards["sword_a3"] = _make_card(
 		"sword_a3", "Twin Gleam", "sword", "A3",
@@ -86,53 +86,16 @@ static func build_default_cards() -> Dictionary:
 		"Deal 70% ATK damage, +1 Intent, draw 1. Cooldown 2."
 	)
 
-	cards["sword_s3"] = _make_card(
-		"sword_s3", "Severing Arc", "sword", "S3",
-		CardDef.CardType.ATTACK, 2, 1, 1.20, 1, 0.0, 2, 0, 0, 2, true,
-		"[Stub] Foundation Sword Technique."
-	)
-	cards["sword_s1"] = _make_card(
-		"sword_s1", "Cloud Piercer", "sword", "S1",
-		CardDef.CardType.ATTACK, 1, 1, 1.10, 1, 0.0, 0, 1, 0, 2, true,
-		"[Stub] Foundation Sword Technique."
-	)
-	cards["sword_s2"] = _make_card(
-		"sword_s2", "Frost Sword Qi", "sword", "S2",
-		CardDef.CardType.SKILL, 2, 2, 0.90, 1, 0.40, 0, 0, 0, 3, true,
-		"[Stub] Crystal Condensation Sword Technique."
-	)
-	cards["sword_s4"] = _make_card(
-		"sword_s4", "Crimson Tempest", "sword", "S4",
-		CardDef.CardType.ATTACK, 3, 2, 0.80, 3, 0.0, 3, 0, 0, 4, true,
-		"[Stub] Golden Core Sword Technique."
-	)
-	cards["sword_d1"] = _make_card(
-		"sword_d1", "Ninefold Sword Array", "sword", "D1",
-		CardDef.CardType.DEFENSE, 2, 2, 0.0, 1, 1.20, 0, 2, 0, 5, true,
-		"[Stub] Nascent Soul Sword Technique."
-	)
-	cards["sword_s5"] = _make_card(
-		"sword_s5", "Void Cleave", "sword", "S5",
-		CardDef.CardType.ATTACK, 3, 3, 2.10, 1, 0.0, 0, 0, 0, 6, true,
-		"[Stub] Spirit Severing Sword Technique."
-	)
-	cards["sword_s6"] = _make_card(
-		"sword_s6", "Dao Sword Resonance", "sword", "S6",
-		CardDef.CardType.SKILL, 2, 2, 1.40, 1, 0.0, 2, 2, 1, 7, true,
-		"[Stub] Dao Comprehension Sword Technique."
-	)
-	cards["sword_d2"] = _make_card(
-		"sword_d2", "Ascendant Heaven Blade", "sword", "D2",
-		CardDef.CardType.ATTACK, 4, 3, 3.00, 1, 0.0, 4, 3, 0, 8, true,
-		"[Stub] Void Refinement Sword Technique."
-	)
-
 	_add_plain_card(cards, "beast_claw", "Beast Claw", "beast", "sword_a1", "Deal 100% ATK damage.")
 	_add_plain_card(cards, "beast_pounce", "Beast Pounce", "beast", "sword_a3", "Deal 65% ATK damage twice. Cooldown 1.")
 	_add_plain_card(cards, "beast_hide", "Beast Hide", "beast", "sword_a2", "Gain 50% ATK Shield. Cooldown 1.")
 	_add_plain_card(cards, "bandit_slash", "Bandit Slash", "bandit", "sword_a1", "Deal 100% ATK damage.")
 	_add_plain_card(cards, "bandit_flurry", "Bandit Flurry", "bandit", "sword_a3", "Deal 65% ATK damage twice. Cooldown 1.")
 	_add_plain_card(cards, "bandit_guard", "Bandit Guard", "bandit", "sword_a2", "Gain 50% ATK Shield. Cooldown 1.")
+	for id: String in ["beast_hide", "bandit_guard"]:
+		var guard: CardDef = cards[id]
+		guard.power = 0.0
+		guard.shield_power = 0.50
 	SchoolCards.add_to(cards)
 	return cards
 

@@ -4,7 +4,7 @@ extends RefCounted
 const RULES: Dictionary = {
 	"blade": ["gash", 6, "ferocity", 6, 0.05],
 	"spear": ["rend", 5, "momentum", 4, 0.06],
-	"sword": ["bleed", 8, "intent", 6, 0.04],
+	"sword": ["bleed", 8, "intent", 6, Config.INTENT_DMG_PCT_PER_STACK],
 	"fist": ["fracture", 6, "", 0, 0.0],
 	"palm": ["injury", 6, "inner_force", 6, 0.05],
 	"finger": ["seal", 6, "meridian", 5, 0.06],
@@ -17,6 +17,7 @@ const RULES: Dictionary = {
 }
 const ELEMENTS: Array[String] = ["thunder", "water", "fire", "wood", "earth", "wind"]
 const STATUS_DURATION: int = 3
+const FINISHER_STACK_CAP: int = 4
 
 
 static func enemy_status(school: String) -> String:
@@ -51,29 +52,26 @@ static func card_cost(state: BattleState, fighter: Dictionary, card: CardDef) ->
 	return card.qi_cost + (1 if state.cards_played_this_turn == 0 and stacks(fighter, "buffet") >= 2 else 0)
 
 
-static func start_turn(actor: Dictionary, foe: Dictionary) -> int:
+static func start_turn(actor: Dictionary) -> int:
 	var play_penalty: int = (2 if stacks(actor, "freeze") > 0 else 0) + (1 if stacks(actor, "sluggish") >= 2 else 0)
-	var seal: int = mini(3, floori(stacks(actor, "seal") / 2.0))
-	if seal > 0:
-		var drained: int = mini(seal, int(actor["qi"]))
-		actor["qi"] = int(actor["qi"]) - drained
-		if drained > 0:
-			_gain_qi(foe, 1)
-	_heal(actor, stacks(actor, "bloom") * 0.01)
+	if stacks(actor, "seal") >= 3 and int(actor["qi"]) > 0:
+		spend(actor, "seal", 3)
+		actor["qi"] = int(actor["qi"]) - 1
+	_heal(actor, stacks(actor, "bloom") * 0.005)
 	return maxi(3, Config.MAX_CARDS_PER_TURN - play_penalty)
 
 
 static func tick_damage(actor: Dictionary, foe: Dictionary, budget: int) -> int:
 	var burn: int = stacks(actor, "burn")
 	var poison: int = stacks(actor, "poison")
-	var burn_damage: int = mini(budget, roundi(burn * int(foe["atk"]) * 0.03))
-	var poison_damage: int = mini(budget - burn_damage, roundi(poison * int(actor["max_hp"]) * 0.01))
+	var burn_damage: int = mini(budget, roundi(burn * int(foe["atk"]) * 0.045))
+	var poison_damage: int = mini(budget - burn_damage, roundi(poison * int(actor["max_hp"]) * 0.0075))
 	var blocked: int = mini(poison_damage, int(actor["shield"]))
 	actor["shield"] = int(actor["shield"]) - blocked
 	var damage: int = burn_damage + poison_damage - blocked
 	actor["hp"] = maxi(0, int(actor["hp"]) - damage)
 	if burn > 0:
-		_reduce(actor, "burn", 1)
+		spend(actor, "burn", 1)
 	return damage
 
 
@@ -88,63 +86,32 @@ static func expire(actor: Dictionary) -> void:
 
 static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef, report: Dictionary = {}) -> int:
 	var school: String = card.school_id
-	var power: float = card.power
-	var hits: int = card.hit_count
 	var enemy_key: String = enemy_status(school)
 	var own_key: String = self_status(school)
-	var own_count: int = stacks(actor, own_key)
-	if school == "sword":
-		own_count += int(actor["intent_stacks"])
-	if card.consume_enemy > 0:
-		var used: int = mini(card.consume_enemy, stacks(target, enemy_key))
-		_reduce(target, enemy_key, used)
-		if school == "sword":
-			var starter_bleed: int = mini(card.consume_enemy - used, int(target["bleed_stacks"]))
-			target["bleed_stacks"] -= starter_bleed
-			used += starter_bleed
-		if school == "finger" and card.slot_code == "S1":
-			target["qi"] = maxi(0, int(target["qi"]) - mini(used, 3))
-			power = 0.20
-		if card.slot_code == "S4":
-			hits += floori(used / 2.0)
-		elif used > 0:
-			hits = used
-			power = 0.50 if card.slot_code == "S3" else power
-		else:
-			power = 0.40 if card.slot_code == "S3" else 0.30
-			if card.slot_code == "S1":
-				_gain_qi(actor, 1)
-	if card.consume_self:
-		clear(actor, own_key)
-		if school == "sword":
-			actor["intent_stacks"] = 0
-		power += own_count * 0.25
-		if school == "fist":
-			var shield: int = int(actor["shield"])
-			actor["shield"] = 0
-			power = float(mini(shield, floori(int(target["max_hp"]) * 0.25))) / maxi(1, int(actor["atk"]))
-	if school == "fist" and (card.slot_code == "S6" or card.slot_code == "D2"):
-		var shield: int = int(actor["shield"])
-		var spent: int = floori(shield * 0.50) if card.slot_code == "S6" else shield
-		var bonus: int = mini(roundi(spent * 1.50), floori(int(target["max_hp"]) * 0.30))
-		actor["shield"] = shield - spent
-		power += float(bonus) / maxi(1, int(actor["atk"]))
-	if card.slot_code == "S6":
-		_apply_enemy(actor, target, school, card.enemy_stacks)
-		power *= stacks(target, enemy_key)
+	var enemy_limit: int = card.consume_enemy if card.consume_enemy > 0 else FINISHER_STACK_CAP
+	var enemy_stacks: int = mini(stacks(target, enemy_key), enemy_limit)
+	var own_stacks: int = stacks(actor, own_key) if card.consume_self else 0
+	var bonus_power: float = enemy_stacks * card.enemy_stack_bonus + own_stacks * card.self_stack_bonus
 	if card.hp_cost > 0.0:
 		actor["hp"] = maxi(1, int(actor["hp"]) - roundi(int(actor["max_hp"]) * card.hp_cost))
 	var budget: int = floori(int(target["max_hp"]) * Config.PER_CARD_HP_CAP_RATIO)
 	var dealt: int = 0
 	var landed_hits: int = 0
 	var total_blocked: int = 0
-	for hit: int in range(hits):
-		if power <= 0.0 or budget <= 0 or int(target["hp"]) <= 0:
+	for attempt: int in range(card.hit_count):
+		if card.power <= 0.0 or budget <= 0 or int(target["hp"]) <= 0:
 			break
-		if stacks(target, "evade") > 0:
-			clear(target, "evade")
+		if evade_hit(target):
 			continue
-		var amount: int = mini(budget, _hit(actor, target, card, power, hit))
+		var first_contact: bool = landed_hits == 0
+		var power: float = card.power
+		if first_contact:
+			if card.consume_enemy > 0:
+				spend(target, enemy_key, enemy_stacks)
+			if card.consume_self:
+				spend(actor, own_key, own_stacks)
+			power += bonus_power + _convert_shield(actor, target, card)
+		var amount: int = mini(budget, hit_damage(actor, target, power, card, first_contact))
 		var bypass: int = roundi(amount * (0.50 if card.slot_code == "D1" else 0.25)) if school == "palm" else 0
 		var blocked: int = mini(amount - bypass, int(target["shield"]))
 		target["shield"] = int(target["shield"]) - blocked
@@ -156,13 +123,50 @@ static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef, re
 	if school == "blade":
 		actor["hp"] = mini(int(actor["max_hp"]), int(actor["hp"]) + roundi(dealt * (0.20 if card.slot_code == "D1" else 0.10)))
 	if school == "fist":
-		actor["shield"] = int(actor["shield"]) + roundi(dealt * 0.10)
-	if school == "sword" and hits >= 3 and not bool(actor["school_passive_used"]):
+		actor["shield"] = int(actor["shield"]) + roundi(dealt * 0.08)
+	if school == "sword" and landed_hits >= 2 and not bool(actor["school_passive_used"]):
 		actor["school_passive_used"] = true
 		add(actor, "intent", 1, 6)
 	report["hits"] = landed_hits
 	report["blocked"] = total_blocked
+	if landed_hits > 0:
+		if card.consume_enemy > 0 and enemy_stacks > 0:
+			report["detonated"] = enemy_stacks
+		if school == "finger" and card.slot_code == "S1":
+			var drained: int = mini(int(target["qi"]), mini(enemy_stacks, 3))
+			target["qi"] = int(target["qi"]) - drained
+			if drained >= 2:
+				_gain_qi(actor, 1)
+		if school == "wood" and card.slot_code == "S2":
+			_heal(actor, own_stacks * 0.02)
 	return dealt
+
+
+static func shield_conversion(card: CardDef) -> Vector3:
+	if card.school_id == "fist":
+		match card.slot_code:
+			"S2": return Vector3(1.0, 1.0, 0.25)
+			"S6": return Vector3(0.5, 1.5, 0.30)
+			"D2": return Vector3(1.0, 1.5, 0.30)
+	return Vector3.ZERO
+
+
+static func _convert_shield(actor: Dictionary, target: Dictionary, card: CardDef) -> float:
+	var conversion: Vector3 = shield_conversion(card)
+	if conversion.x == 0.0:
+		return 0.0
+	var cap: int = floori(int(target["max_hp"]) * conversion.z)
+	var spent: int = mini(floori(int(actor["shield"]) * conversion.x), ceili(cap / conversion.y))
+	actor["shield"] = int(actor["shield"]) - spent
+	var bonus: int = mini(roundi(spent * conversion.y), cap)
+	return float(bonus) / maxi(1, int(actor["atk"]))
+
+
+static func evade_hit(target: Dictionary) -> bool:
+	if stacks(target, "evade") == 0:
+		return false
+	clear(target, "evade")
+	return true
 
 
 static func apply_dao(actor: Dictionary, school: String) -> void:
@@ -176,32 +180,45 @@ static func apply_dao(actor: Dictionary, school: String) -> void:
 		add(actor, str(rule[2]), 1, int(rule[3]))
 
 
-static func apply_card(actor: Dictionary, target: Dictionary, card: CardDef) -> void:
+static func apply_card(actor: Dictionary, target: Dictionary, card: CardDef, connected: bool) -> int:
 	var school: String = card.school_id
 	var rule: Array = RULES.get(school, [])
+	var gained_marks: int = 0
 	if not rule.is_empty():
-		if card.slot_code != "S6":
-			_apply_enemy(actor, target, school, card.enemy_stacks)
+		if connected:
+			var applied: int = card.enemy_stacks
+			var enemy_key: String = str(rule[0])
+			var existing: int = stacks(target, enemy_key)
+			if school == "fire" and card.slot_code == "D2" and existing > 0:
+				applied = existing
+			if school == "water" and card.slot_code == "D2" and existing >= 4:
+				applied = 1
+			_apply_enemy(actor, target, school, applied)
+			gained_marks = stacks(target, enemy_key) - existing
 		add(actor, str(rule[2]), card.self_stacks, int(rule[3]))
 		if school == "wood" and card.heal_fraction > 0.0:
 			add(actor, "bloom", 1, 5)
 	if card.evade:
 		add(actor, "evade", 1, 1, 2)
-	if school == "finger" and (card.slot_code == "M" or card.slot_code == "D2"):
-		target["qi"] = maxi(0, int(target["qi"]) - (1 if card.slot_code == "M" else 3))
-	if school == "fire" and card.slot_code == "D2":
-		add(target, "burn", stacks(target, "burn"), 6)
-	if school == "water" and card.slot_code == "D2" and stacks(target, "frost") >= 4:
-		_apply_enemy(actor, target, school, 1)
+	if school == "finger":
+		if card.slot_code == "M" and stacks(target, "seal") >= 2 and int(target["qi"]) > 0:
+			spend(target, "seal", 1)
+			target["qi"] = int(target["qi"]) - 1
+		elif connected and card.slot_code == "D2":
+			var drain: int = 2 + int(stacks(target, "seal") >= 4)
+			target["qi"] = maxi(0, int(target["qi"]) - drain)
+	if school == "thunder" and card.slot_code == "S5":
+		clear(actor, "shock")
 	_heal(actor, card.heal_fraction)
 	_gain_qi(actor, card.qi_gain)
 	var remaining: int = card.cleanse
 	for key: String in ["bleed", "burn", "poison", "frost", "rend", "fracture", "shock", "seal", "buffet", "sluggish", "gash", "injury"]:
 		var removed: int = mini(remaining, stacks(actor, key))
-		_reduce(actor, key, removed)
+		spend(actor, key, removed)
 		remaining -= removed
 		if remaining == 0:
 			break
+	return gained_marks
 
 
 static func _apply_enemy(actor: Dictionary, target: Dictionary, school: String, count: int) -> void:
@@ -210,36 +227,50 @@ static func _apply_enemy(actor: Dictionary, target: Dictionary, school: String, 
 		return
 	add(target, str(rule[0]), count, int(rule[1]))
 	if school == "water" and stacks(target, "frost") >= 5 and stacks(target, "freeze_immunity") == 0:
-		clear(target, "frost")
 		add(target, "freeze", 1, 1, 1)
 		add(target, "freeze_immunity", 1, 1, 3)
 		_heal(actor, 0.03)
 
 
-static func _hit(actor: Dictionary, target: Dictionary, card: CardDef, power: float, hit: int) -> int:
-	var school: String = card.school_id
-	var raw: float = power * int(actor["atk"]) * (1.10 if school == actor["affinity"] else 1.0)
-	if card.true_damage:
-		return maxi(0, roundi(raw))
+static func hit_damage(actor: Dictionary, target: Dictionary, power: float, card: CardDef = null,
+	first_contact: bool = true) -> int:
+	if power <= 0.0:
+		return 0
+	var school: String = card.school_id if card != null else ""
+	var raw: float = power * int(actor["atk"]) * (1.10 if not school.is_empty() and school == actor["affinity"] else 1.0)
 	var rule: Array = RULES.get(school, [])
 	var bonus: float = 0.0
 	if not rule.is_empty():
 		bonus += stacks(actor, str(rule[2])) * float(rule[4])
-	if school == "sword":
-		bonus += int(actor["intent_stacks"]) * Config.INTENT_DMG_PCT_PER_STACK
+	elif school.is_empty():
+		bonus += stacks(actor, "intent") * Config.INTENT_DMG_PCT_PER_STACK
 	if school == "fist":
 		bonus += stacks(target, "fracture") * 0.04
-	if school == "thunder" and hit == 0 and not bool(actor["school_passive_used"]):
+	if school == "blade":
+		bonus += stacks(target, "gash") * 0.02
+	if school == "palm":
+		bonus += stacks(target, "injury") * 0.06
+	if school == "fire":
+		bonus += stacks(target, "burn") * 0.035
+	if school == "thunder" and first_contact and not bool(actor["school_passive_used"]):
 		actor["school_passive_used"] = true
 		bonus += 0.10
-	bonus += stacks(target, "shock") * 0.12
-	clear(target, "shock")
-	bonus -= stacks(actor, "frost") * 0.06
-	var defense: float = float(target["def"])
-	var reduction: float = minf(Config.DR_CAP, defense / (defense + Config.DR_DENOM_B_MULT * float(target["base_b"])) + stacks(target, "stone_skin") * 0.08)
-	reduction -= stacks(target, "rend") * 0.03 + (0.10 if school == "spear" else 0.0)
+	var shock: int = stacks(target, "shock")
+	if school == "thunder":
+		bonus += shock * 0.10
+	else:
+		bonus += shock * 0.12
+		clear(target, "shock")
+	bonus -= stacks(actor, "frost") * 0.04
 	var multiplier: float = clampf(1.0 + bonus, Config.BUFF_CLAMP_MIN, Config.BUFF_CLAMP_MAX)
-	return maxi(0, roundi(raw * multiplier * _ring(school, str(target["main_school"])) * (1.0 - maxf(0.0, reduction))))
+	if card != null and card.true_damage:
+		return maxi(1, roundi(raw * multiplier))
+	var reduction: float = DamagePipeline.defense_reduction(int(target["def"]), float(target["base_b"]))
+	reduction = minf(Config.DR_CAP, reduction + stacks(target, "stone_skin") * 0.06)
+	reduction -= stacks(target, "rend") * 0.03 + (0.08 if school == "spear" else 0.0)
+	if school == "spear" and card.slot_code == "D2":
+		reduction *= 0.5
+	return maxi(1, roundi(raw * multiplier * _ring(school, str(target["main_school"])) * (1.0 - maxf(0.0, reduction))))
 
 
 static func _ring(attacker: String, defender: String) -> float:
@@ -254,7 +285,9 @@ static func _ring(attacker: String, defender: String) -> float:
 	return 1.0
 
 
-static func _reduce(fighter: Dictionary, key: String, count: int) -> void:
+static func spend(fighter: Dictionary, key: String, count: int) -> void:
+	if count <= 0:
+		return
 	var statuses: Dictionary = fighter["statuses"]
 	var entry: Dictionary = statuses.get(key, {})
 	if entry.is_empty():
