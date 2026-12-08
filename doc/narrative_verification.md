@@ -1,5 +1,13 @@
 # The Ninth Oath: verification record
 
+## Willowford Walk
+
+Run the dedicated check from the repository root.
+
+`godot --headless --fixed-fps 60 --path . res://tests/willowfordRunner.tscn`
+
+The runner opens the map from the title, compares terrain and matching atlas cells at the district line, checks water and scenery collision, reaches both bridges and the lookout, and moves the actual player and camera across the line in both directions. A visual check from the center lane should show the houses behind the player and trail ahead on both sides of the boundary. Follow the trail to its footbridge and take the branching path to the Flood Mark for the second sightline.
+
 ## Settlement collision and road openings
 
 The map suite checks that the yards behind Starcut’s Residence 10 and Residence 11 can be reached on foot and that both houses retain solid bodies and usable thresholds.
