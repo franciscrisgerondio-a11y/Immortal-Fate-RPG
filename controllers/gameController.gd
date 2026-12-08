@@ -465,7 +465,9 @@ func _mainland_marker(town: String) -> Dictionary:
 	var current_school: String = TianxuMaps.dominion_at(current)
 	var goal_school: String = TianxuMaps.dominion_at(destination)
 	var label: String = _campaign_places[town]["name"]
-	if current_school != goal_school:
+	if current_school == goal_school:
+		destination = _world_generator.nearest_settlement_mouth(town, current)
+	else:
 		var goal_region: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(goal_school))
 		var current_region: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(current_school))
 		var best_distance: float = INF
@@ -496,7 +498,8 @@ func _set_map_labels() -> void:
 	for key: String in _current_map.warps:
 		var warp: Dictionary = _current_map.warps[key]
 		if warp.has("label") and warp.get("show_label", true) and StoryWorldBindings.site_realm(warp["target_map"]) <= _profile.realm:
-			labels.append({"tile": Vector2i(key.get_slice(",", 0).to_int(), key.get_slice(",", 1).to_int()), "label": warp["label"]})
+			var tile := Vector2i(key.get_slice(",", 0).to_int(), key.get_slice(",", 1).to_int())
+			labels.append({"tile": tile, "label": warp["label"], "group": warp["target_map"] if warp.has("entry_direction") else ""})
 	_wayfinding.entries = labels
 	_wayfinding.queue_redraw()
 
@@ -639,8 +642,10 @@ func _visit_campaign_settlement(id: String) -> void:
 	_resume_campaign_walk()
 
 
-func _enter_mapped_settlement(id: String) -> void:
-	if _current_map.id == TianxuMaps.WORLD_ID:
+func _enter_mapped_settlement(id: String, arrival_side: String = "") -> void:
+	if TianxuMaps.TOWN_GATES.has(arrival_side):
+		_town_arrival = arrival_side
+	elif _current_map.id == TianxuMaps.WORLD_ID:
 		for side: String in TianxuMaps.TOWN_GATES:
 			if TianxuMaps.TOWN_GATES[side] == -_player_actor.facing_dir:
 				_town_arrival = side
@@ -949,7 +954,9 @@ func _begin_approach(tile: Vector2i) -> void:
 			tile = landmark["tile"]
 			break
 	var code: String = _current_map.get_tile_char(tile)
-	var usable: bool = code in ["D", "R", "h", "~"] or TianxuMaps.FIELD_ARTS.has(code) or _current_map.interactables.has(tile)
+	var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(tile), {})
+	var usable: bool = not warp.is_empty() or code in ["D", "R", "h", "~"] \
+		or TianxuMaps.FIELD_ARTS.has(code) or _current_map.interactables.has(tile)
 	for npc: NpcActor in _npcs:
 		if npc.tile_pos == tile:
 			usable = true
@@ -967,6 +974,8 @@ func _begin_approach(tile: Vector2i) -> void:
 	var directions: Array[Vector2i] = TianxuMaps.CARDINAL
 	if not _building_at_door(tile).is_empty():
 		directions = [Vector2i.DOWN]
+	elif warp.has("entry_direction"):
+		directions = [-(warp["entry_direction"] as Vector2i)]
 	for direction: Vector2i in directions:
 		var neighbor: Vector2i = tile + direction
 		if neighbor == start or (_is_tile_walkable(neighbor) and not _current_map.warps.has(_current_map.pos_key(neighbor))):
@@ -1121,9 +1130,8 @@ func _on_player_step_finished(tile: Vector2i) -> void:
 			await _perform_warp(crossing["target_map"], crossing["target_spawn"])
 			return
 		_record_world_tile(_current_map.world_origin + tile)
-	var warp_key: String = _current_map.pos_key(tile)
-	if _current_map.warps.has(warp_key):
-		var warp: Dictionary = _current_map.warps[warp_key]
+	var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(tile), {})
+	if not warp.is_empty() and warp.get("entry_direction", tile - previous) == tile - previous:
 		await _perform_warp(str(warp["target_map"]), str(warp["target_spawn"]))
 		return
 
@@ -1189,7 +1197,7 @@ func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 			var entry: Vector2i = destination.locations[_current_map.id]["outside"] if target_spawn_name == "interior_exit" else destination.spawns["arrival"]
 			await _walk_through_door(target_map_id, entry)
 		else:
-			_enter_mapped_settlement(target_map_id)
+			_enter_mapped_settlement(target_map_id, target_spawn_name)
 		return
 	_input_locked = true
 	if _current_map.id in ["hamlet", "route_one", "tribulation_hall"] and target_map_id in ["hamlet", "route_one", "tribulation_hall"]:
@@ -1391,9 +1399,9 @@ func _try_interact() -> void:
 			gathered[flag] = _profile.total_days
 			_profile.add_item("world_herb", 1)
 			_show_dialogue(["Gathered a spirit herb."])
-	elif _campaign != null and ch == "D":
+	elif _campaign != null and _current_map.warps.has(_current_map.pos_key(faced)):
 		var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(faced), {})
-		if not warp.is_empty():
+		if warp.get("entry_direction", _player_actor.facing_dir) == _player_actor.facing_dir:
 			await _perform_warp(str(warp["target_map"]), str(warp["target_spawn"]))
 	elif ch == "I":
 		_profile.hp = _profile.get_max_hp()

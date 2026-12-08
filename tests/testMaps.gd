@@ -109,11 +109,23 @@ func _validate_edge_roads() -> bool:
 	var generator := TianxuMaps.new(0, TianxuWorld.settlements())
 	for id: String in generator.places:
 		var town: MapDef = generator.settlement(id)
+		var world: MapDef = generator.walk_window(generator.anchors[id])
+		if world.warps.has(world.pos_key(generator.anchors[id] - world.world_origin)):
+			print("The settlement center still triggers a transition: ", id)
+			return false
 		for side: String in TianxuMaps.TOWN_GATES:
 			var outward: Vector2i = TianxuMaps.TOWN_GATES[side]
 			var step: Vector2i = town.spawns[side]
 			if not _is_edge_road(town, step + outward, outward, side):
 				print("Invalid road out of ", id, " ", side)
+				return false
+			var mouth: Vector2i = generator.settlement_mouth(id, side) - world.world_origin
+			var warp: Dictionary = world.warps.get(world.pos_key(mouth), {})
+			var approach: Vector2i = generator.settlement_exit(id, side) - world.world_origin
+			if warp.get("target_map") != id or warp.get("target_spawn") != side or warp.get("entry_direction") != -outward \
+				or approach != mouth + outward or world.get_tile_char(approach) not in [":", "="] \
+				or world.get_tile_char(mouth) not in [":", "="]:
+				print("Invalid mainland approach for ", id, " ", side)
 				return false
 		if town.props.any(_is_arch_prop):
 			return false
