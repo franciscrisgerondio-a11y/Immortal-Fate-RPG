@@ -11,6 +11,7 @@
 | [Dialogue manuscript](dialogue_script.md) | Complete per-speaker script, generated from the playable content |
 | [Chapter implementation](chapters.md) | Main-quest state, realm gates, final revelation, migration and verification |
 | [Narrative verification](narrative_verification.md) | Recorded engine tests, content review and practical limits |
+| [Story integration roadmap](story_integration_roadmap.md) | Merged foundation, world integration milestones, chapter locations, dependencies and acceptance gates |
 | [Mechanics](mechanics.md) | Progression, quests, and campaign rules |
 | [World building](world_building.md) | Generation, exploration, and overworld systems |
 | [Environment sprites](environment_sprites.md) | Terrain, buildings, props, and effects checklist |

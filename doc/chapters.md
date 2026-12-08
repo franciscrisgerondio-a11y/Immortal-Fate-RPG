@@ -93,6 +93,8 @@ Manual playthroughs should also check dialogue readability at small windows, all
 
 ## Scope of this implementation
 
+The next integration work is ordered in the [story integration roadmap](story_integration_roadmap.md). Its proposed world triggers and maps must continue to use the chapter state and transaction rules described here.
+
 The chapter missions are playable through authored dialogue, dedicated card battles and saved quest consequences on the existing world. Rescue routes, the furnace operation, the flood conflict and the archive are represented by those encounters and conversations. The rewrite does not add separate escort AI, flood-control puzzles, voiced dialogue or new cinematic maps. The existing art, nine realm systems, 144 school skills and combat engine provide the presentation and battles; their broader balance remains a playtest concern.
 
 There are 52 authored scene arrays. The three final paths use their own ending scenes; `c09_resolution` remains a fallback. The Great Breach currently displays its concise ending summary instead of the additional `ending_breach` dialogue array. The full writing includes both, without claiming every array is a separate reachable conversation.

@@ -4,6 +4,11 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+### Story integration roadmap
+
+- Recorded the approved Ninth Oath merge and added a phased roadmap for connecting its existing chapter system to world locations, recurring NPCs, physical clues and persistent consequences. Defined a complete Chapter 1 walking route as the first milestone, followed by chapter batches, campaign tuning and release verification.
+- Identified quest-specific location access and preservation of current chapter-state saves as early dependencies. Added chapter-specific acceptance criteria, a focused asset plan and the first implementation backlog. These are planning changes; this documentation does not add new runtime interactions.
+
 ### The Ninth Oath campaign
 
 - Rewrote the campaign as nine chapters, one per playable realm, with 45 main quests and named realm antagonists. Added conversations, a recurring supporting cast and a causal story from the opening evacuation to Ravak. Renamed the story and cast while retaining Ravak, custom player names and existing art identifiers.

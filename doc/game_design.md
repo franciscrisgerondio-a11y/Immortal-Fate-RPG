@@ -76,6 +76,8 @@ The narrative takes broad structural inspiration from late-2010s cultivation fic
 
 ## Remaining work and verification
 
+The [story integration roadmap](story_integration_roadmap.md) defines the next campaign milestones after the approved Ninth Oath merge. Begin with a complete Chapter 1 route through NPCs, clues and world locations, then extend the proven pattern across the remaining chapters. The roadmap distinguishes the already-playable chapter foundation from planned spatial interactions, persistent consequences, presentation and campaign playtesting.
+
 The [game logic audit](game_logic_audit.md) records findings from this branch, with proposed fixes, a review of all 96 school quests, and acceptance checks for each system.
 
 - Expand the [overworld sprite coverage](environment_sprites.md) with terrain transitions, more prop states, and weather art. Add battle audio.
