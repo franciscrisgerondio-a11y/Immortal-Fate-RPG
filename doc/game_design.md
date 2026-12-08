@@ -18,6 +18,7 @@ Current game plan for the testing branch. Tianxu is a single-player xianxia RPG 
 | AI Arena | Offers a tutorial, human and AI matches at any realm, mixed-school deck editing for both fighters, spectator play, same-seed rematches, two-game sets with alternating openers, match comparisons, and battle history. |
 | Boss Duels | Replays saved campaign victories against Tribulation Echoes and Depth Lords. Completed endings unlock their final bosses immediately. Trial opens the entire roster and offers school presets, custom decks, and a choice of player realm. Exhibition battles grant no campaign rewards or progression. |
 | Playtest | Opens its own setup for school, build and starting stage, then starts the legacy Hamlet prototype. |
+| Willowford Walk | Opens an independent town-and-trail map with continuous scenery, two bridges and a ridge lookout. Use WASD or the arrow keys to walk, Shift to run, Space to talk or read a sign, and Esc to return to the title. |
 
 ## Interface design
 

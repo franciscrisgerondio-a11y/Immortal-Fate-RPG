@@ -187,6 +187,7 @@ func _build_ui() -> void:
 	_title_screen.arena_requested.connect(_open_arena)
 	_title_screen.story_requested.connect(_new_story)
 	_title_screen.boss_duels_requested.connect(_open_boss_duels)
+	_title_screen.willowford_requested.connect(_open_willowford)
 
 	_touch_controls = TouchControls.new()
 	_touch_controls.visible = false
@@ -239,6 +240,17 @@ func _open_boss_duels() -> void:
 	_ui_layer.add_child(duels)
 	duels.closed.connect(func() -> void:
 		duels.queue_free()
+		_enter_title()
+	)
+
+
+func _open_willowford() -> void:
+	var scene: PackedScene = preload("res://scenes/willowford.tscn")
+	var walk := scene.instantiate() as WillowfordWalk
+	_title_screen.hide()
+	_ui_layer.add_child(walk)
+	walk.closed.connect(func() -> void:
+		walk.queue_free()
 		_enter_title()
 	)
 

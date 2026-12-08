@@ -87,6 +87,12 @@ Cursor shapes (so the player knows what a click will do):
 
 Click priority: UI first, then the object nearest the cursor, then the tile.
 
+### Willowford Walk
+
+The title-screen walk opens a separate 68 × 42 map. Willowford occupies the west side and Reedbank Trail the east, with the boundary between columns 33 and 34 on the 16-pixel grid. A three-tile packed-earth road, a stretch of river, the north ridge and the southern windbreak cross that line. The houses and inn give way to garden plots and trees before the road bends toward the eastern footbridge. The flood mark and ridge lookout give both bridge crossings a common landmark. Walk in either direction to update the district’s name without interrupting the camera or changing player coordinates. Space reads signs and starts local conversations.
+
+Open the landscape scene to edit the tile layers. Enable 16 × 16 world grid snapping for props and actors. The layers scale the common 32-pixel atlas to 16 world pixels per cell. Paint packed earth and river in their own layers with the Terrain Connect tool so their corners and banks follow their neighbors across the whole grid. Tile data defines water, rocks, bridges, and impassable brush. Keep the full forest and ridge margins in view at the outer edges. [Willowford landscape](../scenes/willowfordLandscape.tscn) · [Shared TileSet](../data/willowford_tiles.tres) · [TileMapLayer documentation](https://docs.godotengine.org/en/stable/classes/class_tilemaplayer.html)
+
 ## 4. Movement Rules
 
 * A step takes 16 frames when walking (about 3.75 tiles per second) and 8 frames when running (about 7.5 tiles per second).

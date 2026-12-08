@@ -36,6 +36,12 @@ The continued Route 1 road through Pallet Town and the side exits around Zenonia
 
 The Rift Gate uses image-led selection like Kirby 64’s level screen, with Tianxu’s own map renders and visible indicators for progression locks. [Kirby 64 level selection](https://www.mobygames.com/game/20578/kirby-64-the-crystal-shards/screenshots/n64/172617/)
 
+## Willowford and Reedbank Trail
+
+The new walkthrough takes the connected-map principle further. One viewport can show Willowford’s last houses, the shared riverbank and the trail ahead. The road keeps the same width and color through twelve tiles around the district line. Tree spacing and the bend in the road show where the village gives way to the trail. The two bridges and a flood mark give the crossing a purpose within the setting. [Essentials map connections](https://essentialsdocs.fandom.com/wiki/Connecting_maps) · [FireRed Route 1 map](https://bulbapedia.bulbagarden.net/wiki/File:Kanto_Route_1_FRLG.png)
+
+The first desktop render made the packed-earth road hard to distinguish from the grass and the rock ridge read as a flat mass. The revised scene uses lighter earth, a wooded crest, exposed cliff faces and smaller paved doorsteps. Walk across the district line and back to compare the river, road, canopy and camera through the same sightline. [Map layout and editing](world_building.md#willowford-walk)
+
 ## Settlement drone review
 
 The original drone views showed repeated street crosses, long building rows and scattered curbside residents. Current maps use authored offsets and service blocks. Starcut's sect court, Springmere's central quay, and Cinderhold's kiln yard give each city a landmark you can navigate by. Villages group market services, a school yard, housing and a named common around a stepped junction.
