@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Clarified the story dialogue, narration, and quest records in all nine chapters. The opening introduces the mentor as the teacher who raised the hero and explains the rescue, the mentor’s death, and the countdown to the Great Breach. Evidence and ending scenes explain what players discover and why it matters.
+
 - Revised conversations across all 52 story scenes. Deng remembers the cart tally at the Archive, Xu and Ji face the cost of the medicine together, and the mentor’s unfinished conversation returns in the letter and at the threshold.
 
 - Rewrote the opening, nine chapters, and ending scenes. The evidence players inspect now carries the investigation, and consequences such as the medicine shortage, grain loss, and Fangspine crossing recur in later scenes. Updated the story bible and regenerated the dialogue manuscript.

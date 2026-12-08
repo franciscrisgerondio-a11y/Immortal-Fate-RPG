@@ -2,11 +2,11 @@
 
 Story bible for **Immortal Fate RPG**. This document replaces the earlier Twelve Lanterns plot. Tianxu, its schools, locations, cultivation realms, combat cards, and stable asset identities remain the foundation of the game.
 
-The playable narrative is defined in [chapterStory.gd](../data/chapterStory.gd). Its dialogue is the source for exact wording, speakers, quest titles, and scene order. The [complete dialogue manuscript](dialogue_script.md) presents all 499 turns for reading and review. This bible explains the causal plot, character intentions, and facts the characters are not yet allowed to know.
+The playable narrative is defined in [chapterStory.gd](../data/chapterStory.gd). Its dialogue is the source for exact wording, speakers, quest titles, and scene order. The [complete dialogue manuscript](dialogue_script.md) presents all 503 turns for reading and review. This bible explains the causal plot, character intentions, and facts the characters are not yet allowed to know.
 
 ## 1. Player-facing premise
 
-On the evening of your eighteenth birthday, your mentor gives you a cultivation card over a badly cooked supper. Before the bowls are cleared, the home Rift Gate breaks open. Your mentor holds the damaged Twelvefold Seal against pressure from the Hollow Maw while you and the other survivors bring people out through the smoke.
+On the evening of your eighteenth birthday, the teacher who raised you gives you your first cultivation card over a badly cooked supper. Before the bowls are cleared, the home Rift Gate breaks open. Your mentor holds the damaged Twelvefold Seal against pressure from the Hollow Maw while you and the other survivors bring people out through the smoke.
 
 The gate closes at dawn. Your mentor dies. A fracture visible across all twelve anchors leaves the remaining Pillars thirty years before the **Great Breach**.
 
@@ -87,7 +87,7 @@ Optional generals retain stable art: **Kharuz, the Furnace Colossus** uses skarn
 | Character | Desire, fear, and development | Stable portrait |
 |---|---|---|
 | Protagonist | Begins by wanting a culprit for the mentor's death. Learns to protect people without possessing their futures. Can accept help, admit ignorance, question the mentor's silence, and make a final choice after learning the truth. | player, resolved from the user's appearance |
-| Mentor | A powerful teacher whose domestic affection makes the loss specific. The rice, bowls, practical knots, and invitation to leave a place for someone recur as memories of a shared life. Has a serious private failing discussed only in the author section. | mentor, resolved by chosen school |
+| Mentor | The teacher who raised the protagonist and taught them to cultivate. The rice, bowls, practical knots, and invitation to leave a place for someone recur as memories of a shared life. Has a serious private failing discussed only in the author section. | mentor, resolved by chosen school |
 | Living instructor | Keeps the school functioning after the mentor's death. Supplies support and boundaries rather than replacing the mentor. Makes clear what the protagonist is—and is not—authorized to command. | instructor, resolved by chosen school |
 | Ruan Qinghe | Innkeeper turned relief organizer. Wants people to have a place to return to. Distrusts grand victories without food, shelter, and accountable stewards. Builds institutions that can continue without the protagonist. Refuses to turn love into a command in the finale. | su_lanqing |
 | Deng An | Courier and gate survivor. Initially trusts a badge and fears opening sealed orders. Learns to read, copy, and defend testimony. His courage grows through staying at the rope, confronting former comrades, and keeping the names he once merely transported. | city_guard |
@@ -127,7 +127,7 @@ The birthday meal gives the mentor and protagonist a familiar disagreement over 
 
 The mentor is not defeated by a low-realm captain. The mentor takes the pressure from beyond the broken Twelvefold Seal and holds the fracture closed while the protagonist, Deng, and Ruan rescue people. That effort is lethal. The captain's wrongdoing creates the circumstances; Ravak's pressure makes them catastrophic.
 
-The mentor tells the protagonist to take the rope so people can find the road through the smoke. The protagonist and Deng free Xiaoman from under the overturned cart. Xu carries her toward the mill, where the patrol later strands them. The instructor reports the thirty-year forecast after the mentor’s death.
+The mentor explains that letting go would open the gate wider. They send the protagonist to tie a rope along the road so people can find the mill through the smoke. The narration confirms the mentor’s death at dawn. The protagonist and Deng free Xiaoman from under the overturned cart. Xu carries her toward the mill, where the patrol later strands them. The instructor reports that the local gate is shut for now and that the larger Seal can hold for thirty more years with the eleven surviving Pillars at their posts. The Great Breach is the point when the damaged Seal gives way and the gates open.
 
 ## 6. Complete chapter plots and quest payoffs
 
@@ -389,7 +389,7 @@ ChapterStory is a standalone RefCounted data class. Its public interface is:
 
 - TITLE: The Ninth Oath.
 - CHAPTERS: nine records, realm indices 0–8, each with five stable quest IDs.
-- SCENES: **52 authored scenes and 499 per-speaker dialogue entries**.
+- SCENES: **52 authored scenes and 503 per-speaker dialogue entries**.
 - chapter(realm): a safe copy of the chapter record, or an empty dictionary outside the valid range.
 - scene(id): a safely copied typed array of rows with speaker, text, and portrait.
 - boss_name(realm): the visible antagonist name.

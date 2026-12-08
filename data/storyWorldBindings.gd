@@ -124,7 +124,7 @@ static func _shelter(profile: PlayerProfile) -> MapDef:
 	_npc(map, "c01_ruan", "Ruan Qinghe", Vector2i(8, 8), ruan_line, "story_contact")
 	_npc(map, "c01_ji", "Ji Mengyi", Vector2i(15, 5), "Put your spare blankets in the bay by the entrance. I need to keep this aisle clear.")
 	if count >= 2:
-		_fixture(map, grid, Vector2i(6, 6), "scroll_pedestal", "Evacuation Order", "Hold all travelers on the east road for questioning. Release requires the captain’s seal. A second sheet is sewn into the fold.", "story_order")
+		_fixture(map, grid, Vector2i(6, 6), "scroll_pedestal", "Evacuation Order", "Hold everyone on the east road until Captain Duan signs their release. A second sheet in the fold promises to cancel his family’s debt.", "story_order")
 		_fixture(map, grid, Vector2i(7, 12), "crate_open")
 		_npc(map, "c01_xu_shelter", "Xu Yunniang", Vector2i(5, 5), "Xiaoman is asleep. She kept asking whether the rope was still there.")
 		_npc(map, "c01_survivor_shelter", "Rescued Cart Driver", Vector2i(17, 11), "I knew Deng’s voice from the mill. I got the ox to stand when I heard him call.", "", "farmer")
