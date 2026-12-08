@@ -205,6 +205,7 @@ Routes:
 Border Passes:
 * 17 passes in total: 9 between neighbors in a row and 8 between neighbors in a column.
 * Each pass is its own 20 by 40 map with terrain from both adjoining schools. Follow the road or bridge opening through the rock or tree line to enter the pass for one action slot. Its far road returns to the next dominion.
+* Two fixed roadside landforms give each pass its own scenery. Individual passes use a mix of tree stands, exposed rock, meadow or water while leaving the through-road and arrival positions open.
 * A pass has a guard post (2 NPCs), a rest pavilion and 1 to 2 duelists.
 
 The Seal Wall:

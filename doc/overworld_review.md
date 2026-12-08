@@ -26,6 +26,8 @@ Johto Route 47 uses a bridge and cliff-side paths to distinguish its openings fr
 
 Hoenn Route 119’s bridges and the bridge shown in Zenonia 5’s opening terrain keep their walking surface distinct from the span’s edge. The Spear–Sword crossing uses continuous planks and edge rails, and both banks now share the same river animation. [Route 119 terrain map](https://www.pokebip.com/pages/jeuxvideo/rse/map_hoenn/route119.png) · [Zenonia 5 bridge screenshot](https://multiplayer.it/recensioni/113838-zenonia-5-buona-la-quinta.html)
 
+Zenonia 3 gives routes distinct surroundings through areas like Shade Woods, Lorela River and Kanak Canyon. Tianxu’s 17 Border Passes each use two local landforms. Wood-side groves, Water-side ponds and the Blade–Fist rock shelves change what frames the road without obscuring the far exit. [Zenonia 3 route walkthrough](https://gamefaqs.gamespot.com/iphone/628153-zenonia-3-the-midgard-story/faqs/62287)
+
 ## Settlement drone review
 
 The original drone views showed repeated street crosses, long building rows and scattered curbside residents. Current maps use authored offsets and service blocks. Starcut's sect court, Springmere's central quay, and Cinderhold's kiln yard give each city a landmark you can navigate by. Villages group market services, a school yard, housing and a named common around a stepped junction.
