@@ -527,6 +527,22 @@ func _check_fixed_tile_art(game: GameController) -> void:
 			layer.get_cell_source_id(local), atlas, layer.get_cell_alternative_tile(local),
 		]
 	_check("overlapping windows preserve the placement of terrain art", matches_window)
+	var river_mouth: Vector2i = game._world_generator.passes["pass_spear_sword"]["b"]
+	var crossing: MapDef = game._world_generator.walk_window(river_mouth)
+	game._map_view.render_map(crossing)
+	var center_deck: Vector2i = river_mouth - crossing.world_origin
+	var continuous_liquid: bool = false
+	var water: int = game._map_view._liquid_sources["water"]
+	for x: int in range(-18, 19):
+		var south: Vector2i = center_deck + Vector2i(x, 0)
+		var north: Vector2i = south + Vector2i.UP
+		if crossing.get_tile_char(north) == "~" and crossing.get_tile_char(south) == "~":
+			continuous_liquid = layer.get_cell_source_id(north) == water and layer.get_cell_source_id(south) == water
+			break
+	_check("a river uses the same animated surface across the two dominions", continuous_liquid)
+	_check("bridge planks continue across the crossing with rails confined to the edges",
+		layer.get_cell_atlas_coords(center_deck) == game._map_view._atlas_cell(MapView.Tile.WOOD_FLOOR)
+		and center_deck in game._map_view._bridge_cells)
 	game._map_view.render_map(game._current_map)
 
 
@@ -812,7 +828,7 @@ func _check_pixel_pack(map_view: MapView) -> void:
 		var liquid: TileSetAtlasSource = map_view.ground_layer.tile_set.get_source(index)
 		biome_art = biome_art and liquid.get_tile_animation_frames_count(Vector2i.ZERO) == 4
 		biome_art = biome_art and is_equal_approx(liquid.get_tile_animation_frame_duration(Vector2i.ZERO, 0), 0.5)
-	_check("each biome uses its own terrain and four-frame liquid strip", biome_art)
+	_check("the terrain kits register their four-frame liquid strips", biome_art)
 	var rooms: bool = map_view._interior_sources.size() == 6
 	for materials: Vector2i in map_view._interior_sources.values():
 		rooms = rooms and materials.x >= 0 and materials.y >= 0

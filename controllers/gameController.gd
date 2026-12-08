@@ -499,7 +499,9 @@ func _set_map_labels() -> void:
 		var warp: Dictionary = _current_map.warps[key]
 		if warp.has("label") and warp.get("show_label", true) and StoryWorldBindings.site_realm(warp["target_map"]) <= _profile.realm:
 			var tile := Vector2i(key.get_slice(",", 0).to_int(), key.get_slice(",", 1).to_int())
-			labels.append({"tile": tile, "label": warp["label"], "group": warp["target_map"] if warp.has("entry_direction") else ""})
+			var grouped: bool = warp.has("entry_direction") \
+				or (_current_map.id == TianxuMaps.WORLD_ID and _world_generator.passes.has(warp["target_map"]))
+			labels.append({"tile": tile, "label": warp["label"], "group": warp["target_map"] if grouped else ""})
 	_wayfinding.entries = labels
 	_wayfinding.queue_redraw()
 

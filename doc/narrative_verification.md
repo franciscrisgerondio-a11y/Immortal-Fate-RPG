@@ -6,6 +6,8 @@ The map suite checks all 192 town-to-mainland road pairs, verifies that the atla
 
 The landscape regression verifies the authored terrain at each of the 48 roadside sites and compares every overlapping cliff height in paired streamed windows across the 12 dominions. The corrected river joins, bridge arrivals and all 3,809 original Fire lava cells remain covered. Each pass checks both edges for false transitions away from the marked crossing. The Springmere Frost Bridge cue must meet deep water from a shallow bank.
 
+Campaign smoke compares the rendered water atlas on both sides of the Spear–Sword river and verifies that the center of the bridge uses continuous planks.
+
 ## Early campaign navigation and presentation
 
 Verified with Godot 4.7.2 on Windows using isolated save directories.

@@ -24,6 +24,8 @@ Petalburg uses different routes at its east and west edges. In Verdanturf the ea
 
 Johto Route 47 uses a bridge and cliff-side paths to distinguish its openings from the terrain around them. Zenonia’s Swamp District treats the land-water boundary as part of the scene. Tianxu reserves transitions for visible roads and bridges and draws reeds and a wet edge along the banks. [Johto Route 47](https://bulbapedia.bulbagarden.net/wiki/Johto_Route_47) · [Sunmin Kim’s swamp environments](https://sunkim.artstation.com/projects/b31bm)
 
+Hoenn Route 119’s bridges and the bridge shown in Zenonia 5’s opening terrain keep their walking surface distinct from the span’s edge. The Spear–Sword crossing uses continuous planks and edge rails, and both banks now share the same river animation. [Route 119 terrain map](https://www.pokebip.com/pages/jeuxvideo/rse/map_hoenn/route119.png) · [Zenonia 5 bridge screenshot](https://multiplayer.it/recensioni/113838-zenonia-5-buona-la-quinta.html)
+
 ## Settlement drone review
 
 The original drone views showed repeated street crosses, long building rows and scattered curbside residents. Current maps use authored offsets and service blocks. Starcut's sect court, Springmere's central quay, and Cinderhold's kiln yard give each city a landmark you can navigate by. Villages group market services, a school yard, housing and a named common around a stepped junction.
@@ -55,6 +57,7 @@ The current pack replaces the static props and character sheets and uses the sha
 - Follow the pavement through a settlement edge, turn around and reenter. Check the matching side on return. Continue through a Border Pass and check the named road exit and arrival cost.
 - In a home capital, read the building labels, select the Inn in the Town Directory, and follow the pin to its entrance. After the instructor's briefing, enter the Relief Shelter through the Inn's rear door and walk back through it to check the return point. Follow the quest marker from the Inn to Deng and later from the recovered order to Ruan.
 - Cross Mistcross's bridge in both directions. Read its sign from the bank. Walk beside the pond to check that the shallow edge and bridge remain distinguishable.
+- Walk toward Spear from the Sword bank. Check that the river color continues across the boundary, the rails stay at the sides of the deck, and the nearest entrance shows which pass you are approaching.
 - Look north of Starcut for the grove, west of Cinderhold for the stepped ridge, and north of Springmere for the pond. Walk across a stream-window boundary and confirm that the rock edges and tree positions match on return.
 - Follow the side road to Starwatch Cairn, read the marker and open the chest. Leaving the stream window and returning should retain the opened chest.
 - Open the atlas with M. Select a dominion and confirm that the gold location ring stays on your position and the place list changes without moving the character.

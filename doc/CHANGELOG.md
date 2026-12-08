@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Kept the animated river surface continuous across dominion boundaries. Bridge decks now use continuous planks with rails along the water-facing edges, and only the nearer side of a shared Border Pass is labeled while walking.
+
 - Framed dominion borders with rocky shelves or woodland, leaving the existing roads and river bridges as visible openings. Only those openings lead into a Border Pass. Added wet shoreline edges and reed stands, and moved Frost Bridge cues from dry ground to real pond banks.
 
 - Connected the north, east, south and west roads of every settlement to matching mainland approaches. Crossing a road inward arrives on that side of town, and leaving returns to the pavement just outside it. Quest navigation points to the closest approach. Small gardens and trees break up large paved forecourts where the surrounding streets can stay connected.
