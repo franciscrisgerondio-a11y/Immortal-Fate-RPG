@@ -3,6 +3,7 @@ extends PanelContainer
 
 var _main: Label
 var _side: Label
+var _waypoint: Label
 
 
 func _ready() -> void:
@@ -16,6 +17,10 @@ func _ready() -> void:
 	content.add_theme_constant_override("separation", 10)
 	add_child(content)
 	_main = _section(content, "Main Quest", StoryUi.GOLD)
+	_waypoint = StoryUi.caption(content, "")
+	_waypoint.add_theme_color_override("font_color", StoryUi.GOLD)
+	_waypoint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_waypoint.hide()
 	content.add_child(HSeparator.new())
 	_side = _section(content, "Side Quests", StoryUi.JADE)
 
@@ -36,3 +41,8 @@ func present(main: String, side: Array[String]) -> void:
 	if side.size() > preview.size():
 		preview.append("+%d more · Q opens the quest log" % (side.size() - preview.size()))
 	_side.text = "No active side quests." if preview.is_empty() else "\n\n".join(preview)
+
+
+func set_waypoint(label_text: String) -> void:
+	_waypoint.text = "◆  " + label_text
+	_waypoint.visible = not label_text.is_empty()

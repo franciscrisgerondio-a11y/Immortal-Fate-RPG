@@ -51,12 +51,12 @@ Settlement IDs remain in `data/tianxuWorld.gd`; the current cast and campaign ar
 ## 3. Settlement Services
 
 Main city:
-* School Hall: card collection, deck builder, quest NPC (the school Instructor)
-* Pillar Hall: audience with the Pillar (story beats, Reputation quests)
+* School Hall: card collection, deck builder and card unlock quests. The home capital's quests go through the School Registrar.
+* Pillar Hall: audience with the Pillar, story progression and Reputation quests. The chosen school's instructor acts as the home steward after the opening.
 * Alchemist: special pills and elixirs for realm advancement
 * Market Hall: general supplies and basic pills
 * Meditation Hall: meditate and seclusion
-* Training Ground and Sparring Ring: talk to the instructor to enter the city tournament
+* Training Ground and Sparring Ring: talk to the coach to enter the city tournament
 * Rift Gate
 * Breakthrough Altar: opens when a realm chain is ready
 
@@ -191,7 +191,7 @@ Ascension Map rules:
 
 Talk to the Task Giver inside a village Task Hall to accept that village’s dispatch. Interact with the Notice Board in the same dominion’s capital to deliver it. Each dispatch awards 15 spirit stones once. Talking, accepting and turning in a dispatch cost no action slots. Normal arrival costs apply during travel. Active and completed dispatches are saved.
 
-The Main Quest log shows the numbered chapter, five-quest checklist, current objective and the action that progresses it. Completed scene text can be read in the Journal; unseen revelations are omitted. School card quests are side quests offered by the School Hall Instructor. Their realm, Reputation, acceptance and claim requirements still apply.
+The Main Quest log shows the numbered chapter, five-quest checklist, current objective and the action that progresses it. While walking, a gold waypoint follows the main quest from the current area's exit to the correct building, NPC or object. The Town tab can track a specific entrance until the player reaches it or chooses **Follow Main Quest**. The Journal shows completed scene text. School-card quests remain side quests offered at the School Hall. Their realm, Reputation, acceptance and claim requirements still apply.
 
 ## 10. Card Unlock Quests
 
@@ -199,11 +199,11 @@ A card becomes usable when two conditions are met: the realm requirement from th
 
 Realm requirements from the notes: A1, A2, A3 and Motion at Realm 1. S3 at Realm 3. S1, S2 and S4 at Realm 4. D1 at Realm 5. S5 and S6 at Realm 7. D2 at Realm 8.
 
-Quest flow: once the realm is reached, the school Instructor in the dominion's main city shows a quest marker. Each school has its own Instructor and its own 8 quests (S3, S1, S2, S4, D1, S5, S6, D2). Accepting and finishing the quest unlocks the card. Cards stay locked until then, even if found as loot.
+Quest flow: once the realm is reached, ask the School Hall contact in the dominion's main city for that school's card quests. Each school has eight quests (S3, S1, S2, S4, D1, S5, S6, D2). Accept the quest, complete its objective and return to the School Hall to unlock the card. Cards stay locked until then, even if found as loot.
 
 Other schools: the player may take quests from any dominion if their Reputation there is at least the minimum (home school is open to all). Minimum Reputation: S3 needs 1, S1 S2 S4 need 2, D1 needs 3, S5 S6 need 4, D2 needs 5. A1, A2, A3 and Motion of another school need one Visitor Trial (1 quest, Reputation 1, from Realm 2).
 
-Quest list by school (Instructor in brackets):
+Quest list by school (the named instructor is in brackets):
 
 Blade (Ren Tiesong, Redmoon Citadel)
 * S3 Notch and Slice: win 3 Zone 3 battles playing 4 or more Blade cards each.

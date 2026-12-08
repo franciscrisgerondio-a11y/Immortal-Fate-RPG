@@ -88,7 +88,7 @@ func settlement(map: MapDef, city: bool) -> void:
 			var code: String = terrain[tile.y][tile.x]
 			MapBuilder.set_tile(terrain, tile, "=" if code in ["~", "="] else ":")
 			used[tile] = true
-		TianxuMaps._door(map, terrain, edge, TianxuMaps.WORLD_ID, side)
+		TianxuMaps._door(map, terrain, edge, TianxuMaps.WORLD_ID, side, side.capitalize() + " Gate")
 		map.spawns[side] = entry
 		used[edge] = true
 		used[entry] = true
@@ -207,7 +207,7 @@ func _add_settlement_content(map: MapDef, terrain: Array[PackedStringArray], pla
 	_add_props(map, terrain, plan["placements"], used)
 	if not city:
 		var trainer: Vector2i = nearest(terrain, start + Vector2i(6, -7), used, WALKABLE)
-		map.npcs.append(TianxuMaps._npc(map.id + ":trainer", "Training Instructor", trainer, "campaign_sparring"))
+		map.npcs.append(TianxuMaps._npc(map.id + ":trainer", "Sparring Coach", trainer, "campaign_sparring"))
 
 
 static func nearest(terrain: Array, center: Vector2i, reserved: Dictionary, allowed: String, enter_from: Vector2i = Vector2i.ZERO) -> Vector2i:
@@ -232,6 +232,9 @@ static func _add_posts(map: MapDef, terrain: Array[PackedStringArray], placement
 	for placement: Dictionary in placements:
 		if placement["kind"] != "npc":
 			continue
+		# Named instructors have a single service location rather than an outdoor duplicate.
+		if placement.get("character_id") == map.biome + "_instructor":
+			continue
 		var tile: Vector2i = point(placement["tile"]) + offset
 		if tile.x < 0 or tile.y < 0 or tile.y >= terrain.size() or tile.x >= terrain[0].size():
 			continue
@@ -243,11 +246,8 @@ static func _add_posts(map: MapDef, terrain: Array[PackedStringArray], placement
 		var role: String = "world_guard" if placement["asset"] == "city_guard" else ""
 		var name_text: String = placement["name"]
 		var art: String = placement["asset"]
-		if placement.get("character_id") == map.biome + "_instructor":
-			name_text = TianxuCast.instructor_name(map.biome)
-			art = TianxuCast.instructor_asset(map.biome)
-		elif placement["role"] == "training":
-			name_text = "Training Instructor"
+		if placement["role"] == "training":
+			name_text = "Sparring Coach"
 			art = "city_guard"
 			role = "campaign_sparring"
 		var npc: Dictionary = TianxuMaps._npc(id, name_text, tile, role)

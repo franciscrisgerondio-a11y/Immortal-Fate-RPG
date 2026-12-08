@@ -378,15 +378,16 @@ func interior(id: String, outside: MapDef) -> MapDef:
 	if roles.has(name_text):
 		var person: String = "Task Giver" if name_text == "Task Hall" else name_text
 		var contact: Dictionary = {}
+		var school_registrar: bool = name_text == "School Hall" and (not places[outside.id]["city"] or pillar_contact(outside.biome)["steward"])
 		if name_text == "School Hall":
-			person = TianxuCast.instructor_name(outside.biome)
+			person = "School Registrar" if school_registrar else TianxuCast.instructor_name(outside.biome)
 		elif name_text == "Pillar Hall":
 			contact = pillar_contact(outside.biome)
 			person = str(contact["name"])
 		var service: Dictionary = _npc("service", person, Vector2i(door.x, 3), roles[name_text])
 		var service_art: Dictionary = {
 			"Alchemist": "alchemist", "Alchemy House": "alchemist", "Clinic": "clinic_healer",
-			"Inn": "inn_keeper", "School Hall": TianxuCast.instructor_asset(outside.biome),
+			"Inn": "inn_keeper", "School Hall": "notice_board_clerk" if school_registrar else TianxuCast.instructor_asset(outside.biome),
 		}
 		if name_text == "Pillar Hall":
 			service["asset_id"] = str(contact["asset"])
@@ -405,6 +406,7 @@ func interior(id: String, outside: MapDef) -> MapDef:
 		resident["dialogue"] = ["Welcome to our home in %s. The market is where we meet our neighbors." % outside.display_name]
 		map.npcs.append(resident)
 	TianxuDistricts.furnish(map, grid, name_text, door)
+	StoryWorldBindings.add_room_passages(map, outside.id, grid, _profile)
 	map.rows = MapBuilder.to_rows(grid)
 	return map
 
@@ -550,9 +552,11 @@ func _shape_throne(grid: Array[PackedStringArray]) -> void:
 		MapBuilder.fill_rect(grid, Rect2i(center - 22, y, 45, 8), ".")
 
 
-static func _door(map: MapDef, grid: Array[PackedStringArray], tile: Vector2i, target: String, spawn: String) -> void:
+static func _door(map: MapDef, grid: Array[PackedStringArray], tile: Vector2i, target: String, spawn: String, label: String = "") -> void:
 	MapBuilder.set_tile(grid, tile, "D")
 	map.warps[map.pos_key(tile)] = {"target_map": target, "target_spawn": spawn}
+	if not label.is_empty():
+		map.warps[map.pos_key(tile)]["label"] = label
 
 
 static func _npc(id: String, name_text: String, pos: Vector2i, role: String) -> Dictionary:

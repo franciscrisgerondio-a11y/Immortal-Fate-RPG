@@ -624,7 +624,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "I'll keep the hall open. Take the Relief Shelter's east exit. If the road's clear, there should be tracks all the way to the mill.",
+			"text": "I'll keep the hall open. Go through the inn to the Relief Shelter, then take its east exit. The mill is down that road.",
 			"portrait": "instructor"
 		},
 		{

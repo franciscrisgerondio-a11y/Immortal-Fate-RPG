@@ -110,7 +110,7 @@ static func objective(profile: PlayerProfile) -> String:
 		return ""
 	var contact: String = plan["contacts"][count][0]
 	match count:
-		0: return "Use the %s sign by the %s in %s. Speak to %s inside." % [plan["name"], plan["service"], place, contact]
+		0: return "Enter %s through the %s in %s. Speak to %s inside." % [plan["name"], plan["service"], place, contact]
 		1: return "Speak to %s at %s in %s, then win the fight." % [contact, plan["mission"], plan["name"]]
 		2:
 			var unread: PackedStringArray = unread_records(profile, profile.realm)
@@ -139,7 +139,7 @@ static func records_read(profile: PlayerProfile, realm: int) -> bool:
 	return unread_records(profile, realm).is_empty()
 
 
-static func build(realm: int, profile: PlayerProfile) -> MapDef:
+static func build(realm: int, profile: PlayerProfile, host_room: String) -> MapDef:
 	var plan: Dictionary = SITES[realm]
 	var map: MapDef = MapDef.new()
 	map.id = plan["id"]
@@ -154,7 +154,7 @@ static func build(realm: int, profile: PlayerProfile) -> MapDef:
 	MapBuilder.fill_rect(grid, Rect2i(6, 8, 3, 9), ":")
 	MapBuilder.fill_rect(grid, Rect2i(8, 8, 18, 3), ":")
 	_paint_district(realm, map, grid, count >= 5)
-	TianxuMaps._door(map, grid, ENTRY + Vector2i.DOWN, town, map.id + "_return")
+	TianxuMaps._door(map, grid, ENTRY + Vector2i.DOWN, host_room, map.id + "_return", "Back to " + str(plan["service"]))
 	map.spawns["arrival"] = ENTRY
 	# The mission actor is reached from the west. The records and boss lie beyond the checkpoint.
 	if count < 2:
