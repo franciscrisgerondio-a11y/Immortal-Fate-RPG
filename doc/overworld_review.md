@@ -28,6 +28,8 @@ Hoenn Route 119’s bridges and the bridge shown in Zenonia 5’s opening terrai
 
 Zenonia 3 gives routes distinct surroundings through areas like Shade Woods, Lorela River and Kanak Canyon. Tianxu’s 17 Border Passes each use two local landforms. Wood-side groves, Water-side ponds and the Blade–Fist rock shelves change what frames the road without obscuring the far exit. [Zenonia 3 route walkthrough](https://gamefaqs.gamespot.com/iphone/628153-zenonia-3-the-midgard-story/faqs/62287)
 
+Hoenn’s Route 113 gives the longer walk a distinct volcanic setting, and Route 115 alternates beach and rocky terrain. Tianxu’s longer trails now pass flowering woods, volcanic ridges or water beside the road according to the dominion. [Route 113](https://bulbapedia.bulbagarden.net/wiki/Hoenn_Route_113) · [Route 115](https://bulbapedia.bulbagarden.net/wiki/Hoenn_Route_115)
+
 ## Settlement drone review
 
 The original drone views showed repeated street crosses, long building rows and scattered curbside residents. Current maps use authored offsets and service blocks. Starcut's sect court, Springmere's central quay, and Cinderhold's kiln yard give each city a landmark you can navigate by. Villages group market services, a school yard, housing and a named common around a stepped junction.

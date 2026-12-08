@@ -2,9 +2,11 @@
 
 ## Settlement collision and road openings
 
-The map suite checks all 192 town-to-mainland road pairs, verifies that the atlas pin is free of any travel trigger, and checks both ends of all 17 Border Passes. Map connectivity, landmark doors and bridge returns are verified in the same run. Campaign smoke walks and clicks through a village road, verifies the return tile, and checks that turning around costs no extra slot.
+The map suite checks all 192 town-to-mainland road pairs, verifies that the atlas pin is free of any travel trigger, and checks both ends of all 17 Border Passes. Map connectivity, landmark doors and bridge returns are verified in the same run. The game controller completed all 192 town road round trips in an isolated desktop test profile. Campaign smoke also clicks through a village road and checks that turning around costs no extra slot.
 
-The landscape regression verifies the authored terrain at each of the 48 roadside sites and compares every overlapping cliff height in paired streamed windows across the 12 dominions. The corrected river joins, bridge arrivals and all 3,809 original Fire lava cells remain covered. Each pass checks both edges for false transitions away from the marked crossing. The Springmere Frost Bridge cue must meet deep water from a shallow bank.
+The landscape regression verifies the authored terrain at all 96 mainland sites, including the longer routes between towns. It compares every overlapping cliff height in paired streamed windows across the 12 dominions. The corrected river joins, bridge arrivals and all 3,809 original Fire lava cells remain covered. Each pass checks both edges for false transitions away from the marked crossing. The Springmere Frost Bridge cue must meet deep water from a shallow bank.
+
+The full mainland terrain audit found that 25,813 of 42,666 road and bridge cells (60.5%) are within seven grid steps of a tree trunk, cliff, water or lava tile. The original region records measured 22.8%. The audit uses terrain codes, so decorative props are excluded.
 
 Campaign smoke compares the rendered water atlas on both sides of the Spear–Sword river and verifies that the center of the bridge uses continuous planks.
 
