@@ -19,7 +19,7 @@ const SCHOOL_LIGHT: Dictionary = {
 	"fire": Color("#ff9e57"), "water": Color("#7fd6ff"), "thunder": Color("#eadaff"),
 	"wind": Color("#9bf0db"), "earth": Color("#ffcc7c"), "wood": Color("#afef87"),
 }
-enum SkillPhase { NONE, CHARGE, TRAVEL, MANIFEST, IMPACT }
+enum SkillPhase { NONE, CHARGE, TRAVEL, MOVE, MANIFEST, IMPACT }
 const CONTACT_SHADOW: Array[Vector2] = [
 	Vector2(-1.0, -0.35), Vector2(-0.66, -1.0), Vector2(0.66, -1.0),
 	Vector2(1.0, -0.35), Vector2(1.0, 0.35), Vector2(0.66, 1.0),
@@ -40,6 +40,7 @@ var _skill_tier: int
 var _skill_color: Color
 var _skill_hits: int
 var _skill_motion: String
+var _grounded_skill: bool
 var _skill_ground: Vector2
 var _trail_end: Vector2
 var _frame_anchor_offsets: Dictionary[String, PackedVector2Array] = {}
@@ -163,62 +164,77 @@ func play_skill(card: CardDef, actor: int, target: int, hits: int, blocked: bool
 	var on_caster: bool = card.power <= 0.0 or moving or AssetRegistry.effect_anchors_to_caster(effect_id)
 	var anchor_side: int = actor if on_caster else target
 	var projectile: bool = _skill_motion == "projectile" and not on_caster
-	var grounded: bool = _skill_motion in ["eruption", "descent"]
+	_grounded_skill = _skill_motion in ["eruption", "descent"]
 	var manifests: bool = not projectile and not moving
-	var frame_offsets: PackedVector2Array = _manifest_frame_offsets(effect_id, frames, grounded) if manifests else PackedVector2Array()
+	var frame_offsets: PackedVector2Array = _manifest_frame_offsets(effect_id, frames, _grounded_skill) if manifests else PackedVector2Array()
 	var pose: String = _skill_pose(card, actor)
+	var caster: AnimatedSprite2D = _fighters[actor]
+	var holds_cast: bool = manifests and pose.begins_with("cast") and caster.sprite_frames != null \
+		and caster.sprite_frames.has_animation(pose)
 	var direction: float = 1.0 if actor == 0 else -1.0
 	_effect.flip_h = actor == 1
 	_effect.show()
 	_play_pose(actor, pose, timing.y + timing.z)
-	_fighters[actor].pause()
+	caster.pause()
 
 	var update_charge: Callable = func(progress: float) -> void:
 		var chest: Vector2 = _effect_point(actor)
 		var point: Vector2 = chest.lerp(_launch_point(actor, projectile), progress)
+		if _grounded_skill:
+			_skill_ground = _foot_positions[anchor_side]
 		var alpha: float = 0.0 if manifests else 0.45 + progress * 0.55
 		_set_skill_frame(frames, 0, point, lerpf(48.0, 126.0 + 56.0 * _skill_tier, progress), alpha)
 		_set_skill_phase(SkillPhase.CHARGE, progress)
 	update_charge.call(0.0)
 	_effect_tween = create_tween()
 	_effect_tween.tween_method(update_charge, 0.0, 1.0, timing.x)
-	_effect_tween.tween_callback(_play_pose.bind(actor, pose, timing.y + timing.z))
+	_effect_tween.tween_callback(func() -> void:
+		if holds_cast:
+			# The cast sheets show a separate shot after the wind-up frame.
+			caster.set_frame_and_progress(mini(1, caster.sprite_frames.get_frame_count(pose) - 1), 0.0)
+		else:
+			_play_pose(actor, pose, timing.y + timing.z)
+	)
 	_effect_tween.tween_method(func(progress: float) -> void:
 		if manifests:
 			_update_manifest_strike(progress, anchor_side, frames, frame_offsets)
 			return
-		var start: Vector2 = _launch_point(actor, projectile)
-		var end: Vector2 = _effect_point(anchor_side)
-		if projectile and hits == 0:
-			end.x -= direction * 84.0
-		var path: float = progress * progress * (3.0 - 2.0 * progress)
-		var point: Vector2 = start.lerp(end, path)
+		var point: Vector2
 		if moving:
-			point += Vector2(direction * sin(progress * TAU) * 52.0, -sin(progress * PI) * 40.0)
+			point = _effect_point(actor) + Vector2(direction * sin(progress * TAU) * 52.0, -sin(progress * PI) * 40.0)
 		else:
+			var start: Vector2 = _launch_point(actor, true)
+			var end: Vector2 = _effect_point(target)
+			if hits == 0:
+				end.x -= direction * 84.0
+			var path: float = smoothstep(0.0, 1.0, progress)
+			point = start.lerp(end, path)
 			point.y -= sin(path * PI) * (28.0 + _skill_tier * 18.0)
-		_trail_end = point.lerp(start, 0.24 if projectile else 0.0)
+			_trail_end = point.lerp(start, 0.24)
 		var index: int = mini(floori(progress * travel_frames), travel_frames - 1)
 		var extent: float = lerpf(126.0, 211.0, progress) + _skill_tier * lerpf(56.0, 94.0, progress)
 		_set_skill_frame(frames, index, point, extent, 1.0)
-		_set_skill_phase(SkillPhase.TRAVEL, progress)
+		_set_skill_phase(SkillPhase.MOVE if moving else SkillPhase.TRAVEL, progress)
 	, 0.0, 1.0, timing.y)
 	_effect_tween.tween_callback(func() -> void:
 		on_land.call()
+		if holds_cast:
+			caster.play(&"idle")
 		if hits > 0:
 			_play_pose(target, "guard" if blocked else "hurt", timing.z)
 	)
 	_effect_tween.tween_method(func(progress: float) -> void:
-		var burst: float = _burst_progress(progress)
+		# Keep a single anchored sheet playing forward while the hit flashes repeat around it.
+		var frame_progress: float = progress if manifests else _burst_progress(progress)
 		var start: int = 0
 		if frames.size() == 8:
 			start = 4 if manifests else 5
 		var count: int = frames.size() - start
-		var index: int = start + mini(floori(burst * count), count - 1)
-		var extent: float = (240.0 + 130.0 * _skill_tier) * lerpf(0.84, 1.22, burst)
+		var index: int = start + mini(floori(frame_progress * count), count - 1)
+		var extent: float = (240.0 + 130.0 * _skill_tier) * lerpf(0.84, 1.22, frame_progress)
 		var fade: float = 1.0 - smoothstep(0.68, 1.0, progress)
 		var end: Vector2 = _effect_point(anchor_side)
-		if grounded:
+		if _grounded_skill:
 			_skill_ground = _foot_positions[anchor_side]
 			end = _skill_ground
 		elif projectile and hits == 0:
@@ -255,7 +271,7 @@ func _manifest_frame_offsets(effect_id: String, frames: Array[Texture2D], ground
 
 func _update_manifest_strike(progress: float, target: int, frames: Array[Texture2D], offsets: PackedVector2Array) -> void:
 	_skill_ground = _foot_positions[target]
-	var point: Vector2 = _skill_ground if _skill_motion in ["eruption", "descent"] else _effect_point(target)
+	var point: Vector2 = _skill_ground if _grounded_skill else _effect_point(target)
 	var descending: bool = _skill_motion == "descent"
 	var delay: float = 0.08
 	if descending:
@@ -329,6 +345,8 @@ func _draw_skill_energy() -> void:
 	match _phase:
 		SkillPhase.CHARGE:
 			var radius: float = lerpf(12.0, 39.0 + _skill_tier * 27.0, progress) * effect_scale
+			if _grounded_skill:
+				_draw_ground_ring(54.0 * effect_scale, smoothstep(0.38, 1.0, progress) * 0.42, stroke)
 			_energy.draw_circle(point, radius * 1.48, Color(glow, 0.08 + progress * 0.11))
 			_energy.draw_circle(point, radius, Color(glow, 0.16 + progress * 0.21))
 			_energy.draw_arc(point, radius * 1.2, 0.0, TAU, 48, Color(glow, progress * 0.72), 3.0 * stroke, true)
@@ -336,17 +354,18 @@ func _draw_skill_energy() -> void:
 			if _skill_tier == 2:
 				_energy.draw_arc(point, radius * 1.6, progress * TAU, progress * TAU + 1.5 * PI,
 					42, Color(glow, progress * 0.64), 2.0 * stroke, true)
+			var orbit_radius: float = radius * (1.6 if _grounded_skill else 3.0) + 35.0
 			for mote: int in range(9 + _skill_tier * 6):
 				var orbit: float = fposmod(progress * 1.22 + mote * 0.39, 1.0)
 				var angle: float = mote * 2.4 + progress * (1.6 + _skill_tier * 0.6)
-				var offset: Vector2 = Vector2.from_angle(angle) * lerpf(radius * 3.0 + 35.0, radius * 0.5, orbit)
+				var offset: Vector2 = Vector2.from_angle(angle) * lerpf(orbit_radius, radius * 0.5, orbit)
 				var mote_size: float = (3.0 + mote % 3) * stroke
 				_energy.draw_rect(Rect2((point + offset).round(), Vector2.ONE * mote_size),
 					Color(glow, sin(orbit * PI) * progress * 0.92))
-		SkillPhase.TRAVEL:
+		SkillPhase.TRAVEL, SkillPhase.MOVE:
 			var radius: float = (21.0 + _skill_tier * 16.0) * effect_scale
 			var span: Vector2 = point - _trail_end
-			if span.length_squared() > 1.0:
+			if _phase == SkillPhase.TRAVEL and span.length_squared() > 1.0:
 				var edge: Vector2 = span.normalized().orthogonal() * radius * 0.48
 				_energy.draw_colored_polygon(PackedVector2Array([_trail_end, point + edge, point - edge]), Color(glow, 0.24))
 				_energy.draw_line(_trail_end.lerp(point, 0.3), point, Color(glow.lightened(0.25), 0.36),
@@ -357,7 +376,7 @@ func _draw_skill_energy() -> void:
 			var radius: float = lerpf(33.0, 83.0 + _skill_tier * 18.0, progress) * effect_scale
 			_draw_ground_ring(radius, smoothstep(0.0, 0.24, progress) * 0.72, stroke)
 		SkillPhase.IMPACT:
-			if _skill_motion in ["eruption", "descent"]:
+			if _grounded_skill:
 				var ground_radius: float = lerpf(82.0, 158.0 + _skill_tier * 26.0, progress) * effect_scale
 				_draw_ground_ring(ground_radius, (1.0 - progress) * 0.78, stroke)
 				point.y -= 42.0

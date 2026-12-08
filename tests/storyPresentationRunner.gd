@@ -146,7 +146,10 @@ func _run() -> void:
 			break
 		await get_tree().process_frame
 	# Resolve a legitimate current encounter without a lengthy balance simulation.
-	campaign._battle._state.winner_side = 0
+	var final_battle: BattleState = campaign._battle._state
+	final_battle.combatants[1]["hp"] = 0
+	final_battle.winner_side = 0
+	final_battle.battle_over = true
 	campaign._battle._finish_battle()
 	_check("Ravak's victory callback opens the ending dialogue before awarding the ending",
 		game._story_scene_id == "c09_ending_bind" and profile.ending.is_empty()

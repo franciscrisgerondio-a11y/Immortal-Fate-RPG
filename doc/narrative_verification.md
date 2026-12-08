@@ -52,6 +52,8 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 Use a separate operating-system user-data directory for these runners because the integration suites intentionally create and overwrite save fixtures. The verified Linux runs set `XDG_DATA_HOME` to a distinct temporary directory per suite.
 
+When fixtures invoke the final battle callback directly, they set the defeated fighter’s HP to zero, record the winner and mark the battle complete so the campaign’s result guard accepts the callback.
+
 ## Practical limits
 
 The automated chapter fixtures establish that story transitions and safeguards work. They resolve some legitimate active battle states directly instead of simulating a full campaign's combat decisions; they do not measure chapter difficulty, resource grind or completion time. The UI tests inspect actual layout/state and sprite resources in headless Godot, rather than substituting for a visual playthrough on every target device.

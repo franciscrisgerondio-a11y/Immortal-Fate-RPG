@@ -68,6 +68,12 @@ func _run() -> void:
 		and await _check_vertical_skill(stage, "water_s2", 1, false))
 	_check("Stone Stance rises around the caster even though the card hits the opponent",
 		await _check_vertical_skill(stage, "fist_a2", 1, false, true))
+	_check("Furnace Roar and Verdant Burst rise at the defender, and Bone Cracking Blow strikes in place",
+		await _check_vertical_skill(stage, "fire_s2", 0, false)
+		and await _check_vertical_skill(stage, "wood_s2", 1, false)
+		and await _check_release_motion(stage, "fist_s1", true))
+	_check("every school effect follows its release path and impact frames from both sides",
+		await _check_school_release_paths(stage))
 	_check("all 28 status medallions render with live stacks", _check_status_icons(duels._battle._screen))
 	_check("enemy-turn hand can be inspected and tucked without playing a card",
 		await _check_enemy_hand(duels._battle._state.clone()))
@@ -274,7 +280,10 @@ func _run() -> void:
 		if not campaign._battle._busy:
 			break
 		await get_tree().process_frame
-	campaign._battle._state.winner_side = 1
+	var final_battle: BattleState = campaign._battle._state
+	final_battle.combatants[0]["hp"] = 0
+	final_battle.winner_side = 1
+	final_battle.battle_over = true
 	campaign._battle._finish_battle()
 	_check("final defeat on the deadline ends the story", profile.ending == "breach" and campaign._encounter.is_empty())
 	for path: String in ["Bind", "Obey", "Defy"]:
@@ -529,6 +538,74 @@ func _check_release_motion(stage: BattleStage, id: String, manifests: bool) -> b
 		valid = valid and effect.x > stage._effect_point(0).x and effect.x < stage._effect_point(1).x
 	await get_tree().create_timer(timing.y * 0.4 + timing.z + 0.1).timeout
 	return valid
+
+
+func _check_school_release_paths(stage: BattleStage) -> bool:
+	for card: CardDef in CardDatabase.get_all_cards().values():
+		if not SchoolCards.NAMES.has(card.school_id):
+			continue
+		for actor: int in range(2):
+			if not await _check_skill_path(stage, card, actor):
+				print("Unexpected skill motion for %s from side %d." % [card.display_name, actor])
+				return false
+	return true
+
+
+func _check_skill_path(stage: BattleStage, card: CardDef, actor: int) -> bool:
+	var effect_id: String = "sprite_art_" + card.id
+	var motion: String = AssetRegistry.get_effect_motion(effect_id)
+	var frames: Array[Texture2D] = AssetRegistry.get_sheet_frames(effect_id)
+	var on_caster: bool = card.power <= 0.0 or motion == "movement" or AssetRegistry.effect_anchors_to_caster(effect_id)
+	var anchor: int = actor if on_caster else 1 - actor
+	var grounded: bool = motion in ["eruption", "descent"]
+	var anchored: bool = motion not in ["projectile", "movement"]
+	var release_phase: BattleStage.SkillPhase = {
+		"projectile": BattleStage.SkillPhase.TRAVEL, "movement": BattleStage.SkillPhase.MOVE,
+	}.get(motion, BattleStage.SkillPhase.MANIFEST)
+	var origin: Vector2 = stage._foot_positions[anchor] if grounded else stage._effect_point(anchor)
+	var last_impact_frame: int = -1
+	var saw_release: bool = false
+	var saw_impact: bool = false
+	var valid: bool = frames.size() == 8
+	var sprite: AnimatedSprite2D = stage._fighters[actor]
+	var pose: String = stage._skill_pose(card, actor)
+	var anchored_cast: bool = anchored and pose.begins_with("cast") and sprite.sprite_frames.has_animation(pose)
+	var landed: Array[bool] = [false]
+	stage.play_skill(card, actor, 1 - actor, 5, false, 0.28, func() -> void: landed[0] = true)
+	for frame_tick: int in range(45):
+		if stage._phase == BattleStage.SkillPhase.NONE:
+			break
+		match stage._phase:
+			BattleStage.SkillPhase.CHARGE:
+				if grounded:
+					valid = valid and stage._skill_ground.is_equal_approx(origin) and is_zero_approx(stage._effect.modulate.a)
+			BattleStage.SkillPhase.TRAVEL, BattleStage.SkillPhase.MOVE, BattleStage.SkillPhase.MANIFEST:
+				saw_release = true
+				valid = valid and stage._phase == release_phase
+				if anchored:
+					valid = valid and is_equal_approx(stage._effect.position.x, origin.x)
+					if anchored_cast:
+						valid = valid and sprite.animation == pose and sprite.frame <= 1 and not sprite.is_playing()
+					if motion == "descent":
+						valid = valid and stage._effect.position.y <= origin.y
+					else:
+						valid = valid and is_equal_approx(stage._effect.position.y, origin.y)
+				elif motion == "movement":
+					valid = valid and absf(stage._effect.position.x - origin.x) <= 52.01
+				else:
+					valid = valid and stage._effect.position.x >= stage._foot_positions[0].x \
+						and stage._effect.position.x <= stage._foot_positions[1].x
+			BattleStage.SkillPhase.IMPACT:
+				saw_impact = true
+				if anchored:
+					var frame: int = frames.find(stage._effect.texture)
+					valid = valid and frame >= 4 and frame >= last_impact_frame \
+						and stage._effect.position.is_equal_approx(origin)
+					last_impact_frame = frame
+			_:
+				valid = false
+		await get_tree().process_frame
+	return valid and saw_release and saw_impact and landed[0] and stage._phase == BattleStage.SkillPhase.NONE
 
 
 func _check_pixel_pack(map_view: MapView) -> void:

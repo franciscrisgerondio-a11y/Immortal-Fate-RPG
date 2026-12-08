@@ -4,6 +4,9 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Reclassified 19 skill effects that crossed the arena. Ground bursts such as Furnace Roar and Verdant Burst rise at the defender, and close-range strikes such as Bone Cracking Blow play at contact. Grounded attacks mark their landing spot during charge. Cast poses hold their wind-up for anchored spells, keeping the shot drawn in the pose’s release frame out of the animation. Multi-hit skills with anchored effects play the sprite sheet once while the impact flashes repeat.
+- Added release-path checks for all school effects on both sides of the arena. The story test fixtures now pass completed battle states to the final victory and defeat callbacks.
+
 ### Story integration roadmap
 
 - Recorded the approved Ninth Oath merge and added a phased roadmap for connecting its existing chapter system to world locations, recurring NPCs, physical clues and persistent consequences. Defined a complete Chapter 1 walking route as the first milestone, followed by chapter batches, campaign tuning and release verification.
