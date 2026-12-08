@@ -39,7 +39,7 @@ Milestones are ordered by dependencies rather than promised dates. Measure the f
 | **M1 — Chapter 1 in the world** | Implemented | Home instructor, shelter, evacuation road and damaged ward gate | A fresh character can finish Chapter 1 through world interactions, save/reload at its checkpoints, and advance exactly once after the resolution |
 | **M2 — Investigation and rescue** | Implemented | Refugee Registry and Furnace Convoy Yard | The registered evidence, restored names and worker recovery persist across both chapters |
 | **M3 — Regional consequences** | Implemented | Lakeside Relief Post, Fangspine Refuge and Whisper Archive | Flood, alliance and testimony states can be revisited after travel or reload |
-| **M4 — Tribunal and finale** | After M3 | Chapters 7–9: regent, tribunal, witness wards, Ravak and endings | The full campaign is traversable; all three final routes preserve the revelation/choice order and correct ward behavior |
+| **M4 — Tribunal and finale** | Implemented | Relief Council, Unwritten Tribunal, Outer Witness Line, Throne threshold and three epilogues | The campaign reaches every ending through local interactions, and the four wards and revelation save correctly |
 | **M5 — Campaign tuning and presentation** | Iterative from M1; final pass after M4 | Boss tuning, resource/time pacing, directions, scene readability, focused art and audio | Representative real playthroughs meet the agreed difficulty and clarity targets without progression blockers |
 | **M6 — Release candidate** | After M5 | Verified build and updated documentation | Fresh and migrated saves, supported inputs/window sizes, endings and campaign regression gates pass |
 

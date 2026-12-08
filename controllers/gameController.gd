@@ -1047,6 +1047,8 @@ func _enter_story_site(id: String, spawn_name: String = "arrival") -> void:
 		var reason: String = "This route opens in Chapter %d." % (realm + 1)
 		if realm == 0:
 			reason = "Speak to the living instructor in your home Pillar Hall first."
+		elif id == StoryFinalMaps.THRONE:
+			reason = StoryFinalMaps.objective(_profile, ChapterProgress.completed_quests(_profile, 8))
 		_show_dialogue([reason])
 		return
 	_maps.erase(id)
@@ -1249,6 +1251,22 @@ func _use_fixture(fixture: Dictionary) -> void:
 			_show_dialogue([fixture["line"]], GameState.OVERWORLD, fixture["name"])
 		"story_authenticate":
 			_show_dialogue([_campaign.authenticate_archive()], GameState.OVERWORLD, fixture["name"])
+		"story_void_anchor":
+			_show_dialogue([_campaign.prepare_void_anchor()], GameState.OVERWORLD, fixture["name"])
+		"story_ward":
+			var recorded: bool = _campaign.confirm_witness_ward(fixture["ward"])
+			if recorded:
+				var tile: Vector2i = _player_actor.tile_pos + _player_actor.facing_dir
+				for prop: Dictionary in _current_map.props:
+					if prop["tile"] == tile:
+						prop["asset"] = "lantern_tower_lit"
+				_map_view._render_props()
+			_show_dialogue([fixture["line"]], GameState.OVERWORLD, fixture["name"])
+		"story_final":
+			_continue_throne()
+		"story_ending":
+			if not _campaign._request_story_resolution(true):
+				_show_dialogue([fixture["line"]], GameState.OVERWORLD, fixture["name"])
 		"network":
 			_show_campaign_panel("Lantern Network")
 		"notice":
@@ -1395,6 +1413,8 @@ func _talk_to_npc() -> void:
 				_show_campaign_panel("Pillar Hall")
 		"story_contact":
 			_talk_to_story_contact(npc)
+		"story_final":
+			_continue_throne()
 		"innkeeper":
 			_profile.hp = _profile.get_max_hp()
 			_profile.respawn_map_id = _current_map.id
@@ -1452,6 +1472,12 @@ func _talk_to_regional_contact(npc: NpcActor, realm: int) -> void:
 		return
 	var blocker: String = _campaign._gate_blocker(true) if action == "challenge" else ""
 	_show_npc_dialogue(npc, npc.dialogue_lines if blocker.is_empty() else [blocker])
+
+
+func _continue_throne() -> void:
+	_campaign._start_final(true)
+	if _story_scene_id.is_empty() and not _campaign._screen.visible:
+		_show_campaign_panel("Quests")
 
 
 func _attack_npc() -> void:
@@ -1638,7 +1664,9 @@ func _on_dialogue_finished() -> void:
 		_state = GameState.CAMPAIGN_PANEL
 		_campaign.complete_story_scene(completed_scene)
 		if _story_scene_id.is_empty() and not _campaign._screen.visible:
-			if from_world and not _campaign_has_ended():
+			if from_world and completed_scene == "c09_choice":
+				_show_campaign_panel("Quests")
+			elif from_world and not _campaign_has_ended():
 				_resume_campaign_walk()
 			else:
 				_show_campaign_panel("Quests")

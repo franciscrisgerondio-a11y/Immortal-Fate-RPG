@@ -15,10 +15,14 @@ static func site_realm(id: String) -> int:
 	for realm: int in CHAPTER_SITES:
 		if id in CHAPTER_SITES[realm]:
 			return realm
+	if id in [StoryFinalMaps.THRONE, StoryFinalMaps.ENDING]:
+		return 8
 	return StoryRegionalMaps.realm_for(id)
 
 
 static func can_enter(profile: PlayerProfile, id: String) -> bool:
+	if id in [StoryFinalMaps.THRONE, StoryFinalMaps.ENDING]:
+		return StoryFinalMaps.can_enter(profile, id)
 	var realm: int = site_realm(id)
 	if realm == 0:
 		return ChapterProgress.completed_quests(profile, 0) >= 1
@@ -48,7 +52,7 @@ static func add_town_entrances(map: MapDef, profile: PlayerProfile) -> void:
 	if map.id == home(profile):
 		_add_town_passage(map, "Inn", "Relief Shelter", SHELTER, "story_c01_return")
 	for plan: Dictionary in StoryRegionalMaps.SITES.values():
-		if map.id == plan["town"]:
+		if map.id == StoryRegionalMaps.town_for(profile, plan):
 			_add_town_passage(map, plan["service"], plan["name"], plan["id"], plan["id"] + "_return")
 
 
@@ -83,6 +87,7 @@ static func build(id: String, profile: PlayerProfile) -> MapDef:
 	match id:
 		SHELTER: return _shelter(profile)
 		ROAD: return _road(profile)
+		StoryFinalMaps.THRONE, StoryFinalMaps.ENDING: return StoryFinalMaps.build(id, profile)
 	return StoryRegionalMaps.build(site_realm(id), profile)
 
 

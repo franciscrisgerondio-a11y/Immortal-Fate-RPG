@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Connected the regent hearing and tribunal to local evidence, battles and post-resolution records. The council issues the Void anchor on site, and the tribunal keeps the mentor’s personal letter separate from the public technique register.
+- Added the Outer Witness Line, four saved ward confirmations and the Throne threshold. Ravak’s encounter follows the final revelation and informed oath choice. Defy, Bind and Obey each end in a distinct explorable scene, with Defy retaining Sovereign free roam.
 - Connected Chapters 2–6 to the Refugee Registry, Furnace Convoy Yard, Lakeside Relief Post, Fangspine Refuge, and Whisper Archive. Each site has its own approach, expedition checkpoint, evidence, witnesses, confrontation and resolution. The quest tracker names the next location.
 - Rebuilt restored names, freed workers, flood damage, Fangspine allies and corrected archive records from saved chapter progress. Archive authentication now happens at the local desk using the same Dao Fragment requirement.
 - Connected Chapter 1 to exploration. Meet the home Pillar Hall instructor, enter the Relief Shelter near the inn, and follow the mill road to Deng and the stranded carts. The recovered order and witnesses lead to Duan at the damaged gate, then back to the shelter for the Foundation resolution.

@@ -340,7 +340,7 @@ Chapter 9 preparations lead to the final quest **The Ninth Oath** at Ascension L
 - **Obey — The Sovereign's Vessel** (`obey`): after the confrontation protects the retreat, voluntarily release that protection and accept reclamation. It is a tragic surrender, not a successful liberation.
 - **The Broken Sky** (`breach`): the Great Breach arrives before the final preparations, or the final defence fails at expiry. This outcome does not disclose the hidden origin.
 
-Pillar Assist retains the existing combat rule. The new finale gives it a narrative basis in the allies and ward lines prepared during the chapter. Sovereign has effective stage index 28, no new realm or cards, and free roam; the saved realm remains Ascension.
+Pillar Assist retains the existing combat rule. The four confirmed witness wards open the ordinary Throne approach. The Great Breach can start its mandatory final sequence under the existing deadline rules. After Ravak, the chosen oath determines the final location and scene. Sovereign has effective stage index 28, uses the saved Ascension realm, and opens free roam after the Defy homecoming.
 
 ## 13. Save data and migration
 

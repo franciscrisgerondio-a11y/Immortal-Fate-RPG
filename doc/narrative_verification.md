@@ -42,6 +42,7 @@ godot --headless --fixed-fps 60 --path . res://tests/storyPresentationRunner.tsc
 godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --regional
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale
 godot --headless --fixed-fps 60 --path . res://tests/smokeRunner.tscn
 godot --headless --path . --script res://tests/run_tests.gd
 godot --headless --path . --script res://tests/testPreview.gd

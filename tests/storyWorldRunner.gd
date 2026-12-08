@@ -209,17 +209,20 @@ func _run() -> void:
 	_check("Foundation and the changed shelter survive loading", _game._profile.realm == 1
 		and _game._profile.get_item_count("foundation_pill") == 0 and _game._current_map.id == StoryWorldBindings.SHELTER
 		and ChapterProgress.chapter_completed(_game._profile, 0) and _fixture("story_order").x >= 0)
-	if "--regional" in OS.get_cmdline_user_args():
-		await _check_regional_campaign()
+	var finale: bool = "--finale" in OS.get_cmdline_user_args()
+	if finale or "--regional" in OS.get_cmdline_user_args():
+		await _check_regional_campaign(8 if finale else 6)
+	if finale:
+		await _check_finale()
 	get_tree().quit(1 if _failed else 0)
 
 
-func _check_regional_campaign() -> void:
-	for realm: int in range(1, 6):
+func _check_regional_campaign(last_chapter: int) -> void:
+	for realm: int in range(1, last_chapter):
 		var plan: Dictionary = StoryRegionalMaps.SITES[realm]
 		var id: String = plan["id"]
 		var prefix: String = ChapterProgress.chapter_id(realm)
-		var town: String = plan["town"]
+		var town: String = StoryRegionalMaps.town_for(_game._profile, plan)
 		_game._enter_mapped_settlement(town)
 		await _interact(_fixture("story_entry", "destination", id))
 		_check("%s opens from its authored settlement" % id, _game._current_map.id == id)
@@ -248,6 +251,10 @@ func _check_regional_campaign() -> void:
 		if realm == 5:
 			await _interact(_fixture("story_authenticate"))
 			_game._dialogue_box.cancel()
+		elif realm == 6:
+			await _interact(_fixture("story_void_anchor"))
+			_game._dialogue_box.cancel()
+			_check("the council issues a single saved Void anchor", _game._profile.get_item_count("void_relic") == 1)
 		await _at_contact(id + ":challenge")
 		_check("%s opens the exact local confrontation" % prefix, _game._story_scene_id == prefix + "_challenge")
 		_drain_scene()
@@ -274,6 +281,83 @@ func _prepare_regional_gate(realm: int) -> void:
 	var paths: Array[String] = _game._campaign._path_options()
 	profile.next_gate_choice = paths[0] if not paths.is_empty() else ""
 	for item: String in _game._campaign._gate_items():
-		profile.add_item(item, int(_game._campaign._gate_items()[item]))
+		if item != "void_relic":
+			profile.add_item(item, int(_game._campaign._gate_items()[item]))
 	profile.campaign["quests"]["audience_%d" % realm] = true
 	profile.campaign["quests"]["seclusion_%d" % realm] = true
+
+
+func _check_finale() -> void:
+	var town: String = StoryWorldBindings.home(_game._profile)
+	_game._enter_mapped_settlement(town)
+	await _interact(_fixture("story_entry", "destination", StoryFinalMaps.WARDLINE))
+	_check("the outer ward line is reached from the home capital", _game._current_map.id == StoryFinalMaps.WARDLINE)
+	if _game._current_map.id != StoryFinalMaps.WARDLINE:
+		return
+	await _at_contact(StoryFinalMaps.WARDLINE + ":briefing")
+	_drain_scene()
+	await _at_contact(StoryFinalMaps.WARDLINE + ":expedition")
+	_drain_scene()
+	_check("the outer ward uses the final dedicated expedition", _game._campaign._screen.visible
+		and _game._campaign._encounter["enemy"].id == "story_mission_c09")
+	_turn_result(true)
+	for index: int in 2:
+		await _interact(_fixture("story_evidence", "index", index))
+		_game._dialogue_box.cancel()
+	await _at_contact(StoryFinalMaps.WARDLINE + ":testimony")
+	_drain_scene()
+	_check("the alliance testimony preserves the final revelation", ChapterProgress.completed_quests(_game._profile) == 3
+		and not ChapterProgress.identity_revealed(_game._profile))
+	await _interact(_door(StoryFinalMaps.THRONE))
+	_check("the throne rejects an unready approach", _game._current_map.id == StoryFinalMaps.WARDLINE)
+	_game._dialogue_box.cancel()
+	for ward: Array in StoryFinalMaps.WARDS:
+		await _interact(_fixture("story_ward", "ward", ward[0]))
+		_game._dialogue_box.cancel()
+	_game._reload_campaign()
+	_check("all four physical wards remain lit after reloading", StoryFinalMaps.confirmed_wards(_game._profile) == StoryFinalMaps.WARDS.size()
+		and not StoryFinalMaps.can_enter(_game._profile, StoryFinalMaps.THRONE))
+	_game._profile.stage = 2
+	await _interact(_door(StoryFinalMaps.THRONE))
+	_check("Ascension Late and the wards open the Throne threshold", _game._current_map.id == StoryFinalMaps.THRONE
+		and _fixture("story_final").x >= 0 and not ChapterProgress.identity_revealed(_game._profile))
+	await _interact(_fixture("story_final"))
+	_check("the authenticated record starts the final revelation", _game._story_scene_id == "c09_revelation")
+	_game._reload_campaign()
+	_check("the pending revelation reloads in the Throne chamber", _game._current_map.id == StoryFinalMaps.THRONE
+		and _game._story_scene_id == "c09_revelation" and not ChapterProgress.identity_revealed(_game._profile))
+	_drain_scene()
+	_check("a local choice panel follows the completed revelation and testimony", ChapterProgress.identity_revealed(_game._profile)
+		and ChapterProgress.chapter_state(_game._profile).get("choice_scene_done", false))
+	var before_choice: Dictionary = _game._profile.to_dict()
+	for path: String in ["Defy", "Bind", "Obey"]:
+		if path != "Defy":
+			_game._profile.from_dict(before_choice.duplicate(true))
+			SaveService.save_game(_game._profile)
+			_game._reload_campaign()
+			await _at_contact("c09_ravak")
+		var selected: bool = false
+		for child: Node in _game._campaign._list.get_children():
+			if child is Button and child.text == path:
+				child.pressed.emit()
+				selected = true
+				break
+		_check("choose %s in the Throne chamber" % path, selected and _game._campaign._screen.visible
+			and ChapterProgress.final_choice(_game._profile) == path.to_lower())
+		_turn_result(true)
+		if path == "Defy":
+			await get_tree().process_frame
+			_check("Defy’s first victory leads to a second phase without an ending", _game._campaign._encounter.get("phase", 0) == 2
+				and str(_game._profile.campaign["result"]).is_empty())
+			_turn_result(true)
+		_check("%s victory opens the ending path without completing it remotely" % path, _game._current_map.id == StoryFinalMaps.THRONE
+			and ChapterProgress.completed_quests(_game._profile) == 4 and str(_game._profile.campaign["result"]).is_empty())
+		await _interact(_door(StoryFinalMaps.ENDING))
+		_check("%s has the authored ending location" % path, _game._current_map.id == StoryFinalMaps.ENDING
+			and _game._current_map.display_name == ChapterProgress.ending_title(path.to_lower()))
+		await _interact(_fixture("story_ending"))
+		_check("%s opens its own ending scene" % path, _game._story_scene_id == ChapterStory.ending(path.to_lower())["scene"])
+		_drain_scene()
+		_game._reload_campaign()
+		_check("%s saves the ending once with the correct free-roam state" % path, _game._profile.campaign["result"] == path.to_lower()
+			and bool(_game._profile.campaign.get("sovereign", false)) == (path == "Defy"))

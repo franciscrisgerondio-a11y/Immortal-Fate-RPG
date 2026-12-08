@@ -41,6 +41,12 @@ The order’s inspection is saved separately from testimony. Combat and dialogue
 
 The routes open when the corresponding chapter becomes available. Visit the local contact, clear the expedition checkpoint and inspect both physical records before hearing the witnesses. Return to the site's relief contact after winning the confrontation. The quest panel keeps cultivation preparations and material expeditions available. The special story areas have their own entrances, and the Hunt interface keeps its ordinary Maw depth rules.
 
+### Chapters 7–8 — Council and tribunal
+
+Chapter 7 opens the Relief Council near the General Shop in the home capital. Follow the intercepted supplies, inspect the ledger and emergency orders, and collect the Void anchor at the council’s station. Confront the regent at the hearing pavilion. Return to the relief contact to establish public oversight of the stores.
+
+Chapter 8 opens the Unwritten Tribunal near Needlegate’s School Hall. Recover the public technique register and the mentor’s personal letter from the record vault. Hear the witnesses and confront Gu at the judgment dais. The final tribunal release names the Outer Witness Line as the next destination.
+
 ### Progression rules
 
 Each chapter follows this playable sequence:
@@ -61,19 +67,19 @@ The advancement transaction marks the current chapter ascended, consumes its res
 
 ## Final quest and revelation
 
-Ascension is Chapter 9. Its briefing, dedicated field encounter and testimony establish the alliance and ward preparations. At Ascension Late, the player can enter **The Ninth Oath**, the final quest.
+Ascension is Chapter 9. Enter the Outer Witness Line near the home Pillar Hall. Its briefing, dedicated field encounter and testimony establish the alliance and ward preparations. Examine the four witness wards to confirm the relief, evacuation, care and Fangspine commitments. The confirmed wards remain lit after travel or reload. Ascension Late and all four confirmations open the Throne threshold.
 
 The entry order is enforced:
 
 1. Complete Chapter 9's first three quests and reach the Half Step.
-2. Finish `c09_revelation`. This is the only scene that first confirms the protagonist's origin.
+2. Examine the authenticated record at the Throne threshold and finish `c09_revelation`. This is the only scene that first confirms the protagonist’s origin.
 3. Finish `c09_choice`, which makes the consequences of Defy, Bind and Obey explicit.
 4. Select a path and confront Ravak. Every path uses Ravak as the realm boss.
-5. Finish the branch's ending scene. Only then finalize the chapter and ending.
+5. Follow the opened path beyond the throne to the branch’s ending area and finish its scene. Only then finalize the chapter and ending.
 
-Defy requires both Ravak phases; a first-phase victory cannot award the ending. Bind holds the seal after the confrontation. Obey accepts reclamation after the retreat is protected. Their display titles are **A Heaven Unowned**, **The Last Watch** and **The Sovereign's Vessel**, stored as `defy`, `bind` and `obey`.
+Defy requires both Ravak phases and ends at the homecoming garden. Bind leads to the Seal Watch. Obey leads to the protected retreat. Their display titles are **A Heaven Unowned**, **The Last Watch** and **The Sovereign’s Vessel**, stored as `defy`, `bind` and `obey`.
 
-The Great Breach countdown begins with the opening seal fracture and retains its 10,950-day duration. An eligible deadline arrival uses the same final-quest entry flow. An ineligible arrival, or a final defeat at expiry, produces **The Broken Sky**, stored as `breach`. This failure text does not reveal the protagonist's origin. Reloading never resets the deadline or skips a pending revelation.
+The Great Breach countdown begins with the opening seal fracture and retains its 10,950-day duration. An eligible deadline arrival starts the mandatory final sequence using its existing Ascension Late and testimony checks. An ineligible arrival, or a final defeat at expiry, produces **The Broken Sky**, stored as `breach`. The failure text preserves the protagonist’s unknown origin. Reloading keeps the deadline and any pending revelation.
 
 Sovereign remains Defy's post-ending effective stage index 28, with the saved realm still Ascension. There is no tenth main chapter.
 
@@ -111,6 +117,7 @@ godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --sword
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --regional
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale
 ```
 
 The chapter suite checks ordering, gate conditions, exact encounter matching, duplicate callbacks, materials, migration and final-quest entry. The presentation runner checks the actual speaker and portrait flow, mandatory dialogue completion, custom names, school selection and save recovery. The story smoke suite covers broader world and combat presentation. The story-world runner checks the twelve home entrances and the full route from Fire and Sword through walking and dialogue. It covers interrupted and lost expeditions, local testimony and the saved Foundation resolution with controlled battle outcomes.

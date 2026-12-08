@@ -187,7 +187,7 @@ func complete_story_scene(scene_id: String) -> void:
 			return
 		"revelation":
 			if _checkpoint_story():
-				_request_story_scene("c09_choice", "choice")
+				_request_story_scene("c09_choice", "choice", from_world)
 			return
 	_checkpoint_story()
 	_render()
@@ -257,6 +257,25 @@ func authenticate_archive() -> String:
 	return "The recovered index is authenticated. Its evidence can be presented at the tribunal."
 
 
+func prepare_void_anchor() -> String:
+	if profile.realm != 6 or ChapterProgress.completed_quests(profile) != 3:
+		return "Bring the supply accounts to the council after hearing the witnesses."
+	if profile.get_item_count("void_relic") > 0:
+		return "The Void anchor is ready for the hearing."
+	var flags: Dictionary = profile.campaign["quests"]
+	flags["relic"] = true
+	profile.add_item("void_relic", 1)
+	if not _checkpoint_story():
+		flags.erase("relic")
+		profile.add_item("void_relic", -1)
+		return "The anchor could not be saved. Try again."
+	return "The council has issued a warded Void anchor for the hearing."
+
+
+func confirm_witness_ward(id: String) -> bool:
+	return StoryFinalMaps.can_confirm(profile, id) and _save_story_inspection(StoryFinalMaps.ward_key(id))
+
+
 func _save_story_inspection(key: String) -> bool:
 	var flags: Dictionary = profile.campaign["story_flags"]
 	if flags.get(key, false):
@@ -306,31 +325,33 @@ func _start_story_mission(from_world: bool = false) -> void:
 	_begin_battle()
 
 
-func _final_quest_panel() -> void:
+func _final_quest_panel(from_world: bool = false) -> void:
 	if not _half_step():
 		_line("Reach Ascension Late to begin the final quest, The Ninth Oath.")
 		return
 	if not ChapterProgress.identity_revealed(profile):
-		_button("Begin the final quest · The Ninth Oath", _start_final)
+		_button("Begin the final quest · The Ninth Oath", _start_final.bind(from_world))
 		return
 	if not bool(ChapterProgress.chapter_state(profile).get("choice_scene_done", false)):
-		_button("Hear the witnesses", _start_final)
+		_button("Hear the witnesses", _start_final.bind(from_world))
 		return
 	var choice: String = ChapterProgress.final_choice(profile)
 	if choice.is_empty():
 		_line("The truth is before you. Choose the oath you will carry into the confrontation.")
 		for path: String in ["Defy", "Bind", "Obey"]:
-			_button(path, choose_final_path.bind(path))
+			_button(path, choose_final_path.bind(path, from_world))
 	else:
 		_line("Chosen oath · " + str(ChapterProgress.FINAL_PATHS[choice]))
-		_button("Confront · " + ChapterStory.boss_name(8), _start_final)
+		_button("Confront · " + ChapterStory.boss_name(8), _start_final.bind(from_world))
 
 
-func choose_final_path(path: String) -> void:
+func choose_final_path(path: String, from_world: bool = false) -> void:
+	if from_world and not _at_throne():
+		return
 	if not ChapterProgress.choose_final(profile, path):
 		return
 	if _checkpoint_story():
-		_start_final()
+		_start_final(from_world)
 
 
 func _build_hub() -> void:
@@ -549,12 +570,12 @@ func _render() -> void:
 		"Travel": _travel()
 		"Rift Gate": _rift_gate()
 		"Quests":
-			if _at_settlement:
+			if _at_settlement or _at_throne():
 				_quests(place)
 			else:
 				var objectives: VBoxContainer = _content_panel(_list, "Breakthrough Objectives")
 				_add_gate_objectives(objectives, profile.realm)
-				StoryUi.caption(objectives, "Visit a settlement to continue your quests.")
+				StoryUi.caption(objectives, StoryWorldBindings.destination(profile))
 		"Side Quests":
 			var objectives: VBoxContainer = _content_panel(_list, "Active Requests")
 			var entries: Array[String] = side_objectives()
@@ -1233,32 +1254,18 @@ func _quests(place: Dictionary) -> void:
 		_button("Continue the story", resume_story_scene)
 		return
 	var count: int = ChapterProgress.completed_quests(profile)
-	var prefix: String = ChapterProgress.chapter_id(profile.realm)
-	var quests: Array = chapter["quests"]
-	if StoryWorldBindings.integrated(profile.realm) and count < 5:
+	if count < 5:
 		_line(StoryWorldBindings.destination(profile))
 		if count == 3:
-			_realm_chain(place)
-		return
-	match count:
-		0: _button(str(quests[0]["title"]), _request_story_scene.bind(prefix + "_briefing", "briefing"))
-		1:
-			if ChapterProgress.scene_seen(profile, prefix + "_expedition"):
-				_button("Undertake · " + str(quests[1]["title"]), _start_story_mission)
-			else:
-				_button(str(quests[1]["title"]), _request_story_scene.bind(prefix + "_expedition", "expedition"))
-		2: _button(str(quests[2]["title"]), _request_story_scene.bind(prefix + "_testimony", "testimony"))
-		3:
 			if profile.realm < 8:
 				_realm_chain(place)
-			else:
-				_final_quest_panel()
-		4: _button(str(quests[4]["title"]), _request_story_resolution)
-		5:
-			if profile.realm < 8:
-				_button("Complete realm ascent", _win_echo)
-			else:
-				_button("Complete the final oath", _win_final)
+			elif _at_throne() or _days_left() == 0:
+				_final_quest_panel(_at_throne())
+		return
+	if profile.realm < 8:
+		_button("Complete realm ascent", _win_echo)
+	else:
+		_button("Complete the final oath", _win_final)
 
 
 func _add_gate_objectives(parent: VBoxContainer, realm: int) -> void:
@@ -1287,12 +1294,7 @@ func _realm_chain(place: Dictionary) -> void:
 	if realm == 5 and not bool(quest_flags.get("scribe", false)):
 		_line("Bring three Dao Fragments to the Authentication Desk in the Whisper Archive.")
 	if realm == 6 and profile.get_item_count("void_relic") < 1:
-		_button("Prepare a Void anchor relic", func() -> void:
-			quest_flags["relic"] = true
-			profile.add_item("void_relic", 1)
-			_message = "The relief council provides a warded relic for the Void gate."
-			_render()
-		)
+		_line("Collect the Void anchor from your home capital’s Relief Council.")
 	for option: String in _path_options():
 		var chosen: bool = profile.next_gate_choice == option
 		_button(("%s (selected)" if chosen else "%s") % option, func() -> void:
@@ -1508,22 +1510,29 @@ func _win_echo() -> bool:
 	return true
 
 
-func _start_final() -> void:
+func _at_throne() -> bool:
+	return profile.campaign.get("walk_map", "") == StoryFinalMaps.THRONE and StoryFinalMaps.can_enter(profile, StoryFinalMaps.THRONE)
+
+
+func _start_final(from_world: bool = false) -> void:
+	if from_world and not _at_throne():
+		return
 	if not ChapterProgress.final_prerequisites(profile) or not str(profile.campaign["result"]).is_empty() or not _encounter.is_empty():
 		return
 	if not pending_story_scene().is_empty():
 		resume_story_scene()
 		return
 	if ChapterProgress.completed_quests(profile) == 4:
-		_request_story_resolution()
+		if not from_world:
+			_request_story_resolution()
 		return
 	if ChapterProgress.completed_quests(profile) != 3:
 		return
 	if not ChapterProgress.identity_revealed(profile):
-		_request_story_scene("c09_revelation", "revelation")
+		_request_story_scene("c09_revelation", "revelation", from_world)
 		return
 	if not bool(ChapterProgress.chapter_state(profile).get("choice_scene_done", false)):
-		_request_story_scene("c09_choice", "choice")
+		_request_story_scene("c09_choice", "choice", from_world)
 		return
 	var path: String = ChapterProgress.final_choice(profile)
 	if path.is_empty():
@@ -1534,7 +1543,7 @@ func _start_final() -> void:
 	var token: Dictionary = ChapterProgress.begin_attempt(profile, "final", enemy.id)
 	if token.is_empty():
 		return
-	_encounter = {"kind": "final", "enemy": enemy, "phase": 1, "story_attempt": token}
+	_encounter = {"kind": "final", "enemy": enemy, "phase": 1, "story_attempt": token, "from_world": from_world}
 	if not _checkpoint_story():
 		_encounter.clear()
 		ChapterProgress.clear_interrupted_attempt(profile)

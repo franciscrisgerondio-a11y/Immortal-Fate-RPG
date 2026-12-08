@@ -53,6 +53,35 @@ const SITES: Dictionary = {
 		"aftermath": ["Restored Witness Index", "The original names and statements are public. The chain of approval leads to the regent’s relief council."],
 		"resident": ["Archive Clerk", Vector2i(9, 8), "The witness rolls and the original waivers now have their own public shelf.", "notice_board_clerk"],
 	},
+	6: {
+		"id": "story_c07_council", "town": "", "service": "General Shop", "name": "Relief Council",
+		"mission": "the supply road checkpoint", "boss": "the public hearing pavilion", "theme": "",
+		"contacts": [["Ruan Qinghe", Vector2i(8, 14)], ["Deng An", Vector2i(12, 10)],
+			["Ruan Qinghe", Vector2i(23, 11)], ["Yan Shouque", Vector2i(23, 5)], ["Deng An", Vector2i(8, 14)]],
+		"records": [[Vector2i(20, 7), "Diverted Relief Ledger", "Supplies went to warehouses controlled by the regent’s officers while the relief queues grew."],
+			[Vector2i(24, 12), "Emergency Orders", "Signed copies establish who authorized each seizure. These accounts belong in the public hearing."]],
+		"aftermath": ["Public Stores Charter", "The emergency authority has ended. Witnesses count supplies from both sides, and the tribunal has called for the original orders."],
+		"resident": ["Joint Relief Steward", Vector2i(9, 8), "We count the stores in public now. The records are open to anyone bringing a claim.", "notice_board_clerk"],
+	},
+	7: {
+		"id": "story_c08_tribunal", "town": "finger_city", "service": "School Hall", "name": "Unwritten Tribunal",
+		"mission": "the impounded record vault", "boss": "the judgment dais", "theme": "school",
+		"contacts": [["Deng An", Vector2i(6, 13)], ["Ruan Qinghe", Vector2i(11, 9)],
+			["Ji Mengyi", Vector2i(22, 11)], ["Gu Wuxiang", Vector2i(24, 5)], ["Ruan Qinghe", Vector2i(6, 13)]],
+		"records": [[Vector2i(20, 7), "Public Technique Register", "Copying a technique leaves a record of its school and author. The schools adopted the same teaching method at different times."],
+			[Vector2i(24, 12), "Personal Letter", "Your mentor wrote about choosing who you would become, and about keeping ordinary promises. It is a letter from someone who cared for you."]],
+		"aftermath": ["Tribunal Release", "The records are public. Ruan is taking the witness wards and the tribunal’s orders to the outer seal line."],
+		"resident": ["Public Record Keeper", Vector2i(9, 8), "The register can be consulted here. Private letters have been returned to their recipients.", "notice_board_clerk"],
+	},
+	8: {
+		"id": "story_c09_wardline", "town": "", "service": "Pillar Hall", "name": "Outer Witness Line",
+		"mission": "the outer anchor", "boss": "the Throne threshold", "theme": "", "biome": "maw_throne",
+		"contacts": [["Ruan Qinghe", Vector2i(7, 13)], ["Deng An", Vector2i(12, 9)],
+			["Ji Mengyi", Vector2i(22, 11)], ["", Vector2i.ZERO], ["", Vector2i.ZERO]],
+		"records": [[Vector2i(20, 7), "Anchor Roster", "Four witnesses keep the outer wards joined. The surviving Pillars answer from their own dominions."],
+			[Vector2i(24, 12), "Retreat Route", "The relief party has cleared a separate way back for the living. Each witness can withdraw without breaking the rest of the line."]],
+		"aftermath": ["Witness Line Log", "The outer anchor still carries the names and accounts of those who kept watch."],
+	},
 }
 const STAGES: Array[String] = ["briefing", "expedition", "testimony", "challenge", "resolution"]
 const ENTRY: Vector2i = Vector2i(7, 16)
@@ -67,11 +96,18 @@ static func realm_for(id: String) -> int:
 	return -1
 
 
+static func town_for(profile: PlayerProfile, plan: Dictionary) -> String:
+	return profile.main_school + "_city" if str(plan["town"]).is_empty() else str(plan["town"])
+
+
 static func objective(profile: PlayerProfile) -> String:
 	var plan: Dictionary = SITES[profile.realm]
-	var place: String = TianxuWorld.settlements()[plan["town"]]["name"]
+	var place: String = TianxuWorld.settlements()[town_for(profile, plan)]["name"]
 	var location: String = "%s near %s in %s" % [plan["name"], plan["service"], place]
-	match ChapterProgress.completed_quests(profile):
+	var count: int = ChapterProgress.completed_quests(profile)
+	if profile.realm == 8 and count >= 3:
+		return StoryFinalMaps.objective(profile, count)
+	match count:
 		0: return "Visit %s." % location
 		1: return "At %s, proceed to %s." % [plan["name"], plan["mission"]]
 		2: return "Inspect both records at %s, then meet the witness." % plan["name"]
@@ -96,7 +132,8 @@ static func build(realm: int, profile: PlayerProfile) -> MapDef:
 	var map: MapDef = MapDef.new()
 	map.id = plan["id"]
 	map.display_name = plan["name"]
-	map.biome = plan.get("biome", str(plan["town"]).get_slice("_", 0))
+	var town: String = town_for(profile, plan)
+	map.biome = plan.get("biome", town.get_slice("_", 0))
 	map.interior_theme = plan["theme"]
 	map.fixed_geography = true
 	var count: int = ChapterProgress.completed_quests(profile, realm)
@@ -105,12 +142,12 @@ static func build(realm: int, profile: PlayerProfile) -> MapDef:
 	MapBuilder.fill_rect(grid, Rect2i(6, 8, 3, 9), ":")
 	MapBuilder.fill_rect(grid, Rect2i(8, 8, 18, 3), ":")
 	_paint_district(realm, map, grid, count >= 5)
-	TianxuMaps._door(map, grid, ENTRY + Vector2i.DOWN, plan["town"], map.id + "_return")
+	TianxuMaps._door(map, grid, ENTRY + Vector2i.DOWN, town, map.id + "_return")
 	map.spawns["arrival"] = ENTRY
 	# The mission actor is reached from the west. The records and boss lie beyond the checkpoint.
 	if count < 2:
 		TianxuDistricts.fixture(map, grid, BARRIER, "world_vault_fence", "Checkpoint", "The expedition must clear this checkpoint first.")
-	if profile.realm == realm and count < STAGES.size():
+	if profile.realm == realm and count < STAGES.size() and (realm != 8 or count < 3):
 		var contact: Array = plan["contacts"][count]
 		var action: String = STAGES[count]
 		var actor: Dictionary = TianxuMaps._npc("%s:%s" % [map.id, action], contact[0], contact[1], "story_contact")
@@ -133,14 +170,20 @@ static func build(realm: int, profile: PlayerProfile) -> MapDef:
 	if realm == 5 and count >= 2:
 		TianxuDistricts.fixture(map, grid, Vector2i(22, 14), "stone_stele", "Authentication Desk",
 			"Bring three Dao Fragments from the material expedition to authenticate the recovered index.", "story_authenticate")
+	if realm == 6 and count >= 2:
+		TianxuDistricts.fixture(map, grid, Vector2i(22, 14), "altar", "Void Anchor Station",
+			"The relief stewards prepare a warded anchor from the recovered supply accounts.", "story_void_anchor")
+	if realm == 8 and count >= 3:
+		StoryFinalMaps.add_wardline(map, grid, profile)
 	if count >= 5:
 		var aftermath: Array = plan["aftermath"]
 		TianxuDistricts.fixture(map, grid, AFTERMATH, "notice_board", aftermath[0], aftermath[1])
-		var resident: Array = plan["resident"]
-		var ally: Dictionary = TianxuMaps._npc(map.id + ":resident", resident[0], resident[1], "")
-		ally["dialogue"] = [resident[2]]
-		ally["asset_id"] = resident[3]
-		map.npcs.append(ally)
+		if plan.has("resident"):
+			var resident: Array = plan["resident"]
+			var ally: Dictionary = TianxuMaps._npc(map.id + ":resident", resident[0], resident[1], "")
+			ally["dialogue"] = [resident[2]]
+			ally["asset_id"] = resident[3]
+			map.npcs.append(ally)
 	map.rows = MapBuilder.to_rows(grid)
 	return map
 
@@ -182,3 +225,19 @@ static func _paint_district(realm: int, map: MapDef, grid: Array[PackedStringArr
 			TianxuDistricts.fixture(map, grid, Vector2i(4, 4), "world_library_table")
 			TianxuDistricts.fixture(map, grid, Vector2i(8, 4), "scroll_pedestal")
 			TianxuDistricts.fixture(map, grid, Vector2i(23, 7), "lantern_tower_lit" if resolved else "lantern_tower_unlit")
+		6:
+			MapBuilder.fill_rect(grid, Rect2i(3, 3, 9, 4), "=")
+			MapBuilder.fill_rect(grid, Rect2i(18, 3, 9, 4), ":")
+			MapBuilder.set_tile(grid, Vector2i(7, 7), ":")
+			TianxuDistricts.fixture(map, grid, Vector2i(7, 7), "notice_board", "Dispatch Table", "Incoming relief orders are checked here before the carriers leave.")
+			TianxuDistricts.fixture(map, grid, Vector2i(23, 4), "crate_open" if resolved else "crate_intact")
+		7:
+			MapBuilder.fill_rect(grid, Rect2i(4, 3, 7, 3), ":")
+			MapBuilder.fill_rect(grid, Rect2i(18, 3, 9, 4), "g")
+			TianxuDistricts.fixture(map, grid, Vector2i(7, 4), "stone_stele", "Tribunal Docket", "Technique provenance is a matter of public record. The tribunal returns personal correspondence to its owner.")
+			TianxuDistricts.fixture(map, grid, Vector2i(24, 4), "lantern_tower_lit" if resolved else "lantern_tower_unlit")
+		8:
+			MapBuilder.fill_rect(grid, Rect2i(3, 2, 8, 4), "#")
+			MapBuilder.fill_rect(grid, Rect2i(18, 2, 9, 3), "W")
+			MapBuilder.fill_rect(grid, Rect2i(16, 8, 13, 3), ":")
+			TianxuDistricts.fixture(map, grid, Vector2i(8, 7), "stone_stele", "Outer Seal", "The ward bearers await the alliance’s witness statement.")
