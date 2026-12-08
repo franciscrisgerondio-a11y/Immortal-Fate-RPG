@@ -445,17 +445,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Take the one with the crack. You always put it at my place when you think I'm looking away.",
+			"text": "Here, switch with me. You've been drinking out of the cracked one all winter. Did you think I hadn't noticed?",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{player}",
-			"text": "It leaks.",
+			"text": "I thought if I put it on your side you'd finally throw it away.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Only if you give me enough to fill it.",
+			"text": "On what you earn? Put your finger over the crack and pass me the rice.",
 			"portrait": "mentor"
 		},
 		{
@@ -480,7 +480,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Your first. You can look at it after you eat.",
+			"text": "Turn it over. Go on. I've waited all week to see your face.",
 			"portrait": "mentor"
 		},
 		{
@@ -495,12 +495,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Next time, can I cook without you standing over the pot?",
+			"text": "I was going to make you a proper supper. The rice was fine until I went looking for you.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Next time I'll bring my own bowl.",
+			"text": "I like the burnt part. Here, scrape it into mine.",
 			"portrait": "mentor"
 		},
 		{
@@ -522,12 +522,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Give me your hand. I can take some of it.",
+			"text": "I can see the mill from here. We can both make it. Will you please look at me?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Take the rope. They can't see the road.",
+			"text": "I am looking at you. Take the rope, love. There's a whole road of people who can't see what you can.",
 			"portrait": "mentor"
 		},
 		{
@@ -552,27 +552,27 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Your mentor holds the ward until the smoke clears. When the gate closes at dawn, you have to pry their fingers from the stone.",
+			"text": "At dawn the gate shuts. You work your mentor's fingers loose one at a time. You keep their hand inside your coat until the others find you.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "The other Pillars answered. The crack reached every anchor.",
+			"text": "Let me take the weight. Just the arm, if that's all right. The other eleven have answered. They felt the crack too.",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "{player}",
-			"text": "How long can they hold it?",
+			"text": "Yesterday I would've asked how long we had and waited for them to answer. I'm still waiting.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "Thirty years. That's what we're telling the other halls. I wish I had a different number.",
+			"text": "Thirty years, as near as the other halls can tell. Here. You can keep hold of their hand while I lift.",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Someone brought the bowls in from the kitchen. Your mentor's is clean. You pick it up and set it down again.",
+			"text": "Back in the kitchen the burnt rice is still in your mentor's bowl. Someone offers to wash it. You shake your head.",
 			"portrait": ""
 		}
 	],
@@ -604,17 +604,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I signed the tally. Duan told me the rest of his patrol would bring them through.",
+			"text": "I signed. Duan said his people had the last carts, and everyone behind me was asking for news. I wanted to tell somebody yes.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "He taught me to check a rope with my own hands.",
+			"text": "I came past that tally on my way back. I saw your mark and kept walking, Deng.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "He taught me, too.",
+			"text": "I know. You put your hand on my shoulder. I've been trying to tell you since.",
 			"portrait": "city_guard"
 		},
 		{
@@ -624,7 +624,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Deng, bring the tally. We need to know who we're looking for.",
+			"text": "Bring it with you. I can't talk about what you did just now. I need to find that little girl.",
 			"portrait": "player"
 		}
 	],
@@ -651,7 +651,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "A man I shared watch with. He'd let me through if I came alone.",
+			"text": "My old watch partner. He let me use his coat for a pillow for two winters. Look at him trying not to see me.",
 			"portrait": "city_guard"
 		},
 		{
@@ -661,7 +661,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I've got a cart on this side. A good one this time.",
+			"text": "I'll get my cart up close. If anyone asks who sent it, you give them my name, Deng. You've signed enough today.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -708,12 +708,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Xu Yunniang",
-			"text": "They asked what I'd seen at the gate. I told them I saw your hands under the wheel. They asked again.",
+			"text": "They kept asking who cut the ward. I kept seeing your hands under that wheel. I'm sorry. I know you came for a different answer.",
 			"portrait": "farmer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Duan was supposed to check that route himself. Where is he?",
+			"text": "I'd come all this way just to hear she slept. Where did Duan go when the patrol left?",
 			"portrait": "player"
 		},
 		{
@@ -735,17 +735,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "I asked for one empty road. They told me the carts would be gone.",
+			"text": "They said the road would be empty. I walked half of it the night before. I keep telling myself that as if it gets me the rest of the way.",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
 			"speaker": "{player}",
-			"text": "You could have walked it in the time it took to write the order.",
+			"text": "If it had been me on watch you'd have dragged me out of bed to walk the other half.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "I know.",
+			"text": "Yes. I would have.",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
@@ -765,12 +765,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "You went to the house?",
+			"text": "He had the sense to go there? I thought he'd still be at the house waiting for me.",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Ruan did. You can come back with us and tell the people at the shelter whose order you took.",
+			"text": "He did wait. Ruan went and got him. Come back with us. I want him to hear this from you while he's still got a brother to be angry with.",
 			"portrait": "player"
 		},
 		{
@@ -792,7 +792,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Start with who brought it to you. I'll write it the way you say it.",
+			"text": "Start when you're ready. If you say something ugly I'll leave it in. You can watch me do it.",
 			"portrait": "city_guard"
 		},
 		{
@@ -812,12 +812,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "I wasn't sure I could sit down in here.",
+			"text": "I can sit with Xiaoman. If he sits down beside me I'm going to have to get up.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Then hold the soup while I clear a space.",
+			"text": "Then sit by the stove. I'll be between you. Here, hold this so I can move my chair.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -849,12 +849,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "You found a place on the roll for my mentor. It says they opened the ward.",
+			"text": "That's my mentor's name. I know the little hook they made on the last stroke. Where did you get that signature?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Xie Canglan",
-			"text": "Bring the original inspection and I'll hear you. I can't amend the register on the word of a disciple in mourning.",
+			"text": "You can see what it cost the clerk to put that sheet back together. Bring me the original inspection and I'll hear you.",
 			"portrait": "echo_glass_elder"
 		},
 		{
@@ -891,7 +891,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I know the woman on the step. The registry charged her for the bed I gave her.",
+			"text": "That woman paid me with a hairpin. I slipped it back in her bag. Now someone's written my room charge into her debt.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -928,7 +928,7 @@ const SCENES: Dictionary = {
 	"c02_testimony": [
 		{
 			"speaker": "Xu Yunniang",
-			"text": "Read his name again. Every time I went to that window, they told me there was no one to look for.",
+			"text": "Once more, please. Xiaoman used to ask where her father was and after a while she stopped. I thought that meant she understood.",
 			"portrait": "farmer"
 		},
 		{
@@ -958,7 +958,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Who can keep a copy if Xie sends someone for this one?",
+			"text": "I want to take it home. I know we need it here. Who'll make sure we get a copy this time?",
 			"portrait": "player"
 		},
 		{
@@ -1000,7 +1000,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "And the inspection my mentor supposedly signed? Would you read it with the dates this time?",
+			"text": "Read the date aloud. I know exactly where my mentor was that morning. I had to help carry them there.",
 			"portrait": "player"
 		},
 		{
@@ -1047,12 +1047,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "I thought I would. Can you bring me a copy later?",
+			"text": "Would you? All morning I've wanted to hear him admit it. Now everybody's looking at me and I just want to go outside.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Xu Yunniang",
-			"text": "Will you come to Cinderhold? If they tell me my husband's gone, I want someone else to hear them say it.",
+			"text": "Walk with me, then. At Cinderhold, if they say my husband's dead, will you stay till I can ask to see him? Last time I just went home.",
 			"portrait": "farmer"
 		},
 		{
@@ -1089,12 +1089,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Pei. I used to be glad when his seal meant another week's supply.",
+			"text": "Pei. I'd hear that wagon and tell the mothers in the waiting room they could stop worrying. Sometimes they'd kiss my hands.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Xu Yunniang",
-			"text": "My husband was on the Needlegate list. Which door do I knock on?",
+			"text": "Doctor. The workers' door or the front? I've been standing here long enough to try both. I'm afraid he'll be behind one.",
 			"portrait": "farmer"
 		},
 		{
@@ -1136,7 +1136,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Forty. We'll go back as many times as we have to.",
+			"text": "Forty. I nearly brought a third cart and then I thought how foolish I'd look coming back with three empty ones. I wish I'd brought it.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -1173,13 +1173,18 @@ const SCENES: Dictionary = {
 	"c03_testimony": [
 		{
 			"speaker": "Xu Yunniang",
-			"text": "He heard me and asked how tall Xiaoman was. Then he asked the same thing again. He kept forgetting I'd answered.",
+			"text": "He asked how tall Xiaoman was. I held my hand up here. When he asked again I said, “I just told you.” He apologized to me.",
 			"portrait": "farmer"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Leave the water where he can reach it. His hands might be steadier when he wakes.",
+			"text": "Here. Put your chair where he can see you when he wakes up. How tall is she now?",
 			"portrait": "clinic_healer"
+		},
+		{
+			"speaker": "Xu Yunniang",
+			"text": "To my shoulder. He was still carrying her on his hip when they took him.",
+			"portrait": "farmer"
 		},
 		{
 			"speaker": "{player}",
@@ -1203,7 +1208,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "And my name on the receipts. Keep the lot numbers with them.",
+			"text": "There's my signature. I recognize that blot. I had a little boy on my knee while I signed. He went home well.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1213,12 +1218,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "I have patients who won't last the week without it. After that, I'll have to tell the families what we actually have.",
+			"text": "Yes. There's a girl at the clinic who's due her next dose tonight. Her father will thank me again. This time I have to tell him where it came from.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Xu Yunniang",
-			"text": "Tell them. Just don't leave them standing at a window.",
+			"text": "Tell him after she's had it. If you'd put that choice in front of me with my girl sick in bed, I'd have hated you for asking.",
 			"portrait": "farmer"
 		}
 	],
@@ -1240,7 +1245,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Give me the formula. I'll have two alchemists working on it by nightfall.",
+			"text": "Give me the slow formula, Pei. I'll tell the families myself how long it'll take. You can be in the room.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1250,12 +1255,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "That's when you started taking people from Needlegate?",
+			"text": "Did the first man you put in there know that's what you'd decided?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Pei Shouyuan",
-			"text": "That's when the front stopped sending back its wounded.",
+			"text": "He wanted to know if his son would still owe us. I said no. I remember because I had to send for somebody who could strike the debt.",
 			"portrait": "echo_furnace_warden"
 		},
 		{
@@ -1282,12 +1287,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Xu Yunniang",
-			"text": "My husband asked if he could mend the carts. He used to do it without looking.",
+			"text": "He asked what a bed here costs. When I said nothing he started looking for a cart to mend. At home I'd have put a tool in his hand.",
 			"portrait": "farmer"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Ask him again in a few weeks. Right now he needs to know the bed is his either way.",
+			"text": "Then bring him one to hold if he wants it. I'll tell him myself he's got the bed for as long as he needs it.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1334,7 +1339,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "They know the lake. They need somebody the garrison will listen to.",
+			"text": "They've been rowing since last night. One of them came to me shaking so hard I had to tie her coat. She wants to know who can call the soldiers off.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -1391,7 +1396,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I hired them. Tell him which name to put on the charge.",
+			"text": "I hired them. Give him my name. And Deng, tell the captain I remember what I owe him even if they take the boat.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -1428,7 +1433,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "It felt like a burn. It's gone now.",
+			"text": "It felt like I'd touched the gate again. For a second I thought if I turned my head they'd still be standing beside me.",
 			"portrait": "player"
 		},
 		{
@@ -1485,12 +1490,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Wen Qingshu",
-			"text": "When the first frost comes, they'll ask why there isn't flour. I hope you remember the answer.",
+			"text": "My first winter here a woman asked me how much husk she could grind into flour before it hurt her children. What shall I tell her this winter?",
 			"portrait": "echo_drowned_sage"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I'll be there when they ask. Give the crews the release.",
+			"text": "I don't know. If her boat can't reach the landing tonight, we won't get to ask her what she needs. Please give us the release.",
 			"portrait": "player"
 		},
 		{
@@ -1500,7 +1505,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Wen Qingshu",
-			"text": "See how far your promises carry you when you can't touch the bottom.",
+			"text": "My sister lives on the lower terrace. You think I haven't heard that bell? I hear it every time you stop talking.",
 			"portrait": "echo_drowned_sage"
 		}
 	],
@@ -1517,7 +1522,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Wen's with the engineers under guard. They need him to keep the other gate steady overnight.",
+			"text": "Wen asked which boat brought his sister in. I couldn't tell him. He's back under guard helping the engineers hold the other gate.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1559,7 +1564,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "I came about the grain and the tide reports. Where are the missing wagons?",
+			"text": "Did they talk much on watch? Sorry. That's got nothing to do with why I'm here. Springmere's missing grain and your office signed for it.",
 			"portrait": "player"
 		},
 		{
@@ -1626,7 +1631,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "If I go first. They said they would leave their blades sheathed.",
+			"text": "Let me go first. He keeps trying to show us his hands. I want him to see mine empty when I come up to him.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1663,7 +1668,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "Because I have grain and Ji has fever bark. If you'd rather have a monument to our friendship, I have very little stone to spare.",
+			"text": "My youngest has the fever. So does the boy who stole barley from me last winter. I've got grain enough for both houses. Neither has bark.",
 			"portrait": "queen_vell"
 		},
 		{
@@ -1678,7 +1683,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "Give me the names of the villages. Some of the people who did it are mine. I'll bring the ones I can answer for.",
+			"text": "Ask them which village. If I know who did it I'll tell them. Some are men whose mothers will come to my door about it afterwards.",
 			"portrait": "queen_vell"
 		},
 		{
@@ -1695,7 +1700,7 @@ const SCENES: Dictionary = {
 	"c05_challenge": [
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "My daughter was carrying broth when the truce party came through. She was the first one they met.",
+			"text": "My girl took them broth. Came back for another spoon because there were six of them. I was washing it when the shouting started.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
@@ -1705,7 +1710,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "I couldn't tell you.",
+			"text": "No. I'd like to be able to say yes to that. I couldn't pick one of them out if you brought them here.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
@@ -1730,7 +1735,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "They would've walked down to the stones and looked.",
+			"text": "I wish I could ask them. You got to know them before I was born. Please don't spend the last thing you know about them on winning this argument.",
 			"portrait": "player"
 		},
 		{
@@ -1772,7 +1777,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Give them to him. Keep his altered reports for the inquiry.",
+			"text": "Let him have the letters. I want to read every one. That's exactly why I shouldn't open them. Keep the reports for the inquiry.",
 			"portrait": "player"
 		},
 		{
@@ -1804,7 +1809,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I asked where visitors were allowed to sit. That was all.",
+			"text": "I asked about a chair. I never said I wanted treatment. Do you tell everybody who comes in what the last person asked you?",
 			"portrait": "city_guard"
 		},
 		{
@@ -1814,12 +1819,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "What else goes with it?",
+			"text": "A whole night? If I wake up and think about them in the morning, will it still feel like I knew them?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "Some of what makes the bell matter. The teacher, the road, the feeling that somebody ought to pay. A gentler passage to the next realm.",
+			"text": "It can soften the good parts too. A man came back because he'd forgotten what his wife sounded like when she was cross. He missed that.",
 			"portrait": "echo_silent_scribe"
 		},
 		{
@@ -1876,7 +1881,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I know. For a second I couldn't remember what I was meant to write on it.",
+			"text": "I wrote it myself. Look, there's chalk on my thumb. Could you tell me what I was supposed to do next without making me guess?",
 			"portrait": "city_guard"
 		},
 		{
@@ -1918,17 +1923,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "A pot rolling down the stairs. You said the thing you hated was that it made you think of supper.",
+			"text": "A pot going downstairs. You said you were hungry for half a second when you heard it. You made me promise never to tell.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "A pot. Yes. That's what I said.",
+			"text": "That's something I'd say. I know that's something I'd say. Why does it sound like a story you told me about somebody else?",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Sit a moment. We can do one name at a time.",
+			"text": "Deng, you can put it down. If you want to keep reading I'll sit here. Either way, give me half that bench.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1970,7 +1975,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Wait. Is that how it feels?",
+			"text": "My jaw's stopped hurting. I didn't know I was holding it so tight. Deng, can you still hear me?",
 			"portrait": "player"
 		},
 		{
@@ -1985,7 +1990,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Open the door, Zhao. They'll be waiting for me.",
+			"text": "Open it, please. If you keep it like this much longer I'm afraid I'll ask you to leave it shut.",
 			"portrait": "player"
 		}
 	],
@@ -2017,7 +2022,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I kept the first page. The one where I checked off Xu's cart. I could've gone back to look for her sooner.",
+			"text": "I nearly gave Zhao the page with my mark by Xu's cart. For a minute I thought it would be enough if you remembered what I'd done.",
 			"portrait": "city_guard"
 		},
 		{
@@ -2027,7 +2032,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "You can tell me about the pot again while we eat.",
+			"text": "I was angry enough to want you to carry it forever. I didn't know what that meant till I saw you trying to remember.",
 			"portrait": "player"
 		},
 		{
@@ -2044,7 +2049,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I can tell you where six wagons went last week. Three came through my yard. You charged us for all six.",
+			"text": "I borrowed my sister's wedding money to pay those drivers. Three wagons came through my yard. Where are the three you charged me for?",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2116,7 +2121,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Tell him the clerks can bring their own stools. We need the ledger while there's still something left to count.",
+			"text": "My eyes are starting to sting out here. How long's that clerk been breathing it in there? Get everyone clear of the door.",
 			"portrait": "player"
 		},
 		{
@@ -2138,7 +2143,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Fewer than I need. Bring that to the hearing too.",
+			"text": "Two. Maybe three if my sister lends to me again. I haven't told the drivers yet. Yes, put that in the hearing too.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2195,12 +2200,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Yan Shouque",
-			"text": "And when a dominion refuses to send any, whose name do you put under the order?",
+			"text": "You'd let me stay? Ruan, I used to come to your kitchen because it was the only place nobody asked me to sign anything.",
 			"portrait": "echo_empty_sovereign"
 		},
 		{
+			"speaker": "Ruan Qinghe",
+			"text": "You can eat there tomorrow. You can even have your old seat. Hand over the keys while I still mean it.",
+			"portrait": "su_lanqing"
+		},
+		{
 			"speaker": "{player}",
-			"text": "Two names, to start with. The people at the door can watch them sign.",
+			"text": "Yan, if you give her the keys now, everyone here will see you do it. No one's going to say we took them off you.",
 			"portrait": "player"
 		},
 		{
@@ -2210,12 +2220,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Yan Shouque",
-			"text": "Stay and see how many of them come back tomorrow.",
+			"text": "I used to have six people outside my door before breakfast. When that chair's empty, see who gets up early enough to take the first complaint.",
 			"portrait": "echo_empty_sovereign"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I'll be here.",
+			"text": "I'll come early. If they're asking where their flour went, I'd like you there with me. They're owed an answer from both of us.",
 			"portrait": "player"
 		}
 	],
@@ -2232,7 +2242,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "If my name's already on the new chair, scrape it off.",
+			"text": "Yesterday I'd have taken the chair just to get his hands off it. If anyone's already put my name there, scrape it off.",
 			"portrait": "player"
 		},
 		{
@@ -2299,7 +2309,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "No. I have an accurate record of the time she was made to wait.",
+			"text": "No. I counted her twice. She stood in the queue, lifted a child onto her hip and went to the back. I thought it was a second claim.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
@@ -2346,12 +2356,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Take the bags with names on them first. If we get time, I'll look for mine.",
+			"text": "Take the bags with names first. If I go looking for mine I'm going to spend the whole time on my knees in there.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I can see it from here. I'll bring it out with the rest.",
+			"text": "I know the knot on that bag. Leave it to me. When we get outside you can be the one to open it.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2368,17 +2378,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "{player}, there is money for the roof in the jar with the bad tea. Ruan knows which one. I owe her for two bags of rice.",
+			"text": "{player}, if a tile comes loose there's roof money in the bad tea. Don't use your own. I've seen what you call a repair.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "If you've learned enough by now to disagree with me, I should be pleased. Give me a little time if I don't look it.",
+			"text": "I heard you telling Ruan you'd eat in town if you lost the trial. I was just outside the door. I should have come in.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Come and eat here even if you lose your next trial. I meant to say this to your face. We keep talking about the trial instead.",
+			"text": "Come home for supper however it goes. I can see how you've got the idea you have to earn your place here. That one's on me.",
 			"portrait": "mentor"
 		},
 		{
@@ -2388,13 +2398,18 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "I thought they'd have left instructions.",
+			"text": "I did eat in town that night. I sat there for an hour hoping they'd come and get me. I'd have come back if I'd known they'd heard me.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "They did. There's the roof.",
+			"text": "They kept lifting the lid off the rice. I was cross with them for letting the steam out. I could go back and kick myself.",
 			"portrait": "su_lanqing"
+		},
+		{
+			"speaker": "{player}",
+			"text": "Wait a minute before you take the plates. I want to read it again while I can still hear how they'd say it.",
+			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
@@ -2435,7 +2450,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Then start with the first name. I'll tell you what happened to them.",
+			"text": "She handed her boy up to me and he called me Mum all the way across. I'll tell you her name. Can you put it beside the number?",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2492,7 +2507,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "I think I'll keep this one with me.",
+			"text": "This one's light. Here, feel it. All that time we spent asking for it and you can hardly tell there's anything in the bag.",
 			"portrait": "player"
 		},
 		{
@@ -2529,7 +2544,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Our stewards have the shelter keys. They asked me how many beds to save for the way back.",
+			"text": "They asked how many beds to save on the way back. I gave them the whole count. I couldn't bring myself to knock a single one off.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2586,12 +2601,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I remember how far your voice carried at the mill. It's the same distance here.",
+			"text": "At the mill I couldn't see past my own hand. I knew where to put my feet because you kept talking. Can you do that again?",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Then keep calling to me.",
+			"text": "I'll try. If I run out of things to say, tell me about the wheel.",
 			"portrait": "player"
 		}
 	],
@@ -2618,12 +2633,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "I was thinking about the kitchen. I can't remember if I thanked my mentor for the card.",
+			"text": "Did I thank them for that birthday card? I can remember the rice catching and Deng hiding his spoon. I can't remember saying thank you.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "You didn't have time. They'd have brought that up for years if they could.",
+			"text": "I don't remember either. I remember the look on your face when you turned it over. They leaned halfway across me to see it.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2638,7 +2653,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Let it dry this time.",
+			"text": "Leave my name there, Deng. It does me good to think somebody's expecting me back.",
 			"portrait": "player"
 		},
 		{
@@ -2670,7 +2685,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Those hands. I knew those hands.",
+			"text": "I know that thumb. I bit it once, when they pulled a thorn out of my foot. They let me think the scar was mine for years.",
 			"portrait": "player"
 		},
 		{
@@ -2685,7 +2700,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "They never told me. Did they know what they were hiding?",
+			"text": "All those times I asked where they found me. They must have gone over that answer alone before I was old enough to ask.",
 			"portrait": "player"
 		},
 		{
@@ -2715,7 +2730,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Don't call me that again. You can ask me my name.",
+			"text": "They did give me a name. Everybody who came across that road knows it. If you want me to turn around when you call, ask one of them.",
 			"portrait": "player"
 		}
 	],
@@ -2732,12 +2747,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ravak",
-			"text": "Especially those people. How many times would you like to go back for them?",
+			"text": "Especially them. You know the sound of somebody calling from the far bank after you've put the boat away. I can spare you hearing it again.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I wish your mentor had told you. I don't know what I'd have done at that age either.",
+			"text": "I want to tell you what to do so badly my teeth hurt. If I start, remind me whose life we're talking about.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2747,17 +2762,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "If you Bind, the repaired Seal can hold him. You stay at the Half Step. Somebody has to keep the twelfth watch, and that would be you.",
+			"text": "Bind him and the Seal holds. You stay at the Half Step. I can visit the twelfth watch. I can't take a shift there for you. I wish I could.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "And Obey?",
+			"text": "And if I Obey? Ji, look at me when you say it. I need to hear it from someone who knows me.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "You let the sanctuary ward go. Ravak takes the heart into himself. After that you won't be able to speak or choose apart from him.",
+			"text": "Take down the ward and he takes the heart back. I'd still see you breathing. I could call your name till I was hoarse and you couldn't answer me.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -2809,12 +2824,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "What do I write on the first line?",
+			"text": "Will you check the first line? I've counted them twice. The second time I got one more and I know who I want it to be.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "How many made it across. Then we'll go and look again.",
+			"text": "Give it here. You take the lamp and go down to the bank with Nhalira. I can check a sheet all by myself.",
 			"portrait": "su_lanqing"
 		}
 	],
@@ -2841,7 +2856,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "My clans felt his command lift. One of my guards asked if she could come home. I said she could ask again when she got here.",
+			"text": "When his hold broke one of my guards asked permission to go home. I started to give it. Then we both stood there laughing like fools.",
 			"portrait": "queen_vell"
 		},
 		{
@@ -2866,12 +2881,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "How much do you think it'll hold now?",
+			"text": "I used to keep a finger over that spot. Look, my hand still does it. Who mended it?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Sit down and we'll find out.",
+			"text": "Xiaoman. Three tries. She's been dying to see whether it holds, so for pity's sake let her pour.",
 			"portrait": "su_lanqing"
 		}
 	],
@@ -2888,7 +2903,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "You're going to have to.",
+			"text": "Probably. You've never had to wait for a friend who's said they'll come, though. I have. I'm fairly good at it.",
 			"portrait": "player"
 		},
 		{
@@ -2908,7 +2923,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "And a bench. I can get here once a week if you tell me when your hands start to hurt.",
+			"text": "Give me one hand at a time. I can wrap them while you hold on. Tomorrow we'll work out how you're going to wash your face.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -2918,12 +2933,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Bring me a little dirt from there. I want to see what's coming up.",
+			"text": "Would one of you stay until I'm asleep? All day I've been thinking of things to ask for so nobody would go yet.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "By evening, someone has set a second bowl beside the ward. For a while Deng eats with you in silence.",
+			"text": "Deng pulls his bench up against yours. Later you wake to a cold bowl against your knee and his head heavy on your shoulder.",
 			"portrait": ""
 		}
 	],
@@ -2940,17 +2955,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "I heard you. Go on a little farther.",
+			"text": "I heard. I've got the end in my hand. I'm going to put it down now. Please don't come back for it.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "We can still set out another bowl. You can still change your mind.",
+			"text": "I know you can hear him. Listen to me too. I'm still saving you a bed. I want to be allowed to keep doing that.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I keep thinking about how many roads we had to open. I don't know if we could do it again. I want to believe he can end it.",
+			"text": "At the mill I could hear a woman asking me to go back. I went. There was another voice farther in. Ruan, I can't do another thirty years of that.",
 			"portrait": "player"
 		},
 		{
@@ -2975,12 +2990,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The new roll came with your name crossed out.",
+			"text": "The new roll came with your name crossed out. I started to copy it. I got halfway through the stroke before I saw what I was doing.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Give me the old one. I've got a copy of the other names in the kitchen.",
+			"text": "Bring me both rolls, Deng. When Xiaoman asks what happened at the crossing, I want her to have a page with that name still on it.",
 			"portrait": "su_lanqing"
 		}
 	],
@@ -3007,12 +3022,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Deng, I need you at the rope.",
+			"text": "Deng? I thought I had the other end but the rope just keeps coming. Say something so I know where you are.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I'm here. Call when you've got the other end.",
+			"text": "Here. You can hear me, then? Good. I'll keep talking. There's a step down just past my voice.",
 			"portrait": "city_guard"
 		},
 		{

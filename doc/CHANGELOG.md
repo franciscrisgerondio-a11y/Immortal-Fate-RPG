@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Revised conversations across all 52 story scenes. Deng remembers the cart tally at the Archive, Xu and Ji face the cost of the medicine together, and the mentor’s unfinished conversation returns in the letter and at the threshold.
+
 - Rewrote the opening, nine chapters, and ending scenes. The evidence players inspect now carries the investigation, and consequences such as the medicine shortage, grain loss, and Fangspine crossing recur in later scenes. Updated the story bible and regenerated the dialogue manuscript.
 - Revised all 45 main-quest objectives. The tracker and quest log name contacts and map landmarks, update after inspections, explain the next breakthrough requirement, and count final ward confirmations. The recorded evidence describes what the player can see on each document or site.
 - Extended the campaign route checks to cover tracker changes after reading evidence, reloading a save, completing Foundation preparation, and confirming the final wards. Verified the full story routes from Fire and Sword.
