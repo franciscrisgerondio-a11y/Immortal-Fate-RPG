@@ -104,7 +104,7 @@ static func _throne(profile: PlayerProfile) -> MapDef:
 		map.npcs.append(ravak)
 	else:
 		TianxuDistricts.fixture(map, grid, Vector2i(12, 6), "scroll_pedestal", "Authenticated Record",
-			"The witnesses are ready to hear the authenticated source record.", "story_final")
+			"The twelve marks agree. Examine the record to see what happened when the Seal was made.", "story_final")
 	map.rows = MapBuilder.to_rows(grid)
 	return map
 

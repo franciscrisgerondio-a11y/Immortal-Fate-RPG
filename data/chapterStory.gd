@@ -12,7 +12,7 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "The Gate Left Open",
 		"boss_name": "Duan Jinheng, the Broken Spear",
 		"boss_asset": "echo_hollow_disciple",
-		"summary": "Three carts are marked safe on the evacuation tally. None reached the shelter.",
+		"summary": "The list says three carts made it to safety. The people at the shelter never saw them.",
 		"quests": [
 			{
 				"id": "c01_q01",
@@ -57,7 +57,7 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "A Price for Every Name",
 		"boss_name": "Xie Canglan, the Glass Magistrate",
 		"boss_asset": "echo_glass_elder",
-		"summary": "Duan's debt release leads to the magistrate who controls the refugee rolls and the official account of the breach.",
+		"summary": "The magistrate who paid Duan's debt controls the refugee food list. His report also blames your mentor for the broken gate.",
 		"quests": [
 			{
 				"id": "c02_q01",
@@ -416,22 +416,22 @@ const CHAPTERS: Array[Dictionary] = [
 const ENDINGS: Dictionary = {
 	"defy": {
 		"title": "A Heaven Unowned",
-		"text": "Ravak falls and you reach Sovereign. The crossing reopens under its old agreement. The council still needs two signatures, even when one of them is yours.",
+		"text": "You defeat Ravak and become a Sovereign. The safe crossing opens again. The relief council still needs two signatures on every emergency order, even if you sign it.",
 		"scene": "c09_ending_defy"
 	},
 	"bind": {
 		"title": "The Last Watch",
-		"text": "The repaired Twelvefold Seal holds Ravak. You remain at the Half Step and keep the twelfth watch. By evening, there is a second bowl beside the ward.",
+		"text": "The repaired Twelvefold Seal traps Ravak. You remain at the Half Step and take your mentor's place at the twelfth post. A friend brings supper.",
 		"scene": "c09_ending_bind"
 	},
 	"obey": {
 		"title": "The Sovereign's Vessel",
-		"text": "Your companions reach safety before you release the ward. Ravak reclaims the Mortal Heart and your will disappears into his. By dawn, every watch has orders to swear allegiance.",
+		"text": "Your friends escape. You give up your protection, and Ravak takes back the Mortal Heart. He controls what you do from then on. By dawn, his orders reach every gate.",
 		"scene": "c09_ending_obey"
 	},
 	"breach": {
 		"title": "The Broken Sky",
-		"text": "The last anchor goes dark. As the Great Breach opens, the shelter crews use the inn rolls to find whoever can still answer. There are names left on every page.",
+		"text": "The Twelvefold Seal breaks, and beasts rush through the open gates. The shelter crews read names from the inn's guest list to find people they can still save.",
 		"scene": "ending_breach"
 	}
 }
@@ -440,17 +440,17 @@ const SCENES: Dictionary = {
 	"prologue": [
 		{
 			"speaker": "Narrator",
-			"text": "On your eighteenth birthday, the kitchen at {sect} smells of scorched rice. Your mentor sets out two bowls anyway.",
+			"text": "It's your eighteenth birthday. At {sect}, the teacher who raised you sets two bowls on the table.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Here, switch with me. You've been drinking out of the cracked one all winter. Did you think I hadn't noticed?",
+			"text": "I was going to let you cook by yourself today. Then I smelled the rice. Here, let me take the cracked bowl.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I thought if I put it on your side you'd finally throw it away.",
+			"text": "I put it at your place because I thought you'd finally throw it away.",
 			"portrait": "player"
 		},
 		{
@@ -460,12 +460,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Set out a third. That boy at the door has been waiting for someone to invite him.",
+			"text": "Set out a third bowl. Deng's been standing at the door waiting for someone to invite him.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I'm on duty. I only came to leave the gate roster.",
+			"text": "I'm watching the Rift Gate tonight. I only came to drop off the watch list.",
 			"portrait": "city_guard"
 		},
 		{
@@ -475,22 +475,22 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "There's a card under my bowl.",
+			"text": "There's a card under my bowl. Is this really my first cultivation card?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Turn it over. Go on. I've waited all week to see your face.",
+			"text": "You've earned it. Tomorrow I'll show you how to use it.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "Duan moved the evacuation drill to the east road. I can't find a second signature on the roster.",
+			"text": "Captain Duan changed the escape route in case the gate opens. He picked the east road, and no one else signed off on it.",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Leave it with me. I'll walk the road after supper.",
+			"text": "Leave the list with me. I'll walk the new route after supper.",
 			"portrait": "mentor"
 		},
 		{
@@ -505,29 +505,29 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The first stroke of the gate bell rattles the spoons. The second cuts off before Deng has left his chair.",
+			"text": "The Rift Gate connects your school to the Hollow Maw. Its alarm bell rings once, then cuts off. Everyone at the table stands up.",
 			"portrait": ""
 		}
 	],
 	"prologue_aftermath": [
 		{
 			"speaker": "Narrator",
-			"text": "Smoke blows inward through the Rift Gate. Something on the other side presses against the twelve strands of the Seal.",
+			"text": "You run outside. The Rift Gate is open, and smoke from the Hollow Maw pours into the street. A cart tips over in the rush to escape.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "The return ward's been cut. {instructor}, get them out by the mill!",
+			"text": "Someone cut the magic that keeps the gate shut. I'll hold it as long as I can. {instructor}, lead everyone to the mill!",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I can see the mill from here. We can both make it. Will you please look at me?",
+			"text": "I can see the mill from here. We can both make it. Come with me. Please.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "I am looking at you. Take the rope, love. There's a whole road of people who can't see what you can.",
+			"text": "If I let go, the gate opens wider. Take the rope, {player}. Tie it along the road so people can follow it through the smoke.",
 			"portrait": "mentor"
 		},
 		{
@@ -542,44 +542,49 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I've got you. If you let go, tell me first.",
+			"text": "I've got the rope. Go help Deng. I'll keep it tight so the others can find the road.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "You and Deng lift the cart enough to free the child. Her mother carries her toward the mill while you go back for the rope.",
+			"text": "You and Deng lift the cart off a girl named Xiaoman. Her mother, Xu Yunniang, picks her up and carries her toward the mill.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Narrator",
-			"text": "At dawn the gate shuts. You work your mentor's fingers loose one at a time. You keep their hand inside your coat until the others find you.",
+			"text": "By dawn the gate shuts. When you go back, your mentor is still gripping the stone. Holding back the gate has cost them their life.",
+			"portrait": ""
+		},
+		{
+			"speaker": "Narrator",
+			"text": "You try to lift them. Their hands are cold. You tuck one inside your coat before the instructor comes to help.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "Let me take the weight. Just the arm, if that's all right. The other eleven have answered. They felt the crack too.",
+			"text": "Let me help. The eleven other Pillars sent word. This gate is shut for now, but the magic that keeps all our gates safe has cracked.",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Yesterday I would've asked how long we had and waited for them to answer. I'm still waiting.",
+			"text": "The Twelvefold Seal keeps Ravak and his army of beasts in the Hollow Maw. How long before it breaks?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "Thirty years, as near as the other halls can tell. Here. You can keep hold of their hand while I lift.",
+			"text": "Thirty years, if the other Pillars stay at their posts. When the seal breaks, every Rift Gate could open. We call that the Great Breach.",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Back in the kitchen the burnt rice is still in your mentor's bowl. Someone offers to wash it. You shake your head.",
+			"text": "Back in the kitchen the burnt rice is still in your mentor's bowl. When the instructor asks you to come to the Pillar Hall, you take the bowl.",
 			"portrait": ""
 		}
 	],
 	"c01_briefing": [
 		{
 			"speaker": "Narrator",
-			"text": "{instructor} is pinning the duty roster to the Pillar Hall door. Your mentor's handwriting stops halfway down the page.",
+			"text": "At the Pillar Hall, {instructor} checks the list of people who fled the gate. Your mentor's handwriting stops halfway down the page.",
 			"portrait": ""
 		},
 		{
@@ -589,22 +594,22 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "I found this. The last three carts were checked off before they reached the shelter.",
+			"text": "I'm still looking. Right now we have three missing carts. The list says they reached the Relief Shelter, but nobody there saw them.",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "I've asked every patient here. Nobody saw them come in.",
+			"text": "I treat everyone who comes in. I can tell you who's in a bed. I can't tell you what happened to the people who never made it here.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Xu Yunniang took Xiaoman down the east road after you lifted the cart. The mill was the last place anyone saw them.",
+			"text": "Xu was on one of those carts with Xiaoman, the girl you pulled out. They were last seen near the mill.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I signed. Duan said his people had the last carts, and everyone behind me was asking for news. I wanted to tell somebody yes.",
+			"text": "I marked the carts as safe. Duan said his patrol would bring them in. Everyone wanted news, and I wanted to tell somebody yes.",
 			"portrait": "city_guard"
 		},
 		{
@@ -624,14 +629,14 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Bring it with you. I can't talk about what you did just now. I need to find that little girl.",
+			"text": "Bring the list so we know who to look for. We can talk about what happened after we find Xiaoman.",
 			"portrait": "player"
 		}
 	],
 	"c01_expedition": [
 		{
 			"speaker": "Deng An",
-			"text": "That's Xu's cart behind the fence. I can see the broken shaft.",
+			"text": "That's Xu's cart behind the fence. I recognize the broken shaft. Duan's patrol is holding the missing families here.",
 			"portrait": "city_guard"
 		},
 		{
@@ -641,7 +646,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The patrol won't even let me shout. They wrote down the names of the last two people I brought.",
+			"text": "The guards won't let me close enough to call to them. They even wrote down the names of the last two people who came looking.",
 			"portrait": "city_guard"
 		},
 		{
@@ -656,7 +661,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "And they'd keep you with the others. I need that bridge clear to move anyone who can't walk.",
+			"text": "If you walk over there alone, they'll keep you too. I need the bridge clear so I can get the injured back to the shelter.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -683,17 +688,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Here's Duan's order. It says to hold everybody on the road until they can be questioned.",
+			"text": "This order tells Duan's patrol to hold everyone who saw the gate break. That's why they fenced people in here.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "The date is after the breach. Those people had already spent a night out there.",
+			"text": "He signed it the next day. The families spent the whole night waiting for help. Then he sent guards to keep them from leaving.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Look under the stitching. Someone fastened a debt release to the patrol's copy.",
+			"text": "There's another sheet sewn to the order. It's a promise from Needlegate: cancel Duan's family debt in exchange for access to the east road.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -703,7 +708,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I've carried papers with this seal. The magistrate doesn't cancel a debt for a favor he's already received.",
+			"text": "Look at the date. The magistrate made that deal before the gate broke. Duan gave someone a way to reach the ward.",
 			"portrait": "city_guard"
 		},
 		{
@@ -718,7 +723,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "At the gate. He took the ward key with him when the patrol pulled back.",
+			"text": "At the damaged gate. He's still carrying the key we need to fix the ward.",
 			"portrait": "city_guard"
 		},
 		{
@@ -735,7 +740,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "They said the road would be empty. I walked half of it the night before. I keep telling myself that as if it gets me the rest of the way.",
+			"text": "I let someone through to the ward. I checked half the road the night before. They swore no one would be on it. I wanted that to be true.",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
@@ -750,17 +755,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "And the quarantine?",
+			"text": "After the gate broke, you could have sent help. Why did you order your patrol to lock the families up?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "Xie said he'd put the debt back. My brother would've gone to the furnaces.",
+			"text": "Xie threatened to put the debt back if people talked. My brother would've had to work it off in the furnaces.",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "He's asleep at the shelter. Boots on. He said you'd told him to be ready to run.",
+			"text": "Your brother's safe. Ruan brought him to the shelter. He fell asleep in his boots because you told him to be ready to run.",
 			"portrait": "city_guard"
 		},
 		{
@@ -782,12 +787,12 @@ const SCENES: Dictionary = {
 	"c01_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "At the shelter Duan lays the ward key beside a sealed paper. Deng opens a fresh page for his statement.",
+			"text": "After the fight, Duan gives up the key. At the shelter, Deng opens a fresh page so Duan can tell everyone what he did.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "Xie Canglan signed the release. You'll find the original in his registry in Needlegate.",
+			"text": "Xie Canglan, the magistrate in Needlegate, canceled our debt. The original agreement is in his Refugee Registry.",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
@@ -822,7 +827,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "When you're ready, come tell me where the school can send blankets. I'll have the altar ready.",
+			"text": "I'll have the watch take care of the repaired gate. When you're ready, take Duan's statement to the Refugee Registry in Needlegate.",
 			"portrait": "instructor"
 		},
 		{
@@ -834,7 +839,7 @@ const SCENES: Dictionary = {
 	"c02_briefing": [
 		{
 			"speaker": "Narrator",
-			"text": "At the Refugee Registry in Needlegate, a clerk sends a woman to the back of the queue. The coin in her palm hasn't changed.",
+			"text": "At Needlegate's Refugee Registry, a clerk sends a woman to the back of the line. Without her name on the list, she can't collect food.",
 			"portrait": ""
 		},
 		{
@@ -844,17 +849,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Xie Canglan",
-			"text": "It's her name I need. The one on the roll, with the entry fee.",
+			"text": "She needs to pay the fee before I put her name back. Those are the rules.",
 			"portrait": "echo_glass_elder"
 		},
 		{
 			"speaker": "{player}",
-			"text": "That's my mentor's name. I know the little hook they made on the last stroke. Where did you get that signature?",
+			"text": "This report says my mentor cut the ward. I know that little hook on the last stroke. Where did you get their signature?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Xie Canglan",
-			"text": "You can see what it cost the clerk to put that sheet back together. Bring me the original inspection and I'll hear you.",
+			"text": "The report was damaged. If you think my copy is wrong, bring me the original. Then I'll hear you.",
 			"portrait": "echo_glass_elder"
 		},
 		{
@@ -869,24 +874,24 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "That man in the mask keeps asking refugees to lay their wrists on a plate.",
+			"text": "That man in the mask keeps asking people in the food line to put their wrists on a metal plate.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "He's recording meridians. My patients think it's part of their ration claim.",
+			"text": "He's measuring how magic moves through their bodies. My patients think he needs that to give them food.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Deng, find out where that transfer goes. Ruan, see if the woman has eaten.",
+			"text": "Deng, find out where Xie sent the original report. Ruan, see if that woman has eaten.",
 			"portrait": "player"
 		}
 	],
 	"c02_expedition": [
 		{
 			"speaker": "Deng An",
-			"text": "There's the iron chest, in the first wagon. The rest are bound for the furnace labor office.",
+			"text": "The first wagon has the chest with the original report. The rest are taking people to work at the furnaces.",
 			"portrait": "city_guard"
 		},
 		{
@@ -901,7 +906,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Can we bring the transfer back after it crosses the border?",
+			"text": "What if we let the wagons go and ask for the report when they get there?",
 			"portrait": "player"
 		},
 		{
@@ -921,7 +926,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Deng, go for the chest. Keep its seal whole. I'll give you room.",
+			"text": "Deng, get the chest before they take it away. Keep the wax seal whole so Xie can't say we changed anything inside.",
 			"portrait": "player"
 		}
 	],
@@ -933,12 +938,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The death roll has him here. His name is on the furnace wagon list too. Same village, same age.",
+			"text": "One list says your husband is dead. The other says he was sent to the furnaces. Same name, same village, same age.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "The transfer is later. There may still be time.",
+			"text": "The wagon left after they put him on the list of the dead. He could still be alive in Cinderhold.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -948,12 +953,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The original says the ward passed at noon. The copy puts your mentor at the cut. The amendment is dated after the funeral.",
+			"text": "Your mentor signed to say the ward was safe at noon. Someone copied that signature onto a false report after the funeral.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "They used the registry seal. It's the same one on Duan's debt release.",
+			"text": "The false report has Xie's seal. His office used the same stamp on the deal with Duan.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -968,7 +973,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Xu Yunniang",
-			"text": "Put mine where the queue can read it. Let the next woman know to look in both books.",
+			"text": "Put my copy up where everyone can see it. The next person who comes looking for family should know to check both lists.",
 			"portrait": "farmer"
 		},
 		{
@@ -980,12 +985,12 @@ const SCENES: Dictionary = {
 	"c02_challenge": [
 		{
 			"speaker": "Xie Canglan",
-			"text": "A reserve lets a city survive winter. I didn't expect to have to explain that to an innkeeper.",
+			"text": "I kept extra grain so the city could eat this winter. Run an inn for a few years and you start thinking you know how to feed a city.",
 			"portrait": "echo_glass_elder"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I know what a reserve looks like. Where's the second sack from every family entered twice?",
+			"text": "You counted some families twice and took a sack of grain from them for each entry. Where are the extra sacks?",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -1000,12 +1005,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Read the date aloud. I know exactly where my mentor was that morning. I had to help carry them there.",
+			"text": "Read the date aloud. My mentor was already buried when your clerk added that line. I carried the coffin myself.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Xie Canglan",
-			"text": "If I concede your amendment, every claim I've closed since the breach comes back through that door.",
+			"text": "If I admit the report is false, everyone I've turned away since the gate broke will ask me to open their case again.",
 			"portrait": "echo_glass_elder"
 		},
 		{
@@ -1032,17 +1037,17 @@ const SCENES: Dictionary = {
 	"c02_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "The clerk pushes the broken glass out of the doorway. The first claimant to come in brings a stool for the next.",
+			"text": "With Xie defeated, the registry opens its doors again. A woman brings a stool for the next person in line.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "No more restoration fee. Put it high enough that people can see it from the queue.",
+			"text": "Put up a sign. From now on, people can get their names back on the list without paying.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Your mentor’s inspection has been entered again. Do you want to watch him stamp it?",
+			"text": "The clerk is putting the real report back in the book. Now everyone can see your mentor didn't cut the ward. Do you want to watch him stamp it?",
 			"portrait": "city_guard"
 		},
 		{
@@ -1074,12 +1079,12 @@ const SCENES: Dictionary = {
 	"c03_briefing": [
 		{
 			"speaker": "Narrator",
-			"text": "A furnace wagon rolls past the Cinderhold Clinic. From a distance the rattling sounds like empty pill jars.",
+			"text": "Outside the clinic in Cinderhold, a wagon rattles past. It came from Needlegate with another group sent to work at the furnaces.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "I signed for these. The lot numbers match the ones in my cupboard.",
+			"text": "The wagon has the same stamp as the medicine in my cupboard. I signed for every delivery.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1094,12 +1099,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Xu Yunniang",
-			"text": "Doctor. The workers' door or the front? I've been standing here long enough to try both. I'm afraid he'll be behind one.",
+			"text": "Doctor, which door do I knock on? I've spent so long asking where he is. Now I'm scared of what they'll tell me if they open it.",
 			"portrait": "farmer"
 		},
 		{
 			"speaker": "Pei Shouyuan",
-			"text": "The transfers have contracts. You wouldn't get an answer at the workers' door.",
+			"text": "The people on those wagons are here to work off their debts. My workers won't open their door to you.",
 			"portrait": "echo_furnace_warden"
 		},
 		{
@@ -1109,7 +1114,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Pei Shouyuan",
-			"text": "The registry guaranteed the debts. Take your complaint to the registry.",
+			"text": "The registry sent me those workers. As far as I'm concerned, they agreed to the work.",
 			"portrait": "echo_furnace_warden"
 		},
 		{
@@ -1141,7 +1146,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "See how the cuffs flare when somebody pulls? Tell them to sit still. I'll open the cuffs once we've got the keys.",
+			"text": "Those cuffs burn if anyone pulls against them. Tell the prisoners to sit still. I'll unlock them when we get the keys.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1172,6 +1177,11 @@ const SCENES: Dictionary = {
 	],
 	"c03_testimony": [
 		{
+			"speaker": "Narrator",
+			"text": "You bring the freed workers to the clinic. Xu finds her husband among them. He tires before she can finish telling him about home.",
+			"portrait": ""
+		},
+		{
 			"speaker": "Xu Yunniang",
 			"text": "He asked how tall Xiaoman was. I held my hand up here. When he asked again I said, “I just told you.” He apologized to me.",
 			"portrait": "farmer"
@@ -1193,17 +1203,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Some strength, if we can get him eating. The ledger is right about the years.",
+			"text": "Some strength, if we can get him eating. The furnace took years from his life. I can't give those back.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "One column for years, one for doses. A blank on the next line means they sent for another worker.",
+			"text": "The ledger shows how Pei made his medicine. That column is the years he took from each worker. This is how many doses he got.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Pei initialed the first one. There are inspectors' marks all the way down.",
+			"text": "Pei signed the first page. The inspectors signed all the way down. They saw what he was doing.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -1213,7 +1223,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Can you use what he's already sent?",
+			"text": "Yes. A girl at the clinic needs one of those pills tonight. Her father will thank me again. This time I have to tell him how it was made.",
 			"portrait": "player"
 		},
 		{
@@ -1235,17 +1245,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Enough to get the worst cases through the week.",
+			"text": "Enough for the sickest patients to last the week.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Pei Shouyuan",
-			"text": "And after that? Perhaps the men on the wall will appreciate what you've done here while they bleed out.",
+			"text": "And when you run out? The soldiers on the wall will be the first to die if there are no more pills.",
 			"portrait": "echo_furnace_warden"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Give me the slow formula, Pei. I'll tell the families myself how long it'll take. You can be in the room.",
+			"text": "You can make the pills without the furnace. Give me the old recipe. I'll tell the families how long a batch will take.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1255,7 +1265,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Did the first man you put in there know that's what you'd decided?",
+			"text": "Did the first man you put in the furnace know how many years it would take from him?",
 			"portrait": "player"
 		},
 		{
@@ -1270,7 +1280,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "I'll stay by the controls. If you get him away from them, I can shut the intake.",
+			"text": "He's opening the furnace to start it again. Get him away from the controls and I'll shut it down.",
 			"portrait": "clinic_healer"
 		}
 	],
@@ -1297,7 +1307,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The cooling-water receipts say Springmere. The order closes its lower sluices before the next shipment.",
+			"text": "Here's where Pei got his cooling water. Wen ordered Springmere to shut the gates that drain the lower streets and send the water here.",
 			"portrait": "city_guard"
 		},
 		{
@@ -1307,7 +1317,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "That was the reason on the copy here. The same seal is on the transport order for its grain.",
+			"text": "Yes. There's a second order with the same stamp. It sends Springmere's grain away too.",
 			"portrait": "city_guard"
 		},
 		{
@@ -1317,7 +1327,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Tell her what the order says. Ask her what the water's doing.",
+			"text": "Ask her how high the water is. If shutting those gates flooded the streets, we'll need boats.",
 			"portrait": "player"
 		}
 	],
@@ -1329,12 +1339,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The boat crews want one name on their orders. I said I'd ask you.",
+			"text": "The boat crews want you to lead the rescue. The soldiers keep turning them away from the flooded streets.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Do they want a name or someone who knows the lake?",
+			"text": "I'll lead the crews. Who can give orders to the soldiers?",
 			"portrait": "player"
 		},
 		{
@@ -1344,17 +1354,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "The elders still command the garrison. I can get their ears. What shall I ask them?",
+			"text": "I can speak to the elders. They command the soldiers. What do you need them to know?",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Ask why the fortress gets a dry approach while half of Springmere rings for boats.",
+			"text": "Wen shut the gates that drain the low streets. Now the road to his fortress is dry and families below it are ringing bells for help.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Wen Qingshu",
-			"text": "If I flood the fortress, the next tide takes the whole shore. I can show you the figures.",
+			"text": "If that fortress floods, the next wave could drown the whole shore. Look at the water levels on my map.",
 			"portrait": "echo_drowned_sage"
 		},
 		{
@@ -1369,7 +1379,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Deng, go to the spillway gatehouse. Bring me back a count from somebody who's actually been below it.",
+			"text": "Deng, go to the spillway gatehouse. Find out how many people are still waiting for boats.",
 			"portrait": "su_lanqing"
 		}
 	],
@@ -1396,7 +1406,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I hired them. Give him my name. And Deng, tell the captain I remember what I owe him even if they take the boat.",
+			"text": "I hired the crews. If the captain wants someone to blame for opening the landing, give him my name.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -1411,7 +1421,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "He's cutting us off from the controls. This is the last dry approach.",
+			"text": "He's pulled up the chain. We have to get past him to open the landing. There won't be another dry way in.",
 			"portrait": "city_guard"
 		}
 	],
@@ -1423,12 +1433,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Some are asking if they can go home. See if the old spillway is still there before I tell them anything.",
+			"text": "Some are asking if they can go home. Can we use the old channel to drain the streets?",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Give me your wrist a moment. You were holding it when the ward went down.",
+			"text": "Let me see your wrist. The mark lit up when the magic holding the floodgate failed.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1438,22 +1448,22 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "No heat in the skin. It could be exposure or an old protective ward. Tell me if it happens away from a Rift.",
+			"text": "Your skin feels cool. The Rift might have left that mark, or some old protection did. Tell me if it happens away from a gate.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The old spillway is on this plan. Somebody built the regent's grain stores in its flood basin.",
+			"text": "The old map shows a channel that drains the streets. It empties into the basin where the regent built his grain stores.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Could we open it without taking down the fortress?",
+			"text": "So if we open that channel, we save the streets without flooding the fortress?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "If the garrison holds the banks. The grain goes first. There's no moving that much grain with the road underwater.",
+			"text": "If the soldiers shore up the banks, yes. The water would soak the grain. There's no time to move it.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1465,7 +1475,7 @@ const SCENES: Dictionary = {
 	"c04_challenge": [
 		{
 			"speaker": "Wen Qingshu",
-			"text": "I know what the old outlet does. I signed the order putting the stores there.",
+			"text": "I know where the old channel leads. I signed the order to put the regent's grain there.",
 			"portrait": "echo_drowned_sage"
 		},
 		{
@@ -1480,12 +1490,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Enough that the crews will count every sack we lose. The garrison's agreed to shore up the banks.",
+			"text": "The soldiers agreed to shore up the banks. The crews will count every sack we lose so we know how much flour we need.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "We've got most of the lower terrace out. The water's still rising at their doors.",
+			"text": "There's still water rising at people's doors. We've brought some out. We haven't been able to reach them all.",
 			"portrait": "player"
 		},
 		{
@@ -1495,7 +1505,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "I don't know. If her boat can't reach the landing tonight, we won't get to ask her what she needs. Please give us the release.",
+			"text": "I don't know. We can look for flour together, Wen. Right now those people need the water to go down. Please open the old channel.",
 			"portrait": "player"
 		},
 		{
@@ -1512,7 +1522,7 @@ const SCENES: Dictionary = {
 	"c04_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "The reserve spillway opens. By evening, the lower bells are quiet and split sacks of grain are washing against the embankment.",
+			"text": "After the fight, the crews open the old channel. Water drains out of the streets. Split sacks of grain wash up along the banks.",
 			"portrait": ""
 		},
 		{
@@ -1527,7 +1537,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I found two tide forecasts in his office. The later one's stamped at the Fangspine campaign office. The peaks move the wrong way.",
+			"text": "I found two reports on the beast tides in Wen's office. The newer one lists attacks the older one never mentions. It came from Fangspine.",
 			"portrait": "city_guard"
 		},
 		{
@@ -1542,17 +1552,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "His office also drew grain we never saw. Ask about that before you ask whether he remembers your mentor.",
+			"text": "Lu also signed for grain that never reached us. After the flood we need to know where all those sacks went.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Give me the wagon numbers. If the grain passed through Titangate, somebody there had to unload it.",
+			"text": "Give me the wagon numbers. I'll follow them to Lu's office in Titangate.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "You leave the boat crews the gate keys. In the morning they'll use the landing to bring flour in.",
+			"text": "You leave the gate keys with the boat crews. Tomorrow they'll use the landing to bring in whatever flour they can find.",
 			"portrait": ""
 		}
 	],
@@ -1569,17 +1579,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "Feeding the people who hold the ridge. Springmere would have fewer mouths left to feed without them.",
+			"text": "I sent that grain to feed my soldiers. They're the reason the beasts haven't reached Springmere.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The dates on your reports come after the camps were burned. Some flew truce cloth.",
+			"text": "Your report says you burned the camps to stop an attack. The dates show your soldiers went in first. Some camps had white flags up.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "I let a party under one of those cloths into my own camp once. We can talk about the grain.",
+			"text": "A white flag means they'll come in peace. I believed that once, when I let a group into my own camp. We can talk about the grain.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
@@ -1589,7 +1599,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Nhalira wants to send witnesses and supplies. Her messengers asked where they could put down their weapons.",
+			"text": "Their leader, Nhalira, sent witnesses and grain. Her messengers want to meet us at the white stones under a flag of truce.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1611,7 +1621,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The hunting detachment took their supply list for a signal code. I've tried telling them what it says.",
+			"text": "Lu's soldiers took their list of supplies. They said the names on it were some kind of secret signal.",
 			"portrait": "city_guard"
 		},
 		{
@@ -1641,7 +1651,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Wait for Ji. I'll draw the hunters off the crossing.",
+			"text": "I'll draw off Lu's soldiers. Ji, go to the messengers as soon as their side of the road is clear.",
 			"portrait": "player"
 		}
 	],
@@ -1653,7 +1663,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Lu's report has the herds moving the other way. It calls the camp a staging ground.",
+			"text": "Lu's report says the herds were coming from here to attack us. Look at the tracks. They ran toward the human gates after his soldiers set the fires.",
 			"portrait": "city_guard"
 		},
 		{
@@ -1663,17 +1673,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Why send grain to Springmere?",
+			"text": "You have good reason to be angry with us. Why send grain to Springmere?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "My youngest has the fever. So does the boy who stole barley from me last winter. I've got grain enough for both houses. Neither has bark.",
+			"text": "We have spare barley. Springmere has fever medicine. My youngest needs some, and so does the boy who stole a sack from me last winter.",
 			"portrait": "queen_vell"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Two wagons each way. People from both sides count them. We can settle the next trip when the first is home.",
+			"text": "Two wagons of supplies each way. People from both sides check the loads so nobody can claim they're full of weapons.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -1700,7 +1710,7 @@ const SCENES: Dictionary = {
 	"c05_challenge": [
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "My girl took them broth. Came back for another spoon because there were six of them. I was washing it when the shouting started.",
+			"text": "My daughter took broth to men who came under a white flag. She came back for another spoon. I was washing it when they killed her.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
@@ -1710,17 +1720,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "No. I'd like to be able to say yes to that. I couldn't pick one of them out if you brought them here.",
+			"text": "I don't know. I was so sure I'd know their faces if I saw them again. I couldn't pick one out now.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "But you could tell which way the herds ran. You changed it on the map yourself.",
+			"text": "You could see which way the herds ran. You drew the arrows the other way to make it look like the camps started the attack.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "The council kept sending men to the places I marked. I needed them on the ridge.",
+			"text": "The council sent troops when I told them an attack was coming. I needed those troops to stay on the ridge.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
@@ -1752,7 +1762,7 @@ const SCENES: Dictionary = {
 	"c05_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "The bar comes off the refuge entrance. At the white stones, two clerks argue over the weight of a sack.",
+			"text": "After Lu falls, the two sides agree to stop fighting on the road. At the white stones, their clerks argue over the weight of a sack.",
 			"portrait": ""
 		},
 		{
@@ -1782,12 +1792,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "Take this copy of our dead. The Whisper Archive returned it with the names rubbed out. We kept the original.",
+			"text": "The Whisper Archive keeps lists of people who died. We sent them our list. Look what came back. Every name was rubbed out.",
 			"portrait": "queen_vell"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Our casualty clerk got hers back the same way.",
+			"text": "They did the same to the list of our dead. Take both originals and ask the keeper who erased them.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -1799,12 +1809,12 @@ const SCENES: Dictionary = {
 	"c06_briefing": [
 		{
 			"speaker": "Narrator",
-			"text": "There are two queues in the Whisper Archive. In one, people give their names. In the other, an attendant asks them to speak softly.",
+			"text": "The Whisper Archive keeps the official records. In one line, people look up names. In the other, they ask for help forgetting painful things.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "I can find the rolls from Fangspine. Your courier mentioned another matter.",
+			"text": "I can find the lists of the dead from Fangspine. Your courier asked about our other service.",
 			"portrait": "echo_silent_scribe"
 		},
 		{
@@ -1814,12 +1824,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "You both hear the gate bell in your sleep. I can give you a night without it. The first one's small enough to take right here.",
+			"text": "You both hear the gate bell in your sleep. I can take away part of the memory so it stops waking you.",
 			"portrait": "echo_silent_scribe"
 		},
 		{
 			"speaker": "{player}",
-			"text": "A whole night? If I wake up and think about them in the morning, will it still feel like I knew them?",
+			"text": "Would I still remember the person who was there with me? My mentor?",
 			"portrait": "player"
 		},
 		{
@@ -1834,12 +1844,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Zhao sets a waiver on the counter. The space for a witness is already stamped.",
+			"text": "Zhao puts a form on the counter asking permission to change your memory. The space for a witness is already signed.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{player}",
-			"text": "I'd like to see the waivers from Fangspine.",
+			"text": "Show me the forms from Fangspine. Did the people who brought you those names agree to have them erased?",
 			"portrait": "player"
 		},
 		{
@@ -1851,7 +1861,7 @@ const SCENES: Dictionary = {
 	"c06_expedition": [
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The case came out of the stacks. They're bringing it straight to the erasure chamber.",
+			"text": "They're taking the box with the Fangspine records into the room where they erase them. We have to get there first.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -1861,7 +1871,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "See the paper on their wrists? When those seals open, don't try to read the shelves beside them. Keep your eyes on the case.",
+			"text": "The guards can erase writing with those strips on their wrists. Stay back if one of them takes hold of your sleeve.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -1886,24 +1896,24 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "A warden raises his wrist. The shelf mark nearest him fades down to a single stroke.",
+			"text": "A guard lifts his wrist. As the letters on the nearest shelf fade, Deng struggles to remember why he came.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{player}",
-			"text": "Ruan, stay with Deng. Ji, get ready for the case.",
+			"text": "Ruan, stay with Deng. I'll stop the guards so Ji can get the box out.",
 			"portrait": "player"
 		}
 	],
 	"c06_testimony": [
 		{
 			"speaker": "Deng An",
-			"text": "This one says they withdrew the complaint. The paper underneath has a thumbprint by declined.",
+			"text": "This copy says a woman dropped her complaint. On the original she put her thumbprint by the words “I do not agree.”",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "No initials beside the amendment. It's the same on the Fangspine pages.",
+			"text": "Someone turned her refusal into permission. They did the same to the forms that came with the Fangspine lists.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -1945,7 +1955,7 @@ const SCENES: Dictionary = {
 	"c06_challenge": [
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "The woman at the counter waited three days for a quiet night. Did you ask whether she wanted these shelves opened?",
+			"text": "The woman at the counter came to me because she couldn't sleep. Did you ask if she wanted everyone reading her complaint?",
 			"portrait": "echo_silent_scribe"
 		},
 		{
@@ -1960,17 +1970,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Then ask her which one she came for, and let her take her papers home.",
+			"text": "Give her the choice yourself, Zhao. And let her keep her own papers so she can decide what happens to them.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "You're close to severing. I can hear how it frightens you. I could take your hand and end that part now.",
+			"text": "You're close to reaching Spirit Severing. I can hurry it along. Give me your hand and I'll take away the memory that frightens you most.",
 			"portrait": "echo_silent_scribe"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "He stretches a blank scroll across the door. The rain outside goes silent.",
+			"text": "Zhao draws a scroll across the doorway. You stop hearing the rain. For a moment you can't remember why the gate bell scares you.",
 			"portrait": ""
 		},
 		{
@@ -1990,24 +2000,24 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Open it, please. If you keep it like this much longer I'm afraid I'll ask you to leave it shut.",
+			"text": "Take it down, please. I miss my mentor. I want to be able to remember why.",
 			"portrait": "player"
 		}
 	],
 	"c06_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "The scroll tears. By the time Deng reaches the public shelves, three people have asked to carry a copy home.",
+			"text": "When Zhao falls, his scroll tears. The witnesses can read their original complaints and take copies home.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Deng An",
-			"text": "All the refusals came back through Yan Shouque's emergency office. Same routing clause as the flood orders.",
+			"text": "Yan Shouque's office sent every refusal back to Zhao to be changed. The same office sent the orders that flooded Springmere.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Furnace, rations, raids. We can put the orders in date order now.",
+			"text": "Yan's name keeps coming up. We have his orders for the medicine, the grain, and the raids. Let's lay them out by date for the council.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2037,11 +2047,16 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Outside, the courier for the home Relief Council waits for a second bundle. Deng asks him to wait for a third.",
+			"text": "Outside, a courier waits to take the papers to the Relief Council at your home hall. Deng adds the page with his own name on it.",
 			"portrait": ""
 		}
 	],
 	"c07_briefing": [
+		{
+			"speaker": "Narrator",
+			"text": "The Relief Council hears your case against Regent Yan Shouque. The Pillars put Yan in charge of emergency supplies when they took up the watch.",
+			"portrait": ""
+		},
 		{
 			"speaker": "Yan Shouque",
 			"text": "When the Pillars went to their anchors, I had six towns asking for the same wagon. Which one of you would like to tell me where it should have gone?",
@@ -2049,7 +2064,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I borrowed my sister's wedding money to pay those drivers. Three wagons came through my yard. Where are the three you charged me for?",
+			"text": "I borrowed my sister's wedding money to pay those drivers. You charged me for six wagons. Only three came through my yard.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2059,7 +2074,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "I brought the receipts. They're from the people you charged for that money.",
+			"text": "We brought receipts from the towns you charged. They paid for food and medicine they never got.",
 			"portrait": "player"
 		},
 		{
@@ -2079,7 +2094,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Yan Shouque",
-			"text": "Then bring me the original accounts. We have more than enough copies in this room.",
+			"text": "Then bring the original accounts. I want to see the storehouse book that says where all those wagons went.",
 			"portrait": "echo_empty_sovereign"
 		},
 		{
@@ -2091,12 +2106,12 @@ const SCENES: Dictionary = {
 	"c07_expedition": [
 		{
 			"speaker": "Deng An",
-			"text": "The clerk's behind that door. I saw him carry the duplicate ledger in. Now there's smoke under the sill.",
+			"text": "The clerk took the storehouse book through that door. Now there's smoke under it. We need to get him out before it spreads.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The warehouse is full of sacks with Springmere marks. He read out a shortage this morning.",
+			"text": "Those sacks have Springmere marks. Yan told us this morning there wasn't a sack left to send.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2111,12 +2126,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Two of the people who filled the store are outside. They agreed to put their names down if we open it.",
+			"text": "Two workers who loaded this store are outside. They can count the supplies and sign the list together.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The guard commander says the council's warrant ends at the step.",
+			"text": "The council gave us an order to search the store, but the guard captain won't let us past the door.",
 			"portrait": "city_guard"
 		},
 		{
@@ -2133,12 +2148,12 @@ const SCENES: Dictionary = {
 	"c07_testimony": [
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Three wagons marked delivered at my yard. Same wagon numbers on these warehouse receipts. You can ask the drivers.",
+			"text": "We saved the book. Here are the wagons Yan says reached my inn. The numbers match the wagons that unloaded at his private store.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Yan Shouque",
-			"text": "How many wagons could you send out this week if I stopped underwriting your roads?",
+			"text": "How many wagons could you send out this week if I stopped paying to keep those roads open?",
 			"portrait": "echo_empty_sovereign"
 		},
 		{
@@ -2148,7 +2163,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Your office paid for Duan's debt. It raised Pei's quotas, and it bought the forecast that justified Lu's raids.",
+			"text": "Your office paid Duan's debt, ordered Pei to make more pills, and paid for the false reports Lu used to get more troops.",
 			"portrait": "city_guard"
 		},
 		{
@@ -2158,7 +2173,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "You were told what was in the furnace wagons. Here's your order sending the complaint back to Pei.",
+			"text": "Someone warned you Pei was taking years from prisoners' lives. Here's the note you sent back. You told Pei to keep making pills.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -2168,12 +2183,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "The next page is Ruan's audit. She agreed to open her books. Will you open yours?",
+			"text": "Ruan put her own accounts on the table so everyone could check them. Will you let the council check the rest of yours?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Yan Shouque",
-			"text": "Tell the clerk to bring the warrant to the pavilion. I'll answer there.",
+			"text": "Bring the order to the council pavilion. I'll give them my answer there.",
 			"portrait": "echo_empty_sovereign"
 		}
 	],
@@ -2195,7 +2210,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Give us the keys, Yan. You can stay to tell us which road needs that wagon tonight.",
+			"text": "Give up the storehouse keys, Yan. The council can take charge of the food. You can stay and tell us where the next wagon needs to go.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2215,7 +2230,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The guards step away from the chair. Yan lays the emergency warrant across his knees, and a ring of ward blades rises.",
+			"text": "I had six people outside my door before breakfast every day. When that chair's empty, see who gets up early enough to hear the first one.",
 			"portrait": ""
 		},
 		{
@@ -2237,12 +2252,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Each district gets a copy of the count. Two seals on emergency orders, and both signers answer at the public desk.",
+			"text": "Every town gets a copy of the supply count. From now on, two people must sign an emergency order. Anyone can ask them why they signed.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Yesterday I'd have taken the chair just to get his hands off it. If anyone's already put my name there, scrape it off.",
+			"text": "I wanted Yan out of that chair. I don't want to be the only one with the keys either. Give them to the new council.",
 			"portrait": "player"
 		},
 		{
@@ -2257,29 +2272,29 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The masked witness left this summons. The Unwritten Tribunal wants to decide who can go through the Seal.",
+			"text": "The masked man from Needlegate left a summons. His court wants to test who can be trusted to go through the Seal and face Ravak.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Who's been telling it what we can do?",
+			"text": "What does his court know about how we fight?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Anybody who's ever entered an examination or fought in front of a public seal. Look at the numbers. Mine's on there too.",
+			"text": "His list includes every public trial and fight it has recorded. Look, the number from my test is here too.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Then start with the record he took at Needlegate. Let's ask him why a ration queue needed a meridian plate.",
+			"text": "Then let's ask why he took those readings in a food line. We should see what he wrote down before he judges anybody.",
 			"portrait": "su_lanqing"
 		}
 	],
 	"c08_briefing": [
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "Your left hand was closed at the Needlegate hearing. It is open now. Is that an intentional change?",
+			"text": "I am Gu Wuxiang, judge of the Unwritten Tribunal. At the Needlegate hearing, you kept your left hand closed. Why is it open now?",
 			"portrait": "echo_of_the_seed"
 		},
 		{
@@ -2289,7 +2304,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "Their complaints were filed. Their meridian readings entered the public register.",
+			"text": "Their complaints went into the vault. The readings I took of their magic went into the public record.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
@@ -2299,7 +2314,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "Their purpose did not affect the readings. I was assembled from examinations and public bouts, including yours.",
+			"text": "The court built me to learn from those readings and from recorded fights. I can copy any move I can find in the record, including yours.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
@@ -2319,7 +2334,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "They remain in the vault with the plates and the estates of the fallen Pillars. A release request is pending.",
+			"text": "They are in the vault with the plates and the belongings of your dead mentor. The clerk has not approved a request to take them out.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
@@ -2331,12 +2346,12 @@ const SCENES: Dictionary = {
 	"c08_expedition": [
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The petitions and the plates are behind the same inner door. The warden's brought out the purge lamps.",
+			"text": "The complaints and plates are behind that door. The guards are lighting lamps to burn the records before we can read them.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Your mentor's things are on that inventory. The clerk called the container a Void Relic.",
+			"text": "Your mentor's belongings are on the list. They're in a container here called a Void Relic.",
 			"portrait": "city_guard"
 		},
 		{
@@ -2346,12 +2361,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The regent impounded it. I carried your request back twice. Both times they told me to wait outside.",
+			"text": "Yan ordered the clerk to keep it here. I carried your request back twice. Both times they told me to wait outside.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "The plates can take the heat. The paper petitions can't.",
+			"text": "The metal plates can stand the heat. Get the paper complaints out first or we'll lose them.",
 			"portrait": "clinic_healer"
 		},
 		{
@@ -2373,7 +2388,12 @@ const SCENES: Dictionary = {
 	"c08_testimony": [
 		{
 			"speaker": "Narrator",
-			"text": "The technique plates carry public examination numbers. In the recovered container there is a folded letter with a tea leaf caught in the crease.",
+			"text": "You find the same exam numbers on the metal plates as on Gu's list of moves. Inside your mentor's bag, you find a letter in their handwriting.",
+			"portrait": ""
+		},
+		{
+			"speaker": "Narrator",
+			"text": "There's a tea leaf caught in the fold. You take it out and begin to read your mentor's words.",
 			"portrait": ""
 		},
 		{
@@ -2413,7 +2433,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I can account for every move on Gu's list. The registry was a collection point, the same as the trial halls.",
+			"text": "Gu learned our moves from these plates. The people in the food line gave him readings the same way we did in the trial halls.",
 			"portrait": "city_guard"
 		},
 		{
@@ -2425,7 +2445,7 @@ const SCENES: Dictionary = {
 	"c08_challenge": [
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "Your objections have been entered. I can reproduce your technique. I cannot predict when you will decline an order.",
+			"text": "I can copy your moves. I cannot trust you to follow an order. If I let you through the Seal, will you do as the court asks?",
 			"portrait": "echo_of_the_seed"
 		},
 		{
@@ -2435,12 +2455,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "Wen Qingshu ordered the lower landing closed. Keeping it closed preserved his stores.",
+			"text": "Wen ordered you to keep the landing shut. Following that order would have protected the grain stores.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Which part of the record lists the people on the stairs?",
+			"text": "Can you find the people he left on the flooded steps in your record?",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2450,7 +2470,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "She handed her boy up to me and he called me Mum all the way across. I'll tell you her name. Can you put it beside the number?",
+			"text": "One mother handed me her son. He was so scared he called me Mum all the way across. I'll tell you their names if you'll write them down.",
 			"portrait": "su_lanqing"
 		},
 		{
@@ -2460,7 +2480,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "If I cannot predict your response, I must test it here.",
+			"text": "Before you can face Ravak, you must pass my test. Let me see what you do when I use your own moves against you.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
@@ -2472,7 +2492,7 @@ const SCENES: Dictionary = {
 	"c08_resolution": [
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "I have entered the refusal. The finding form requires an error. I cannot give it one.",
+			"text": "I recorded that you broke Wen's order. I also recorded that opening the landing saved lives. I have no reason to hold that choice against you.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
@@ -2482,22 +2502,22 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "Yes. I am instructing him to. The route is open and the witness wards can leave the vault.",
+			"text": "Yes. You passed the trial. The clerk will open the route and give you the witness wards to take to Ravak's throne.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "What can we read with the wards in place?",
+			"text": "What do we do with the witness wards once we get there?",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "The original compact, at the source it binds. All twelve impressions have to agree. A copy will show where it was changed.",
+			"text": "They'll open the original record of how the Seal was made. It takes all twelve Pillars' marks to prove you're seeing the real record.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "The eleven Pillars must stay at their anchors. Take the repaired twelfth ward to the Outer Witness Line near our Pillar Hall.",
+			"text": "Eleven Pillars have to stay at their posts to hold the Seal. Take the repaired twelfth ward to the Outer Witness Line near our Pillar Hall.",
 			"portrait": "instructor"
 		},
 		{
@@ -2519,12 +2539,12 @@ const SCENES: Dictionary = {
 	"c09_briefing": [
 		{
 			"speaker": "Narrator",
-			"text": "Eleven distant anchor lights answer the repaired twelfth. Down at the wagons, someone asks for help lifting a wheel.",
+			"text": "At the Outer Witness Line, eleven lights shine back in answer to your repaired ward. Each light shows a Pillar still holding part of the Seal.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "The Pillars can hold the line from our halls. When you cross, look for the lights behind you.",
+			"text": "The Pillars will hold the Seal while you cross into the Maw. Get to Ravak's throne before he can break it.",
 			"portrait": "instructor"
 		},
 		{
@@ -2554,12 +2574,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Can you get all the way out if the outer anchor falls?",
+			"text": "Once we get those wards into place, can everyone who carried them get out safely?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Once we move the wards into their sockets, yes. The guard's been breaking up every group that tries.",
+			"text": "Yes, if we clear the road first. Ravak's guard has been chasing off anyone who gets close to the place where the wards go.",
 			"portrait": "city_guard"
 		},
 		{
@@ -2586,12 +2606,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Once the guard's looking elsewhere. Each one stays in its socket after we set it.",
+			"text": "Once the guard is looking elsewhere, we'll set the wards into their stone holders. They stay there when we leave.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I'll meet them on this side of the wagon. Call to the driver when the road opens.",
+			"text": "I'll keep Ravak's guard on this side of the wagon. Call to the driver when the road opens.",
 			"portrait": "player"
 		},
 		{
@@ -2613,17 +2633,17 @@ const SCENES: Dictionary = {
 	"c09_testimony": [
 		{
 			"speaker": "Deng An",
-			"text": "There's your anchor roster. Compare it to the four witness towers. We still have to confirm each of them before you cross.",
+			"text": "The wards are in place. Take the list and check all four witness towers. We need every tower ready before you cross.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "The signatures agree. We'll see what they open when you reach the Throne Threshold.",
+			"text": "The marks on this list match the ones Gu gave us. Check them at the towers and the wards can open the record at the Throne Threshold.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "The covered way on that route sheet is clear. Follow the rope if you can't see the next person.",
+			"text": "The covered road is clear for anyone coming back. If you lose sight of the next person, use the rope to find your way.",
 			"portrait": "queen_vell"
 		},
 		{
@@ -2658,29 +2678,29 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Four towers stand past the checkpoint. Beyond them, the east passage leads to the Throne Threshold.",
+			"text": "Check the four towers past the checkpoint. Once you've checked them all, the east passage takes you to the Throne Threshold.",
 			"portrait": ""
 		}
 	],
 	"c09_revelation": [
 		{
 			"speaker": "Narrator",
-			"text": "The Authenticated Record opens. Twelve impressions agree. Ravak's face appears in the oldest layer, next to an open Rift.",
+			"text": "At the Throne Threshold, all twelve marks match. The witness wards show you what happened at a Rift Gate eighteen years ago.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Narrator",
-			"text": "You watch him cut out his Mortal Heart. Something with a pulse falls through the Rift and lands on the other side as a child.",
+			"text": "You see Ravak cut out his Mortal Heart and cast it through the gate. On the other side, it takes the shape of a baby.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ravak",
-			"text": "When I cut it out, I could go on giving orders after I'd counted the dead. Sovereignty came that night.",
+			"text": "I cut away the part of me that could feel fear or pity. That night I became a Sovereign, strong enough to command armies of beasts.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "A second memory rises from your Riftmark. You see the same bank from the ground, and your mentor reaching down with a strip of cloth.",
+			"text": "The mark on your wrist shows you a second memory. You see that same gate from the baby's eyes. Your mentor reaches down to pick you up.",
 			"portrait": ""
 		},
 		{
@@ -2690,12 +2710,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Both records show the same riverbank and the same child. The seals hold. In your memory I can see the mark take hold.",
+			"text": "Both memories show the same moment. The mark on your wrist matches the magic on the baby. That baby was you.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Ravak",
-			"text": "You are the Mortal Heart I left there. How long did it take them to give you a name?",
+			"text": "You grew up from the Mortal Heart I threw away. How long did it take that teacher of yours to give you a name?",
 			"portrait": "ravak"
 		},
 		{
@@ -2705,27 +2725,27 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "The sanctuary ward is theirs. They laid it over your signature while the Seal was still new.",
+			"text": "Your mentor put a ward on you as a baby. It hid your mark from Ravak and kept his will from taking over yours.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "You knew where to look. Why couldn't you cross before?",
+			"text": "So the Seal kept him on this side of the gate, and my mentor's ward kept him from finding me?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ravak",
-			"text": "The Seal kept my power out and your mentor kept your mark quiet. You've brought it to the broken root for me.",
+			"text": "Yes. And now you've walked right up to my throne. I can feel the heart even through that ward.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The thirty years came from the fracture. I wrote the figures down from all eleven halls. Nobody was measuring you.",
+			"text": "The thirty years were about how long the cracked Seal could hold. We got the same warning from all eleven Pillars.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Your Riftmark pulls toward the throne. Under the pull, you can still feel the ward your mentor left.",
+			"text": "Your wrist pulls toward the throne. Your mentor's ward still holds. You can pull back when Ravak reaches for you.",
 			"portrait": ""
 		},
 		{
@@ -2737,7 +2757,7 @@ const SCENES: Dictionary = {
 	"c09_choice": [
 		{
 			"speaker": "Ravak",
-			"text": "Heaven wears my power down a little at a time. Give back the heart and I'll be strong enough to put every gate under one order.",
+			"text": "My power is fading. Give me the heart and I'll be strong enough to take control of every Rift Gate.",
 			"portrait": "ravak"
 		},
 		{
@@ -2752,17 +2772,17 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I want to tell you what to do so badly my teeth hurt. If I start, remind me whose life we're talking about.",
+			"text": "I want to tell you to come home with us. I know I'm asking you to risk everything either way. Tell us what you need.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "If you Defy, you'll have to beat him at the throne and again when the throne breaks. Win both and you reach Sovereign with a will of your own.",
+			"text": "If you Defy him, you must win twice. He'll fight again after his throne breaks. Beat him both times and you'll become a Sovereign yourself.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Bind him and the Seal holds. You stay at the Half Step. I can visit the twelfth watch. I can't take a shift there for you. I wish I could.",
+			"text": "If you Bind him, you trap him behind the Seal. You stay at the Half Step and take your mentor's place at the twelfth post. I'll visit.",
 			"portrait": "city_guard"
 		},
 		{
@@ -2772,22 +2792,22 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Take down the ward and he takes the heart back. I'd still see you breathing. I could call your name till I was hoarse and you couldn't answer me.",
+			"text": "If you Obey, you give him the heart. He'll control what you do and say. I could call your name and you couldn't even turn around.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Ravak",
-			"text": "The people at your back are still within reach. I can take the wards down before they clear the passage.",
+			"text": "Your friends are still on the road behind you. Choose whatever you like. I'll attack the wards before they can get away.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The wards are fixed in place. Two bearers left to get across. Keep him here until you hear me.",
+			"text": "The wards are fixed in place. Two people are still on the road. Hold him here until I call back that they're safe.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Go. Whatever I choose, I'll hold him here first.",
+			"text": "Go. Whichever oath I choose, I'll fight him first to give you time to reach the other side.",
 			"portrait": "player"
 		},
 		{
@@ -2799,12 +2819,12 @@ const SCENES: Dictionary = {
 	"c09_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "By the time the witnesses can hear each other again, the lamps on the return rope have burned low.",
+			"text": "The people who carried the wards reach the far side of the crossing. The lamps along the rope have nearly burned out.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I can count the ward bearers from here. I'll need somebody on the far bank to check.",
+			"text": "I can count the people from here. Can someone at the far end check my list?",
 			"portrait": "city_guard"
 		},
 		{
@@ -2824,7 +2844,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Will you check the first line? I've counted them twice. The second time I got one more and I know who I want it to be.",
+			"text": "Will you check my count? The second time I got one more. I think I keep counting the person I want to see.",
 			"portrait": "city_guard"
 		},
 		{
@@ -2836,22 +2856,22 @@ const SCENES: Dictionary = {
 	"c09_ending_defy": [
 		{
 			"speaker": "Narrator",
-			"text": "The throne splits. Ravak comes through the wreckage unbound. You withstand the second assault, and his hand goes still.",
+			"text": "The throne breaks. Ravak gets back up and attacks again. This time, when he falls, his hand goes still.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ravak",
-			"text": "I remember taking that heart out.",
+			"text": "I remember what it felt like to be afraid. It's been so long.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Do you remember carrying anyone after that?",
+			"text": "I was afraid too. At the gate, I wanted my teacher to run with me. I didn't want to be the one left behind.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "He does not answer. With Ravak fallen, you pass into Sovereign as yourself. At the outer wards, the pressure drops.",
+			"text": "Ravak dies. You reach the Sovereign realm with your own will. The fight is over, and the gates stop shaking.",
 			"portrait": ""
 		},
 		{
@@ -2866,7 +2886,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The council sent an order with nowhere for a second seal. They thought you'd want to sign it yourself.",
+			"text": "The council sent you an order. There's a space for only one name because they thought you'd want to sign it yourself.",
 			"portrait": "city_guard"
 		},
 		{
@@ -2893,7 +2913,7 @@ const SCENES: Dictionary = {
 	"c09_ending_bind": [
 		{
 			"speaker": "Narrator",
-			"text": "You hold Ravak back while the bearers clear the crossing. Then you take the twelfth ward in both hands. The Seal closes around him.",
+			"text": "You hold Ravak back until everyone is across. Then you take hold of the twelfth ward and close the Seal around him.",
 			"portrait": ""
 		},
 		{
@@ -2903,12 +2923,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Probably. You've never had to wait for a friend who's said they'll come, though. I have. I'm fairly good at it.",
+			"text": "Maybe. Today you're staying on that side. And I'm staying here.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "You remain at the Half Step. The ward settles against your palms and stays there as the sky begins to lighten.",
+			"text": "You stay at the Half Step and take your mentor's place as the twelfth Pillar. Keeping watch here is your part of holding the Seal shut.",
 			"portrait": ""
 		},
 		{
@@ -2945,7 +2965,7 @@ const SCENES: Dictionary = {
 	"c09_ending_obey": [
 		{
 			"speaker": "Narrator",
-			"text": "You repel Ravak's assault at the fixed wards. From the covered way, Deng calls that the last bearer is across.",
+			"text": "You fight Ravak back from the wards. From the covered road, Deng calls that the last person who helped place them is safe.",
 			"portrait": ""
 		},
 		{
@@ -2960,12 +2980,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I know you can hear him. Listen to me too. I'm still saving you a bed. I want to be allowed to keep doing that.",
+			"text": "You still have a way out. I'm keeping a bed at the shelter for you. I want you to come home and use it.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "At the mill I could hear a woman asking me to go back. I went. There was another voice farther in. Ruan, I can't do another thirty years of that.",
+			"text": "At the mill I went back for one voice and heard another farther in. I'm so tired, Ruan. I want to believe he can keep the gates shut for good.",
 			"portrait": "player"
 		},
 		{
@@ -2980,12 +3000,12 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "You release the sanctuary ward. When Ravak reclaims the heart, the next breath answers a will you can no longer resist.",
+			"text": "You let your mentor's protection go. Ravak takes the heart. When Deng calls your name again, you try to turn. Ravak keeps you facing the throne.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Narrator",
-			"text": "By dawn his first order reaches every gate. The relief roads shut until the watch can swear allegiance.",
+			"text": "By dawn, the roads are closed. Ravak will open them only when the guards promise to serve him.",
 			"portrait": ""
 		},
 		{
@@ -3002,7 +3022,7 @@ const SCENES: Dictionary = {
 	"ending_breach": [
 		{
 			"speaker": "Narrator",
-			"text": "At dawn the twelfth anchor goes dark. Before the watch can send a rider, the other lights go out too.",
+			"text": "The Seal gives out at dawn. The last light goes dark, and the Rift Gates open. Beasts are already coming through.",
 			"portrait": ""
 		},
 		{
@@ -3032,7 +3052,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The sky opens while there are still names left on the list. From the shelter, somebody calls the next one.",
+			"text": "The sky tears open over the shelter. There are still people missing. Someone calls the next name on the list.",
 			"portrait": ""
 		}
 	],
