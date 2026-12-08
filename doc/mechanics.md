@@ -166,7 +166,7 @@ The ordinary Void anchor relic used for Chapter 7's gate is separate from the me
 
 The existing path costs remain: Mortal Foundation needs its pill; Earthly adds three Qi Essence types; Heavenly adds three treasures and all six Essence types. Core grades require 2 treasures for fifth grade, 3 treasures/2 orbs for fourth, 4/3 for third, 5/4 for second, and 6/6 for first; their max-Qi bonuses run from zero to four. Soul and other choices retain their configured requirements and bonuses.
 
-Some material expeditions deliberately reach a zone above ordinary exploration access. They remain available through the breakthrough preparation UI. The new story expedition and those repeatable material expeditions serve different quest conditions.
+Some material expeditions reach a zone above ordinary exploration access through the settlement Quests panel. The preparation panel names the material source or city alchemist and shows missing items for each disabled path. It also directs the player to the home Pillar Hall, Authentication Desk, Void Anchor Station, or home Breakthrough Altar when required. The dedicated story expedition and the repeatable material expeditions track separate objectives.
 
 See [the chapter implementation contract](chapters.md) for validation, scene completion and save recovery, and [the full story](story.md) for every main quest and dialogue scene.
 

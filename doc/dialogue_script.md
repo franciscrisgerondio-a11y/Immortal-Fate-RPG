@@ -16,1168 +16,1096 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 ## prologue — Before the bell
 
-**Narrator:** Evening settles over {sect}. Your mentor sets two bowls beside a pot with a badly scorched bottom.
+**Narrator:** On your eighteenth birthday, the kitchen at {sect} smells of scorched rice. Your mentor sets out two bowls anyway.
 
-**{mentor}:** Eighteen years, and you still put the rice in before the water.
+**{mentor}:** Take the one with the crack. You always put it at my place when you think I'm looking away.
 
-**{player}:** You said to commit to a decision.
+**{player}:** It leaks.
 
-**{mentor}:** I also said to listen when the pot complains.
+**{mentor}:** Only if you give me enough to fill it.
 
-**Ruan Qinghe:** The kitchen can spare another supper. It cannot spare another pot.
+**Ruan Qinghe:** Set out a third. That boy at the door has been waiting for someone to invite him.
 
-**Deng An:** I brought the gate roster. And a spoon, if that counts as an invitation.
+**Deng An:** I'm on duty. I only came to leave the gate roster.
 
-**{mentor}:** Sit down. A table is a poor place to practice guarding a border.
+**{mentor}:** You're on duty with a spoon in your sleeve, Deng. Sit.
 
-**{player}:** Is that my first cultivation card under your bowl?
+**{player}:** There's a card under my bowl.
 
-**{mentor}:** It is. I wanted you to remember receiving it with dinner, not orders.
+**{mentor}:** Your first. You can look at it after you eat.
 
-**{instructor}:** Captain Duan has moved tonight's evacuation drill to the eastern road.
+**{instructor}:** Duan moved the evacuation drill to the east road. I can't find a second signature on the roster.
 
-**{mentor}:** Then we will check the road after we eat. No one should learn the route for the first time in a fire.
+**{mentor}:** Leave it with me. I'll walk the road after supper.
 
-**{player}:** And when I pass my first gate?
+**{player}:** Next time, can I cook without you standing over the pot?
 
-**{mentor}:** You can cook for me again. We will have water ready.
+**{mentor}:** Next time I'll bring my own bowl.
 
-**Narrator:** The gate bell rings. Its second note breaks in the middle.
+**Narrator:** The first stroke of the gate bell rattles the spoons. The second cuts off before Deng has left his chair.
 
 ## prologue_aftermath — The broken gate
 
-**Narrator:** The eastern gate bursts open. Beyond it, a crack runs through the light of the Twelvefold Seal.
+**Narrator:** Smoke blows inward through the Rift Gate. Something on the other side presses against the twelve strands of the Seal.
 
-**{mentor}:** The return ward has been cut. {instructor}, take the people through the mill road!
+**{mentor}:** The return ward's been cut. {instructor}, get them out by the mill!
 
-**{player}:** I can hold the gate with you.
+**{player}:** Give me your hand. I can take some of it.
 
-**{mentor}:** You cannot bear what is pressing against it. Hold that rope. Give them a path through the smoke.
+**{mentor}:** Take the rope. They can't see the road.
 
-**Deng An:** There is a cart overturned behind us. I can hear a child.
+**Deng An:** There’s a child under the cart. I can hear her, but I can't see the wheel.
 
-**{player}:** Ruan, take the rope. Deng, with me!
+**{player}:** Ruan, take my end. Deng, call to her again.
 
-**Ruan Qinghe:** I have it. Keep calling so we can find you.
+**Ruan Qinghe:** I've got you. If you let go, tell me first.
 
-**Narrator:** Your mentor takes the broken ward between both hands. The distant pressure drives stone to dust.
+**Narrator:** You and Deng lift the cart enough to free the child. Her mother carries her toward the mill while you go back for the rope.
 
-**{instructor}:** The fracture has reached every anchor. The remaining Pillars can hold it for thirty years. No longer.
+**Narrator:** Your mentor holds the ward until the smoke clears. When the gate closes at dawn, you have to pry their fingers from the stone.
 
-**{player}:** Master! The road is clear. Come back!
+**{instructor}:** The other Pillars answered. The crack reached every anchor.
 
-**{mentor}:** You left room for them. Good.
+**{player}:** How long can they hold it?
 
-**{player}:** We still owe you dinner.
+**{instructor}:** Thirty years. That's what we're telling the other halls. I wish I had a different number.
 
-**{mentor}:** Then keep a place for someone who needs it.
-
-**Narrator:** At dawn, the gate closes. Your mentor does not rise. The Great Breach is thirty years away.
+**Narrator:** Someone brought the bowls in from the kitchen. Your mentor's is clean. You pick it up and set it down again.
 
 ## c01_briefing — The Empty Place
 
-**Narrator:** A clean bowl rests before your mentor's empty seat. {instructor} waits at the other side of the hall.
+**Narrator:** {instructor} is pinning the duty roster to the Pillar Hall door. Your mentor's handwriting stops halfway down the page.
 
-**{instructor}:** I will keep the school open. I cannot take your mentor's place.
+**{player}:** Did you find out who cut the ward?
 
-**{player}:** Then help me find who opened the gate.
+**{instructor}:** I found this. The last three carts were checked off before they reached the shelter.
 
-**Ji Mengyi:** After we count the living. Several carts never reached the shelter.
+**Ji Mengyi:** I've asked every patient here. Nobody saw them come in.
 
-**Ruan Qinghe:** Xu Yunniang and her child are among the missing. Deng saw their cart on the eastern road.
+**Ruan Qinghe:** Xu Yunniang took Xiaoman down the east road after you lifted the cart. The mill was the last place anyone saw them.
 
-**Deng An:** Captain Duan ordered that road cleared. He knew the alternate route.
+**Deng An:** I signed the tally. Duan told me the rest of his patrol would bring them through.
 
-**{player}:** He taught me to tie the rescue knots. Why would he abandon it?
+**{player}:** He taught me to check a rope with my own hands.
 
-**{instructor}:** Find the carts before you decide what his silence means.
+**Deng An:** He taught me, too.
 
-**Ji Mengyi:** The remaining Pillars are holding the broken seal. Pull one away and we may lose another gate.
+**{instructor}:** I'll keep the hall open. Take the Relief Shelter's east exit. If the road's clear, there should be tracks all the way to the mill.
 
-**{player}:** We take the mill road. People first; answers with them.
+**{player}:** Deng, bring the tally. We need to know who we're looking for.
 
 ## c01_expedition — The Last Evacuation
 
-**Ruan Qinghe:** The stranded carts are beyond this barricade. Duan's patrol has turned away every volunteer.
+**Deng An:** That's Xu's cart behind the fence. I can see the broken shaft.
 
-**Deng An:** I still have a courier's badge. Perhaps they will listen.
+**Ruan Qinghe:** Can they hear us?
 
-**{player}:** You have asked twice. Both times they took the names of the people who came with you.
+**Deng An:** The patrol won't even let me shout. They wrote down the names of the last two people I brought.
 
-**Ji Mengyi:** Keep the fight at the barricade. I need a clear lane for the injured.
+**{player}:** Who's standing at the bridge?
 
-**Deng An:** One guard used to share my watch. I do not want to kill him.
+**Deng An:** A man I shared watch with. He'd let me through if I came alone.
 
-**{player}:** Then give him a way to lower his weapon. We need the road, not his body.
+**Ji Mengyi:** And they'd keep you with the others. I need that bridge clear to move anyone who can't walk.
 
-**Ruan Qinghe:** When their formation breaks, I will bring the carts through.
+**Ruan Qinghe:** I've got a cart on this side. A good one this time.
 
-**Narrator:** A patrol signal rises over the barricade. The guards lower their spears.
+**Narrator:** Across the bridge, a guard turns his spear around and pushes a hand back through the fence.
 
-**Deng An:** They have seen us. I am staying this time.
-
-**{player}:** Stay beside the rope. We open the road together.
+**{player}:** Stay where the drivers can see you, Deng. I'll get the patrol off the bridge.
 
 ## c01_testimony — A Captain's Signature
 
-**Xu Yunniang:** Xiaoman is asleep. She kept asking whether the rope would disappear.
+**Xu Yunniang:** She fell asleep holding the rope. I couldn't get it out of her fist, so I cut her a piece.
 
-**{player}:** It will be here when she wakes.
+**Deng An:** Here's Duan's order. It says to hold everybody on the road until they can be questioned.
 
-**Deng An:** The patrol carried Duan's order. It says no witnesses are to leave the eastern route.
+**Ji Mengyi:** The date is after the breach. Those people had already spent a night out there.
 
-**Ji Mengyi:** This is not an evacuation order. It is a quarantine written after the breach.
+**Ruan Qinghe:** Look under the stitching. Someone fastened a debt release to the patrol's copy.
 
-**Ruan Qinghe:** There is another page stitched inside: a debt release for the Duan household.
+**{player}:** The date on that one is before the breach.
 
-**{player}:** Signed before the gate opened.
+**Deng An:** I've carried papers with this seal. The magistrate doesn't cancel a debt for a favor he's already received.
 
-**Duan Jinheng:** I asked for one empty passage. They promised there would be no one on it.
+**Xu Yunniang:** They asked what I'd seen at the gate. I told them I saw your hands under the wheel. They asked again.
 
-**{player}:** You were the evacuation captain. Checking was your duty.
+**{player}:** Duan was supposed to check that route himself. Where is he?
 
-**Duan Jinheng:** You think I have not counted them every night?
+**Deng An:** At the gate. He took the ward key with him when the patrol pulled back.
 
-**{player}:** Counting does not bring them home. Give us the gate key and the names of the people who paid you.
+**Ruan Qinghe:** Keep these papers here. If he asks to see them, he can come where everyone else had to come.
 
 ## c01_challenge — The Broken Spear
 
-**Narrator:** Duan waits at the damaged gate, his spear lashed across the only intact ward key.
+**Narrator:** Duan waits beyond the mill bridge. The ward key is tied to his belt with the same knot he taught you.
 
-**Duan Jinheng:** If I surrender that key, the magistrate will seize my family before sunset.
+**Duan Jinheng:** I asked for one empty road. They told me the carts would be gone.
 
-**{player}:** Your family is in our shelter. Ruan brought them in with everyone else.
+**{player}:** You could have walked it in the time it took to write the order.
 
-**Duan Jinheng:** You expect me to trust that?
+**Duan Jinheng:** I know.
 
-**Deng An:** Your little brother still sleeps with his boots on. He says you told him to be ready.
+**{player}:** And the quarantine?
 
-**Duan Jinheng:** I sold a route because I thought I could choose who paid for my mistake.
+**Duan Jinheng:** Xie said he'd put the debt back. My brother would've gone to the furnaces.
 
-**{player}:** My mentor held the pressure from the Maw. They did not die because your spear was stronger.
+**Deng An:** He's asleep at the shelter. Boots on. He said you'd told him to be ready to run.
 
-**Duan Jinheng:** Then take it from me. I cannot walk back carrying this.
+**Duan Jinheng:** You went to the house?
 
-**{player}:** You can walk back in custody. You will answer to the people on that road.
+**{player}:** Ruan did. You can come back with us and tell the people at the shelter whose order you took.
 
-**Narrator:** Duan plants his broken spear. The ward key flares behind him.
+**Narrator:** Duan closes his hand over the key. For a moment he looks down the road home. Then he levels his spear.
 
 ## c01_resolution — Room at the Table
 
-**Narrator:** The broken spear lies beside the gate. Duan gives Deng the ward key and a sealed debt order.
+**Narrator:** At the shelter Duan lays the ward key beside a sealed paper. Deng opens a fresh page for his statement.
 
-**Duan Jinheng:** Xie Canglan signed it. He keeps the original in the refugee registry.
+**Duan Jinheng:** Xie Canglan signed the release. You'll find the original in his registry in Needlegate.
 
-**Deng An:** I will deliver your statement. I will not leave out what you did.
+**Deng An:** Start with who brought it to you. I'll write it the way you say it.
 
-**Duan Jinheng:** Do not leave out the people who helped me either.
+**Duan Jinheng:** My brother can stay here while you do this?
 
-**Ruan Qinghe:** Your family stays under our roof. That is not your pardon.
+**Ruan Qinghe:** He's eaten. I'll find him somewhere to sleep without those boots.
 
-**Xu Yunniang:** Xiaoman saved a bowl for the person who held the rope.
+**Xu Yunniang:** Xiaoman put out a bowl for you. She put one out for Deng, too. She'll wake up if you move them.
 
-**{player}:** There are several people she should invite.
+**{player}:** I wasn't sure I could sit down in here.
 
-**{instructor}:** A foundation must bear more than its owner's weight. You have begun to understand that.
+**Ruan Qinghe:** Then hold the soup while I clear a space.
 
-**{player}:** Then our first promise is simple: no one is left outside because they cannot pay.
+**{instructor}:** When you're ready, come tell me where the school can send blankets. I'll have the altar ready.
 
-**Narrator:** With the road secure, you prepare to cross into Foundation. The magistrate's seal waits on the next page.
+**Narrator:** You leave Duan's statement drying by the stove. In the margin, Deng has written the address of the Needlegate registry.
 
 ## c02_briefing — The Unregistered
 
-**Narrator:** At the registry, refugees queue beneath a board charging a fee for every restored name.
+**Narrator:** At the Refugee Registry in Needlegate, a clerk sends a woman to the back of the queue. The coin in her palm hasn't changed.
 
-**Xie Canglan:** Duan's paper concerns a private debt. Your mentor's negligence remains a public matter.
+**Ruan Qinghe:** She was at my inn the night of the breach. You can put down my name if you need someone to vouch.
 
-**{player}:** My mentor died holding a ward someone cut.
+**Xie Canglan:** It's her name I need. The one on the roll, with the entry fee.
 
-**Xie Canglan:** A moving claim. Bring the original registry and perhaps the court will accept it.
+**{player}:** You found a place on the roll for my mentor. It says they opened the ward.
 
-**Ruan Qinghe:** Your officers confiscated that registry.
+**Xie Canglan:** Bring the original inspection and I'll hear you. I can't amend the register on the word of a disciple in mourning.
 
-**Xie Canglan:** And until it is recovered, these people have no recognized homes or ration claims.
+**Ruan Qinghe:** You seized the original yourself.
 
-**Deng An:** A masked court witness is recording everyone's meridians. What does that have to do with their names?
+**Xie Canglan:** The transfer is entered in the public book. You're welcome to make a request in the usual way.
 
-**Xie Canglan:** Security. A proper record prevents dangerous people from passing as refugees.
+**Deng An:** That man in the mask keeps asking refugees to lay their wrists on a plate.
 
-**Ji Mengyi:** The council cannot annul a dominion's civil register on an accusation. We need its own evidence.
+**Ji Mengyi:** He's recording meridians. My patients think it's part of their ration claim.
 
-**{player}:** Then we recover the page you are making everyone pay to forget.
+**{player}:** Deng, find out where that transfer goes. Ruan, see if the woman has eaten.
 
 ## c02_expedition — The Seized Register
 
-**Deng An:** The confiscated register leaves in that convoy. The route ends at a furnace labor office.
+**Deng An:** There's the iron chest, in the first wagon. The rest are bound for the furnace labor office.
 
-**Ruan Qinghe:** There are names in it that I have been feeding for weeks. They are being transferred as unpaid debts.
+**Ruan Qinghe:** I know the woman on the step. The registry charged her for the bed I gave her.
 
-**Ji Mengyi:** And people in the wagons who are too ill to travel.
+**Ji Mengyi:** Two in the rear wagon can't sit upright.
 
-**{player}:** What happens if the convoy reaches the next jurisdiction?
+**{player}:** Can we bring the transfer back after it crosses the border?
 
-**Deng An:** The magistrate can claim the record is no longer his to produce.
+**Deng An:** Then Xie can tell the hearing the original belongs to another office. He's done it before.
 
-**Ruan Qinghe:** Then we stop it here, with witnesses.
+**Ji Mengyi:** I'll open the rear wagon when the escort moves. Keep their spears away from it.
 
-**{player}:** Deng, keep the seals intact. Ji, bring the passengers behind us.
+**Narrator:** The clerk lifts the chest by its chain. A woman in the wagon reaches for the step and the driver kicks her hand away.
 
-**Ji Mengyi:** That works if you draw the escort away from the wagons.
-
-**Narrator:** The escort forms a ring around the clerk's iron document chest.
-
-**{player}:** Break the ring. The chest and the people leave together.
+**{player}:** Deng, go for the chest. Keep its seal whole. I'll give you room.
 
 ## c02_testimony — Two Copies of the Truth
 
-**Deng An:** The original says the east return ward passed inspection. This later copy says your mentor disabled it.
+**Xu Yunniang:** Read his name again. Every time I went to that window, they told me there was no one to look for.
 
-**Ruan Qinghe:** The later signature was stamped after the funeral.
+**Deng An:** The death roll has him here. His name is on the furnace wagon list too. Same village, same age.
 
-**{player}:** So Xie changed the cause, then billed the survivors for it.
+**Ji Mengyi:** The transfer is later. There may still be time.
 
-**Xu Yunniang:** My husband is listed as dead. That is why the clerk would not look for him.
+**{player}:** What did they change in the inspection?
 
-**Ji Mengyi:** This transfer sheet lists the same man as a furnace worker. Both entries earned someone money.
+**Deng An:** The original says the ward passed at noon. The copy puts your mentor at the cut. The amendment is dated after the funeral.
 
-**Deng An:** I found the pressure seal used on Duan's debt order. It matches the registry seal.
+**Ruan Qinghe:** They used the registry seal. It's the same one on Duan's debt release.
 
-**{player}:** Make copies for three dominions. He must not be able to erase one witness and call it settled.
+**{player}:** Who can keep a copy if Xie sends someone for this one?
 
-**Ruan Qinghe:** I have innkeepers who will carry them. Quietly, if you want.
+**Ruan Qinghe:** I know three innkeepers who'll carry them. They'll ask whether to hide them.
 
-**{player}:** Openly. Let the people in the queue know what we found.
+**Xu Yunniang:** Put mine where the queue can read it. Let the next woman know to look in both books.
 
-**Narrator:** Outside, the masked witness records the testimony without speaking.
+**Narrator:** The masked witness turns his plate over. Its rim bears a serial number, the kind stamped on entrance examinations.
 
 ## c02_challenge — The Glass Magistrate
 
-**Xie Canglan:** You have dismantled an administration without learning how it feeds a city.
+**Xie Canglan:** A reserve lets a city survive winter. I didn't expect to have to explain that to an innkeeper.
 
-**Ruan Qinghe:** It fed the city twice on paper. The second ration never reached a person.
+**Ruan Qinghe:** I know what a reserve looks like. Where's the second sack from every family entered twice?
 
-**Xie Canglan:** A reserve is necessary. Panic empties granaries faster than corruption ever could.
+**Xie Canglan:** My officers will bring the accounts when the city is secure.
 
-**{player}:** Then show the reserve.
+**Deng An:** Two of your officers have already signed the copies. They'd like to be paid before winter too.
 
-**Xie Canglan:** I will not hand a city's stores to a grieving disciple with a borrowed following.
+**{player}:** And the inspection my mentor supposedly signed? Would you read it with the dates this time?
 
-**Deng An:** The court has your original seals. Your own officers have witnessed the copies.
+**Xie Canglan:** If I concede your amendment, every claim I've closed since the breach comes back through that door.
 
-**Xie Canglan:** Paper cannot remove me from this hall.
+**Ruan Qinghe:** They're already through the door. Look up.
 
-**{player}:** No. But it has taken away your right to hide behind it.
+**Narrator:** Xie raises a wall of glass between the witnesses and the bench. One reflection still shows the old inspection.
 
-**Narrator:** Glass panels rise around the magistrate. Every reflected warrant bears a different charge.
+**Xie Canglan:** This hearing is adjourned.
 
-**{player}:** You will face the people whose names you sold.
+**{player}:** The clerk's still here. So am I.
 
 ## c02_resolution — A Name Restored
 
-**Narrator:** The glass warrants shatter. The registry clerks reopen the doors under a witnessed order.
+**Narrator:** The clerk pushes the broken glass out of the doorway. The first claimant to come in brings a stool for the next.
 
-**Ruan Qinghe:** No fees for restored names. Rations follow people, not the debt written beside them.
+**Ruan Qinghe:** No more restoration fee. Put it high enough that people can see it from the queue.
 
-**Deng An:** Your mentor's inspection has been entered into the public record.
+**Deng An:** Your mentor’s inspection has been entered again. Do you want to watch him stamp it?
 
-**{player}:** I wanted that to make the empty seat hurt less.
+**{player}:** I thought I would. Can you bring me a copy later?
 
-**Ji Mengyi:** Truth does not replace them. It gives us somewhere sound to put the grief.
+**Xu Yunniang:** Will you come to Cinderhold? If they tell me my husband's gone, I want someone else to hear them say it.
 
-**Xu Yunniang:** And somewhere to start looking for my husband.
+**Ji Mengyi:** I'll come. My clinic has been getting shipments from those furnaces.
 
-**Ruan Qinghe:** The missing people were sent to Pei Shouyuan's furnaces. We have the transfer lists.
+**Ruan Qinghe:** Give me the wagon list. I'll send word ahead so there's a bed if we find him.
 
-**{player}:** Then we take every name with us.
-
-**Deng An:** I used to carry orders without opening them. I will read these aloud.
-
-**Narrator:** You prepare to enter Crystal Condensation. Beyond the reopened registry, the furnace road continues.
+**Deng An:** I'll read the rest of the names to the people outside. Give me a hand if I get one wrong.
 
 ## c03_briefing — The Price of a Pill
 
-**Narrator:** The transfer list leads to a furnace compound. Its wall bears a promise: medicine for every defender.
+**Narrator:** A furnace wagon rolls past the Cinderhold Clinic. From a distance the rattling sounds like empty pill jars.
 
-**Ji Mengyi:** These pills reached my clinic. I signed the receipts.
+**Ji Mengyi:** I signed for these. The lot numbers match the ones in my cupboard.
 
-**Ruan Qinghe:** You did not know where they came from.
+**Ruan Qinghe:** Who sent the invoices?
 
-**Ji Mengyi:** I know now. That makes the next choice mine.
+**Ji Mengyi:** Pei. I used to be glad when his seal meant another week's supply.
 
-**Pei Shouyuan:** If you close my furnaces, wounded defenders will die waiting for your conscience to produce medicine.
+**Xu Yunniang:** My husband was on the Needlegate list. Which door do I knock on?
 
-**{player}:** Let us speak to the workers.
+**Pei Shouyuan:** The transfers have contracts. You wouldn't get an answer at the workers' door.
 
-**Pei Shouyuan:** They owe labor under lawful contracts. You have no authority to remove them.
+**{player}:** Show her where he signed.
 
-**Deng An:** The contracts name people your magistrate declared dead.
+**Pei Shouyuan:** The registry guaranteed the debts. Take your complaint to the registry.
 
-**Xu Yunniang:** My husband's name is there. I am not leaving with another stamped refusal.
+**Deng An:** We did. They had him down as dead.
 
-**{player}:** We find the workers. Then everyone hears what this medicine costs.
+**Ji Mengyi:** Ruan, the next wagon may already be loaded. Find out which way it leaves.
 
 ## c03_expedition — The Furnace Road
 
-**Deng An:** The next convoy leaves before dawn. Its escort carries the keys to the workers' restraints.
+**Ruan Qinghe:** The last wagon's still being loaded. I brought two empty carts and all the blankets the clinic could spare.
 
-**Ji Mengyi:** Those restraints draw vitality whenever a prisoner struggles. Do not ask them to run yet.
+**Xu Yunniang:** How many people were on your sheet?
 
-**{player}:** We draw the escort away and take the keys first.
+**Ruan Qinghe:** Forty. We'll go back as many times as we have to.
 
-**Ruan Qinghe:** I have carts and blankets behind the ridge. Enough for everyone on the list.
+**Ji Mengyi:** See how the cuffs flare when somebody pulls? Tell them to sit still. I'll open the cuffs once we've got the keys.
 
-**Xu Yunniang:** There may be people who never reached the list.
+**Deng An:** The overseer has the keys at his hip. He's signaling the driver.
 
-**Ruan Qinghe:** Then we make another journey.
+**{player}:** Can you hold the first cart here?
 
-**Ji Mengyi:** I will release the restraints when the escort falls back. Keep the furnace guards occupied.
+**Ruan Qinghe:** I'll stand in the ruts. The drivers will know who I am.
 
-**Deng An:** Their captain is moving the first wagon. We cannot wait for another warrant.
+**Narrator:** The overseer waves the wagon on. When it stops, he comes to see who is in the road.
 
-**{player}:** We have living witnesses in chains. That is enough reason to stand here.
-
-**Narrator:** The escort turns toward you. Behind its formation, the prisoners' lamps burn pale.
+**{player}:** Ji, get to the back of the wagon. I'll keep him looking this way.
 
 ## c03_testimony — Years on the Ledger
 
-**Xu Yunniang:** I found him. He knew my voice before he could open his eyes.
+**Xu Yunniang:** He heard me and asked how tall Xiaoman was. Then he asked the same thing again. He kept forgetting I'd answered.
 
-**Ji Mengyi:** The restraints are off. I cannot give him back the years they took.
+**Ji Mengyi:** Leave the water where he can reach it. His hands might be steadier when he wakes.
 
-**{player}:** Can he recover?
+**{player}:** How much can he get back?
 
-**Ji Mengyi:** Some strength. Time, food, company. No promise I have the right to make beyond that.
+**Ji Mengyi:** Some strength, if we can get him eating. The ledger is right about the years.
 
-**Deng An:** The ledger counts lifespan as fuel. Each sick worker was replaced with another registry transfer.
+**Deng An:** One column for years, one for doses. A blank on the next line means they sent for another worker.
 
-**Ruan Qinghe:** Pei knew the cost before the first batch.
+**Ruan Qinghe:** Pei initialed the first one. There are inspectors' marks all the way down.
 
-**Ji Mengyi:** So did the inspectors. Their marks are on every page.
+**Ji Mengyi:** And my name on the receipts. Keep the lot numbers with them.
 
-**{player}:** We keep the medicine already made for the patients who need it. No one else goes into those restraints.
+**{player}:** Can you use what he's already sent?
 
-**Ji Mengyi:** And when those supplies run out?
+**Ji Mengyi:** I have patients who won't last the week without it. After that, I'll have to tell the families what we actually have.
 
-**{player}:** We will have to build something harder than a furnace with a locked door.
+**Xu Yunniang:** Tell them. Just don't leave them standing at a window.
 
 ## c03_challenge — The Furnace Warden
 
-**Pei Shouyuan:** You freed a hundred workers. My last shipment kept a thousand soldiers on their feet.
+**Pei Shouyuan:** How many of my pills do you have left, Doctor?
 
-**Ji Mengyi:** You made those lives enemies of one another, then called the arithmetic inevitable.
+**Ji Mengyi:** Enough to get the worst cases through the week.
 
-**Pei Shouyuan:** You used my pills. Do not come here wearing clean hands.
+**Pei Shouyuan:** And after that? Perhaps the men on the wall will appreciate what you've done here while they bleed out.
 
-**Ji Mengyi:** I have brought my receipts. They will go into the same inquiry as yours.
+**Ji Mengyi:** Give me the formula. I'll have two alchemists working on it by nightfall.
 
-**{player}:** Unlock the remaining wards and surrender the formula.
+**Pei Shouyuan:** I tried the slow formula before you opened your clinic. The orders doubled and the alchemists stayed the same.
 
-**Pei Shouyuan:** Without the borrowed vitality, the formula is too slow. The front will not wait.
+**{player}:** That's when you started taking people from Needlegate?
 
-**Ruan Qinghe:** Then the front must stop spending people faster than we can save them.
+**Pei Shouyuan:** That's when the front stopped sending back its wounded.
 
-**Narrator:** Pei opens the furnace vents. A guard of burning pill ash rises around him.
+**Narrator:** Ji lays her receipts beside the ledger. Pei reaches for the furnace control and the vents open.
 
-**Pei Shouyuan:** If you insist on shutting it down, you will do it through me.
-
-**{player}:** We came to end the chains. We are not leaving them on anyone.
+**Ji Mengyi:** I'll stay by the controls. If you get him away from them, I can shut the intake.
 
 ## c03_resolution — Medicine Without Chains
 
-**Narrator:** The extraction wards go dark. Ji inventories the remaining medicine in front of the freed workers.
+**Narrator:** The furnace goes quiet. Behind the clinic doors, Ji counts doses with a freed worker watching every mark she makes.
 
-**Ji Mengyi:** Every patient gets a dose by need. Every worker gets to refuse the rebuilding work.
+**Ruan Qinghe:** The other inns can take anyone who doesn't need a clinic bed. I'll send for more blankets.
 
-**Ruan Qinghe:** The relief houses will take the injured. I have already asked the other inns.
+**Xu Yunniang:** My husband asked if he could mend the carts. He used to do it without looking.
 
-**Deng An:** Pei's water accounts point to the lake districts. An emergency order diverted their clean supply here.
+**Ji Mengyi:** Ask him again in a few weeks. Right now he needs to know the bed is his either way.
 
-**{player}:** We break one cruel bargain and find another holding it up.
+**Deng An:** The cooling-water receipts say Springmere. The order closes its lower sluices before the next shipment.
 
-**Ji Mengyi:** Then we follow it. But we leave doctors here, not just a proclamation.
+**{player}:** To keep this furnace running?
 
-**Xu Yunniang:** My husband asked whether he can mend the carts when his hands stop shaking.
+**Deng An:** That was the reason on the copy here. The same seal is on the transport order for its grain.
 
-**Ruan Qinghe:** Tell him we will ask again when he can say no without fear.
+**Ruan Qinghe:** I know the woman who runs the Springmere boats. If the sluices are closing, I'll send her a message now.
 
-**{player}:** Their years are their own. Our next realm will not be built out of stolen ones.
-
-**Narrator:** You carry the water accounts toward the lake, ready for the Golden Core gate.
+**{player}:** Tell her what the order says. Ask her what the water's doing.
 
 ## c04_briefing — The Lower Bells
 
-**Ruan Qinghe:** The lakeside shelters have chosen you as relief steward. I said yes only if you agreed.
+**Narrator:** At the Lakeside Relief Post, wet shoes line the wall. Someone has stuffed the smallest pairs with dry grass.
 
-**{player}:** I can organize boats. I cannot command an army.
+**Ruan Qinghe:** The boat crews want one name on their orders. I said I'd ask you.
 
-**{instructor}:** The elders retain military command. The shelters need someone who answers when they knock.
+**{player}:** Do they want a name or someone who knows the lake?
 
-**Deng An:** Wen Qingshu is closing the lower spillways. The fortress districts will stay dry.
+**Ruan Qinghe:** They know the lake. They need somebody the garrison will listen to.
 
-**Ji Mengyi:** The settlements below them will not.
+**{instructor}:** The elders still command the garrison. I can get their ears. What shall I ask them?
 
-**Wen Qingshu:** The fortress protects the whole shore. Lose it, and a tide takes every district.
+**Deng An:** Ask why the fortress gets a dry approach while half of Springmere rings for boats.
 
-**{player}:** Your evacuation map has no route out of the lower wards.
+**Wen Qingshu:** If I flood the fortress, the next tide takes the whole shore. I can show you the figures.
 
-**Wen Qingshu:** I had hours to choose. You have the luxury of judging what survived.
+**{player}:** Show me the lower roads on your map.
 
-**Ruan Qinghe:** The lower bells are still ringing. Those people are not an outcome yet.
+**Narrator:** Wen spreads the map. Its bottom edge stops at the fortress wall.
 
-**{player}:** We take the relief boats through before the last spillway closes.
+**Ruan Qinghe:** Deng, go to the spillway gatehouse. Bring me back a count from somebody who's actually been below it.
 
 ## c04_expedition — The Floodgate Road
 
-**Narrator:** Relief boats crowd the bank below the gatehouse. Armed wardens hold the landing.
+**Deng An:** The boat crews can get to the lower streets if we open this landing. The warden has locked it from the dry side.
 
-**Deng An:** They have the controls and the only dry road to the lower shelters.
+**Ji Mengyi:** I can set up at the top of the steps. Anyone who falls in comes to me before they get back in a boat.
 
-**Ruan Qinghe:** Break their blockade and the boat crews can move both ways.
+**Ruan Qinghe:** Can the crews hear me from the gatehouse?
 
-**Ji Mengyi:** I will keep the landing clear. No one jumps into that current wearing armor.
+**Deng An:** The captain says they'll be charged with sabotaging the fortress if they land.
 
-**{player}:** We do not need to hold the whole district. We need one usable crossing.
+**Ruan Qinghe:** I hired them. Tell him which name to put on the charge.
 
-**Deng An:** The captain says opening it will count as sabotaging the fortress.
+**{player}:** Get everyone off the steps first. They'll be looking our way when the gate opens.
 
-**Ruan Qinghe:** Write down my name. I hired the boats.
+**Narrator:** The oars go quiet one boat at a time. Above the landing, the warden draws the gate chain up behind him.
 
-**Ji Mengyi:** Mine too. I have already moved the clinic.
-
-**{player}:** Stay with the landing. I will take the gatehouse guard.
-
-**Narrator:** The wardens advance before the last boat can reach shore.
+**Deng An:** He's cutting us off from the controls. This is the last dry approach.
 
 ## c04_testimony — The Waterline
 
-**Deng An:** The landing is ours. The boat crews are bringing people out under the reopened controls.
+**Deng An:** The first boats are back. One crew went up to a second floor and came down with five people.
 
-**Ruan Qinghe:** The lower shelters are empty. Some of their homes are already underwater.
+**Ruan Qinghe:** Some are asking if they can go home. See if the old spillway is still there before I tell them anything.
 
-**Ji Mengyi:** Your Riftmark burned when the old gate ward failed. Let me see it.
+**Ji Mengyi:** Give me your wrist a moment. You were holding it when the ward went down.
 
-**{player}:** It stopped when the pressure eased. Do you know why?
+**{player}:** It felt like a burn. It's gone now.
 
-**Ji Mengyi:** No. Rift exposure could do this. So could an old protective ward. I will not turn a guess into a diagnosis.
+**Ji Mengyi:** No heat in the skin. It could be exposure or an old protective ward. Tell me if it happens away from a Rift.
 
-**Deng An:** There is a second spill route on the original plan. It empties into the regent's grain stores.
+**Deng An:** The old spillway is on this plan. Somebody built the regent's grain stores in its flood basin.
 
-**Ruan Qinghe:** So the choice was also houses or stored grain. The families never got to hear that part.
+**{player}:** Could we open it without taking down the fortress?
 
-**{player}:** Can the fortress hold if we use it?
+**Ji Mengyi:** If the garrison holds the banks. The grain goes first. There's no moving that much grain with the road underwater.
 
-**Ji Mengyi:** With the relief crews reinforcing the banks, yes. The stores will be lost.
-
-**{player}:** Then Wen faces the full choice in front of the people who bear it.
+**Ruan Qinghe:** I'll get someone from the lower streets and someone from the garrison. Wen can tell both of them where he wants the water to go.
 
 ## c04_challenge — The Drowned Sage
 
-**Wen Qingshu:** You would drown a season's reserve to save a district we cannot defend.
+**Wen Qingshu:** I know what the old outlet does. I signed the order putting the stores there.
 
-**Ruan Qinghe:** We brought the district out. We are asking you to stop flooding the next one.
+**Ruan Qinghe:** Did the people who built those stores know what was under them?
 
-**Wen Qingshu:** And who feeds the survivors through winter?
+**Wen Qingshu:** They knew the grain had to stay near the garrison. Do you know how much is down there?
 
-**{player}:** We carry that debt together. You do not settle it by making people disappear.
+**Deng An:** Enough that the crews will count every sack we lose. The garrison's agreed to shore up the banks.
 
-**Deng An:** The relief plan has three district seals. The garrison has agreed to hold the banks.
+**{player}:** We've got most of the lower terrace out. The water's still rising at their doors.
 
-**Wen Qingshu:** Their agreement does not relieve me of responsibility.
+**Wen Qingshu:** When the first frost comes, they'll ask why there isn't flour. I hope you remember the answer.
 
-**{player}:** Neither does refusing to share it.
+**{player}:** I'll be there when they ask. Give the crews the release.
 
-**Narrator:** Wen lifts the lake's ward staff. Water climbs the chamber walls and closes the doors.
+**Narrator:** Wen grips the staff instead. Lake water climbs the platform steps one tread at a time.
 
-**Wen Qingshu:** Then show me you can hold a line when the water reaches you.
-
-**{player}:** We have been holding one below your windows.
+**Wen Qingshu:** See how far your promises carry you when you can't touch the bottom.
 
 ## c04_resolution — A City for Everyone
 
-**Narrator:** With Wen defeated, the witnessed relief order opens the reserve spillway. The lower bells fall silent.
+**Narrator:** The reserve spillway opens. By evening, the lower bells are quiet and split sacks of grain are washing against the embankment.
 
-**Ruan Qinghe:** Everyone on the evacuation lists has a shelter. Now we have to find grain.
+**Ruan Qinghe:** Everyone on the boat lists has a bed. I need a second page for the people who came out on their own.
 
-**{player}:** Put the ruined stores beside the names of the homes we saved. No triumphant report that hides the cost.
+**Ji Mengyi:** Wen's with the engineers under guard. They need him to keep the other gate steady overnight.
 
-**Ji Mengyi:** Wen is helping the engineers. Under guard, and with the lower districts watching.
+**Deng An:** I found two tide forecasts in his office. The later one's stamped at the Fangspine campaign office. The peaks move the wrong way.
 
-**Deng An:** His tide forecasts were altered by the Fangspine campaign office.
+**{player}:** Who signed for those figures?
 
-**{player}:** Who commands it?
+**Deng An:** Lu Hongzhao. Your mentor wrote to him when the first pass was taken.
 
-**Deng An:** Lu Hongzhao. The comrade your mentor used to speak of.
+**Ruan Qinghe:** His office also drew grain we never saw. Ask about that before you ask whether he remembers your mentor.
 
-**Ruan Qinghe:** He requested the grain that never reached our shelters.
+**{player}:** Give me the wagon numbers. If the grain passed through Titangate, somebody there had to unload it.
 
-**{player}:** Then we ask him where it went. Being grateful to a hero cannot mean being afraid to question one.
-
-**Narrator:** The relief crews keep their work. You take the altered forecasts toward Nascent Soul and Fangspine Ridge.
+**Narrator:** You leave the boat crews the gate keys. In the morning they'll use the landing to bring flour in.
 
 ## c05_briefing — An Old Comrade
 
-**Lu Hongzhao:** Your mentor once held a pass beside me for six nights. I heard you held a gate.
+**Lu Hongzhao:** Your mentor used to take the first watch with me. Never could sleep while somebody else was standing it.
 
-**{player}:** They held it. I brought people out.
+**{player}:** I came about the grain and the tide reports. Where are the missing wagons?
 
-**Lu Hongzhao:** Then keep bringing our people out. I will make sure the beasts cannot follow.
+**Lu Hongzhao:** Feeding the people who hold the ridge. Springmere would have fewer mouths left to feed without them.
 
-**Deng An:** Your campaign burns camps before they join a tide. Some are flying truce banners.
+**Deng An:** The dates on your reports come after the camps were burned. Some flew truce cloth.
 
-**Lu Hongzhao:** I have seen white cloth used to hide teeth.
+**Lu Hongzhao:** I let a party under one of those cloths into my own camp once. We can talk about the grain.
 
-**Ruan Qinghe:** I have seen a uniform used to hide a debt collector. Neither settles who is in this camp.
+**Ruan Qinghe:** We will. And Ji has a message from people at the white stones.
 
-**Lu Hongzhao:** Your dead would have less patience.
+**Ji Mengyi:** Nhalira wants to send witnesses and supplies. Her messengers asked where they could put down their weapons.
 
-**{player}:** My mentor taught me to check a road before calling it empty.
+**Lu Hongzhao:** My patrols have standing orders. They see a track cross the ridge, they follow it.
 
-**Ji Mengyi:** A matriarch named Nhalira has asked to bring witnesses. Let us hear them.
-
-**Lu Hongzhao:** Hear them if you must. My patrols have orders to stop anything crossing the ridge.
+**{player}:** Then we'd better get to the white stones before they do.
 
 ## c05_expedition — Under a White Banner
 
-**Deng An:** Nhalira's messengers are at the white stones. A hunting detachment has surrounded them.
+**Ji Mengyi:** Two messengers at the white stones. The one kneeling has an arrow through his sleeve. I can't see his arm.
 
-**Ruan Qinghe:** They brought grain samples and a map. The hunters took both for a war signal.
+**Deng An:** The hunting detachment took their supply list for a signal code. I've tried telling them what it says.
 
-**Ji Mengyi:** I treated wounds from Lu's raids. The marks match our weapons.
+**Ruan Qinghe:** Is the grain still there?
 
-**{player}:** Can the messengers reach cover if we open a gap?
+**Deng An:** One sack. They cut it open to check for weapons.
 
-**Deng An:** Yes. They agreed to keep their weapons sheathed while we approach.
+**{player}:** Will the messengers move if we open the crossing?
 
-**Ruan Qinghe:** They are trusting us with more than a map.
+**Ji Mengyi:** If I go first. They said they would leave their blades sheathed.
 
-**{player}:** Then we meet that trust. Keep the witnesses behind the stones.
+**Narrator:** An arrow takes the bottom corner off the white cloth. The kneeling messenger folds his free hand over the stone to get up.
 
-**Narrator:** A warning arrow strikes the truce banner. The hunting detachment moves to close the gap.
-
-**Ji Mengyi:** I am ready at the crossing. Bring the injured to me, whichever side they come from.
-
-**{player}:** We stop the hunters here.
+**{player}:** Wait for Ji. I'll draw the hunters off the crossing.
 
 ## c05_testimony — Who Drove the Herds
 
-**Nhalira:** Ravak takes the strong for his tides. Your commander burns the camps where the others hide.
+**Nhalira:** Those hoofprints leave my burned camp. The drag marks are where we carried the ones who couldn't keep up.
 
-**{player}:** Why bring us grain?
+**Deng An:** Lu's report has the herds moving the other way. It calls the camp a staging ground.
 
-**Nhalira:** Because your lake settlements have hungry children. Because mine need somewhere a patrol will not follow.
+**Nhalira:** Ravak took fighters from us. After that we slept where we could keep our children out of reach of both armies.
 
-**Ruan Qinghe:** We can make a market at the crossing, watched by both sides.
+**{player}:** Why send grain to Springmere?
 
-**Deng An:** The herd tracks begin at the burned camps. The attacks pushed them toward the human gates.
+**Nhalira:** Because I have grain and Ji has fever bark. If you'd rather have a monument to our friendship, I have very little stone to spare.
 
-**Ji Mengyi:** Lu's reports called those movements a new invasion.
+**Ruan Qinghe:** Two wagons each way. People from both sides count them. We can settle the next trip when the first is home.
 
-**Nhalira:** Some of my clans have attacked your villages. I will name them. I will not let that make every child a soldier.
+**Ji Mengyi:** Some of my patients will ask who attacked their village.
 
-**{player}:** Then our agreement names conduct, not blood.
+**Nhalira:** Give me the names of the villages. Some of the people who did it are mine. I'll bring the ones I can answer for.
 
-**Ruan Qinghe:** That will anger people who lost family.
+**{player}:** Will you say all of this in front of Lu?
 
-**{player}:** They deserve witnesses and answers. We will not buy their silence with another funeral.
+**Nhalira:** Yes. First I'm going to see if my messenger can move his fingers.
 
 ## c05_challenge — The Beast Slayer
 
-**Lu Hongzhao:** I buried my daughter after a truce opened our camp. You bring me another banner and call it proof.
+**Lu Hongzhao:** My daughter was carrying broth when the truce party came through. She was the first one they met.
 
-**{player}:** I brought survivors, tracks, and your altered reports.
+**{player}:** Were either of those messengers there?
 
-**Lu Hongzhao:** I changed the reports so the council would send enough people to finish this.
+**Lu Hongzhao:** I couldn't tell you.
 
-**Deng An:** You sent hungry herds toward towns and called the towns evidence that you needed more raids.
+**Deng An:** But you could tell which way the herds ran. You changed it on the map yourself.
 
-**Lu Hongzhao:** I will not leave that work to another generation.
+**Lu Hongzhao:** The council kept sending men to the places I marked. I needed them on the ridge.
 
-**Ji Mengyi:** Then stop teaching them that every wound needs a new victim.
+**Ji Mengyi:** The next report will say who fired first at the crossing. I pulled the arrow out myself.
 
-**Lu Hongzhao:** Your mentor would have stood with me.
+**Lu Hongzhao:** Your mentor would've known what I meant to prevent.
 
-**{player}:** They stood beside you once. You do not get to make every later choice in their name.
+**{player}:** They would've walked down to the stones and looked.
 
-**Narrator:** Lu unhooks the campaign blade. Behind him, the truce road remains barred.
+**Narrator:** Lu slides the bar across the refuge entrance. His hand stays on the wood until the blade in his other hand stops shaking.
 
-**{player}:** Open the crossing. Or answer for keeping it closed.
+**Lu Hongzhao:** If you want that crossing, you'll have to open it yourself.
 
 ## c05_resolution — The First Safe Crossing
 
-**Narrator:** Lu's blade falls. Human couriers and Maw messengers cross the white stones under the same witnesses.
+**Narrator:** The bar comes off the refuge entrance. At the white stones, two clerks argue over the weight of a sack.
 
-**Ruan Qinghe:** The first grain carts are going to the lake shelters.
+**Ruan Qinghe:** Let them weigh it again. When both have signed, the grain can head for Springmere.
 
-**Nhalira:** And the first human healer has entered my camp without a chain behind her.
+**Nhalira:** The boy at the crossing asks if Ji can come tomorrow. He wants his mother to see him move his hand.
 
-**Ji Mengyi:** Two camps, actually. The second needed more bandages.
+**Ji Mengyi:** I'll go when the carts go. I used most of my clean bandages in his camp.
 
-**Deng An:** Lu kept letters from your mentor. None of them asked him to avenge every loss.
+**Deng An:** Lu wanted these letters back. Your mentor's hand is on every one.
 
-**{player}:** Let him read them while he waits for the hearing.
+**{player}:** Give them to him. Keep his altered reports for the inquiry.
 
-**Ruan Qinghe:** Several campaign casualty lists have vanished from the public archive.
+**Nhalira:** Take this copy of our dead. The Whisper Archive returned it with the names rubbed out. We kept the original.
 
-**Nhalira:** Our names disappeared first. Then yours did.
+**Ruan Qinghe:** Our casualty clerk got hers back the same way.
 
-**{player}:** We will carry both sets to the keeper. No one gets erased to make a victory look clean.
-
-**Narrator:** The ceasefire needs daily work. You leave people you trust at the crossing and turn toward Spirit Severing.
+**{player}:** Tell the keeper we're coming with both. I want to see where he files them.
 
 ## c06_briefing — The Quiet Offer
 
-**Narrator:** The Whisper Archive has a counter for restored memories and another for memories surrendered.
+**Narrator:** There are two queues in the Whisper Archive. In one, people give their names. In the other, an attendant asks them to speak softly.
 
-**Zhao Mingxu:** You brought names from both sides of the war. That is a heavy collection to keep carrying.
+**Zhao Mingxu:** I can find the rolls from Fangspine. Your courier mentioned another matter.
 
-**{player}:** We need the casualty rolls Lu's office removed.
+**Deng An:** I asked where visitors were allowed to sit. That was all.
 
-**Zhao Mingxu:** I can return them. I can also take away the nights you hear the gate bell.
+**Zhao Mingxu:** You both hear the gate bell in your sleep. I can give you a night without it. The first one's small enough to take right here.
 
-**Deng An:** What would you want in exchange?
+**{player}:** What else goes with it?
 
-**Zhao Mingxu:** Nothing painful. The loyalties tied to those memories. A clean passage through Spirit Severing.
+**Zhao Mingxu:** Some of what makes the bell matter. The teacher, the road, the feeling that somebody ought to pay. A gentler passage to the next realm.
 
-**Ji Mengyi:** A person can ask for relief without consenting to become someone easier to govern.
+**Ji Mengyi:** Can someone ask you to stop halfway through?
 
-**Zhao Mingxu:** I have kept the screams of three wars. Do not mistake exhaustion for cruelty.
+**Narrator:** Zhao sets a waiver on the counter. The space for a witness is already stamped.
 
-**{player}:** Then let the people who made those memories choose what happens to them.
+**{player}:** I'd like to see the waivers from Fangspine.
 
-**Zhao Mingxu:** Their requests are sealed in the restricted stacks. Bring them, if you can endure the noise.
+**Zhao Mingxu:** The restricted stacks are through the inner door. People seldom ask for their papers back.
 
 ## c06_expedition — Pages in the Dark
 
-**Deng An:** The witness pages are in that locked case. The archive wardens are moving it to the erasure room.
+**Ruan Qinghe:** The case came out of the stacks. They're bringing it straight to the erasure chamber.
 
-**Ruan Qinghe:** Zhao gave us access to the stacks, not permission to keep what we find.
+**Deng An:** I copied the shelf marks. If the lamps go out, the chalk'll still be here.
 
-**Ji Mengyi:** The wardens carry blanking seals. If they reach the case, names and statements go together.
+**Ji Mengyi:** See the paper on their wrists? When those seals open, don't try to read the shelves beside them. Keep your eyes on the case.
 
-**{player}:** Then we take the case before they cross the inner door.
+**{player}:** Will the pages survive if we get it out of the room?
 
-**Deng An:** I have copied the shelf numbers. If the halls shift, follow my chalk marks.
+**Ji Mengyi:** I'll take it as soon as you clear the door. Let me be the one to open it.
 
-**Ruan Qinghe:** You used to hate opening official packages.
+**Ruan Qinghe:** Deng, come back a step. You were staring at the case.
 
-**Deng An:** I still do. Now I know who pays when I leave them closed.
+**Deng An:** I know. For a second I couldn't remember what I was meant to write on it.
 
-**Narrator:** The wardens lift their seals. The lettering on the nearest shelves begins to thin.
+**Narrator:** A warden raises his wrist. The shelf mark nearest him fades down to a single stroke.
 
-**Ji Mengyi:** I will steady the pages once you break their formation.
-
-**{player}:** Keep the witnesses' voices with the pages. We are taking both out.
+**{player}:** Ruan, stay with Deng. Ji, get ready for the case.
 
 ## c06_testimony — Say It Again
 
-**Deng An:** The workers refused the memory waivers. Someone changed every refusal into consent.
+**Deng An:** This one says they withdrew the complaint. The paper underneath has a thumbprint by declined.
 
-**Ruan Qinghe:** Here are the lower-district families. Here are Nhalira's missing messengers.
+**Ruan Qinghe:** No initials beside the amendment. It's the same on the Fangspine pages.
 
-**Ji Mengyi:** And here is my signature on the furnace receipts. Keep that page visible.
+**Ji Mengyi:** Here's my furnace receipt. Put it with the complaints. The patients who got those doses should be able to find it, too.
 
-**{player}:** It does not make you the person who chained them.
+**{player}:** All right. I'll help make the copies.
 
-**Ji Mengyi:** It makes me someone who has to explain why I did not ask sooner.
+**Deng An:** What did I say the cart sounded like when it went over? I can see it, but there's no sound.
 
-**Deng An:** I can no longer remember the sound of the cart at the gate. Did the ward take it?
+**Ruan Qinghe:** A pot rolling down the stairs. You said the thing you hated was that it made you think of supper.
 
-**Ruan Qinghe:** You told me it sounded like a pot rolling down stairs. You hated that it made you think of supper.
+**Deng An:** A pot. Yes. That's what I said.
 
-**Deng An:** Yes. Yes, that was it.
+**Ji Mengyi:** Sit a moment. We can do one name at a time.
 
-**{player}:** Say the names aloud. We will hold what the archive tried to take from one of us.
-
-**Narrator:** One by one, the recovered pages answer to living voices.
+**Narrator:** Deng reads until a person across the table answers. Ruan turns the page for him.
 
 ## c06_challenge — The Keeper of Erased Names
 
-**Zhao Mingxu:** You restored the pain and called it justice. What will you do when they ask for quiet again?
+**Zhao Mingxu:** The woman at the counter waited three days for a quiet night. Did you ask whether she wanted these shelves opened?
 
-**Ji Mengyi:** Listen. Offer care. Let a refusal remain a refusal.
+**Ji Mengyi:** I did. She wants sleep. She wants the clerk to stop telling her she withdrew her son's complaint.
 
-**Zhao Mingxu:** Crossing beyond Spirit Severing means letting something go.
+**Zhao Mingxu:** I can give her one of those things today.
 
-**{player}:** Then I let go of the belief that grief gives you authority over me.
+**{player}:** Then ask her which one she came for, and let her take her papers home.
 
-**Zhao Mingxu:** You would carry every attachment into a realm meant to free you?
+**Zhao Mingxu:** You're close to severing. I can hear how it frightens you. I could take your hand and end that part now.
 
-**{player}:** I can end a command without ending the love someone used to enforce it.
+**Narrator:** He stretches a blank scroll across the door. The rain outside goes silent.
 
-**Deng An:** The pages are copied. Breaking the originals will not end the hearing.
+**{player}:** Wait. Is that how it feels?
 
-**Narrator:** Zhao draws a blank scroll across the doorway. The room loses the sound of its own rain.
+**Zhao Mingxu:** It can last, if you'll let it.
 
-**Zhao Mingxu:** I can still give you one moment without the bell.
+**Narrator:** You almost give him your hand. From the other side of the scroll, Deng taps twice on the table.
 
-**{player}:** I know. You still need my permission.
+**{player}:** Open the door, Zhao. They'll be waiting for me.
 
 ## c06_resolution — What We Carry
 
-**Narrator:** The blank scroll tears. The recovered testimony remains readable, and the archive doors open.
+**Narrator:** The scroll tears. By the time Deng reaches the public shelves, three people have asked to carry a copy home.
 
-**Deng An:** The linked orders all pass through Yan Shouque's emergency office.
+**Deng An:** All the refusals came back through Yan Shouque's emergency office. Same routing clause as the flood orders.
 
-**Ruan Qinghe:** The registry, furnaces, flood reserves, and raids. Separate hands drawing from the same account.
+**Ruan Qinghe:** Furnace, rations, raids. We can put the orders in date order now.
 
-**Ji Mengyi:** Separate choices, too. No one is excused because a regent rewarded them.
+**Ji Mengyi:** Leave the receipts where we agreed. We may need witnesses of our own when this reaches the council.
 
-**{player}:** We will present the whole chain. Including what we failed to see.
+**{player}:** I'll take my copy with yours.
 
-**Deng An:** I was afraid you would ask me to forget the gate once I became useful.
+**Deng An:** I kept the first page. The one where I checked off Xu's cart. I could've gone back to look for her sooner.
 
-**{player}:** You were useful when you held the rope. You did not have to become anything else first.
+**Ruan Qinghe:** Bring it, then. And sit down a minute. There's rice left.
 
-**Ruan Qinghe:** Come eat before we leave. Grief is not improved by an empty stomach.
+**{player}:** You can tell me about the pot again while we eat.
 
-**{player}:** Keep the names. Share the weight.
-
-**Narrator:** As you prepare for Dao Comprehension, witnesses set out for the Lantern Council.
+**Narrator:** Outside, the courier for the home Relief Council waits for a second bundle. Deng asks him to wait for a third.
 
 ## c07_briefing — The Council's Guest
 
-**Yan Shouque:** The council appointed me to keep supplies moving while the Pillars held the seal. I did.
+**Yan Shouque:** When the Pillars went to their anchors, I had six towns asking for the same wagon. Which one of you would like to tell me where it should have gone?
 
-**{player}:** And when the numbers failed, your offices made people into numbers that could be removed.
+**Ruan Qinghe:** I can tell you where six wagons went last week. Three came through my yard. You charged us for all six.
 
-**Yan Shouque:** Your victories have closed a registry, a furnace, a reserve, and a campaign. I inherit the shortages.
+**Yan Shouque:** You have carts today because I put down money when nobody would lend it.
 
-**Ruan Qinghe:** We have brought replacement accounts and the people doing the work.
+**{player}:** I brought the receipts. They're from the people you charged for that money.
 
-**Yan Shouque:** You have brought a coalition held together by your presence. What happens when you leave?
+**Yan Shouque:** You've lost a furnace, damaged a grain reserve and given supplies to people across the Maw. I still have a front to feed.
 
-**Deng An:** Public records. Shared keys. People allowed to challenge an order before it kills them.
+**Ji Mengyi:** So do I. The wall clinic has half a cupboard, and apparently you've already sent them enough to fill it twice.
 
-**Yan Shouque:** An excellent speech for a calm season.
+**{instructor}:** The Pillars asked you to keep the roads open. They can still read what you signed.
 
-**{instructor}:** The Pillars cannot leave their anchors to govern every dispute. That never made your emergency powers permanent.
+**Yan Shouque:** Then bring me the original accounts. We have more than enough copies in this room.
 
-**Yan Shouque:** Then prove I used them for myself.
-
-**{player}:** Open the granary accounts. Let your own stores answer.
+**Deng An:** Ruan, the clerk just left by the supply road. He was holding the ledger we came for.
 
 ## c07_expedition — The Locked Granaries
 
-**Deng An:** The regent's clerk is destroying the duplicate supply ledger. That one links all four emergency accounts.
+**Deng An:** The clerk's behind that door. I saw him carry the duplicate ledger in. Now there's smoke under the sill.
 
-**Ruan Qinghe:** The storehouse is full. He announced a shortage this morning.
+**Ruan Qinghe:** The warehouse is full of sacks with Springmere marks. He read out a shortage this morning.
 
-**Ji Mengyi:** Reserve medicine is inside too. Keep the fighting away from the lamp oil.
+**Ji Mengyi:** There are medicine crates beside the oil. Get the door clear and I'll move them inside the courtyard.
 
-**{player}:** We need the ledger intact and the stores witnessed.
+**{player}:** Who can count the sacks without getting blamed for taking them?
 
-**Deng An:** The guard commander says council authority ends at this door.
+**Ruan Qinghe:** Two of the people who filled the store are outside. They agreed to put their names down if we open it.
 
-**Ruan Qinghe:** The clerks who helped fill these shelves are waiting outside. They will count with us.
+**Deng An:** The guard commander says the council's warrant ends at the step.
 
-**{player}:** Once the guard falls back, bring them in. No looting, no private seizure.
+**{player}:** Tell him the clerks can bring their own stools. We need the ledger while there's still something left to count.
 
-**Ji Mengyi:** That includes your allies. Hunger does not make a stampede safe.
-
-**Narrator:** The storehouse guard closes ranks while smoke slips beneath the records-room door.
-
-**{player}:** We reach that room before the last account burns.
+**Narrator:** The guard captain shoulders the door shut. The smoke changes color.
 
 ## c07_testimony — The Cost of Order
 
-**Deng An:** Here is Duan's debt cancellation. Here are the furnace quotas and the payments for altered tide reports.
+**Ruan Qinghe:** Three wagons marked delivered at my yard. Same wagon numbers on these warehouse receipts. You can ask the drivers.
 
-**Ruan Qinghe:** Each office earned more authority when the emergency grew.
+**Yan Shouque:** How many wagons could you send out this week if I stopped underwriting your roads?
 
-**Yan Shouque:** I rewarded results. I did not dictate every method.
+**Ruan Qinghe:** Fewer than I need. Bring that to the hearing too.
 
-**Ji Mengyi:** You received warnings naming those methods. Your seal denied every inquiry.
+**Deng An:** Your office paid for Duan's debt. It raised Pei's quotas, and it bought the forecast that justified Lu's raids.
 
-**Yan Shouque:** If each dominion had turned on its officers, the war effort would have collapsed.
+**Yan Shouque:** I paid for an open road, an armed garrison and medicine at the front.
 
-**{player}:** The war effort was eating the people it claimed to protect.
+**Ji Mengyi:** You were told what was in the furnace wagons. Here's your order sending the complaint back to Pei.
 
-**Ruan Qinghe:** The coalition has opened its relief accounts to inspection. Will you do the same?
+**Narrator:** Yan reaches for one of the orders. The clerk turns it around so he can read it without taking it.
 
-**Yan Shouque:** You would put the realm's survival to a vote?
+**{player}:** The next page is Ruan's audit. She agreed to open her books. Will you open yours?
 
-**{player}:** No. We would stop letting you treat disagreement as treason.
-
-**Narrator:** The witnesses place the unbroken chain of orders before the council's empty anchor seats.
+**Yan Shouque:** Tell the clerk to bring the warrant to the pavilion. I'll answer there.
 
 ## c07_challenge — The Hollow Regent
 
-**Yan Shouque:** I was a quartermaster when the Pillars went to the seal. Someone had to sit in the chair they left.
+**Yan Shouque:** Do you remember where you were the first night the gates failed?
 
-**{player}:** You were asked to serve from it.
+**{player}:** At the mill.
 
-**Yan Shouque:** A servant who must decide which border gets its last wagon becomes a ruler, whatever the title says.
+**Yan Shouque:** I was at a desk with a pen that didn't write. I sent the last grain wagon out with my blood on the order.
 
-**Ruan Qinghe:** And a ruler can still be removed.
+**Ruan Qinghe:** Give us the keys, Yan. You can stay to tell us which road needs that wagon tonight.
 
-**Yan Shouque:** Only if someone stronger can keep the roads open afterward.
+**Yan Shouque:** And when a dominion refuses to send any, whose name do you put under the order?
 
-**Deng An:** The roads have people on them. They are not waiting to be owned.
+**{player}:** Two names, to start with. The people at the door can watch them sign.
 
-**Narrator:** Yan draws the emergency warrant into a circle of ward blades. The council guards withdraw from his order.
+**Narrator:** The guards step away from the chair. Yan lays the emergency warrant across his knees, and a ring of ward blades rises.
 
-**Yan Shouque:** They may abandon me. My cultivation is still my own.
+**Yan Shouque:** Stay and see how many of them come back tomorrow.
 
-**{player}:** So is the choice you make with it.
-
-**Yan Shouque:** Then come take the chair you say no one should possess.
+**{player}:** I'll be here.
 
 ## c07_resolution — A Council That Answers
 
-**Narrator:** The emergency warrant falls in two pieces. The witnesses leave the regent's chair empty.
+**Narrator:** The chair is still empty when the stores open. A porter uses the regent's footstool to reach the first shelf.
 
-**Ruan Qinghe:** The dominions will share the store keys. Emergency orders need a second seal and a public account.
+**Ruan Qinghe:** Each district gets a copy of the count. Two seals on emergency orders, and both signers answer at the public desk.
 
-**{player}:** Do not give me his permanent authority because I defeated him.
+**{player}:** If my name's already on the new chair, scrape it off.
 
-**{instructor}:** The relief councils keep their work. The elders keep military command. Both will answer questions.
+**{instructor}:** The elders need someone to tell them where the troops are needed. The shopkeepers can ask us in the open from now on.
 
-**Ji Mengyi:** There will still be shortages. At least now people can see them before they become graves.
+**Ji Mengyi:** Tell the wall clinic the real count. They'll have patients waiting for the delivery you announced yesterday.
 
-**Deng An:** The masked witness has delivered a summons. The tribunal is judging who may take the final route through the seal.
+**Deng An:** The masked witness left this summons. The Unwritten Tribunal wants to decide who can go through the Seal.
 
-**{player}:** On whose evidence?
+**{player}:** Who's been telling it what we can do?
 
-**Deng An:** Every public battle record and meridian examination since the breach. Including ours.
+**Deng An:** Anybody who's ever entered an examination or fought in front of a public seal. Look at the numbers. Mine's on there too.
 
-**Ruan Qinghe:** Then we will ask who built the witness from those records.
-
-**Narrator:** The road to Void Refinement opens with a hearing still to face.
+**Ruan Qinghe:** Then start with the record he took at Needlegate. Let's ask him why a ration queue needed a meridian plate.
 
 ## c08_briefing — The Masked Witness
 
-**Gu Wuxiang:** I am Gu Wuxiang, tribunal witness and instrument of judgment. Your record is extensive.
+**Gu Wuxiang:** Your left hand was closed at the Needlegate hearing. It is open now. Is that an intentional change?
 
-**{player}:** You stood at the registry and the relief hearings. Were you watching the people or only my techniques?
+**{player}:** I remember you. What happened to the people whose wrists you put on that plate?
 
-**Gu Wuxiang:** Both were recorded. Only one can be reproduced without error.
+**Gu Wuxiang:** Their complaints were filed. Their meridian readings entered the public register.
 
-**Deng An:** That is why you collected the meridian plates.
+**Deng An:** They thought they were waiting for rations.
 
-**Gu Wuxiang:** I was constructed from public examination and combat records. I can test a petitioner's technique without favor.
+**Gu Wuxiang:** Their purpose did not affect the readings. I was assembled from examinations and public bouts, including yours.
 
-**Ruan Qinghe:** A technique does not tell you whether its owner was opening a road or closing one.
+**Ruan Qinghe:** Can the register tell you why the woman ahead of us was sent to the back of the queue?
 
-**Gu Wuxiang:** Intent is disputed. Outcomes can be counted.
+**Gu Wuxiang:** No. I have an accurate record of the time she was made to wait.
 
-**{player}:** So could the furnace's output. Show us the records that trained you.
+**{player}:** Show me the complaints that went with the readings.
 
-**Gu Wuxiang:** They remain in the tribunal vault beside the estates of fallen Pillars.
+**Gu Wuxiang:** They remain in the vault with the plates and the estates of the fallen Pillars. A release request is pending.
 
-**{player}:** Then we begin with the evidence you have kept out of the hearing.
+**Deng An:** Since when? Bring me the book you use to count the wait.
 
 ## c08_expedition — The Record Vault
 
-**Deng An:** The vault wardens have locked the training records and the intercepted petitions in the same chamber.
+**Ruan Qinghe:** The petitions and the plates are behind the same inner door. The warden's brought out the purge lamps.
 
-**Ruan Qinghe:** Your mentor's Void Relic is listed among the impounded estate pieces.
+**Deng An:** Your mentor's things are on that inventory. The clerk called the container a Void Relic.
 
-**{player}:** Why was it never returned to the school?
+**{player}:** We sent for that after the funeral.
 
-**Deng An:** The regent called it possible evidence. Then every request for release was postponed.
+**Deng An:** The regent impounded it. I carried your request back twice. Both times they told me to wait outside.
 
-**Ji Mengyi:** The relic can survive the vault's pressure. The paper petitions cannot survive its purge.
+**Ji Mengyi:** The plates can take the heat. The paper petitions can't.
 
-**{player}:** We stop the wardens before they clear the chamber.
+**{player}:** Take the bags with names on them first. If we get time, I'll look for mine.
 
-**Ruan Qinghe:** I will gather the petitions. Deng, take the record plates.
+**Ruan Qinghe:** I can see it from here. I'll bring it out with the rest.
 
-**Deng An:** And you take the relic. You should be the one to open it.
-
-**Narrator:** The vault wardens raise their copying blades. The purge lamps begin to brighten.
-
-**{player}:** Hold the doorway. We bring the whole record back to the hearing.
+**Narrator:** A lamp catches. The nearest warden draws a blade and its twin moves a heartbeat later.
 
 ## c08_testimony — An Ordinary Letter
 
-**Narrator:** The recovered plates list the public trials used to build Gu Wuxiang. The Void Relic holds a folded letter.
+**Narrator:** The technique plates carry public examination numbers. In the recovered container there is a folded letter with a tea leaf caught in the crease.
 
-**{mentor}:** If you are reading this, I have finally failed to keep my desk in order.
+**{mentor}:** {player}, there is money for the roof in the jar with the bad tea. Ruan knows which one. I owe her for two bags of rice.
 
-**{mentor}:** Ruan knows which jar holds the good tea. The others are for guests who complain.
+**{mentor}:** If you've learned enough by now to disagree with me, I should be pleased. Give me a little time if I don't look it.
 
-**{mentor}:** I hope you have people who tell you when you are being foolish. Listen before you decide they are wrong.
+**{mentor}:** Come and eat here even if you lose your next trial. I meant to say this to your face. We keep talking about the trial instead.
 
-**{mentor}:** You once thought growing stronger would mean never needing help. I hope I taught you better than that.
+**Narrator:** The rest of the page is blank. You turn it over and find a ring left by a cup.
 
-**{mentor}:** Whatever your rank, eat while the food is warm. Leave room at the table. I was happy to have you at mine.
+**{player}:** I thought they'd have left instructions.
 
-**{player}:** It is just a letter.
+**Ruan Qinghe:** They did. There's the roof.
 
-**Ruan Qinghe:** It was always allowed to be.
+**Deng An:** I can account for every move on Gu's list. The registry was a collection point, the same as the trial halls.
 
-**Deng An:** These plates account for every move Gu copied. Each one came from a public trial or examination.
-
-**Ji Mengyi:** And this letter proves nothing to a court. You can keep it anyway.
+**Ji Mengyi:** I need the plates for the hearing. You can keep the letter in your sleeve if you want.
 
 ## c08_challenge — The Unwritten Judge
 
-**Gu Wuxiang:** I have accepted the corrected record. Your technique remains reproducible. Your judgment remains inconsistent.
+**Gu Wuxiang:** Your objections have been entered. I can reproduce your technique. I cannot predict when you will decline an order.
 
-**{player}:** I changed my mind when people showed me what I had missed.
+**{player}:** Give me one you think I ought to have followed.
 
-**Gu Wuxiang:** A final guardian must be predictable.
+**Gu Wuxiang:** Wen Qingshu ordered the lower landing closed. Keeping it closed preserved his stores.
 
-**Ruan Qinghe:** To whom? The people depending on them, or the people giving them orders?
+**Ruan Qinghe:** Which part of the record lists the people on the stairs?
 
-**Gu Wuxiang:** A guardian who refuses command may endanger every life beyond the seal.
+**Gu Wuxiang:** It gives the number of households at risk.
 
-**{player}:** A guardian who cannot refuse can be ordered to do the same.
+**Ruan Qinghe:** Then start with the first name. I'll tell you what happened to them.
 
-**Narrator:** Gu's stance shifts through techniques copied from your public trials. Every movement has a recorded source.
+**Narrator:** Gu opens his hand in the stance you used at the landing. A mark under his thumb matches the number Deng read from the plate.
 
-**Gu Wuxiang:** Then demonstrate the judgment no record can settle.
+**Gu Wuxiang:** If I cannot predict your response, I must test it here.
 
-**{player}:** I will answer for my choices. I will not surrender them in advance.
-
-**Narrator:** The tribunal circle closes. Beyond it, your companions keep the corrected record open.
+**{player}:** All right. Put down that I asked you to read the names first.
 
 ## c08_resolution — Permission to Refuse
 
-**Gu Wuxiang:** The test is concluded. I can record your refusal. I cannot declare it an error merely because it was not commanded.
+**Gu Wuxiang:** I have entered the refusal. The finding form requires an error. I cannot give it one.
 
-**Deng An:** Will the tribunal release the route?
+**Deng An:** Can the clerk let it stand that way?
 
-**Gu Wuxiang:** Yes. And the Twelvefold witness wards. Their original compact can be read only at the source it binds.
+**Gu Wuxiang:** Yes. I am instructing him to. The route is open and the witness wards can leave the vault.
 
-**Ji Mengyi:** At Ravak's throne.
+**Ji Mengyi:** What can we read with the wards in place?
 
-**Gu Wuxiang:** The wards compare all twelve founding seals. A substituted record will fail the comparison.
+**Gu Wuxiang:** The original compact, at the source it binds. All twelve impressions have to agree. A copy will show where it was changed.
 
-**{player}:** Then we bring a record he cannot simply rewrite.
+**{instructor}:** The eleven Pillars must stay at their anchors. Take the repaired twelfth ward to the Outer Witness Line near our Pillar Hall.
 
-**Ruan Qinghe:** And people he cannot pretend were never there.
+**Ruan Qinghe:** I'll be at the sign. Leave the heavy crates for the carts.
 
-**{instructor}:** The eleven remaining Pillars will hold their anchors. You carry the repaired twelfth ward.
+**{player}:** I think I'll keep this one with me.
 
-**{player}:** I will carry my mentor's letter too. It can be useful without being a weapon.
-
-**Narrator:** At the Ascension threshold, the final route opens. The Great Breach still draws nearer.
+**Narrator:** You slide the letter into your sleeve. For the first time since the vault, nobody asks to see it.
 
 ## c09_briefing — Eleven Lights
 
-**Narrator:** Eleven distant anchor lights answer the repaired twelfth ward. The Pillars remain at their stations.
+**Narrator:** Eleven distant anchor lights answer the repaired twelfth. Down at the wagons, someone asks for help lifting a wheel.
 
-**{instructor}:** We can hold the route while you cross. We cannot march away from the anchors beside you.
+**{instructor}:** The Pillars can hold the line from our halls. When you cross, look for the lights behind you.
 
-**Ruan Qinghe:** The relief houses have their own stewards now. They will keep working when we leave.
+**Deng An:** Xu sent the ropes. Her husband mended this cart himself. He told me to listen for the left wheel.
 
-**Deng An:** Xu Yunniang sent new ropes. Her husband mended the carts that brought the ward bearers.
+**Ji Mengyi:** Does it sound wrong?
 
-**Ji Mengyi:** I have left the clinic accounts open, including the furnace receipts.
+**Deng An:** He said if I can still hear it, the wheel's still on.
 
-**Nhalira:** My clans will guard the return path. No one who comes back unarmed is to be hunted.
+**Ruan Qinghe:** Our stewards have the shelter keys. They asked me how many beds to save for the way back.
 
-**{player}:** You have all made lives that do not depend on me standing in the room.
+**Nhalira:** My clans will watch the covered road. Tell the bearers to leave their weapons sheathed when they come through.
 
-**Ruan Qinghe:** That was the point. We still want you in the room.
+**{player}:** Can you get all the way out if the outer anchor falls?
 
-**Deng An:** The tribunal wards are ready. First we have to carry them past the throne's outer guard.
+**Deng An:** Once we move the wards into their sockets, yes. The guard's been breaking up every group that tries.
 
-**{player}:** Then we make a road home before we make our last advance.
+**{player}:** Show me where they come down. Let's give the wagons a chance to get past.
 
 ## c09_expedition — The Last Approach
 
-**Deng An:** The witness wards must reach the inner boundary intact. The throne guard is striking at their bearers.
+**Deng An:** The guard is coming for the wagons again. The lead driver's stopped just short of the outer anchor.
 
-**Ji Mengyi:** Their attack is keeping the ward formation from settling. We cannot read anything under this pressure.
+**Nhalira:** They'll try to drive us off the path. Keep somebody where the driver can see them.
 
-**{player}:** I will hold the guard here. Move the wards into the sheltered channel.
+**Ruan Qinghe:** That's me. Deng, can you and Ji move the wards one at a time?
 
-**Ruan Qinghe:** The return crews are staying with us. I have counted every bearer twice.
+**Ji Mengyi:** Once the guard's looking elsewhere. Each one stays in its socket after we set it.
 
-**Nhalira:** Ravak's guard will try to scatter the line. Keep your people where they can hear one another.
+**{player}:** I'll meet them on this side of the wagon. Call to the driver when the road opens.
 
-**Deng An:** We learned that at the first gate.
+**Narrator:** The left wheel squeals once and stops. Beyond it something much heavier has come onto the road.
 
-**{player}:** Call the names. If someone falls, close the space around them.
+**Deng An:** I remember how far your voice carried at the mill. It's the same distance here.
 
-**Ji Mengyi:** And let the healer decide whether a person can stand. Courage is not a diagnosis.
-
-**Narrator:** The throne guard advances. Behind you, twelve ward lights begin to find their places.
-
-**{player}:** They need time to settle. We give them that time.
+**{player}:** Then keep calling to me.
 
 ## c09_testimony — Before the Threshold
 
-**Narrator:** The outer guard is driven back. The witness wards stand in the same order as the original Twelvefold Seal.
+**Deng An:** There's your anchor roster. Compare it to the four witness towers. We still have to confirm each of them before you cross.
 
-**Deng An:** All twelve signatures match the tribunal record. The comparison will open at the throne.
+**Ji Mengyi:** The signatures agree. We'll see what they open when you reach the Throne Threshold.
 
-**Ji Mengyi:** The wards can verify what is shown there. They cannot promise we will like the answer.
+**Nhalira:** The covered way on that route sheet is clear. Follow the rope if you can't see the next person.
 
-**Ruan Qinghe:** You have gone quiet.
+**Ruan Qinghe:** You've been rubbing ink off your thumb for a while.
 
-**{player}:** I keep thinking about the first supper. How ordinary the room was before the bell.
+**{player}:** I was thinking about the kitchen. I can't remember if I thanked my mentor for the card.
 
-**Ruan Qinghe:** It was ordinary afterward too. We still had to wash the bowls.
+**Ruan Qinghe:** You didn't have time. They'd have brought that up for years if they could.
 
-**Nhalira:** There are people on both sides of this boundary who want another ordinary evening.
+**{player}:** Ruan, if it goes wrong in there, get the people out. Leave the wards where they are.
 
-**{player}:** Then whatever happens inside, get the ward bearers back to them.
+**Deng An:** I've had to write your name on the return list twice now. The ink keeps smudging.
 
-**Deng An:** You are on my return list too.
+**{player}:** Let it dry this time.
 
-**Narrator:** At Late Ascension, the final threshold can be crossed. Beyond it waits Ravak, the Myriad Beast God.
+**Narrator:** Four towers stand past the checkpoint. Beyond them, the east passage leads to the Throne Threshold.
 
 ## c09_revelation — The Ninth Oath
 
-**Narrator:** At the throne, all twelve witness wards agree. An unaltered record opens between Ravak and your Riftmark.
+**Narrator:** The Authenticated Record opens. Twelve impressions agree. Ravak's face appears in the oldest layer, next to an open Rift.
 
-**Narrator:** It shows Ravak cutting out his Mortal Heart. Cast through a Rift, the living heart takes the form of an infant.
+**Narrator:** You watch him cut out his Mortal Heart. Something with a pulse falls through the Rift and lands on the other side as a child.
 
-**Ravak:** I removed mercy and fear to reach Sovereign. I believed what I discarded would cease to matter.
+**Ravak:** When I cut it out, I could go on giving orders after I'd counted the dead. Sovereignty came that night.
 
-**Narrator:** The heart's oldest memory answers the record: your mentor finding the infant and hiding its signature beneath a sanctuary ward.
+**Narrator:** A second memory rises from your Riftmark. You see the same bank from the ground, and your mentor reaching down with a strip of cloth.
 
-**{player}:** The infant was me.
+**{player}:** Those hands. I knew those hands.
 
-**Ravak:** You are my discarded Mortal Heart. Every year you lived apart was a defect I intend to correct.
+**Ji Mengyi:** Both records show the same riverbank and the same child. The seals hold. In your memory I can see the mark take hold.
 
-**Ji Mengyi:** The original seals and the memory agree. This is not his claim alone.
+**Ravak:** You are the Mortal Heart I left there. How long did it take them to give you a name?
 
-**{player}:** My mentor knew. All that time, they knew.
+**{player}:** They never told me. Did they know what they were hiding?
 
-**Ruan Qinghe:** Yes. And the life you lived with us is still a life. He cannot make it disappear by naming where it began.
+**Ji Mengyi:** The sanctuary ward is theirs. They laid it over your signature while the Seal was still new.
 
-**{player}:** Why could you not take me before now?
+**{player}:** You knew where to look. Why couldn't you cross before?
 
-**Ravak:** The seal barred my Sovereign signature. Your mentor concealed yours. Here, at the broken root of the seal, neither can keep us apart.
+**Ravak:** The Seal kept my power out and your mentor kept your mark quiet. You've brought it to the broken root for me.
 
-**Deng An:** The thirty years measured the fracture. You did not set that clock by being alive.
+**Deng An:** The thirty years came from the fracture. I wrote the figures down from all eleven halls. Nobody was measuring you.
 
-**Narrator:** The sanctuary ward still protects your separate will. It can be broken, sustained, or willingly released.
+**Narrator:** Your Riftmark pulls toward the throne. Under the pull, you can still feel the ward your mentor left.
 
-**{player}:** You cast this heart away. The person who grew around it does not belong to you.
+**{player}:** Don't call me that again. You can ask me my name.
 
 ## c09_choice — The informed choice
 
-**Ravak:** Without the Mortal Heart, Heaven's judgment is wearing my Sovereignty away. Yield it, and my rule becomes whole.
+**Ravak:** Heaven wears my power down a little at a time. Give back the heart and I'll be strong enough to put every gate under one order.
 
-**{player}:** My mentor should have told me.
+**{player}:** Including the people trying to get out behind me?
 
-**Ruan Qinghe:** Yes. Loving you did not make that silence right. The choice belongs to you now.
+**Ravak:** Especially those people. How many times would you like to go back for them?
 
-**Ji Mengyi:** The sanctuary ward protects your will. It does not decide what you must do with it.
+**Ruan Qinghe:** I wish your mentor had told you. I don't know what I'd have done at that age either.
 
-**Nhalira:** Defy him, and you must break the throne's power, then face Ravak unbound.
+**Ji Mengyi:** If you Defy, you'll have to beat him at the throne and again when the throne breaks. Win both and you reach Sovereign with a will of your own.
 
-**Ji Mengyi:** If you win both confrontations, you can cross into an independent Sovereignty. Failure gives him the opening he wants.
+**Deng An:** If you Bind, the repaired Seal can hold him. You stay at the Half Step. Somebody has to keep the twelfth watch, and that would be you.
 
-**Deng An:** Bind him, and the repaired seal can hold. You remain at the Half Step and keep the last watch.
+**{player}:** And Obey?
 
-**Ruan Qinghe:** Obey, and he reclaims the heart. Your independent will ends beneath his. There is no promise of freedom in that bargain.
+**Ji Mengyi:** You let the sanctuary ward go. Ravak takes the heart into himself. After that you won't be able to speak or choose apart from him.
 
-**Ravak:** I will crush the witness wards and anyone still sheltering behind them. No court will bind me again.
+**Ravak:** The people at your back are still within reach. I can take the wards down before they clear the passage.
 
-**{player}:** Then you face me while the last bearers leave. Whatever I choose, they get their road.
+**Deng An:** The wards are fixed in place. Two bearers left to get across. Keep him here until you hear me.
 
-**Deng An:** The wards are fixed. We need time to bring the last bearer back through.
+**{player}:** Go. Whatever I choose, I'll hold him here first.
 
-**Ruan Qinghe:** I will not choose for you. I will remember that you were allowed to.
-
-**Narrator:** Ravak gathers his power against the ward line. Every path begins by resisting that assault.
-
-**Narrator:** The sanctuary ward holds for one final decision. No oath has yet been sworn.
+**Narrator:** The chamber floor shifts toward the throne. For a moment, the sound is almost the gate bell.
 
 ## c09_resolution — The World After
 
-**Narrator:** The final oath has been witnessed. Its consequences pass beyond the throne into the lives of the people who reached it.
+**Narrator:** By the time the witnesses can hear each other again, the lamps on the return rope have burned low.
 
-**Deng An:** The record will include the road, the wards, and the people who carried them.
+**Deng An:** I can count the ward bearers from here. I'll need somebody on the far bank to check.
 
-**Ji Mengyi:** Include the people who could not walk it.
+**Ji Mengyi:** Count the ones we brought back through the clinic as well. They always get left off the list.
 
-**Nhalira:** And those who were once counted only as enemies.
+**Nhalira:** My people are waiting on that bank. I'll send their count over with yours.
 
-**Ruan Qinghe:** I will keep the empty place at the table. It can mean waiting, remembering, or making room.
+**Ruan Qinghe:** The kitchen's open. Anybody who gets in from the road tonight can have whatever's left.
 
-**Deng An:** Do we call the account a victory?
+**Deng An:** What do I write on the first line?
 
-**Ruan Qinghe:** We tell what happened. Let the people living with it decide what comes next.
-
-**Narrator:** The story of the ninth oath enters the record beside the names that made it possible.
+**Ruan Qinghe:** How many made it across. Then we'll go and look again.
 
 ## c09_ending_defy — A Heaven Unowned
 
-**Narrator:** The throne breaks. You withstand Ravak's unbound power and end the second confrontation without yielding your will.
+**Narrator:** The throne splits. Ravak comes through the wreckage unbound. You withstand the second assault, and his hand goes still.
 
-**Ravak:** That heart was mine.
+**Ravak:** I remember taking that heart out.
 
-**{player}:** It became a life you did not live.
+**{player}:** Do you remember carrying anyone after that?
 
-**Narrator:** Ravak falls. Heaven's pressure passes through a will that has learned to answer for its choices. You stand as Sovereign.
+**Narrator:** He does not answer. With Ravak fallen, you pass into Sovereign as yourself. At the outer wards, the pressure drops.
 
-**Nhalira:** My clans are free of his command. That does not make our neighbors trust us.
+**Nhalira:** My clans felt his command lift. One of my guards asked if she could come home. I said she could ask again when she got here.
 
-**Ruan Qinghe:** Then we keep the crossing open tomorrow. Peace will need people at work.
+**Ruan Qinghe:** Send her with the next cart. We still need a second clerk at the crossing.
 
-**Deng An:** The council asks what authority you claim over Tianxu.
+**Deng An:** The council sent an order with nowhere for a second seal. They thought you'd want to sign it yourself.
 
-**{player}:** None that the people cannot question. I did not come here to inherit his chair.
+**{player}:** Give it back. Tell them I'm coming to hear what the second signer thinks.
 
-**Ji Mengyi:** Good. I would hate to discover that treating a Sovereign requires filling out another warrant.
+**Narrator:** Back home, Xiaoman sets a bowl in front of you. It's the one with the crack. Somebody has mended it with a crooked line of glaze.
 
-**Narrator:** Back at the school, there is water in the pot before the rice. Someone has left room at the table.
+**{player}:** How much do you think it'll hold now?
+
+**Ruan Qinghe:** Sit down and we'll find out.
 
 ## c09_ending_bind — The Last Watch
 
-**Narrator:** You turn Ravak's assault aside and hold the repaired twelfth ward in place. The Twelvefold Seal closes around him.
+**Narrator:** You hold Ravak back while the bearers clear the crossing. Then you take the twelfth ward in both hands. The Seal closes around him.
 
-**Ravak:** You choose a prison beside mine.
+**Ravak:** I can wait longer than you can.
 
-**{player}:** I choose the people beyond it. You do not get to name that choice for me.
+**{player}:** You're going to have to.
 
-**Narrator:** The final threshold remains a Half Step away. Your power stays with the seal, and the last watch begins.
+**Narrator:** You remain at the Half Step. The ward settles against your palms and stays there as the sky begins to lighten.
 
-**Deng An:** I have drawn up the return route. Not an evacuation route this time. A visiting route.
+**Deng An:** I just walked back from the shelter. There's a way in without stepping over the rope.
 
-**Ruan Qinghe:** There will be a kitchen by the outer ward. You are not being excused from supper.
+**Ruan Qinghe:** Good. Ask the masons to leave room for a stove. We'll need somewhere to put it when the wind changes.
 
-**Ji Mengyi:** Or from examinations. Holding a seal is not a treatment plan.
+**Ji Mengyi:** And a bench. I can get here once a week if you tell me when your hands start to hurt.
 
-**Nhalira:** My people will keep the far crossing. No clan owes you worship for it.
+**Nhalira:** We can bring the flour as far as the covered way. One of the old camps is growing barley again.
 
-**{player}:** Good. Send news instead. Tell me what grows where the camps burned.
+**{player}:** Bring me a little dirt from there. I want to see what's coming up.
 
-**Narrator:** The watch is long. It is not empty. Along the ward line, other lights answer yours.
+**Narrator:** By evening, someone has set a second bowl beside the ward. For a while Deng eats with you in silence.
 
 ## c09_ending_obey — The Sovereign's Vessel
 
-**Narrator:** You repel Ravak's assault long enough for the last ward bearers to withdraw. The return road clears.
+**Narrator:** You repel Ravak's assault at the fixed wards. From the covered way, Deng calls that the last bearer is across.
 
-**Deng An:** Everyone is through. Come back with us.
+**Deng An:** Your turn. The rope's still here.
 
-**{player}:** Keep going. Keep the names.
+**{player}:** I heard you. Go on a little farther.
 
-**Ruan Qinghe:** You do not owe him this because he made part of you.
+**Ruan Qinghe:** We can still set out another bowl. You can still change your mind.
 
-**{player}:** I know. I am afraid of the next war. I am choosing the certainty he offers, and I know its price.
+**{player}:** I keep thinking about how many roads we had to open. I don't know if we could do it again. I want to believe he can end it.
 
-**Ji Mengyi:** Then let the record say we asked you to stay.
+**Ji Mengyi:** Then listen to what he's promising before you let go.
 
-**Narrator:** You release the sanctuary ward. Ravak takes the Mortal Heart into his rule, and your separate voice begins to vanish.
+**Ravak:** By dawn, each gate will answer when I call.
 
-**Ravak:** At last, no will within me refuses.
+**Narrator:** You release the sanctuary ward. When Ravak reclaims the heart, the next breath answers a will you can no longer resist.
 
-**Narrator:** A familiar hand closes under another command. The promised certainty reaches Tianxu as an order to submit.
+**Narrator:** By dawn his first order reaches every gate. The relief roads shut until the watch can swear allegiance.
 
-**Narrator:** Far from the throne, your companions preserve your name. Ravak possesses the heart; he cannot make their memories call this freedom.
+**Deng An:** The new roll came with your name crossed out.
+
+**Ruan Qinghe:** Give me the old one. I've got a copy of the other names in the kitchen.
 
 ## ending_breach — The Broken Sky
 
-**Narrator:** The thirtieth year reaches its limit before the final preparations are complete. The Twelvefold Seal begins to fail.
+**Narrator:** At dawn the twelfth anchor goes dark. Before the watch can send a rider, the other lights go out too.
 
-**Deng An:** The eastern anchors are dark. The roads on my old map are gone.
+**Deng An:** The east road's gone. I can still see the shelter roof.
 
-**Ruan Qinghe:** Then use the shelter lists. Call the places where someone is still answering.
+**Ruan Qinghe:** Use the list from the inn. If someone answers, bring the people in from their house too.
 
-**Ji Mengyi:** The wounded go first. Anyone who can walk carries something for someone who cannot.
+**Ji Mengyi:** Leave the heavy chests. Get the patients who can walk onto the road first. They'll make room for the carts.
 
-**{player}:** I will hold this crossing while you move.
+**{player}:** Deng, I need you at the rope.
 
-**Deng An:** I am staying at the rope.
+**Deng An:** I'm here. Call when you've got the other end.
 
-**Narrator:** The last anchor breaks. Above Tianxu, the Great Breach opens across a sky no ward can close.
-
-**Narrator:** There is no final answer in the falling light. Only names being called, and people trying to bring one another home.
+**Narrator:** The sky opens while there are still names left on the list. From the shelter, somebody calls the next one.

@@ -4,6 +4,10 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Rewrote the opening, nine chapters, and ending scenes. The evidence players inspect now carries the investigation, and consequences such as the medicine shortage, grain loss, and Fangspine crossing recur in later scenes. Updated the story bible and regenerated the dialogue manuscript.
+- Revised all 45 main-quest objectives. The tracker and quest log name contacts and map landmarks, update after inspections, explain the next breakthrough requirement, and count final ward confirmations. The recorded evidence describes what the player can see on each document or site.
+- Extended the campaign route checks to cover tracker changes after reading evidence, reloading a save, completing Foundation preparation, and confirming the final wards. Verified the full story routes from Fire and Sword.
+
 - Keep the hero on the left and the current conversation partner on the right during dialogue. Dim the listener’s portrait and show the active speaker at full brightness.
 - Keep campaign decks usable when a realm increases the required card count. Fill vacancies from owned and unlocked cards first, then supply the school reserve or a validated training deck if needed. Apply the same recovery to older campaign saves.
 - Restored the authored smithy sprite and grounded workshop, market, guard, foliage and crate art. The live world reads a compact portal index before loading regional terrain and props. Added checks for all twelve starts, 48 settlement renders, save migration and streamed edges.

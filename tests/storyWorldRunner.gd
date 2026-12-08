@@ -136,6 +136,8 @@ func _run() -> void:
 	_drain_scene()
 	_check_entrances()
 	var home: String = StoryWorldBindings.home(_game._profile)
+	_check("the tracker identifies the actual home instructor and service",
+		TianxuCast.instructor_name(school) in _game._quest_tracker._main.text and "Pillar Hall" in _game._quest_tracker._main.text)
 	var pillar: String = _room("Pillar Hall")
 	await _interact(_door(pillar))
 	_check("walk through the home Pillar Hall door", _game._current_map.id == pillar)
@@ -169,6 +171,7 @@ func _run() -> void:
 	_check("mission victory opens the crossing and keeps the hero on the road", ChapterProgress.completed_quests(_game._profile) == 2
 		and _game._current_map.id == StoryWorldBindings.ROAD and _game._current_map.get_tile_char(Vector2i(14, 10)) == ":")
 	await _interact(_door(StoryWorldBindings.SHELTER))
+	_check("the tracker names the unread evacuation order", "Evacuation Order" in _game._quest_tracker._main.text)
 	await _at_contact("c01_ruan")
 	_check("the rescued shelter requires the signed order before testimony", ChapterProgress.completed_quests(_game._profile) == 2
 		and _game._story_scene_id.is_empty() and _fixture("story_order").x >= 0)
@@ -178,6 +181,8 @@ func _run() -> void:
 	_game._reload_campaign()
 	_check("the inspected order survives a save reload", _game._current_map.id == StoryWorldBindings.SHELTER
 		and _game._profile.campaign["story_flags"].get(StoryWorldBindings.ORDER_FLAG, false))
+	_check("the tracker directs the player to Ruan once the order is read",
+		"Speak to Ruan Qinghe" in _game._quest_tracker._main.text and "Evacuation Order" not in _game._quest_tracker._main.text)
 	await _at_contact("c01_ruan")
 	_check("Ruan and the rescued witnesses give testimony", _game._story_scene_id == "c01_testimony")
 	_drain_scene()
@@ -185,13 +190,17 @@ func _run() -> void:
 	await _at_contact("c01_duan")
 	_check("the damaged gate still enforces Foundation preparation", ChapterProgress.completed_quests(_game._profile) == 3
 		and _game._story_scene_id.is_empty() and not _game._campaign._screen.visible)
+	_check("the tracker gives the current preparation step", "Late-stage XP" in _game._quest_tracker._main.text)
 	_game._dialogue_box.cancel()
 	# Seed only cultivation resources so this route test does not grind stages.
 	_game._profile.stage = 2
 	_game._profile.bottleneck = true
 	_game._profile.add_item("foundation_pill", 1)
 	_game._profile.next_gate_choice = "Mortal"
+	_check("the quest instruction names the required seven-day seclusion now that materials are ready",
+		"7-day realm preparation seclusion" in _game._campaign.main_objective())
 	_game._profile.campaign["quests"]["seclusion_0"] = true
+	_check("the quest instruction gives the boss location after seclusion", "damaged gate" in _game._campaign.main_objective())
 	await _at_contact("c01_duan")
 	_check("Duan starts the existing exact challenge", _game._story_scene_id == "c01_challenge")
 	_drain_scene()
@@ -236,14 +245,24 @@ func _check_regional_campaign(last_chapter: int) -> void:
 		_check("%s dedicated expedition opens at the checkpoint" % prefix, _game._campaign._screen.visible
 			and _game._campaign._encounter["enemy"].id == "story_mission_" + prefix)
 		_turn_result(true)
+		var first_record: String = plan["records"][0][1]
+		var second_record: String = plan["records"][1][1]
+		_check("%s tracker names both unread records" % prefix,
+			first_record in _game._quest_tracker._main.text and second_record in _game._quest_tracker._main.text)
 		await _at_contact(id + ":testimony")
 		_check("%s testimony requires both physical records" % prefix, _game._story_scene_id.is_empty())
 		_game._dialogue_box.cancel()
 		for index: int in 2:
 			await _interact(_fixture("story_evidence", "index", index))
 			_game._dialogue_box.cancel()
+			if index == 0:
+				_check("%s tracker drops only the inspected record" % prefix,
+					first_record not in _game._quest_tracker._main.text and second_record in _game._quest_tracker._main.text)
 		_game._reload_campaign()
 		_check("%s records survive a save reload" % prefix, StoryRegionalMaps.records_read(_game._profile, realm))
+		_check("%s tracker names the available witness after reload" % prefix,
+			"Speak to " + str(plan["contacts"][2][0]) in _game._quest_tracker._main.text
+			and second_record not in _game._quest_tracker._main.text)
 		await _at_contact(id + ":testimony")
 		_check("%s local witnesses deliver testimony" % prefix, _game._story_scene_id == prefix + "_testimony")
 		_drain_scene()
@@ -311,12 +330,17 @@ func _check_finale() -> void:
 	await _interact(_door(StoryFinalMaps.THRONE))
 	_check("the throne rejects an unready approach", _game._current_map.id == StoryFinalMaps.WARDLINE)
 	_game._dialogue_box.cancel()
+	_check("the final tracker shows zero of four wards confirmed", "0/4 confirmed" in _game._quest_tracker._main.text)
 	for ward: Array in StoryFinalMaps.WARDS:
 		await _interact(_fixture("story_ward", "ward", ward[0]))
 		_game._dialogue_box.cancel()
+		if ward[0] == "ruan":
+			_check("the final tracker advances after inspecting one ward", "1/4 confirmed" in _game._quest_tracker._main.text)
 	_game._reload_campaign()
 	_check("all four physical wards remain lit after reloading", StoryFinalMaps.confirmed_wards(_game._profile) == StoryFinalMaps.WARDS.size()
 		and not StoryFinalMaps.can_enter(_game._profile, StoryFinalMaps.THRONE))
+	_check("the final tracker directs the player to Ascension Late after all four wards",
+		"Reach Ascension Late" in _game._quest_tracker._main.text)
 	_game._profile.stage = 2
 	await _interact(_door(StoryFinalMaps.THRONE))
 	_check("Ascension Late and the wards open the Throne threshold", _game._current_map.id == StoryFinalMaps.THRONE

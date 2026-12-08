@@ -1465,9 +1465,11 @@ func _talk_to_regional_contact(npc: NpcActor, realm: int) -> void:
 		_show_npc_dialogue(npc, npc.dialogue_lines)
 		return
 	var action: String = npc.npc_id.get_slice(":", 1)
-	if action == "testimony" and not StoryRegionalMaps.records_read(_profile, realm):
-		_show_npc_dialogue(npc, ["Inspect both records before we hear the witness statement."])
-		return
+	if action == "testimony":
+		var unread: PackedStringArray = StoryRegionalMaps.unread_records(_profile, realm)
+		if not unread.is_empty():
+			_show_npc_dialogue(npc, ["Read %s first. I’ll wait here." % " and ".join(unread)])
+			return
 	if _campaign.request_world_story_action(action):
 		return
 	var blocker: String = _campaign._gate_blocker(true) if action == "challenge" else ""

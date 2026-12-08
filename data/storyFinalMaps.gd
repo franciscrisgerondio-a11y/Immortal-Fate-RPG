@@ -4,11 +4,12 @@ extends RefCounted
 const WARDLINE: String = "story_c09_wardline"
 const THRONE: String = "story_c09_throne"
 const ENDING: String = "story_c09_ending"
+const ENDING_FIXTURES: Dictionary = {"defy": "Homecoming", "bind": "Seal Watch", "obey": "Protected Retreat"}
 const WARDS: Array = [
-	["ruan", "Ruan Qinghe", Vector2i(18, 7), Vector2i(17, 6), "Ruan confirms the relief lists and the names of the living."],
-	["deng", "Deng An", Vector2i(24, 7), Vector2i(25, 7), "Deng confirms the road and the witness route back."],
-	["ji", "Ji Mengyi", Vector2i(20, 14), Vector2i(19, 14), "Ji confirms the medical shelter and reserve supplies."],
-	["nhalira", "Nhalira", Vector2i(26, 14), Vector2i(27, 14), "Nhalira confirms the neutral crossing and the clans’ support."],
+	["ruan", "Ruan Qinghe", Vector2i(18, 7), Vector2i(17, 6), "I left four beds clear at the shelter. Tell me if I need to make up another.", "This one's mine. Check the mark by the relief list."],
+	["deng", "Deng An", Vector2i(24, 7), Vector2i(25, 7), "I walked the covered way. The rope's fixed across to the far bank.", "Check this tower against the retreat route. I've put a mark where the rope ends."],
+	["ji", "Ji Mengyi", Vector2i(20, 14), Vector2i(19, 14), "Water and clean cloth are at the last shelter. Anyone who can't hold the rope goes in the first cart.", "My mark's beside the shelter inventory. Check it before you go."],
+	["nhalira", "Nhalira", Vector2i(26, 14), Vector2i(27, 14), "The clans hold the far bank. Tell the last bearer to call before coming off the rope.", "Find my seal where the covered way meets the crossing. This tower has the same one."],
 ]
 
 
@@ -43,16 +44,18 @@ static func can_enter(profile: PlayerProfile, id: String) -> bool:
 
 static func objective(profile: PlayerProfile, count: int) -> String:
 	if count >= 4:
-		return "Follow the path at the far end of the Throne chamber to settle your chosen oath."
-	if confirmed_wards(profile) < WARDS.size():
-		return "Confirm the four witness wards at the Outer Witness Line before approaching the Throne."
+		var fixture: String = ENDING_FIXTURES.get(ChapterProgress.final_choice(profile), "oath marker")
+		return "Take the north passage from the Throne Threshold and interact with %s." % fixture
+	var confirmed: int = confirmed_wards(profile)
+	if confirmed < WARDS.size():
+		return "Inspect the four Witness Ward towers beyond the checkpoint at the Outer Witness Line (%d/%d confirmed)." % [confirmed, WARDS.size()]
 	if profile.stage < 2:
-		return "Reach Ascension Late. The confirmed wards will keep the Throne approach ready."
+		return "Reach Ascension Late through the Meditation Hall. Your ward confirmations are saved."
 	if not ChapterProgress.identity_revealed(profile):
-		return "Cross the Throne threshold and examine the authenticated record."
+		return "Take the east passage from the Outer Witness Line. Examine the Authenticated Record at the Throne Threshold."
 	if ChapterProgress.final_choice(profile).is_empty():
-		return "Hear the witnesses and choose your oath in the Throne chamber."
-	return "Confront Ravak under the oath you chose."
+		return "Speak to Ravak at the Throne Threshold and choose your oath after hearing the witnesses."
+	return "Confront Ravak at the Throne Threshold."
 
 
 static func add_wardline(map: MapDef, grid: Array[PackedStringArray], profile: PlayerProfile) -> void:
@@ -65,7 +68,7 @@ static func add_wardline(map: MapDef, grid: Array[PackedStringArray], profile: P
 			name_text, ward[4], "story_ward")
 		map.interactables[tile]["ward"] = ward[0]
 		var actor: Dictionary = TianxuMaps._npc(map.id + ":" + str(ward[0]), ward[1], writer, "")
-		actor["dialogue"] = [ward[4] if secured else "Inspect my ward to confirm this part of the witness line."]
+		actor["dialogue"] = [ward[4] if secured else ward[5]]
 		map.npcs.append(actor)
 	TianxuMaps._door(map, grid, Vector2i(29, 9), THRONE, "arrival")
 	map.spawns["throne_return"] = Vector2i(28, 9)
@@ -108,6 +111,7 @@ static func _throne(profile: PlayerProfile) -> MapDef:
 
 static func _ending(profile: PlayerProfile) -> MapDef:
 	var path: String = ChapterProgress.final_choice(profile)
+	var fixture: String = ENDING_FIXTURES.get(path, ENDING_FIXTURES["obey"])
 	var map: MapDef = MapDef.new()
 	map.id = ENDING
 	map.display_name = ChapterProgress.ending_title(path)
@@ -120,7 +124,7 @@ static func _ending(profile: PlayerProfile) -> MapDef:
 		TianxuMaps._door(map, grid, Vector2i(10, 15), StoryWorldBindings.home(profile), WARDLINE + "_return")
 		TianxuDistricts.fixture(map, grid, Vector2i(6, 6), "tree_blossom")
 		TianxuDistricts.fixture(map, grid, Vector2i(15, 6), "healing_spring")
-		TianxuDistricts.fixture(map, grid, Vector2i(10, 5), "notice_board", "Homecoming", "The relief road leads home. Your companions are waiting in the garden.", "story_ending")
+		TianxuDistricts.fixture(map, grid, Vector2i(10, 5), "notice_board", fixture, "The relief road leads home. Your companions are waiting in the garden.", "story_ending")
 		_epilogue_guest(map, "Ruan Qinghe", Vector2i(7, 8), "The road belongs to the people who kept it open.")
 		_epilogue_guest(map, "Xu Yunniang", Vector2i(14, 8), "Xiaoman kept a place for you.")
 	elif path == "bind":
@@ -129,13 +133,13 @@ static func _ending(profile: PlayerProfile) -> MapDef:
 		MapBuilder.fill_rect(grid, Rect2i(15, 3, 6, 8), "~")
 		TianxuDistricts.fixture(map, grid, Vector2i(7, 5), "lantern_tower_lit")
 		TianxuDistricts.fixture(map, grid, Vector2i(14, 5), "lantern_tower_lit")
-		TianxuDistricts.fixture(map, grid, Vector2i(10, 5), "stone_stele", "Seal Watch", "Your companions have come to witness the binding.", "story_ending")
+		TianxuDistricts.fixture(map, grid, Vector2i(10, 5), "stone_stele", fixture, "Your companions have come to witness the binding.", "story_ending")
 		_epilogue_guest(map, "Deng An", Vector2i(8, 9), "We will keep the road to the watch open.")
 	else:
 		TianxuMaps._door(map, grid, Vector2i(10, 15), THRONE, "ending_return")
 		MapBuilder.fill_rect(grid, Rect2i(1, 2, 5, 12), "#")
 		MapBuilder.fill_rect(grid, Rect2i(16, 2, 5, 12), "#")
-		TianxuDistricts.fixture(map, grid, Vector2i(10, 5), "rift_gate_glowing", "Protected Retreat", "The last relief party has crossed. The passage is safe behind them.", "story_ending")
+		TianxuDistricts.fixture(map, grid, Vector2i(10, 5), "rift_gate_glowing", fixture, "The last relief party has crossed. The passage is safe behind them.", "story_ending")
 		_epilogue_guest(map, "Ji Mengyi", Vector2i(8, 9), "The last family is safely through.")
 	map.rows = MapBuilder.to_rows(grid)
 	return map

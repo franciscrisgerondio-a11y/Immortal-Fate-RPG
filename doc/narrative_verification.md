@@ -1,5 +1,20 @@
 # The Ninth Oath: verification record
 
+## Dialogue and quest guidance revision
+
+Verified with Godot 4.7.2 on Linux from testing-branch commit `36ad33756806b56d6a9ace2474e90cc78403dfb8` plus this revision. Each suite used an isolated save directory.
+
+| Suite | Result |
+|---|---|
+| Chapter progression | 502 checks passed |
+| Story presentation | 24 checks passed |
+| Campaign story smoke | 101 checks passed |
+| Full story world, Fire and Sword | 154 checks passed per start, including all three endings |
+
+The world checks confirm named guidance for the opening contact, the remaining physical documents, witness access after reload, Foundation seclusion and boss location, and the four ward confirmations. The generated manuscript contains 52 scenes and 496 turns. The route runners seed cultivation and control combat outcomes. They verify navigation, progression, and presentation through the game’s controllers. A manually played campaign and reader ratings remain unmeasured.
+
+## Original foundation verification
+
 Verified on **8 December 2026** using **Godot 4.7.2**, with an isolated user-data directory for each integration suite. The implementation starts from testing-branch commit `87e488c9bed834448eb27272b4c3102910862191`.
 
 ## Automated results
