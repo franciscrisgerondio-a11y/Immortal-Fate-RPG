@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Removed the oversized stone rectangles behind town buildings. The lower façade blocks movement while open ground behind the roof stays walkable. Buildings keep their existing doors and return points.
+
 - Rendered country roads with packed earth from their regional tilesets. Paving begins near each town and continues across its marked entrance lanes, so the approach reads as part of the same road.
 
 - Added 48 larger groves, ponds and rock formations along the stretches between settlements. The features break up long views of empty ground and leave the existing paved routes connected.
@@ -19,7 +21,7 @@ Record player-facing changes and significant implementation updates here, newest
 - Dressed the roads around all 48 mainland settlements with fixed groves, meadows, ridges, ponds and marshes. Existing forests now have denser, biome-specific tree stands with gaps for walking. The authored rivers, lava, bridges and road network retain their geography.
 - Gave mainland mountains and Border Pass cliffs up to three rock shelves, with separate rock tops, exposed faces and sides. Adjacent streamed windows show the same relief where they overlap.
 
-- Made settlement walls and exposed building foundations readable as masonry with a contrasting stone cap. Ground underlays no longer make blocked strips look like extra sidewalk.
+- Added a contrasting stone cap to town perimeter walls.
 - Replaced city, village and Border Pass arches with roads continuing through their map edges. Road openings use the available space, carry a destination label and retain directional town arrivals, bridges and travel costs.
 
 - Added nearby building and door labels, a gold waypoint for each main quest and preparation step, and a Town Directory that lets players mark a building entrance. The tracker identifies the next door, contact or object, and an edge arrow gives the direction and distance when it is out of view.

@@ -65,6 +65,16 @@ const PROFILES: Dictionary = {
 }
 
 
+static func facade_footprint(asset: String, door: Vector2i, lot: Rect2i) -> Rect2i:
+	var crop: Rect2i = PROFILES[asset][0]
+	var width: float = minf(lot.size.x, float(crop.size.x) / Config.TILE_SIZE)
+	var height: float = width * crop.size.y / crop.size.x
+	var half_width: int = floori(width * 0.42)
+	# Roofs can overhang the yard. The lower façade defines the solid body.
+	var depth: int = maxi(1, floori(height * 0.5))
+	return Rect2i(door - Vector2i(half_width, depth), Vector2i(half_width * 2 + 1, depth)).intersection(lot)
+
+
 static func room_theme(room: String) -> String:
 	if room in ["Alchemist", "Alchemy House"]:
 		return "alchemy"
