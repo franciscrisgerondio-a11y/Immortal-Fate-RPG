@@ -29,7 +29,9 @@ func _init() -> void:
 	print("%s: 48 settlements have connected services, authored lots, training and guards" % ["PASS" if districts_connected else "FAIL"])
 	var geography: bool = _validate_fixed_geography()
 	print("%s: corrected river joins, lava, and reciprocal pass entrances" % ["PASS" if geography else "FAIL"])
-	var all_passed: bool = complete and passed == maps.size() and mainland_connected and districts_connected and geography
+	var edge_roads: bool = _validate_edge_roads()
+	print("%s: settlements and passes use continuous roads through their map edges" % ["PASS" if edge_roads else "FAIL"])
+	var all_passed: bool = complete and passed == maps.size() and mainland_connected and districts_connected and geography and edge_roads
 	print("%s: %d/%d maps passed" % ["PASS" if all_passed else "FAIL", passed, maps.size()])
 	quit(0 if all_passed else 1)
 
@@ -98,6 +100,42 @@ func _validate_fixed_geography() -> bool:
 			if window.warps[window.pos_key(gate)]["target_spawn"] != "arrival_" + end:
 				return false
 	return true
+
+
+func _validate_edge_roads() -> bool:
+	var generator := TianxuMaps.new(0, TianxuWorld.settlements())
+	for id: String in generator.places:
+		var town: MapDef = generator.settlement(id)
+		for side: String in TianxuMaps.TOWN_GATES:
+			var outward: Vector2i = TianxuMaps.TOWN_GATES[side]
+			var step: Vector2i = town.spawns[side]
+			if not _is_edge_road(town, step + outward, outward, side):
+				print("Invalid road out of ", id, " ", side)
+				return false
+		if town.props.any(_is_arch_prop):
+			return false
+	for id: String in generator.passes:
+		var pass_map: MapDef = generator.border_pass(id)
+		for side: String in ["a", "b"]:
+			var step: Vector2i = pass_map.spawns["arrival_" + side]
+			var outward := Vector2i.UP if step.y < pass_map.get_height() * 0.5 else Vector2i.DOWN
+			if not _is_edge_road(pass_map, step + outward * 3, outward, "pass_" + side):
+				print("Invalid road out of ", id, " ", side)
+				return false
+		if pass_map.props.any(_is_arch_prop):
+			return false
+	return true
+
+
+func _is_edge_road(map: MapDef, edge: Vector2i, outward: Vector2i, arrival: String) -> bool:
+	var warp: Dictionary = map.warps.get(map.pos_key(edge), {})
+	return not map.is_in_bounds(edge + outward) and warp.get("target_spawn") == arrival \
+		and not str(warp.get("label", "")).is_empty() and map.get_tile_char(edge) in [":", "="] \
+		and map.get_tile_char(edge - outward) in [":", "="]
+
+
+func _is_arch_prop(prop: Dictionary) -> bool:
+	return prop["asset"] in ["city_gate", "paifang_gate", "paifang_frontal"]
 
 
 func _validate_districts() -> bool:

@@ -170,7 +170,7 @@ The renderer selects from 21 biome kits with 25 modular cells each, plus shared 
 
 ## 9. Settlement Generation
 
-Settlement streets, footprints, doors and NPC posts follow the corrected plans. Each town preserves its authored gates and has four directional exits. The adapter connects additional gates to the nearest usable approach. Clinic, inn, hall and house façades sit on grid-aligned foundations. Click the façade to approach its centered step. The existing service and interior IDs retain their functions at the new addresses, and leaving an interior returns to its doorstep. Other authored buildings can be inspected at the door. Actors and props sort by ground contact. [Map adapter](../data/fixedMapAdapter.gd) · [Art placement profiles](../data/overworldArt.gd)
+Settlement streets, footprints, doors and NPC posts follow the corrected plans. Each town has four directional road openings at its map edges. The adapter joins each opening to the main connected street network. Bridge decking continues the road where an exit crosses a canal. Clinic, inn, hall and house façades sit on grid-aligned foundations. Visible masonry marks the full blocked footprint, with a break at the door. Click the façade to approach its centered step. The existing service and interior IDs keep their addresses, and leaving an interior returns to its doorstep. Other authored buildings can be inspected at the door. Actors and props sort by ground contact. [Map adapter](../data/fixedMapAdapter.gd) · [Art placement profiles](../data/overworldArt.gd)
 
 ### City (64 by 64 tiles)
 

@@ -104,7 +104,7 @@ func _build_anchors() -> void:
 				continue
 			var id: String = link["to"]
 			anchors[id] = _origin(index) + FixedMapAdapter.point(link["tile"])
-			_entrances[anchors[id]] = {"target_map": id, "target_spawn": "arrival"}
+			_entrances[anchors[id]] = {"target_map": id, "target_spawn": "arrival", "label": "Road to " + places[id]["name"]}
 
 
 func _build_passes() -> void:
@@ -118,7 +118,8 @@ func _build_passes() -> void:
 			var end: String = "a" if school == schools[0] else "b"
 			var gate: Vector2i = _origin(index) + FixedMapAdapter.point(link["tile"])
 			passes[id][end] = gate
-			_entrances[gate] = {"target_map": id, "target_spawn": "arrival_" + end}
+			var next_school: String = schools[1] if end == "a" else schools[0]
+			_entrances[gate] = {"target_map": id, "target_spawn": "arrival_" + end, "label": "Pass to " + next_school.capitalize()}
 			for return_link: Dictionary in _fixed.world_links(id):
 				if return_link["to"] == "region_" + school:
 					passes[id]["return_" + end] = _origin(index) + FixedMapAdapter.point(return_link["arrival"])
@@ -168,7 +169,9 @@ func _build_region(school: String) -> Array[String]:
 	var origin: Vector2i = _origin(TianxuWorld.GRID.find(school))
 	for tile: Vector2i in _entrances:
 		if dominion_at(tile) == school:
-			rows[tile.y - origin.y][tile.x - origin.x] = "D"
+			var local: Vector2i = tile - origin
+			if rows[local.y][local.x] != "=":
+				rows[local.y][local.x] = ":"
 	return rows
 
 
@@ -415,7 +418,7 @@ func border_pass(id: String) -> MapDef:
 	var map: MapDef = MapDef.new()
 	var schools: Array = passes[id]["schools"]
 	map.id = id
-	map.display_name = "%s?%s Pass" % [str(schools[0]).capitalize(), str(schools[1]).capitalize()]
+	map.display_name = "%s–%s Pass" % [str(schools[0]).capitalize(), str(schools[1]).capitalize()]
 	map.fixed_geography = true
 	_fixed.border(map, schools)
 	return map
