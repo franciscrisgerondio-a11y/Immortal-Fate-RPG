@@ -196,16 +196,28 @@ func _run() -> void:
 	await _walk_one(game, exit_direction, &"move_up" if exit_direction.y < 0 else &"move_down", TianxuMaps.WORLD_ID)
 	_check("the far pass exit is free and reaches the neighboring dominion", profile.time_slot == 1
 		and TianxuMaps.dominion_at(game._saved_world_tile()) == "fist")
-	var village_tile: Vector2i = game._world_generator.anchors["fist_village1"]
-	game._load_world_at(village_tile - Vector2i.RIGHT)
+	game._load_world_at(game._world_generator.settlement_exit("fist_village1", "west"))
 	await _walk_one(game, Vector2i.RIGHT, &"move_right", "fist_village1")
 	_check("the new village charges a second slot", game._current_map.id == "fist_village1"
 		and profile.map_id == "fist_village1" and profile.time_slot == 2)
-	_check("arrival follows the approached gate", profile.tile_pos == game._current_map.spawns["west"])
+	_check("arrival follows the approach road", profile.tile_pos == game._current_map.spawns["west"])
 	await _walk_one(game, Vector2i.LEFT, &"move_left", TianxuMaps.WORLD_ID)
-	_check("leaving the west gate returns to the west road for free",
+	_check("leaving the west road returns to the same approach for free",
 		game._saved_world_tile() == game._world_generator.settlement_exit("fist_village1", "west") and profile.time_slot == 2)
-	game._enter_mapped_settlement("fist_village1")
+	await _walk_one(game, Vector2i.RIGHT, &"move_right", "fist_village1")
+	_check("turning around at the edge returns to the same side without another charge",
+		game._current_map.id == "fist_village1" and profile.tile_pos == game._current_map.spawns["west"] and profile.time_slot == 2)
+	await _walk_one(game, Vector2i.LEFT, &"move_left", TianxuMaps.WORLD_ID)
+	var approach: Vector2i = game._world_generator.settlement_mouth("fist_village1", "west")
+	_click_world_tile(game, approach - game._current_map.world_origin, MOUSE_BUTTON_LEFT)
+	for frame: int in range(FRAME_LIMIT):
+		if game._current_map.id == "fist_village1":
+			break
+		await get_tree().process_frame
+	_check("clicking the paved road enters through the matching side",
+		game._current_map.id == "fist_village1" and profile.tile_pos == game._current_map.spawns["west"] and profile.time_slot == 2)
+	if game._current_map.id != "fist_village1":
+		game._enter_mapped_settlement("fist_village1", "west")
 	game._walk_into_maw(1, 1)
 	game._walk_into_maw(0, 2)
 	_check("higher Maw zones and uncleared depths stay locked", game._current_map.id == "fist_village1")

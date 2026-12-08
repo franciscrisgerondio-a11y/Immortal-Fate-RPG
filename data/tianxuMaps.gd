@@ -14,6 +14,7 @@ const CARDINAL: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, V
 const TOWN_GATES: Dictionary = {
 	"north": Vector2i.UP, "east": Vector2i.RIGHT, "south": Vector2i.DOWN, "west": Vector2i.LEFT,
 }
+const TOWN_EDGE_DISTANCE: int = 3
 const BIOMES: Dictionary = {
 	"blade": ["Dust", "#905d47"],
 	"spear": ["Fog", "#607f69"],
@@ -104,7 +105,6 @@ func _build_anchors() -> void:
 				continue
 			var id: String = link["to"]
 			anchors[id] = _origin(index) + FixedMapAdapter.point(link["tile"])
-			_entrances[anchors[id]] = {"target_map": id, "target_spawn": "arrival", "label": "Road to " + places[id]["name"]}
 
 
 func _build_passes() -> void:
@@ -137,44 +137,64 @@ func border_crossing(from: Vector2i, to: Vector2i) -> Dictionary:
 	return {}
 
 
+func settlement_mouth(id: String, side: String) -> Vector2i:
+	var outward: Vector2i = TOWN_GATES.get(side, Vector2i.DOWN)
+	return (anchors[id] as Vector2i) + outward * TOWN_EDGE_DISTANCE
+
+
 func settlement_exit(id: String, side: String) -> Vector2i:
-	var anchor: Vector2i = anchors[id]
-	var school: String = places[id]["school"]
-	var origin: Vector2i = _origin(TianxuWorld.GRID.find(school))
-	var wanted: Vector2i = TOWN_GATES.get(side, Vector2i.DOWN)
-	var extent: Vector2i = CITY_SIZE if places[id]["city"] else VILLAGE_SIZE
-	var town_links: Array = _fixed.metadata(id)["portals"]
-	for link: Dictionary in town_links:
-		var door: Vector2i = FixedMapAdapter.point(link["tile"])
-		var outward: Vector2i = door + wanted
-		if link["purpose"] == "settlement_access" and not Rect2i(Vector2i.ZERO, extent).has_point(outward):
-			return origin + FixedMapAdapter.point(link["arrival"])
-	var rows: Array[String] = _region_rows.get(school, [])
-	if rows.is_empty():
-		rows = _build_region(school)
-		_region_rows[school] = rows
-	for distance: int in range(1, 4):
-		var candidate: Vector2i = anchor + wanted * distance
-		var local: Vector2i = candidate - origin
-		if rows[local.y][local.x] in [":", "="] and not _entrances.has(candidate):
-			return candidate
-	for link: Dictionary in town_links:
-		if link["purpose"] == "settlement_access":
-			return origin + FixedMapAdapter.point(link["arrival"])
-	return anchor + Vector2i.DOWN
+	return settlement_mouth(id, side) + (TOWN_GATES.get(side, Vector2i.DOWN) as Vector2i)
+
+
+func nearest_settlement_mouth(id: String, from: Vector2i) -> Vector2i:
+	var closest: Vector2i = settlement_mouth(id, "south")
+	var distance: int = from.distance_squared_to(settlement_exit(id, "south"))
+	for side: String in TOWN_GATES:
+		var candidate: int = from.distance_squared_to(settlement_exit(id, side))
+		if candidate < distance:
+			distance = candidate
+			closest = settlement_mouth(id, side)
+	return closest
 
 
 func _build_region(school: String) -> Array[String]:
 	var source_id: String = "region_" + school
 	var terrain: Array[PackedStringArray] = FixedMapAdapter.grid(source_id)
-	MainlandLandscape.compose(school, terrain, _fixed.metadata(source_id)["placements"])
+	var placements: Array = _fixed.metadata(source_id)["placements"]
+	MainlandLandscape.compose(school, terrain, placements)
 	var origin: Vector2i = _origin(TianxuWorld.GRID.find(school))
+	for id: String in anchors:
+		if places[id]["school"] == school:
+			MainlandLandscape.plant_roadside_gardens(terrain, anchors[id] - origin, places[id]["city"], placements)
+			_build_settlement_approaches(id, terrain, origin)
 	for tile: Vector2i in _entrances:
 		if dominion_at(tile) == school:
 			var local: Vector2i = tile - origin
 			if terrain[local.y][local.x] != "=":
 				terrain[local.y][local.x] = ":"
 	return MapBuilder.to_rows(terrain)
+
+
+func _build_settlement_approaches(id: String, terrain: Array[PackedStringArray], origin: Vector2i) -> void:
+	const ROAD_GROUND: String = ".gF:="
+	for side: String in TOWN_GATES:
+		var outward: Vector2i = TOWN_GATES[side]
+		var alongside := Vector2i(-outward.y, outward.x)
+		var mouth: Vector2i = settlement_mouth(id, side) - origin
+		for offset: int in [0, -1, 1]:
+			var tile: Vector2i = mouth + alongside * offset
+			var approach: Vector2i = tile + outward
+			var inside: Vector2i = tile - outward
+			if offset != 0 and (terrain[tile.y][tile.x] not in ROAD_GROUND or terrain[approach.y][approach.x] not in ROAD_GROUND
+				or terrain[inside.y][inside.x] not in ROAD_GROUND):
+				continue
+			for step: Vector2i in [inside, tile, approach]:
+				if terrain[step.y][step.x] != "=":
+					terrain[step.y][step.x] = ":"
+			_entrances[origin + tile] = {
+				"target_map": id, "target_spawn": side, "entry_direction": -outward,
+				"label": "%s · %s Road" % [places[id]["name"], side.capitalize()], "show_label": offset == 0,
+			}
 
 
 func _chunk(chunk: Vector2i) -> Array[PackedStringArray]:
@@ -216,12 +236,19 @@ func walk_window(center: Vector2i) -> MapDef:
 		var third: Array[PackedStringArray] = _chunk(base_chunk + Vector2i(2, y))
 		for row: int in range(CHUNK_SIZE):
 			grid.append(first[row] + second[row] + third[row])
+	var occupied: Dictionary = {}
+	var view := Rect2i(0, 0, 96, 96)
 	for entrance: Vector2i in _entrances:
 		var local: Vector2i = entrance - map.world_origin
-		if Rect2i(0, 0, 96, 96).has_point(local):
-			map.warps[map.pos_key(local)] = _entrances[entrance]
+		var warp: Dictionary = _entrances[entrance]
+		if view.has_point(local):
+			map.warps[map.pos_key(local)] = warp
+			occupied[local] = true
+		if warp.has("entry_direction") and view.grow(3).has_point(local):
+			var inward: Vector2i = warp["entry_direction"]
+			occupied[local - inward] = true
+			_paint_approach_lane(map, grid, local, inward)
 	_spawn_route_content(map, grid)
-	var occupied: Dictionary = {}
 	for person: Dictionary in map.npcs:
 		occupied[person["pos"]] = true
 	for item: Dictionary in map.pickups:
@@ -241,6 +268,14 @@ func walk_window(center: Vector2i) -> MapDef:
 		if absi(chunk.x - chunk_center.x) >= 3 or absi(chunk.y - chunk_center.y) >= 3:
 			_chunks.erase(chunk)
 	return map
+
+
+func _paint_approach_lane(map: MapDef, grid: Array[PackedStringArray], mouth: Vector2i, inward: Vector2i) -> void:
+	var bounds := Rect2i(Vector2i.ZERO, Vector2i(grid[0].size(), grid.size()))
+	for depth: int in range(-1, 4):
+		var tile: Vector2i = mouth - inward * depth
+		if bounds.has_point(tile) and grid[tile.y][tile.x] == ":":
+			map.terrain_underlays[tile] = "approach_road"
 
 
 func _record_terrain_neighbors(map: MapDef) -> void:
@@ -329,6 +364,10 @@ func _roadside_tiles(id: String, anchor: Vector2i) -> Dictionary:
 		_region_rows[school] = _build_region(school)
 	var terrain: Array[String] = _region_rows[school]
 	var reserved: Dictionary = {}
+	var center: Vector2i = anchor - origin
+	for y: int in range(-TOWN_EDGE_DISTANCE - 1, TOWN_EDGE_DISTANCE + 2):
+		for x: int in range(-TOWN_EDGE_DISTANCE - 1, TOWN_EDGE_DISTANCE + 2):
+			reserved[center + Vector2i(x, y)] = true
 	for link: Dictionary in _fixed.world_links("region_" + school):
 		var gate: Vector2i = FixedMapAdapter.point(link["tile"])
 		reserved[gate] = true

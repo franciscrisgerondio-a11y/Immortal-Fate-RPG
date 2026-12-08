@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Connected the north, east, south and west roads of every settlement to matching mainland approaches. Crossing a road inward arrives on that side of town, and leaving returns to the pavement just outside it. Quest navigation points to the closest approach. Small gardens and trees break up large paved forecourts where the surrounding streets can stay connected.
+
 - Dressed the roads around all 48 mainland settlements with fixed groves, meadows, ridges, ponds and marshes. Existing forests now have denser, biome-specific tree stands with gaps for walking. The authored rivers, lava, bridges and road network retain their geography.
 - Gave mainland mountains and Border Pass cliffs up to three rock shelves, with separate rock tops, exposed faces and sides. Adjacent streamed windows show the same relief where they overlap.
 

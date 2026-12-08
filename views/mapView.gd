@@ -108,7 +108,9 @@ func render_map(map: MapDef) -> bool:
 				code = "foundation" if map.terrain_underlays.has(tile) else "#"
 			var layer: TileMapLayer = _miasma_layer if code == "m" else ground_layer
 			var band: int = map.elevation_band(tile)
-			if code == "yard_sand" or (map.id == TianxuMaps.WORLD_ID and code in ["F", "T"]):
+			if code == "approach_road":
+				band = MapDef.Elevation.LOW
+			elif code == "yard_sand" or (map.id == TianxuMaps.WORLD_ID and code in ["F", "T"]):
 				band = MapDef.Elevation.HIGH
 			var choice: Vector3i = _painted_cell(tile, code)
 			if code == "#" and not _rock_steps.is_empty():
@@ -329,7 +331,7 @@ func _terrain_index(tile: Vector2i, code: String) -> int:
 		"O":
 			if _map.id == TianxuMaps.WORLD_ID:
 				return Tile.ROCK_FACE
-		":", "D", "R": return Tile.PLAZA
+		":", "D", "R", "approach_road": return Tile.PLAZA
 		"#", "L":
 			return Tile.STONE_WALL if not _map.landmarks.is_empty() else int(CLIFFS.get(biome, Tile.ROCK_FACE))
 	var variants: Array = GROUND.get(biome, GROUND["sword"])
@@ -343,7 +345,7 @@ func update_pickups(flags: Dictionary) -> void:
 
 
 func fixture_at(tile: Vector2i) -> Vector2i:
-	if _map.get_tile_char(tile) in ["D", "R"] or _fixture_bounds.has(tile):
+	if _map.warps.has(_map.pos_key(tile)) or _map.get_tile_char(tile) == "R" or _fixture_bounds.has(tile):
 		return tile
 	var center: Vector2 = (Vector2(tile) + Vector2.ONE * 0.5) * Config.TILE_SIZE
 	for foot: Vector2i in _fixture_bounds:

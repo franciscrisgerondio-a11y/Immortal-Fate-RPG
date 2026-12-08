@@ -45,6 +45,47 @@ static func compose(school: String, terrain: Array[PackedStringArray], placement
 				terrain[y][x] = "T"
 
 
+static func plant_roadside_gardens(terrain: Array[PackedStringArray], center: Vector2i, city: bool, placements: Array) -> void:
+	var size := Vector2i(5, 3) if city else Vector2i(3, 3)
+	var nearby: Array[Vector2i] = []
+	for placement: Dictionary in placements:
+		var tile: Vector2i = FixedMapAdapter.point(placement["tile"])
+		if absi(tile.x - center.x) <= 22 and absi(tile.y - center.y) <= 22:
+			nearby.append(tile)
+	for corner: Vector2i in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+		var garden: Rect2i = _garden_at(terrain, center, corner, size)
+		if not garden.has_area():
+			continue
+		MapBuilder.fill_rect(terrain, garden, "F")
+		var tree: Vector2i = garden.get_center()
+		if not nearby.any(func(tile: Vector2i) -> bool: return tile.distance_squared_to(tree) <= 4):
+			terrain[tree.y][tree.x] = "T"
+
+
+static func _garden_at(terrain: Array[PackedStringArray], center: Vector2i, corner: Vector2i, size: Vector2i) -> Rect2i:
+	var bounds := Rect2i(Vector2i.ZERO, Vector2i(terrain[0].size(), terrain.size()))
+	for distance: int in [6, 9, 12, 15]:
+		for altitude: int in [3, 5, 8, 11, 14]:
+			var midpoint: Vector2i = center + corner * Vector2i(distance, altitude)
+			var half_size := Vector2i(floori(size.x * 0.5), floori(size.y * 0.5))
+			var plot := Rect2i(midpoint - half_size, size)
+			var circuit: Rect2i = plot.grow(1)
+			if not bounds.encloses(circuit):
+				continue
+			# An unbroken loop of street remains around each reclaimed patch.
+			var clear: bool = true
+			for y: int in range(circuit.position.y, circuit.end.y):
+				for x: int in range(circuit.position.x, circuit.end.x):
+					if terrain[y][x] != ":":
+						clear = false
+						break
+				if not clear:
+					break
+			if clear:
+				return plot
+	return Rect2i()
+
+
 static func _shape_site(terrain: Array[PackedStringArray], center: Vector2i, form: int, protected: Dictionary) -> void:
 	var radius: Vector2i = RADII[form]
 	var shallows: Array[Vector2i] = []

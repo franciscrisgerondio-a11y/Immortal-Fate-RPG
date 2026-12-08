@@ -69,6 +69,14 @@ func _draw() -> void:
 		return
 	var font: Font = get_theme_default_font()
 	var occupied: Array[Rect2] = _hud_rects.duplicate()
+	var nearest: Dictionary[String, Vector2i] = {}
+	for entry: Dictionary in entries:
+		var group: String = entry.get("group", "")
+		if group.is_empty():
+			continue
+		var tile: Vector2i = entry["tile"]
+		if not nearest.has(group) or tile.distance_squared_to(_player_tile) < nearest[group].distance_squared_to(_player_tile):
+			nearest[group] = tile
 	if not target_text.is_empty():
 		var offset := Vector2(0, -26 if _target_is_object else -7)
 		var target: Vector2 = _project(target_tile, offset)
@@ -94,6 +102,8 @@ func _draw() -> void:
 		occupied.append(badge.grow(3))
 	for entry: Dictionary in entries:
 		var tile: Vector2i = entry["tile"]
+		if nearest.get(entry.get("group", ""), tile) != tile:
+			continue
 		if tile == target_tile or tile.distance_squared_to(_player_tile) > LABEL_RANGE_SQUARED:
 			continue
 		var point: Vector2 = _project(tile, Vector2(0, 5))
