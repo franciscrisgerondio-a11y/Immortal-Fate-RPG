@@ -4,6 +4,11 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added nearby building and door labels, a gold waypoint for each main quest and preparation step, and a Town Directory that lets players mark a building entrance. The tracker identifies the next door, contact or object, and an edge arrow gives the direction and distance when it is out of view.
+- Gave the selected school's instructor one physical post at the home Pillar Hall after the opening. The School Hall Registrar still handles card quests. Story areas now use labeled two-way doors inside their host buildings. The Chapter 1 shelter connects through the Inn, with its east door leading to the Mill Road.
+- Put the Debt Collector’s Captain beyond the Chapter 1 barricade and gave the captain a visible battle stance using the existing guard art. Field-only combatants can use their standing and movement frames when dedicated battle art is missing.
+- Reworked the in-game campaign menu around the active quest and a clickable town map. Section tabs sit beneath the character summary, with Save Story and Title Screen in Game and a close button that returns to the same walking tile.
+
 - Clarified the story dialogue, narration, and quest records in all nine chapters. The opening introduces the mentor as the teacher who raised the hero and explains the rescue, the mentor’s death, and the countdown to the Great Breach. Evidence and ending scenes explain what players discover and why it matters.
 
 - Revised conversations across all 52 story scenes. Deng remembers the cart tally at the Archive, Xu and Ji face the cost of the medicine together, and the mentor’s unfinished conversation returns in the letter and at the threshold.

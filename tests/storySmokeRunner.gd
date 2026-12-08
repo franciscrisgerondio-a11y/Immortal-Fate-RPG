@@ -907,15 +907,31 @@ func _check_campaign_service_placement(game: GameController, campaign: TianxuCam
 	var town: MapDef = game._current_map
 	var slots: int = game._profile.time_slot
 	game._show_campaign_panel("Settlement")
-	var directory: GridContainer = campaign._list.get_child(1) as GridContainer
-	_check("settlement shows illustrated directions and campaign commands stay in the header",
-		directory != null and directory.get_child_count() >= 8
+	var directory: HBoxContainer = campaign._list.get_child(1) as HBoxContainer
+	var atlas: TownDirectoryMap = directory.get_child(0) as TownDirectoryMap if directory != null else null
+	_check("town directory offers map pins and campaign commands stay in the header",
+		atlas != null and atlas._pins.size() >= 8
 		and campaign._game_menu.get_item_text(0) == "Save Story"
 		and campaign._game_menu.get_item_text(1) == "Title Screen"
 		and campaign._close_button.text == "×")
 	campaign._close_button.pressed.emit()
 	_check("campaign close returns to the same map without spending a slot",
 		game._state == GameController.GameState.OVERWORLD and game._current_map == town and game._profile.time_slot == slots)
+	game._show_campaign_panel("Settlement")
+	await get_tree().process_frame
+	directory = campaign._list.get_child(1) as HBoxContainer
+	atlas = directory.get_child(0) as TownDirectoryMap
+	for tile: Vector2i in atlas._pins:
+		if atlas._pins[tile] == "Meditation Hall":
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = true
+			click.position = atlas._center_for(tile, atlas._map_rect())
+			atlas._on_map_input(click)
+			break
+	_check("selecting a town destination returns to walking with its entrance marked",
+		game._state == GameController.GameState.OVERWORLD and game._wayfinding.target_text == "Meditation Hall")
+	campaign.town_waypoint_requested.emit("")
 	var meditation_id: String = ""
 	for id: String in town.locations:
 		if town.locations[id]["name"] == "Meditation Hall":

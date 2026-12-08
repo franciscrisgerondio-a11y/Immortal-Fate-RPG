@@ -23,7 +23,7 @@ The nine chapter IDs are `c01` through `c09`. Quest IDs append `_q01` through `_
 
 ### Chapter 1 — The Gate Left Open
 
-Begin at the home capital’s Pillar Hall. The living instructor directs the player to the Relief Shelter near the inn. Follow the east exit to the mill road, where Deng waits at the patrol’s barricade. Win that expedition to clear the crossing and move the stranded families to the shelter.
+Begin at the home capital’s Pillar Hall. The instructor lives at this post after the opening. Enter the Inn and take its marked rear door to the Relief Shelter. The shelter door returns to the same threshold inside the Inn. Follow the shelter’s east gate to the Mill Road, where Deng waits near the barricade and the Debt Collector’s Captain stands beyond it. Win that expedition to clear the crossing and move the stranded families to the shelter.
 
 Read the recovered order at the shelter’s record stand, then talk to Ruan to hear the witnesses. Pursue Foundation preparation through the existing home services, then meet Duan at the damaged gate beyond the mill crossing. Return to Ruan after victory to resolve the chapter and ascend. The quest panel shows directions and prerequisite actions.
 
@@ -33,19 +33,19 @@ The order’s inspection is saved separately from testimony. Combat and dialogue
 
 | Chapter | Entrance | Saved consequences |
 |---|---|---|
-| 2 · A Price for Every Name | Refugee Registry near the Needlegate Library | The transfer checkpoint opens, the public roll restores names and ration claims, and the recovered list leads to Cinderhold. |
-| 3 · The Furnace of Borrowed Years | Furnace Convoy Yard near the Cinderhold Clinic | Workers leave the convoy and reach the clinic. The resolved furnace cools and the receipts establish the medicine shortage and water transfers. |
-| 4 · The City Beneath the Lake | Lakeside Relief Post near the Springmere Inn | The lower homes dry out and the reserve storeroom floods. The gate remains under relief supervision. |
-| 5 · The Mercy of Beasts | Fangspine Refuge near the Titangate Sparring Ring | The witnessed crossing opens to neutral clans, relief supplies and an envoy. Nhalira appears as a story ally. |
-| 6 · The Names We Keep | Whisper Archive near the Needlegate Pillar Hall | The archive restores witness statements and names. The Authentication Desk verifies the index once the player has three Dao Fragments. |
+| 2 · A Price for Every Name | Refugee Registry through the Needlegate Library | The transfer checkpoint opens, the public roll restores names and ration claims, and the recovered list leads to Cinderhold. |
+| 3 · The Furnace of Borrowed Years | Furnace Convoy Yard through the Cinderhold Clinic | Workers leave the convoy and reach the clinic. The resolved furnace cools and the receipts establish the medicine shortage and water transfers. |
+| 4 · The City Beneath the Lake | Lakeside Relief Post through the Springmere Inn | The lower homes dry out and the reserve storeroom floods. The gate remains under relief supervision. |
+| 5 · The Mercy of Beasts | Fangspine Refuge through the Titangate Sparring Ring | The witnessed crossing opens to neutral clans, relief supplies and an envoy. Nhalira appears as a story ally. |
+| 6 · The Names We Keep | Whisper Archive through the Needlegate Pillar Hall | The archive restores witness statements and names. The Authentication Desk verifies the index once the player has three Dao Fragments. |
 
 The routes open when the corresponding chapter becomes available. Visit the local contact, clear the expedition checkpoint and inspect both physical records before hearing the witnesses. Return to the site's relief contact after winning the confrontation. The quest panel keeps cultivation preparations and material expeditions available. The special story areas have their own entrances, and the Hunt interface keeps its ordinary Maw depth rules.
 
 ### Chapters 7–8 — Council and tribunal
 
-Chapter 7 opens the Relief Council near the General Shop in the home capital. Follow the intercepted supplies, inspect the ledger and emergency orders, and collect the Void anchor at the council’s station. Confront the regent at the hearing pavilion. Return to the relief contact to establish public oversight of the stores.
+Chapter 7 opens the Relief Council through the General Shop in the home capital. Follow the intercepted supplies, inspect the ledger and emergency orders, and collect the Void anchor at the council’s station. Confront the regent at the hearing pavilion. Return to the relief contact to establish public oversight of the stores.
 
-Chapter 8 opens the Unwritten Tribunal near Needlegate’s School Hall. Recover the public technique register and the mentor’s personal letter from the record vault. Hear the witnesses and confront Gu at the judgment dais. The final tribunal release names the Outer Witness Line as the next destination.
+Chapter 8 opens the Unwritten Tribunal through Needlegate’s School Hall. Recover the public technique register and the mentor’s personal letter from the record vault. Hear the witnesses and confront Gu at the judgment dais. The final tribunal release names the Outer Witness Line as the next destination.
 
 ### Progression rules
 
@@ -67,7 +67,7 @@ The advancement transaction marks the current chapter ascended, consumes its res
 
 ## Final quest and revelation
 
-Ascension is Chapter 9. Enter the Outer Witness Line near the home Pillar Hall. Its briefing, dedicated field encounter and testimony establish the alliance and ward preparations. Examine the four witness wards to confirm the relief, evacuation, care and Fangspine commitments. The confirmed wards remain lit after travel or reload. Ascension Late and all four confirmations open the Throne threshold.
+Ascension is Chapter 9. Enter the Outer Witness Line through the home Pillar Hall. Its briefing, dedicated field encounter and testimony establish the alliance and ward preparations. Examine the four witness wards to confirm the relief, evacuation, care and Fangspine commitments. The confirmed wards remain lit after travel or reload. Ascension Late and all four confirmations open the Throne threshold.
 
 The entry order is enforced:
 
@@ -91,7 +91,7 @@ Mandatory scenes use Continue, click, Space or Enter. Right-click does not mark 
 
 The opening places the selected mentor beside the protagonist, then removes that guest actor before the aftermath. Only finishing the opening marks `prologue_done`. The living instructor acts as steward in the home Pillar Hall afterward. Other schools retain their living Pillars.
 
-The Main Quest tracker and the five-entry quest log use the same next instruction. Both name the entrance and contact, list unread evidence until each inspection is saved, and point to the witness once the records are read. At the confrontation step they show the current preparation requirement before directing the player to the boss. The final tracker counts the four physical ward confirmations and names the ending interaction after victory. The Journal exposes completed scenes only; visiting a realm or reading an earlier archive does not unlock the finale's text. Legacy `second_truth` data cannot substitute for the new revelation.
+The Main Quest tracker and the five-entry quest log use the same next instruction. A gold diamond identifies the next door, contact or object on the current map. It becomes a directional arrow with distance when out of view. The waypoint advances as each record is saved and each witness is heard. At the confrontation step it can lead to a preparation service before leading to the boss. The final tracker counts the four physical ward confirmations and names the ending interaction after victory. The Journal exposes completed scenes only; visiting a realm or reading an earlier archive does not unlock the finale's text. Legacy `second_truth` data cannot substitute for the new revelation.
 
 The normal Boss Duels roster hides locked story names and portraits. Exhibition trials retain access to combat testing with the new spoiler-safe names; they grant no campaign quest progress. Stable asset filenames such as `echo_of_the_seed` remain for compatibility, but they are never displayed as the current character's identity.
 

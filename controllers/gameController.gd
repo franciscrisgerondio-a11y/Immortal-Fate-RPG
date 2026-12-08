@@ -17,6 +17,8 @@ var _state: GameState = GameState.TITLE:
 		_state = value
 		if _quest_tracker != null:
 			_quest_tracker.visible = value == GameState.OVERWORLD and _campaign != null
+		if _wayfinding != null:
+			_wayfinding.visible = value == GameState.OVERWORLD and _campaign != null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _profile: PlayerProfile = PlayerProfile.new()
 var _realms: Array[RealmDef] = []
@@ -38,6 +40,8 @@ var _camera: Camera2D = null
 var _npcs: Array[NpcActor] = []
 
 var _quest_tracker: QuestTracker
+var _wayfinding: WorldWayfinding
+var _town_waypoint: Dictionary = {}
 var _ui_layer: CanvasLayer = null
 var _title_screen: TitleScreen = null
 var _dialogue_box: DialogueBox = null
@@ -135,6 +139,9 @@ func _build_ui() -> void:
 	_ui_layer.layer = 20
 	add_child(_ui_layer)
 
+	_wayfinding = WorldWayfinding.new()
+	_ui_layer.add_child(_wayfinding)
+	_wayfinding.bind_camera(_world_root, _world_viewport)
 	_quest_tracker = QuestTracker.new()
 	_ui_layer.add_child(_quest_tracker)
 
@@ -160,6 +167,7 @@ func _build_ui() -> void:
 	_location_details.theme_type_variation = &"TianxuCaption"
 	_location_details.add_theme_font_size_override("font_size", 20)
 	location_lines.add_child(_location_details)
+	_wayfinding.hud_panels.assign([_location_hud, _quest_tracker])
 
 	_interact_prompt = Label.new()
 	_interact_prompt.hide()
@@ -285,6 +293,7 @@ func _open_campaign() -> void:
 	_campaign.panel_required.connect(_cover_campaign_walk)
 	_campaign.world_encounter_finished.connect(_show_world_encounter_result)
 	_campaign.story_scene_requested.connect(_show_campaign_story)
+	_campaign.town_waypoint_requested.connect(_choose_town_waypoint)
 	_ui_layer.add_child(_campaign)
 	if _campaign._screen.visible:
 		return
@@ -336,7 +345,8 @@ func _can_restore_walk_tile(tile: Vector2i) -> bool:
 func _campaign_map(id: String) -> MapDef:
 	if not _maps.has(id):
 		if StoryWorldBindings.site_realm(id) >= 0:
-			_maps[id] = StoryWorldBindings.build(id, _profile)
+			var host: Dictionary = StoryWorldBindings.host_site(id, _profile)
+			_maps[id] = StoryWorldBindings.build(id, _profile, _room_id(host["town"], host["service"]))
 		elif id.contains("@"):
 			_maps[id] = _world_generator.interior(id, _campaign_map(id.get_slice("@", 0)))
 		elif _world_generator.passes.has(id):
@@ -345,8 +355,150 @@ func _campaign_map(id: String) -> MapDef:
 			_maps[id] = _world_generator.depth_map(id.get_slice("_", 1).to_int(), id.get_slice("_", 2).to_int())
 		else:
 			_maps[id] = _world_generator.settlement(id)
-			StoryWorldBindings.add_town_entrances(_maps[id], _profile)
 	return _maps[id]
+
+
+func _room_id(town_id: String, service: String) -> String:
+	var town: MapDef = _campaign_map(town_id)
+	for id: String in town.locations:
+		if town.locations[id]["name"] == service:
+			return id
+	return ""
+
+
+func _choose_town_waypoint(service: String) -> void:
+	var town_id: String = _current_map.id.get_slice("@", 0)
+	_town_waypoint = {} if service.is_empty() else StoryQuestTargets.room(town_id, service)
+	_resume_campaign_walk()
+
+
+func _refresh_wayfinding() -> void:
+	if _campaign == null:
+		return
+	var target: Dictionary = _campaign.navigation_target() if _town_waypoint.is_empty() else _town_waypoint
+	var marker: Dictionary = _quest_marker(target)
+	_wayfinding.present(marker.get("tile", WorldWayfinding.NO_TILE), marker.get("label", ""), marker.get("object", false))
+	_quest_tracker.set_waypoint(marker.get("label", ""))
+
+
+func _quest_marker(target: Dictionary) -> Dictionary:
+	if target.is_empty() or _current_map == null:
+		return {}
+	var site_id: String = target.get("site", "")
+	var town: String = target.get("town", "")
+	if town.is_empty():
+		var host: Dictionary = StoryWorldBindings.host_site(site_id, _profile)
+		town = host.get("town", "")
+	if town.is_empty():
+		return {}
+	var current: String = _current_map.id
+	if current == TianxuMaps.WORLD_ID:
+		return _mainland_marker(town)
+	if _world_generator.passes.has(current):
+		var exits: Dictionary = _world_generator.passes[current]
+		var destination: Vector2i = _world_generator.anchors[town]
+		var toward_a: bool = destination.distance_squared_to(exits["a"]) < destination.distance_squared_to(exits["b"])
+		return _door_marker(TianxuMaps.WORLD_ID, "Exit the Border Pass", "pass_a" if toward_a else "pass_b")
+	if current.begins_with("maw_"):
+		var arrival: Vector2i = _current_map.spawns["arrival"]
+		return {"tile": arrival + Vector2i.DOWN, "label": "Rift Anchor"}
+	var destination_id: String = site_id if not site_id.is_empty() else _room_id(town, target["room"])
+	if destination_id.is_empty():
+		return {}
+	if destination_id == current:
+		return _local_object_marker(target)
+	# Follow the actual door network up to the common parent and down to the destination.
+	var child: String = destination_id
+	while not child.is_empty():
+		var parent: String = _wayfinding_parent(child)
+		if parent == current:
+			return _door_marker(child, _campaign_map(child).display_name)
+		child = parent
+	var exit_id: String = _wayfinding_parent(current)
+	if exit_id == TianxuMaps.WORLD_ID:
+		var delta: Vector2i = _world_generator.anchors[town] - _world_generator.anchors[current]
+		var side: String = "east" if delta.x > 0 else "west"
+		if absi(delta.y) > absi(delta.x):
+			side = "south" if delta.y > 0 else "north"
+		return _door_marker(exit_id, side.capitalize() + " Gate", side)
+	return _door_marker(exit_id, "Return to " + _campaign_map(exit_id).display_name) if not exit_id.is_empty() else {}
+
+
+func _wayfinding_parent(id: String) -> String:
+	if id.contains("@"):
+		return id.get_slice("@", 0)
+	if _campaign_places.has(id):
+		return TianxuMaps.WORLD_ID
+	match id:
+		StoryWorldBindings.ROAD: return StoryWorldBindings.SHELTER
+		StoryFinalMaps.THRONE: return StoryFinalMaps.WARDLINE
+		StoryFinalMaps.ENDING: return StoryFinalMaps.THRONE
+	var host: Dictionary = StoryWorldBindings.host_site(id, _profile)
+	return _room_id(host["town"], host["service"]) if not host.is_empty() else ""
+
+
+func _local_object_marker(target: Dictionary) -> Dictionary:
+	if target.has("action"):
+		for tile: Vector2i in _current_map.interactables:
+			var fixture: Dictionary = _current_map.interactables[tile]
+			if fixture["action"] == target["action"] and (not target.has("field") or fixture.get(target["field"]) == target["value"]):
+				return {"tile": tile, "label": target["label"], "object": true}
+	else:
+		for npc: NpcActor in _npcs:
+			if npc.npc_id == target.get("npc", "service"):
+				return {"tile": npc.tile_pos, "label": target["label"], "object": true}
+	return {}
+
+
+func _door_marker(destination: String, label: String, spawn: String = "") -> Dictionary:
+	for key: String in _current_map.warps:
+		var warp: Dictionary = _current_map.warps[key]
+		if warp["target_map"] == destination and (spawn.is_empty() or warp["target_spawn"] == spawn):
+			var tile := Vector2i(key.get_slice(",", 0).to_int(), key.get_slice(",", 1).to_int())
+			return {"tile": tile, "label": warp.get("label", label)}
+	return {}
+
+
+func _mainland_marker(town: String) -> Dictionary:
+	var destination: Vector2i = _world_generator.anchors[town]
+	var current: Vector2i = _current_map.world_origin + _player_actor.tile_pos
+	var current_school: String = TianxuMaps.dominion_at(current)
+	var goal_school: String = TianxuMaps.dominion_at(destination)
+	var label: String = _campaign_places[town]["name"]
+	if current_school != goal_school:
+		var goal_region: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(goal_school))
+		var current_region: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(current_school))
+		var best_distance: float = INF
+		for ends: Dictionary in _world_generator.passes.values():
+			var schools: Array = ends["schools"]
+			var side: int = schools.find(current_school)
+			if side < 0:
+				continue
+			var neighbor: String = schools[1 - side]
+			var region: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(neighbor))
+			var mouth: Vector2i = ends["a" if side == 0 else "b"]
+			var distance: float = current.distance_squared_to(mouth)
+			if region.distance_squared_to(goal_region) < current_region.distance_squared_to(goal_region) and distance < best_distance:
+				best_distance = distance
+				destination = mouth
+				label = "Pass to " + neighbor.capitalize()
+	return {"tile": destination - _current_map.world_origin, "label": label}
+
+
+func _set_map_labels() -> void:
+	var labels: Array[Dictionary] = []
+	for building: Dictionary in _current_map.landmarks:
+		var room_id: String = "%s@%d" % [_current_map.id, building.get("index", -1)]
+		var location: Dictionary = _current_map.locations.get(room_id, {})
+		var label: String = location.get("name", building.get("source_name", ""))
+		if not label.is_empty():
+			labels.append({"tile": building["tile"], "label": label})
+	for key: String in _current_map.warps:
+		var warp: Dictionary = _current_map.warps[key]
+		if warp.has("label") and StoryWorldBindings.site_realm(warp["target_map"]) <= _profile.realm:
+			labels.append({"tile": Vector2i(key.get_slice(",", 0).to_int(), key.get_slice(",", 1).to_int()), "label": warp["label"]})
+	_wayfinding.entries = labels
+	_wayfinding.queue_redraw()
 
 
 func _load_campaign_map(id: String, tile: Vector2i) -> void:
@@ -364,6 +516,7 @@ func _close_campaign() -> void:
 	_story_scene_id = ""
 	_clear_prologue_mentor()
 	_prologue_narration_index = -1
+	_town_waypoint.clear()
 	_dialogue_box.hide()
 	_campaign.hide()
 	_campaign.queue_free()
@@ -402,8 +555,13 @@ func _show_campaign_panel(section: String, zone: int = -1) -> void:
 		_campaign.world_position = _world_generator.anchors[_profile.map_id]
 	if section in ["Travel", "Lantern Network"]:
 		_campaign._travel_school = ""
-	var in_town: bool = _campaign_places.has(_current_map.id) or _current_map.id.contains("@")
-	_campaign.settlement_map = _campaign_map(_profile.map_id) if in_town else null
+	var town_id: String = _current_map.id.get_slice("@", 0)
+	var in_town: bool = _campaign_places.has(town_id)
+	_campaign.settlement_map = _campaign_map(town_id) if in_town else null
+	_campaign.settlement_tile = _player_actor.tile_pos
+	if in_town and town_id != _current_map.id:
+		var room: Dictionary = _campaign.settlement_map.locations.get(_current_map.id, {})
+		_campaign.settlement_tile = room.get("outside", _campaign.settlement_map.spawns.get("arrival", Vector2i.ZERO))
 	_campaign.present(section, in_town, zone)
 
 
@@ -546,6 +704,9 @@ func _enter_overworld() -> void:
 func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	_release_dialogue_pose()
 	_current_map = _maps[map_id]
+	if not _town_waypoint.is_empty() and map_id == _room_id(_town_waypoint["town"], _town_waypoint["room"]):
+		_town_waypoint.clear()
+	_set_map_labels()
 	_world_root.modulate = Color.WHITE
 	if _campaign == null or _campaign_places.has(map_id):
 		_profile.map_id = map_id
@@ -595,6 +756,8 @@ func _process(_delta: float) -> void:
 	if _location_hud != null:
 		_location_hud.visible = _campaign != null and _state == GameState.OVERWORLD
 		_interact_prompt.visible = _location_hud.visible and not _interact_prompt.text.is_empty()
+	if _wayfinding != null:
+		_wayfinding.update_view(_player_actor.tile_pos)
 
 
 func _update_interact_prompt() -> void:
@@ -610,7 +773,9 @@ func _update_interact_prompt() -> void:
 			else:
 				var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(faced), {})
 				var destination: String = warp.get("target_map", "")
-				if destination == TianxuMaps.WORLD_ID:
+				if warp.has("label"):
+					target = "Closed passage" if StoryWorldBindings.site_realm(destination) > _profile.realm else warp["label"]
+				elif destination == TianxuMaps.WORLD_ID:
 					target = "Exit to mainland"
 				elif _campaign_places.has(destination):
 					target = "Enter " + str(_campaign_places[destination]["name"])
@@ -635,6 +800,7 @@ func _update_debug_overlay() -> void:
 		return
 	_map_view.update_pickups(_profile.picked_up_flags)
 	_update_interact_prompt()
+	_refresh_wayfinding()
 	var npc_tiles: Array[Vector2i] = []
 	for npc: NpcActor in _npcs:
 		npc_tiles.append(npc.tile_pos)
@@ -738,7 +904,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("menu"):
 			if _campaign != null:
-				_show_campaign_panel("Travel" if _current_map.id == TianxuMaps.WORLD_ID else "Settlement")
+				_show_campaign_panel("Quests")
 			else:
 				_open_menu()
 			get_viewport().set_input_as_handled()
@@ -1001,10 +1167,10 @@ func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 	if _campaign != null:
 		_cancel_approach()
 		if StoryWorldBindings.site_realm(target_map_id) >= 0:
-			_enter_story_site(target_map_id, target_spawn_name)
+			await _enter_story_site(target_map_id, target_spawn_name)
 		elif StoryWorldBindings.site_realm(_current_map.id) >= 0:
 			var destination: MapDef = _campaign_map(target_map_id)
-			_load_campaign_map(target_map_id, destination.spawns.get(target_spawn_name, destination.spawns["arrival"]))
+			await _walk_through_door(target_map_id, destination.spawns.get(target_spawn_name, destination.spawns["arrival"]))
 		elif target_map_id == TianxuMaps.WORLD_ID:
 			if _world_generator.passes.has(_current_map.id):
 				var pass_data: Dictionary = _world_generator.passes[_current_map.id]
@@ -1019,13 +1185,9 @@ func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 				var pass_map: MapDef = _campaign_map(target_map_id)
 				_load_campaign_map(target_map_id, pass_map.spawns[target_spawn_name])
 		elif target_spawn_name == "interior_exit" or target_map_id.contains("@"):
-			_input_locked = true
-			await _fade(1.0, Config.BUILDING_FADE_SEC * 0.5)
 			var destination: MapDef = _campaign_map(target_map_id)
 			var entry: Vector2i = destination.locations[_current_map.id]["outside"] if target_spawn_name == "interior_exit" else destination.spawns["arrival"]
-			_load_campaign_map(target_map_id, entry)
-			await _fade(0.0, Config.BUILDING_FADE_SEC * 0.5)
-			_input_locked = false
+			await _walk_through_door(target_map_id, entry)
 		else:
 			_enter_mapped_settlement(target_map_id)
 		return
@@ -1041,6 +1203,14 @@ func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 	_input_locked = false
 
 
+func _walk_through_door(id: String, entry: Vector2i) -> void:
+	_input_locked = true
+	await _fade(1.0, Config.BUILDING_FADE_SEC * 0.5)
+	_load_campaign_map(id, entry)
+	await _fade(0.0, Config.BUILDING_FADE_SEC * 0.5)
+	_input_locked = false
+
+
 func _enter_story_site(id: String, spawn_name: String = "arrival") -> void:
 	if not StoryWorldBindings.can_enter(_profile, id):
 		var realm: int = StoryWorldBindings.site_realm(id)
@@ -1053,7 +1223,7 @@ func _enter_story_site(id: String, spawn_name: String = "arrival") -> void:
 		return
 	_maps.erase(id)
 	var destination: MapDef = _campaign_map(id)
-	_load_campaign_map(id, destination.spawns.get(spawn_name, destination.spawns["arrival"]))
+	await _walk_through_door(id, destination.spawns.get(spawn_name, destination.spawns["arrival"]))
 	_enter_overworld()
 
 
@@ -1241,8 +1411,6 @@ func _try_interact() -> void:
 
 func _use_fixture(fixture: Dictionary) -> void:
 	match fixture["action"]:
-		"story_entry":
-			_enter_story_site(fixture["destination"])
 		"story_order":
 			_campaign.read_evacuation_order()
 			_show_dialogue([fixture["line"]], GameState.OVERWORLD, fixture["name"])
@@ -1691,6 +1859,7 @@ func _on_dialogue_finished() -> void:
 	_state = _dialogue_return_state
 	if _campaign != null and _state == GameState.OVERWORLD:
 		_quest_tracker.present(_campaign.main_objective(), _campaign.side_objectives())
+		_refresh_wayfinding()
 	_touch_controls.visible = _state == GameState.OVERWORLD and DisplayServer.is_touchscreen_available()
 
 

@@ -9,10 +9,12 @@ signal settlement_reached(id: String)
 signal panel_required()
 signal world_encounter_finished(summary: String)
 signal story_scene_requested(scene_id: String)
+signal town_waypoint_requested(service: String)
 
 var profile: PlayerProfile
 var world: TianxuMaps
 var settlement_map: MapDef
+var settlement_tile: Vector2i = Vector2i(-1, -1)
 var world_position: Vector2i
 var _cultivation: CultivationController
 var _battle: BattleController
@@ -29,6 +31,8 @@ var _game_menu: PopupMenu
 var _close_button: Button
 var _news: Label
 var _list: VBoxContainer
+var _page_scroll: ScrollContainer
+var _rendered_section: String = ""
 var _section: String = "Settlement"
 var _at_settlement: bool = true
 var _at_rift_gate: bool = false
@@ -51,7 +55,6 @@ func _ready() -> void:
 	_complete_campaign_deck()
 	profile.campaign.get_or_add("harvest_start", profile.total_days)
 	_rng.seed = Config.DEFAULT_GAME_SEED + profile.total_days
-	StoryUi.backdrop(self, "BB01-01")
 	_build_hub()
 	_cultivation = CultivationController.new()
 	add_child(_cultivation)
@@ -298,7 +301,7 @@ func _cancel_battle_preview() -> void:
 func _start_story_mission(from_world: bool = false) -> void:
 	if not _encounter.is_empty() or not pending_story_scene().is_empty() or _screen.visible or _days_left() == 0:
 		return
-	var names: Array[String] = ["Debt Collector's Captain", "Registry Enforcer", "Furnace Convoy Overseer",
+	var names: Array[String] = [StoryWorldBindings.ROAD_CAPTAIN, "Registry Enforcer", "Furnace Convoy Overseer",
 		"Floodgate Warden", "Warband Tracker", "Archive Custodian", "Regent's Quartermaster",
 		"Tribunal Vault Sentinel", "Maw Anchor Ravager"]
 	var schools: Array[String] = ["spear", "water", "fire", "wood", "fist", "wind", "earth", "thunder", "fire"]
@@ -356,10 +359,15 @@ func choose_final_path(path: String, from_world: bool = false) -> void:
 
 
 func _build_hub() -> void:
-	_hub = StoryUi.margins(42)
+	var shade := ColorRect.new()
+	shade.color = Color("#0b1415c9")
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hub = StoryUi.margins(22)
 	_hub.theme = StoryUi.menu_theme()
 	add_child(_hub)
-	_hub.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	StoryUi.bounds(_hub, Vector4(0.052, 0.045, 0.948, 0.945))
 	var layout: VBoxContainer = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 16)
 	_hub.add_child(layout)
@@ -370,17 +378,17 @@ func _build_hub() -> void:
 	banner_frame.add_child(banner)
 	banner.add_theme_constant_override("separation", 18)
 	var portrait := StoryUi.artwork(banner, AssetRegistry.sprite_preview(AssetRegistry.hero_sprite(profile.appearance)))
-	portrait.custom_minimum_size = Vector2(104, 98)
+	portrait.custom_minimum_size = Vector2(84, 84)
 	var campaign_header := VBoxContainer.new()
 	campaign_header.alignment = BoxContainer.ALIGNMENT_CENTER
 	campaign_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	banner.add_child(campaign_header)
-	_place_heading = StoryUi.heading(campaign_header, "", 42)
+	_place_heading = StoryUi.heading(campaign_header, "", 36)
 	_header = StoryUi.caption(campaign_header, "")
 	_header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var game_button := MenuButton.new()
-	game_button.text = "Menu"
-	game_button.tooltip_text = "Campaign menu"
+	game_button.text = "Game"
+	game_button.tooltip_text = "Save Story or return to the title screen"
 	game_button.custom_minimum_size = Vector2(106, 54)
 	game_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	game_button.focus_mode = Control.FOCUS_ALL
@@ -404,47 +412,42 @@ func _build_hub() -> void:
 	_close_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_close_button.pressed.connect(func() -> void: walk_requested.emit())
 	banner.add_child(_close_button)
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 18)
-	layout.add_child(body)
-	var sidebar := PanelContainer.new()
-	StoryUi.framed(sidebar, 14)
-	sidebar.custom_minimum_size.x = 254
-	body.add_child(sidebar)
-	var nav := VBoxContainer.new()
-	nav.add_theme_constant_override("separation", 8)
-	sidebar.add_child(nav)
+	var nav := HBoxContainer.new()
+	nav.add_theme_constant_override("separation", 6)
+	layout.add_child(nav)
 	var navigation_art: Dictionary = {
-		"Settlement": "sprite_marker_city", "Travel": "sprite_marker_pass", "Rift Gate": "sprite_rift_gate_glowing",
-		"Quests": "sprite_notice_board", "Side Quests": "sprite_marker_village", "Deck": "card_sword_a1",
-		"Bag": "sprite_chest_closed", "Journal": "sprite_stone_stele",
+		"Quests": ["Quests", "sprite_notice_board"], "Settlement": ["Town", "sprite_marker_city"],
+		"Travel": ["World Map", "sprite_marker_pass"], "Rift Gate": ["Rift Gate", "sprite_rift_gate_glowing"],
+		"Side Quests": ["Requests", "sprite_marker_village"], "Deck": ["Deck", "card_sword_a1"],
+		"Bag": ["Bag", "sprite_chest_closed"], "Journal": ["Journal", "sprite_stone_stele"],
 	}
 	for caption: String in navigation_art:
-		var tab := _button(caption, func() -> void: _section = caption; _render(), true, nav)
+		var art: Array = navigation_art[caption]
+		var tab := _button(art[0], func() -> void: _section = caption; _render(), true, nav)
 		tab.theme_type_variation = &"TianxuTab"
 		tab.toggle_mode = true
-		tab.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		tab.icon = AssetRegistry.get_texture(navigation_art[caption])
+		tab.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tab.icon = AssetRegistry.get_texture(art[1])
 		tab.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_navigation[caption] = tab
 	var page := PanelContainer.new()
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	StoryUi.framed(page, 24)
-	body.add_child(page)
+	layout.add_child(page)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 16)
 	page.add_child(content)
-	_section_heading = StoryUi.heading(content, "", 44)
+	_section_heading = StoryUi.heading(content, "", 36)
 	content.add_child(HSeparator.new())
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.follow_focus = true
-	content.add_child(scroll)
+	_page_scroll = ScrollContainer.new()
+	_page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_page_scroll.follow_focus = true
+	content.add_child(_page_scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_list)
+	_page_scroll.add_child(_list)
 	_list.add_theme_constant_override("separation", 9)
 	_news = StoryUi.caption(content, "")
 	_news.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -527,7 +530,10 @@ func _render() -> void:
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
-	var place: Dictionary = _settlements[profile.map_id]
+	if _rendered_section != _section:
+		_rendered_section = _section
+		_page_scroll.scroll_vertical = 0
+	var place: Dictionary = _settlements[settlement_map.id if settlement_map != null else profile.map_id]
 	var days: int = _days_left()
 	var remainder: int = days % 365
 	var clock: String = "%dy %dm %dd left" % [floori(days / 365.0), floori(remainder / 30.0), remainder % 30]
@@ -544,7 +550,7 @@ func _render() -> void:
 	]
 	_news.text = _message.get_slice("\n", 0)
 	_news.visible = not _news.text.is_empty()
-	_section_heading.text = "Lantern Network" if _at_lantern else _section
+	_section_heading.text = "Lantern Network" if _at_lantern else {"Settlement": "Town Directory", "Travel": "World Map", "Side Quests": "Requests"}.get(_section, _section)
 	for caption: String in _navigation:
 		_navigation[caption].set_pressed_no_signal(caption == _section)
 	var ended: bool = profile.campaign["result"] != "" and not bool(profile.campaign.get("sovereign", false))
@@ -574,14 +580,12 @@ func _render() -> void:
 			if _at_settlement or _at_throne():
 				_quests(place)
 			else:
-				var objectives: VBoxContainer = _content_panel(_list, str(ChapterStory.chapter(profile.realm)["title"]))
-				_add_gate_objectives(objectives, profile.realm)
-				_line(_story_instruction(), objectives)
+				_quest_overview()
 		"Side Quests":
 			var objectives: VBoxContainer = _content_panel(_list, "Active Requests")
 			var entries: Array[String] = side_objectives()
 			if entries.is_empty():
-				_line("Talk to a village Task Giver or School Hall Instructor.", objectives)
+				_line("Talk to a village Task Giver or ask about techniques at a School Hall.", objectives)
 			for entry: String in entries:
 				_line(entry, objectives)
 			if _at_settlement:
@@ -631,61 +635,49 @@ func _settlement(place: Dictionary) -> void:
 	var school: String = place["school"]
 	StoryUi.caption(_list, "%s · Reputation %d/5" % [TianxuWorld.DOMINIONS[school][0], int(profile.campaign["reputation"].get(school, 0))])
 	_render_tide(place)
-	if settlement_map == null or settlement_map.id != profile.map_id:
+	if settlement_map == null:
 		return
-	var directory := GridContainer.new()
-	directory.columns = 3
-	directory.add_theme_constant_override("h_separation", 14)
-	directory.add_theme_constant_override("v_separation", 14)
+	var directory := HBoxContainer.new()
+	directory.add_theme_constant_override("separation", 24)
+	directory.custom_minimum_size.y = 492.0
 	_list.add_child(directory)
+	var atlas := TownDirectoryMap.new()
+	directory.add_child(atlas)
+	atlas.building_selected.connect(func(service: String) -> void: town_waypoint_requested.emit(service))
+	var details := VBoxContainer.new()
+	details.custom_minimum_size.x = 480.0
+	directory.add_child(details)
+	StoryUi.caption(details, "Choose a destination to mark its entrance.")
+	var building_list := ScrollContainer.new()
+	building_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	building_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	building_list.follow_focus = true
+	details.add_child(building_list)
+	var buttons := GridContainer.new()
+	buttons.columns = 2
+	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	buttons.add_theme_constant_override("h_separation", 10)
+	buttons.add_theme_constant_override("v_separation", 8)
+	building_list.add_child(buttons)
 	var services := {
-		"School Hall": "Instructor and school arts", "Pillar Hall": "Pillar audience and builds",
+		"School Hall": "School techniques", "Pillar Hall": "Pillar audience and builds",
 		"Meditation Hall": "Meditation and seclusion", "Breakthrough Altar": "Realm breakthrough",
 		"Alchemist": "Special pills and elixirs", "General Shop": "Stage pills", "Village Shop": "Stage pills",
 		"Inn": "Meditation" if not bool(place["city"]) else "Lodging", "Restaurant": "Local dishes",
 		"Sparring Ring": "City tournament", "Task Hall": "Village requests and challenges",
+		"Clinic": "Healer", "Library": "Archives", "Alchemy House": "Alchemy supplies",
 	}
-	var town_size := Vector2i(settlement_map.get_width(), settlement_map.get_height())
-	var directions: Array[String] = [
-		"Northwest", "North", "Northeast", "West", "Center", "East", "Southwest", "South", "Southeast",
-	]
+	var pins: Dictionary[Vector2i, String] = {}
 	for landmark: Dictionary in settlement_map.landmarks:
 		var key: String = "%s@%d" % [settlement_map.id, landmark["index"]]
 		if not settlement_map.locations.has(key):
 			continue
 		var building: String = settlement_map.locations[key]["name"]
-		if not services.has(building):
-			continue
-		var tile: Vector2i = landmark["tile"]
-		var column: int = clampi(floori(tile.x * 3.0 / town_size.x), 0, 2)
-		var row: int = clampi(floori(tile.y * 3.0 / town_size.y), 0, 2)
-		_add_directory_card(directory, building, services[building], directions[row * 3 + column], landmark["asset"])
-
-
-func _add_directory_card(directory: GridContainer, title: String, service: String, direction: String, asset: String) -> void:
-	var frame := PanelContainer.new()
-	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	StoryUi.framed(frame, 14, StoryUi.BRASS.darkened(0.18))
-	directory.add_child(frame)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	frame.add_child(row)
-	var texture: Texture2D = AssetRegistry.get_texture("sprite_" + asset)
-	var crop: Array = OverworldArt.PROFILES.get(asset, [])
-	if texture != null and not crop.is_empty():
-		var trimmed := AtlasTexture.new()
-		trimmed.atlas = texture
-		trimmed.region = crop[0]
-		trimmed.filter_clip = true
-		texture = trimmed
-	var artwork: TextureRect = StoryUi.artwork(row, texture)
-	artwork.custom_minimum_size = Vector2(105, 102)
-	var labels := VBoxContainer.new()
-	labels.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(labels)
-	StoryUi.heading(labels, title, 25)
-	StoryUi.caption(labels, service)
-	StoryUi.caption(labels, direction).add_theme_color_override("font_color", StoryUi.JADE)
+		pins[landmark["tile"]] = building
+		var button: Button = _button(building, func() -> void: town_waypoint_requested.emit(building), true, buttons)
+		button.tooltip_text = services.get(building, "Mark the entrance to %s" % building)
+	atlas.present(settlement_map, settlement_tile, pins)
+	_button("Follow Main Quest", func() -> void: town_waypoint_requested.emit(""), true, details)
 
 
 func _cultivation_service(city: bool) -> void:
@@ -1193,6 +1185,16 @@ func main_objective() -> String:
 	return heading + "\n" + str(quest["title"]) + "\n" + _story_instruction()
 
 
+func navigation_target() -> Dictionary:
+	if not bool(profile.campaign.get("prologue_done", false)) or not pending_story_scene().is_empty():
+		return {}
+	if ChapterProgress.completed_quests(profile) == 3 and profile.realm < 8:
+		var preparation: Dictionary = _gate_status(true)
+		if not preparation.is_empty():
+			return preparation.get("target", {})
+	return StoryQuestTargets.current(profile)
+
+
 func _story_instruction() -> String:
 	var count: int = ChapterProgress.completed_quests(profile)
 	if not pending_story_scene().is_empty():
@@ -1225,7 +1227,7 @@ func side_objectives() -> Array[String]:
 			var progress: int = int(quests[id])
 			var objective: String = "%d/%d · %s" % [progress, target, TianxuQuests.OBJECTIVES[id][0]]
 			if progress >= target:
-				objective = "Return to the School Hall Instructor to claim."
+				objective = "Return to the School Hall to claim."
 			entries.append("%s\n%s" % [card.display_name, objective])
 	return entries
 
@@ -1256,11 +1258,7 @@ func _quests(place: Dictionary) -> void:
 	if bool(profile.campaign.get("sovereign", false)):
 		_line("Sovereign Mode · Free roam and hunts")
 		return
-	var chapter: Dictionary = ChapterStory.chapter(profile.realm)
-	var objectives: VBoxContainer = _content_panel(_list, "Chapter %d · %s" % [profile.realm + 1, chapter["title"]])
-	_line(str(chapter["summary"]), objectives)
-	_add_gate_objectives(objectives, profile.realm)
-	_line(_story_instruction(), objectives)
+	_quest_overview()
 	if not pending_story_scene().is_empty():
 		_button("Continue the story", resume_story_scene)
 		return
@@ -1278,12 +1276,27 @@ func _quests(place: Dictionary) -> void:
 		_button("Complete the final oath", _win_final)
 
 
+func _quest_overview() -> void:
+	var chapter: Dictionary = ChapterStory.chapter(profile.realm)
+	var completed: int = ChapterProgress.completed_quests(profile)
+	var titles: Array = chapter["quests"]
+	var title: String = str(titles[completed]["title"]) if completed < titles.size() else str(chapter["title"])
+	var active: VBoxContainer = _content_panel(_list, title)
+	_line(_story_instruction(), active)
+	if not navigation_target().is_empty():
+		StoryUi.caption(active, "◆  Follow the gold marker while walking.").add_theme_color_override("font_color", StoryUi.GOLD)
+	var progress: VBoxContainer = _content_panel(_list, "Chapter %d · %s" % [profile.realm + 1, chapter["title"]])
+	_add_gate_objectives(progress, profile.realm)
+
+
 func _add_gate_objectives(parent: VBoxContainer, realm: int) -> void:
 	var completed: int = ChapterProgress.completed_quests(profile, realm)
 	var quests: Array = ChapterStory.chapter(realm)["quests"]
 	for index: int in range(quests.size()):
-		var status: String = "Complete" if index < completed else ("Current" if index == completed else "Locked")
-		_line("%d. %s · %s" % [index + 1, quests[index]["title"], status], parent)
+		var status: String = "✓" if index < completed else ("◆" if index == completed else "◇")
+		var title: Label = StoryUi.caption(parent, "%s    %s" % [status, quests[index]["title"]])
+		var ink: Color = StoryUi.JADE if index < completed else (StoryUi.GOLD if index == completed else StoryUi.MUTED)
+		title.add_theme_color_override("font_color", ink)
 
 
 func _realm_chain(place: Dictionary) -> void:
@@ -1399,36 +1412,50 @@ func _missing_gate_items(required: Dictionary) -> String:
 
 
 func _gate_blocker(require_prepared: bool) -> String:
+	return _gate_status(require_prepared).get("message", "")
+
+
+func _gate_status(require_prepared: bool) -> Dictionary:
 	if profile.realm < 0 or profile.realm >= Config.REALM_COUNT - 1:
-		return "This realm has no further realm ascent."
+		return {"message": "This realm has no further realm ascent."}
 	if not str(profile.campaign.get("result", "")).is_empty() or _days_left() == 0:
-		return "The Twelvefold Seal can no longer support this ascent."
+		return {"message": "The Twelvefold Seal can no longer support this ascent."}
 	if ChapterProgress.completed_quests(profile) < 3:
-		return "Complete this chapter's briefing, field mission, and testimony first."
+		return {"message": "Complete this chapter's briefing, field mission, and testimony first."}
+	var capital: String = StoryWorldBindings.home(profile)
+	var altar: Dictionary = StoryQuestTargets.room(capital, "Breakthrough Altar")
 	if profile.stage < 2 or not profile.bottleneck:
-		return "Reach Late stage at the Meditation Hall, then fill the Late-stage XP bar."
+		return {"message": "Reach Late stage at the Meditation Hall, then fill the Late-stage XP bar.",
+			"target": StoryQuestTargets.room(capital, "Meditation Hall")}
 	if profile.total_days < profile.tribulation_cooldown_until_day:
-		return "Recover until day %d." % profile.tribulation_cooldown_until_day
+		return {"message": "Recover until day %d." % profile.tribulation_cooldown_until_day}
 	var options: Array[String] = _path_options()
 	var quests: Dictionary = profile.campaign["quests"]
 	if profile.realm in [2, 3] and not bool(quests.get("audience_%d" % profile.realm, false)):
-		return "Choose Request an Audience at your home Pillar Hall."
+		return {"message": "Choose Request an Audience at your home Pillar Hall.", "target": StoryQuestTargets.room(capital, "Pillar Hall")}
 	if profile.realm == 5 and not bool(quests.get("scribe", false)):
 		if profile.get_item_count("dao_fragment") < 3:
-			return "Use Material expedition in Quests for 3 Dao Fragments. Take them to the Whisper Archive’s Authentication Desk."
-		return "Use the Authentication Desk in the Whisper Archive to verify the recovered index."
+			return {"message": "Use Material expedition in Quests for 3 Dao Fragments. Take them to the Whisper Archive’s Authentication Desk.", "target": altar}
+		return {"message": "Use the Authentication Desk in the Whisper Archive to verify the recovered index.",
+			"target": StoryQuestTargets.site(StoryRegionalMaps.SITES[5]["id"], "Authentication Desk", {"action": "story_authenticate"})}
 	if profile.realm == 6 and profile.get_item_count("void_relic") < 1:
-		return "Collect the Void anchor at the Void Anchor Station in your home capital’s Relief Council."
+		return {"message": "Collect the Void anchor at the Void Anchor Station in your home capital’s Relief Council.",
+			"target": StoryQuestTargets.site(StoryRegionalMaps.SITES[6]["id"], "Void Anchor Station", {"action": "story_void_anchor"})}
 	var missing: String = _missing_gate_items(_gate_items())
 	if not missing.is_empty():
-		return "Gather %s for the breakthrough. See Quests for preparation." % missing
+		var supply_stop: Dictionary = altar
+		if (profile.realm == 0 and profile.get_item_count("foundation_pill") == 0) or \
+			(profile.realm == 1 and profile.get_item_count("maw_treasure") >= 4) or \
+			(profile.realm == 3 and profile.get_item_count("soul_aura") > 0 and profile.get_item_count("soul_elixir") == 0):
+			supply_stop = StoryQuestTargets.room(capital, "Alchemist")
+		return {"message": "Gather %s for the breakthrough. See Quests for preparation." % missing, "target": supply_stop}
 	if not options.is_empty() and profile.next_gate_choice not in options:
-		return "Choose a breakthrough path in Quests at a settlement."
+		return {"message": "Choose a breakthrough path in Quests at a settlement.", "target": altar}
 	if options.is_empty() and not profile.next_gate_choice.is_empty():
-		return "Open Quests at a settlement to clear the old breakthrough path."
+		return {"message": "Open Quests at a settlement to clear the old breakthrough path.", "target": altar}
 	if require_prepared and not bool(quests.get("seclusion_%d" % profile.realm, false)):
-		return "At your home Breakthrough Altar, select the %d-day realm preparation seclusion." % (7 if profile.realm == 0 else 30)
-	return ""
+		return {"message": "At your home Breakthrough Altar, select the %d-day realm preparation seclusion." % (7 if profile.realm == 0 else 30), "target": altar}
+	return {}
 
 
 func _offer_breakthrough() -> void:

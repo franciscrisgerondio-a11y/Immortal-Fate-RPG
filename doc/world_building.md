@@ -470,8 +470,8 @@ Clock omens (from the Great Breach countdown):
 * Market Day: every 10 days merchants set up stalls in cities, and shops offer rare stock.
 * Tournament: every 90 days each city holds a bracket of 3 duels against genome NPCs. A win gives +1 Reputation (once per 90 days) and a prize.
 * Lantern Rite: the Pillar Hall holds a ceremony at the start of each year. It is a small cutscene with story updates.
-* Story events: the opening and nine realm chapters use the saved main-quest sequence in `ChapterStory` and `ChapterProgress`. Chapter 1 connects each home capital to a Relief Shelter and Evacuation Road. The intact or cleared barricade, rescued families, and repaired ward follow quest progress. The archive and Void Relic scenes preserve the mystery, and the final quest reveals the origin. [Quest and scene rules](chapters.md)
-* Chapters 2–6 use separate sites connected by local capital entrances. The middle campaign changes the registry, furnace, lakeside reserve stores, Fangspine crossing and archive as each chapter resolves. Revisiting reads the current saved story state. [Regional routes](chapters.md#chapters-26--regional-routes)
+* Story events: the opening and nine realm chapters use the saved main-quest sequence in `ChapterStory` and `ChapterProgress`. Chapter 1 connects each home capital's Inn to the Relief Shelter and Mill Road. The intact or cleared barricade, rescued families, and repaired ward follow quest progress. The archive and Void Relic scenes preserve the mystery, and the final quest reveals the origin. [Quest and scene rules](chapters.md)
+* Chapters 2–6 use separate sites connected by named doors inside local capital service buildings. Each return uses the same doorway. The middle campaign changes the registry, furnace, lakeside reserve stores, Fangspine crossing and archive as each chapter resolves. Revisiting reads the current saved story state. [Regional routes](chapters.md#chapters-26--regional-routes)
 * Chapters 7–9 lead through the home Relief Council and Needlegate tribunal to the Outer Witness Line. The final story entrance checks the four confirmed wards and cultivation. The Throne passage opens onto a separate homecoming, watch or retreat area according to the chosen oath. [Final route](chapters.md#final-quest-and-revelation)
 
 ## 19. Items, Nodes and Treasure Placement
@@ -495,21 +495,21 @@ Chests and hidden items:
 
 ## 20. Quest and Reputation Hooks in the World
 
-* The School Hall Instructor gives card unlock quests (mechanics.md section 10).
+* The School Hall gives card unlock quests. The home School Hall and village branches use a registrar. The chosen school's named instructor stays at the home Pillar Hall after the opening. [Settlement services](mechanics.md#3-settlement-services)
 * Each village has one Task Giver who offers one task with a template: Defend (Beast Tide), Fetch (gather nodes), Escort (walk with an NPC along a route), Deliver (carry a message to another settlement) or Find (a missing NPC in a hollow).
 * Each dominion always has at least one Defend, one Fetch and one other.
 * A task gives +1 Reputation once. The player can repeat it after 30 days for Spirit Stones only.
 * Quest items only spawn in their target place while the quest is active.
-* Quest markers use a gold exclamation mark over the NPC. A silver question mark shows a quest ready to turn in.
+* A gold diamond identifies the next main quest door, contact or object. The map uses an arrow and tile distance for offscreen waypoints. Town Directory pins can temporarily guide the player to any building with an interior.
 
 ## 21. HUD and Town Map
 
 The current overworld HUD uses jade panels and brass accents shared with the campaign menus. The location plaque shows the area, weather, time of day, remaining action slots and the map shortcut. The campaign profile header shows realm, stage XP, Spirit Stones and the Great Breach countdown.
 
 * The right-side overworld tracker separates the Main Quest from active Side Quests. It shows up to two side quests at a time. Open the quest log with Q for the full list.
-* No minimap. The Town Map replaces it.
+* Nearby doors and landmarks display names. The Town tab shows a local map with the current position and building entrances. Selecting a pin sets a walking waypoint. **Follow Main Quest** restores objective guidance.
 
-Town Map (M key):
+World Map (M key):
 * Shows the 12 dominions, 17 marked Border Passes, all 48 settlement locations, and the player's current mainland position or nearest portal.
 * Select a dominion with the pointer or use the arrow keys when the atlas has focus. The detail panel lists its settlements and visited status, and the atlas legend shows the marker art used for capitals, villages, passes and the player. Visit an unlocked Lantern Tower at Realm 4 or later to travel to a previously visited capital for one action slot.
 * Rift Gate menus show the Maw zones and available depths.

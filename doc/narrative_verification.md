@@ -1,5 +1,21 @@
 # The Ninth Oath: verification record
 
+## Early campaign navigation and presentation
+
+Verified with Godot 4.7.2 on Windows using isolated save directories.
+
+| Suite | Result | Coverage |
+|---|---|---|
+| Chapter 1 world route | 37 checks passed | One named instructor in each of the 12 home capitals, labeled doors, exact Inn and shelter returns, marker updates, visible field and combat captain, and reloads across Foundation. |
+| Full story world, Fire and Sword | 164 checks passed per start | Walking through the regional service doors, return positions, all nine chapters and all three endings. |
+| Campaign story smoke | 102 checks passed | Local town map, manually selected building waypoint, save and title menu, and campaign service and battle flows. |
+| Story presentation | 24 checks passed | Story scenes, speaker art, checkpoint recovery and presentation at the Great Breach. |
+| Chapter progression | 502 checks passed | Saved chapter transitions, deadline behavior, and ending outcomes. |
+
+Asset import, the map and campaign readiness runners, core combat, preview and application smoke also passed. The story-world runner uses controlled combat outcomes for route verification and checks the presence and visible bounds of the captain's idle frame in the real battle stage.
+
+Desktop renders at 1440 × 810 and 960 × 540 were inspected for the opening waypoint, labeled buildings, Quests tab and complete Town Directory map.
+
 ## Dialogue, narration, and quest guidance
 
 Verified with Godot 4.7.2 on Linux from testing-branch commit `36ad33756806b56d6a9ace2474e90cc78403dfb8` plus this revision. Each suite used an isolated save directory.

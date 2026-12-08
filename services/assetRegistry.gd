@@ -238,6 +238,8 @@ func portrait_faces_left(art: Texture2D) -> bool:
 
 func faces_left(id: String, field: bool = false) -> bool:
 	var suffix: String = "_idle_side" if field else "_idle"
+	if not field and not _sheets.has("sprite_" + id + suffix):
+		suffix = "_idle_side"
 	var entry: Dictionary = _sheets.get("sprite_" + id + suffix, {})
 	if field and not entry.has("pixelSuiteFacing"):
 		entry = _sheets.get("sprite_" + id + "_walk_side", {})
@@ -301,7 +303,15 @@ func get_combat_frames(id: String) -> SpriteFrames:
 			_add_animation(frames, pose, textures, 4.0 if idle_cycle else 12.0, pose == "idle",
 				textures.size() if pose != "idle" or idle_cycle else 1)
 	if not frames.has_animation(&"idle"):
-		return null
+		var field_idle: Array[Texture2D] = get_sheet_frames("sprite_" + id + "_idle_side")
+		if field_idle.is_empty():
+			field_idle = get_sheet_frames("sprite_" + id + "_idle_down")
+		if field_idle.is_empty():
+			return null
+		_add_animation(frames, &"idle", field_idle, 4.0, true, 1)
+		var field_step: Array[Texture2D] = get_sheet_frames("sprite_" + id + "_walk_side")
+		if not field_step.is_empty() and not frames.has_animation(&"attack"):
+			_add_animation(frames, &"attack", field_step, 12.0, false, field_step.size())
 	if id in ["hero_male", "hero_female"]:
 		for school: String in SchoolCards.NAMES:
 			for action: String in ["attack", "cast", "guard"]:

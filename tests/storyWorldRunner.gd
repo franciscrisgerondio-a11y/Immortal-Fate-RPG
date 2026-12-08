@@ -94,6 +94,14 @@ func _room(name_text: String) -> String:
 	return ""
 
 
+func _enter_from_town(site_id: String) -> String:
+	var host: Dictionary = StoryWorldBindings.host_site(site_id, _game._profile)
+	var room_id: String = _room(host["service"])
+	await _interact(_door(room_id))
+	await _interact(_door(site_id))
+	return room_id
+
+
 func _turn_result(won: bool) -> void:
 	var battle: BattleController = _game._campaign._battle
 	if battle._state == null:
@@ -109,18 +117,37 @@ func _turn_result(won: bool) -> void:
 func _check_entrances() -> void:
 	var world: TianxuMaps = _game._world_generator
 	var valid: bool = true
+	var instructors: bool = true
 	for school: String in TianxuWorld.GRID:
 		var start: PlayerProfile = PlayerProfile.new()
 		TianxuCampaign.begin_profile(start, school, "Balanced", "Lantern", 0)
+		start.campaign["prologue_done"] = true
+		world.bind_profile(start)
 		var capital: MapDef = world.settlement(StoryWorldBindings.home(start))
-		StoryWorldBindings.add_town_entrances(capital, start)
-		var entrance_count: int = 0
-		for fixture: Dictionary in capital.interactables.values():
-			if fixture.get("destination") == StoryWorldBindings.SHELTER:
-				entrance_count += 1
-		valid = valid and entrance_count == 1 and capital.spawns.has("story_c01_return")
+		var instructor_count: int = _instructor_count(capital, school)
+		for id: String in capital.locations:
+			if capital.locations[id]["name"] in ["Inn", "Pillar Hall", "School Hall"]:
+				var room: MapDef = world.interior(id, capital)
+				instructor_count += _instructor_count(room, school)
+				if room.display_name == "Inn":
+					var found: bool = false
+					for warp: Dictionary in room.warps.values():
+						if warp["target_map"] == StoryWorldBindings.SHELTER:
+							found = warp.get("label") == "Relief Shelter"
+					valid = valid and found and room.spawns.has(StoryWorldBindings.SHELTER + "_return")
+		instructors = instructors and instructor_count == 1
 		valid = valid and not StoryWorldBindings.can_enter(start, StoryWorldBindings.SHELTER)
-	_check("all twelve schools have a local shelter entrance and an early access guard", valid)
+	world.bind_profile(_game._profile)
+	_check("all twelve schools have a labeled Inn doorway and an early shelter access guard", valid)
+	_check("each home capital has one named instructor between the street and the service halls", instructors)
+
+
+func _instructor_count(map: MapDef, school: String) -> int:
+	var count: int = 0
+	for npc: Dictionary in map.npcs:
+		if npc["name"] == TianxuCast.instructor_name(school):
+			count += 1
+	return count
 
 
 func _run() -> void:
@@ -139,8 +166,13 @@ func _run() -> void:
 	_check("the tracker identifies the actual home instructor and service",
 		TianxuCast.instructor_name(school) in _game._quest_tracker._main.text and "Pillar Hall" in _game._quest_tracker._main.text)
 	var pillar: String = _room("Pillar Hall")
+	_check("the opening marker and a visible label identify the Pillar Hall entrance",
+		_game._wayfinding.target_tile == _door(pillar) and _game._wayfinding.target_text == "Pillar Hall"
+		and _game._wayfinding.entries.any(func(entry: Dictionary) -> bool: return entry["tile"] == _door(pillar) and entry["label"] == "Pillar Hall"))
 	await _interact(_door(pillar))
 	_check("walk through the home Pillar Hall door", _game._current_map.id == pillar)
+	_check("the marker switches from the building entrance to the named instructor",
+		_game._wayfinding.target_tile == _game._npcs[0].tile_pos and _game._wayfinding.target_text == TianxuCast.instructor_name(school))
 	_check("the home instructor starts the Chapter 1 briefing", await _at_contact("service") and _game._story_scene_id == "c01_briefing")
 	var briefing_tile: Vector2i = _game._player_actor.tile_pos
 	_game._reload_campaign()
@@ -150,15 +182,27 @@ func _run() -> void:
 	_check("the briefing advances once and returns to walking", ChapterProgress.completed_quests(_game._profile) == 1
 		and _game._state == GameController.GameState.OVERWORLD)
 	await _interact(_door(home))
-	await _interact(_fixture("story_entry"))
-	_check("enter the Relief Shelter from the capital", _game._current_map.id == StoryWorldBindings.SHELTER)
+	_check("the evacuation marker leads to the Inn", _game._wayfinding.target_tile == _door(_room("Inn")))
+	var inn: String = await _enter_from_town(StoryWorldBindings.SHELTER)
+	_check("walking through the Inn doorway reaches the Relief Shelter", _game._current_map.id == StoryWorldBindings.SHELTER)
+	await _interact(_door(inn))
+	_check("the shelter exit returns to the same inn doorway", _game._current_map.id == inn
+		and _game._player_actor.tile_pos == _door(StoryWorldBindings.SHELTER) + Vector2i.DOWN
+		and _game._wayfinding.target_tile == _door(StoryWorldBindings.SHELTER))
+	await _interact(_door(StoryWorldBindings.SHELTER))
 	await _interact(_door(StoryWorldBindings.ROAD))
 	_check("the shelter road reaches Deng and the stranded carts", _game._current_map.id == StoryWorldBindings.ROAD
 		and _game._current_map.get_tile_char(Vector2i(14, 10)) == "O")
+	_check("the road marker identifies Deng and the captain stands beyond the barricade",
+		_game._wayfinding.target_text == "Deng An" and _game._wayfinding.target_tile == Vector2i(12, 9)
+		and _game._npcs.any(func(npc: NpcActor) -> bool: return npc.npc_id == "c01_captain"))
 	_check("Deng starts the field expedition", await _at_contact("c01_deng") and _game._story_scene_id == "c01_expedition")
 	_drain_scene()
 	_check("the dedicated evacuation battle starts", _game._campaign._screen.visible
 		and _game._campaign._encounter["enemy"].id == "story_mission_c01")
+	var stage: BattleStage = _game._campaign._screen.battle_stage
+	_check("the first enemy has a visible, grounded combat sprite", stage._fighters[1].sprite_frames != null
+		and stage._fighters[1].sprite_frames.has_animation(&"idle") and stage._idle_bounds[1].has_area())
 	_game._reload_campaign()
 	_check("an interrupted expedition returns to Deng without a reward", _game._current_map.id == StoryWorldBindings.ROAD
 		and ChapterProgress.completed_quests(_game._profile) == 1 and ChapterProgress.state(_game._profile)["active_attempt"].is_empty())
@@ -171,6 +215,7 @@ func _run() -> void:
 	_check("mission victory opens the crossing and keeps the hero on the road", ChapterProgress.completed_quests(_game._profile) == 2
 		and _game._current_map.id == StoryWorldBindings.ROAD and _game._current_map.get_tile_char(Vector2i(14, 10)) == ":")
 	await _interact(_door(StoryWorldBindings.SHELTER))
+	_check("the witness quest first marks the evacuation order", _game._wayfinding.target_tile == _fixture("story_order"))
 	_check("the tracker names the unread evacuation order", "Evacuation Order" in _game._quest_tracker._main.text)
 	await _at_contact("c01_ruan")
 	_check("the rescued shelter requires the signed order before testimony", ChapterProgress.completed_quests(_game._profile) == 2
@@ -178,6 +223,7 @@ func _run() -> void:
 	_game._dialogue_box.cancel()
 	await _interact(_fixture("story_order"))
 	_game._dialogue_box.cancel()
+	_check("reading the order moves the marker to Ruan", _game._wayfinding.target_text == "Ruan Qinghe")
 	_game._reload_campaign()
 	_check("the inspected order survives a save reload", _game._current_map.id == StoryWorldBindings.SHELTER
 		and _game._profile.campaign["story_flags"].get(StoryWorldBindings.ORDER_FLAG, false))
@@ -211,6 +257,7 @@ func _run() -> void:
 	_check("Duan’s victory is saved without granting an early ascent", _game._profile.realm == 0
 		and ChapterProgress.completed_quests(_game._profile) == 4 and _game._current_map.id == StoryWorldBindings.ROAD)
 	await _interact(_door(StoryWorldBindings.SHELTER))
+	_check("the instructor stays at the Pillar Hall during the shelter resolution", _instructor_count(_game._current_map, school) == 0)
 	await _at_contact("c01_ruan")
 	_check("the chapter resolves through the witnesses at the shelter", _game._story_scene_id == "c01_resolution")
 	_drain_scene()
@@ -233,7 +280,7 @@ func _check_regional_campaign(last_chapter: int) -> void:
 		var prefix: String = ChapterProgress.chapter_id(realm)
 		var town: String = StoryRegionalMaps.town_for(_game._profile, plan)
 		_game._enter_mapped_settlement(town)
-		await _interact(_fixture("story_entry", "destination", id))
+		var host_room: String = await _enter_from_town(id)
 		_check("%s opens from its authored settlement" % id, _game._current_map.id == id)
 		if _game._current_map.id != id:
 			return
@@ -289,8 +336,10 @@ func _check_regional_campaign(last_chapter: int) -> void:
 			and ChapterProgress.chapter_completed(_game._profile, realm))
 		if _game._profile.realm != realm + 1:
 			return
+		await _interact(_door(host_room))
+		_check("%s returns to the same service doorway" % prefix, _game._current_map.id == host_room
+			and _game._player_actor.tile_pos == _door(id) + Vector2i.DOWN)
 		await _interact(_door(town))
-		_check("%s returns to its settlement doorway" % prefix, _game._current_map.id == town)
 
 
 func _prepare_regional_gate(realm: int) -> void:
@@ -309,7 +358,7 @@ func _prepare_regional_gate(realm: int) -> void:
 func _check_finale() -> void:
 	var town: String = StoryWorldBindings.home(_game._profile)
 	_game._enter_mapped_settlement(town)
-	await _interact(_fixture("story_entry", "destination", StoryFinalMaps.WARDLINE))
+	await _enter_from_town(StoryFinalMaps.WARDLINE)
 	_check("the outer ward line is reached from the home capital", _game._current_map.id == StoryFinalMaps.WARDLINE)
 	if _game._current_map.id != StoryFinalMaps.WARDLINE:
 		return

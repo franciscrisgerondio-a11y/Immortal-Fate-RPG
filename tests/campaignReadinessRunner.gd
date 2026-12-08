@@ -35,7 +35,6 @@ func _check_all_starting_schools() -> void:
 		var region_ok: bool = mentor["name"] == TianxuCast.instructor_name(school) and not AssetRegistry.sprite_preview(mentor["asset"]) == null
 		for id: String in [home, school + "_village1", school + "_village2", school + "_village3"]:
 			var map: MapDef = world.settlement(id)
-			StoryWorldBindings.add_town_entrances(map, profile)
 			region_ok = _check_settlement_art(view, map) and region_ok
 		_check("%s starting region and four settlement renders" % school.capitalize(), region_ok)
 		campaign.profile = profile

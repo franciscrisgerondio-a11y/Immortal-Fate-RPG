@@ -74,8 +74,8 @@ static func add_wardline(map: MapDef, grid: Array[PackedStringArray], profile: P
 	map.spawns["throne_return"] = Vector2i(28, 9)
 
 
-static func build(id: String, profile: PlayerProfile) -> MapDef:
-	return _ending(profile) if id == ENDING else _throne(profile)
+static func build(id: String, profile: PlayerProfile, host_room: String) -> MapDef:
+	return _ending(profile, host_room) if id == ENDING else _throne(profile)
 
 
 static func _throne(profile: PlayerProfile) -> MapDef:
@@ -109,7 +109,7 @@ static func _throne(profile: PlayerProfile) -> MapDef:
 	return map
 
 
-static func _ending(profile: PlayerProfile) -> MapDef:
+static func _ending(profile: PlayerProfile, host_room: String) -> MapDef:
 	var path: String = ChapterProgress.final_choice(profile)
 	var fixture: String = ENDING_FIXTURES.get(path, ENDING_FIXTURES["obey"])
 	var map: MapDef = MapDef.new()
@@ -121,7 +121,7 @@ static func _ending(profile: PlayerProfile) -> MapDef:
 	MapBuilder.fill_rect(grid, Rect2i(9, 4, 4, 11), ":")
 	map.spawns["arrival"] = Vector2i(10, 14)
 	if path == "defy":
-		TianxuMaps._door(map, grid, Vector2i(10, 15), StoryWorldBindings.home(profile), WARDLINE + "_return")
+		TianxuMaps._door(map, grid, Vector2i(10, 15), host_room, WARDLINE + "_return", "Back to Pillar Hall")
 		TianxuDistricts.fixture(map, grid, Vector2i(6, 6), "tree_blossom")
 		TianxuDistricts.fixture(map, grid, Vector2i(15, 6), "healing_spring")
 		TianxuDistricts.fixture(map, grid, Vector2i(10, 5), "notice_board", fixture, "The relief road leads home. Your companions are waiting in the garden.", "story_ending")

@@ -92,7 +92,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Deng An:** I know. You put your hand on my shoulder. I've been trying to tell you since.
 
-**{instructor}:** I'll keep the hall open. Take the Relief Shelter's east exit. If the road's clear, there should be tracks all the way to the mill.
+**{instructor}:** I'll keep the hall open. Go through the inn to the Relief Shelter, then take its east exit. The mill is down that road.
 
 **{player}:** Bring the list so we know who to look for. We can talk about what happened after we find Xiaoman.
 

@@ -48,7 +48,7 @@ Every dominion has a main city and three villages. All 48 settlements have a Rif
 | Earth — Mountain Bastion Hall | Stonehearth | Quarry End, Deepfurrow, Cairnwatch | Yue Chongshan; tu_hou | Qiao Yunshan; old_shan |
 | Wood — Ten Thousand Flowers Garden | Bloomwell | Thornhollow, Sproutmere, Petalrest | Tao Ruoheng; mu_qing | Zeng Chunhe; gardener_lu |
 
-The chosen school's Pillar is the protagonist's mentor. That person dies in the opening. The school's living instructor becomes its regular contact afterward. A mentor portrait appearing on a letter is a recollection or attributed writing, never a resurrected resident.
+The chosen school's Pillar is the protagonist's mentor. That person dies in the opening. The school's living instructor becomes its regular contact afterward at the home Pillar Hall. A mentor portrait appearing on a letter is a recollection or attributed writing, never a resurrected resident.
 
 ### Why the Pillars do not simply defeat every local boss
 
