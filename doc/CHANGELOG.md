@@ -4,6 +4,9 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Made settlement walls and exposed building foundations readable as masonry with a contrasting stone cap. Ground underlays no longer make blocked strips look like extra sidewalk.
+- Replaced city, village and Border Pass arches with roads continuing through their map edges. Road openings use the available space, carry a destination label and retain directional town arrivals, bridges and travel costs.
+
 - Added nearby building and door labels, a gold waypoint for each main quest and preparation step, and a Town Directory that lets players mark a building entrance. The tracker identifies the next door, contact or object, and an edge arrow gives the direction and distance when it is out of view.
 - Gave the selected school's instructor one physical post at the home Pillar Hall after the opening. The School Hall Registrar still handles card quests. Story areas now use labeled two-way doors inside their host buildings. The Chapter 1 shelter connects through the Inn, with its east door leading to the Mill Road.
 - Put the Debt Collector’s Captain beyond the Chapter 1 barricade and gave the captain a visible battle stance using the existing guard art. Field-only combatants can use their standing and movement frames when dedicated battle art is missing.

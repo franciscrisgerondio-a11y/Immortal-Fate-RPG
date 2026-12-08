@@ -420,7 +420,7 @@ func _quest_marker(target: Dictionary) -> Dictionary:
 		var side: String = "east" if delta.x > 0 else "west"
 		if absi(delta.y) > absi(delta.x):
 			side = "south" if delta.y > 0 else "north"
-		return _door_marker(exit_id, side.capitalize() + " Gate", side)
+		return _door_marker(exit_id, side.capitalize() + " Road", side)
 	return _door_marker(exit_id, "Return to " + _campaign_map(exit_id).display_name) if not exit_id.is_empty() else {}
 
 
@@ -495,7 +495,7 @@ func _set_map_labels() -> void:
 			labels.append({"tile": building["tile"], "label": label})
 	for key: String in _current_map.warps:
 		var warp: Dictionary = _current_map.warps[key]
-		if warp.has("label") and StoryWorldBindings.site_realm(warp["target_map"]) <= _profile.realm:
+		if warp.has("label") and warp.get("show_label", true) and StoryWorldBindings.site_realm(warp["target_map"]) <= _profile.realm:
 			labels.append({"tile": Vector2i(key.get_slice(",", 0).to_int(), key.get_slice(",", 1).to_int()), "label": warp["label"]})
 	_wayfinding.entries = labels
 	_wayfinding.queue_redraw()

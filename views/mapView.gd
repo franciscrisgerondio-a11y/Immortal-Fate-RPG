@@ -6,7 +6,7 @@ const SOURCE_TILE_SIZE: Vector2i = Vector2i(32, 32)
 enum Tile {
 	FIRE_MAGMA = 13, DEEP_WATER = 16, SHALLOW_WATER = 17, PLAZA = 28, WOOD_FLOOR = 29,
 	BRIDGE = 30, TEMPLE_FLOOR = 31, ROCK_FACE = 33, STONE_WALL = 40, TEMPLE_WALL = 41,
-	YARD_SAND = 15, FARM_SOIL = 44, BAMBOO = 46,
+	FOUNDATION = 4, YARD_SAND = 15, FARM_SOIL = 44, BAMBOO = 46,
 }
 const GROUND: Dictionary = {
 	"blade": [0, 1], "spear": [2, 3], "sword": [2, 4], "fist": [6, 7],
@@ -19,6 +19,7 @@ const SETTLEMENT_GROUND: Dictionary = {"sword": 2, "fist": 14, "water": 2, "fing
 const SETTLEMENT_GARDEN: Dictionary = {"sword": 3, "spear": 3, "water": 3, "palm": 3, "wood": 25}
 const SURFACE_TONES: Dictionary = {
 	2: Color(0.77, 0.83, 1.0), 3: Color(0.88, 0.91, 1.0),
+	Tile.FOUNDATION: Color("#ada594"),
 	Tile.SHALLOW_WATER: Color(0.83, 0.89, 0.94), Tile.PLAZA: Color(0.94, 0.94, 0.97),
 }
 const DOOR_CENTER: Vector2 = OverworldArt.CELL_CONTACT
@@ -40,6 +41,8 @@ var ground_layer: TileMapLayer
 var _miasma_layer: TileMapLayer
 var _props: Node2D
 var _shadows: Node2D
+var _wall_trim: Node2D
+var _town_walls: Array[Vector2i] = []
 var _prop_textures: Dictionary[String, AtlasTexture] = {}
 var _fixture_bounds: Dictionary[Vector2i, Rect2] = {}
 var _map: MapDef
@@ -71,31 +74,35 @@ func _ready() -> void:
 	_shadows = Node2D.new()
 	_shadows.z_index = 1
 	add_child(_shadows)
+	_wall_trim = Node2D.new()
+	_wall_trim.draw.connect(_draw_town_walls)
+	add_child(_wall_trim)
 
 
 func render_map(map: MapDef) -> bool:
 	_map = map
 	ground_layer.clear()
 	_miasma_layer.clear()
+	_town_walls.clear()
+	_wall_trim.queue_redraw()
 	queue_redraw()
 	if map == null or ground_layer.tile_set == null:
 		_render_props()
 		return false
-	var lots: Dictionary = {}
-	for building: Dictionary in map.landmarks:
-		var footprint: Rect2i = building["lot"]
-		for y: int in range(footprint.position.y, footprint.end.y):
-			for x: int in range(footprint.position.x, footprint.end.x):
-				lots[Vector2i(x, y)] = true
+	var town: bool = map.fixed_geography and not map.locations.is_empty()
 	for y: int in range(map.get_height()):
 		for x: int in range(map.get_width()):
 			var tile: Vector2i = Vector2i(x, y)
 			var code: String = map.terrain_underlays.get(tile, map.rows[y][x])
+			if town and map.rows[y][x] == "#":
+				_town_walls.append(tile)
+				# The old ground underlay hid the collision footprint beside smaller façades.
+				code = "foundation" if map.terrain_underlays.has(tile) else "#"
 			var layer: TileMapLayer = _miasma_layer if code == "m" else ground_layer
 			var band: int = map.elevation_band(tile)
 			if code == "yard_sand" or (map.id == TianxuMaps.WORLD_ID and code in ["F", "T"]):
 				band = MapDef.Elevation.HIGH
-			var choice: Vector3i = _painted_cell(tile, code, lots)
+			var choice: Vector3i = _painted_cell(tile, code)
 			if code == "s" and band == MapDef.Elevation.MID:
 				band = MapDef.Elevation.LOW
 			layer.set_cell(tile, choice.x, Vector2i(choice.y, choice.z), band)
@@ -108,6 +115,24 @@ func _draw() -> void:
 		var margin: Vector2 = Vector2.ONE * 512.0
 		var extent: Vector2 = Vector2(_map.get_width(), _map.get_height()) * Config.TILE_SIZE
 		draw_rect(Rect2(-margin, extent + margin * 2.0), Color("#20292e"))
+
+
+func _draw_town_walls() -> void:
+	const COPING: Color = Color("#c0b095")
+	const OUTLINE: Color = Color("#413830")
+	var edge: float = Config.TILE_SIZE
+	for tile: Vector2i in _town_walls:
+		var base: Vector2 = Vector2(tile) * edge
+		if _map.get_tile_char(tile + Vector2i.UP) != "#":
+			_wall_trim.draw_rect(Rect2(base, Vector2(edge, 1.0)), OUTLINE)
+			_wall_trim.draw_rect(Rect2(base + Vector2.DOWN, Vector2(edge, 2.0)), COPING)
+		if _map.get_tile_char(tile + Vector2i.DOWN) != "#":
+			_wall_trim.draw_rect(Rect2(base + Vector2(0, edge - 3.0), Vector2(edge, 2.0)), COPING)
+			_wall_trim.draw_rect(Rect2(base + Vector2(0, edge - 1.0), Vector2(edge, 1.0)), OUTLINE)
+		if _map.get_tile_char(tile + Vector2i.LEFT) != "#":
+			_wall_trim.draw_rect(Rect2(base, Vector2(1.0, edge)), OUTLINE)
+		if _map.get_tile_char(tile + Vector2i.RIGHT) != "#":
+			_wall_trim.draw_rect(Rect2(base + Vector2(edge - 1.0, 0), Vector2(1.0, edge)), OUTLINE)
 
 
 func _build_tileset() -> TileSet:
@@ -169,7 +194,7 @@ func _add_cell(source: TileSetAtlasSource, cell: Vector2i, tone: Color = Color.W
 		source.get_tile_data(cell, band).modulate = tone * MapDef.ELEVATION_TINTS[band]
 
 
-func _painted_cell(tile: Vector2i, code: String, lots: Dictionary) -> Vector3i:
+func _painted_cell(tile: Vector2i, code: String) -> Vector3i:
 	if not _map.interior_theme.is_empty() or _map.id.contains("@") or _map.id in ["inn", "market", "sect_hall", "tribulation_hall"]:
 		var theme_name: String = _map.interior_theme if not _map.interior_theme.is_empty() else OverworldArt.room_theme(_map.display_name)
 		var materials: Vector2i = _interior_sources.get(theme_name, Vector2i(-1, -1))
@@ -195,7 +220,7 @@ func _painted_cell(tile: Vector2i, code: String, lots: Dictionary) -> Vector3i:
 				var liquid: String = "water" if _map.fixed_geography and kit == "fire" and code != "l" else kit
 				if _liquid_sources.has(liquid):
 					return Vector3i(_liquid_sources[liquid], 0, 0)
-	var fallback: Vector2i = _atlas_cell(_terrain_index(tile, code, lots))
+	var fallback: Vector2i = _atlas_cell(_terrain_index(tile, code))
 	return Vector3i(0, fallback.x, fallback.y)
 
 
@@ -220,7 +245,7 @@ func _atlas_cell(index: int) -> Vector2i:
 	return Vector2i(index % 8, index / 8)
 
 
-func _terrain_index(tile: Vector2i, code: String, lots: Dictionary) -> int:
+func _terrain_index(tile: Vector2i, code: String) -> int:
 	var biome: String = _biome_at(tile)
 	if code == "l":
 		return Tile.FIRE_MAGMA
@@ -236,6 +261,7 @@ func _terrain_index(tile: Vector2i, code: String, lots: Dictionary) -> int:
 			return Tile.WOOD_FLOOR if temple else Tile.TEMPLE_FLOOR
 		return Tile.TEMPLE_FLOOR if temple else Tile.WOOD_FLOOR
 	match code:
+		"foundation": return Tile.FOUNDATION
 		"yard_sand", ",": return Tile.YARD_SAND
 		"farm_soil", "q": return Tile.FARM_SOIL
 		"s": return Tile.SHALLOW_WATER
@@ -253,8 +279,7 @@ func _terrain_index(tile: Vector2i, code: String, lots: Dictionary) -> int:
 				return Tile.ROCK_FACE
 		":", "D", "R": return Tile.PLAZA
 		"#", "L":
-			if not lots.has(tile):
-				return Tile.STONE_WALL if not _map.landmarks.is_empty() else int(CLIFFS.get(biome, Tile.ROCK_FACE))
+			return Tile.STONE_WALL if not _map.landmarks.is_empty() else int(CLIFFS.get(biome, Tile.ROCK_FACE))
 	var variants: Array = GROUND.get(biome, GROUND["sword"])
 	return SETTLEMENT_GROUND.get(biome, variants[0]) if not _map.landmarks.is_empty() else variants[0]
 
@@ -296,10 +321,9 @@ func _render_props() -> void:
 	for warp_key: String in _map.warps:
 		var warp: Dictionary = _map.warps[warp_key]
 		var tile: Vector2i = Vector2i(warp_key.get_slice(",", 0).to_int(), warp_key.get_slice(",", 1).to_int())
-		if _map.id == TianxuMaps.WORLD_ID or warp["target_map"] in ["inn", "market", "sect_hall"]:
+		if warp["target_map"] in ["inn", "market", "sect_hall"]:
 			var legacy_buildings: Dictionary = {"inn": "inn", "market": "market_stall", "sect_hall": "building_sword"}
-			var gate: String = "city_gate" if str(warp["target_map"]).ends_with("_city") else "paifang_frontal"
-			_add_prop(legacy_buildings.get(warp["target_map"], gate), tile)
+			_add_prop(legacy_buildings[warp["target_map"]], tile)
 	for y: int in range(_map.get_height()):
 		for x: int in range(_map.get_width()):
 			var tile: Vector2i = Vector2i(x, y)

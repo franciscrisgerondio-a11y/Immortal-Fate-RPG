@@ -1,5 +1,9 @@
 # The Ninth Oath: verification record
 
+## Settlement collision and road openings
+
+The map suite checks the pavement at the edge and approach of all four roads in each of the 48 settlements and both ends of all 17 Border Passes. Map connectivity, landmark doors and bridge returns are verified in the same run, and campaign smoke exercises moving out to the mainland and back through an approach.
+
 ## Early campaign navigation and presentation
 
 Verified with Godot 4.7.2 on Windows using isolated save directories.

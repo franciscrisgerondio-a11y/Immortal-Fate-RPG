@@ -78,20 +78,14 @@ func settlement(map: MapDef, city: bool) -> void:
 			var door: Vector2i = _building(map, terrain, placement, index, service)
 			used[door] = true
 			used[door + Vector2i.DOWN] = true
-	var streets: Dictionary = _connected_floor(terrain, map.spawns["start"])
+	var streets: Dictionary = _main_streets(terrain)
 	for side: String in TianxuMaps.TOWN_GATES:
 		var direction: Vector2i = TianxuMaps.TOWN_GATES[side]
 		var approach: Array[Vector2i] = _gate_approach(plan["portals"], terrain, streets, map.terrain_underlays, direction, extent)
 		var edge: Vector2i = approach[0]
 		var entry: Vector2i = edge - direction
-		for tile: Vector2i in approach.slice(1):
-			var code: String = terrain[tile.y][tile.x]
-			MapBuilder.set_tile(terrain, tile, "=" if code in ["~", "="] else ":")
-			used[tile] = true
-		TianxuMaps._door(map, terrain, edge, TianxuMaps.WORLD_ID, side, side.capitalize() + " Gate")
+		_open_road(map, terrain, approach, direction, used, side, side.capitalize() + " Road")
 		map.spawns[side] = entry
-		used[edge] = true
-		used[entry] = true
 	map.spawns["arrival"] = map.spawns["south"]
 	_add_settlement_content(map, terrain, plan, used, city)
 	map.rows = MapBuilder.to_rows(terrain)
@@ -121,6 +115,30 @@ static func _building(map: MapDef, terrain: Array[PackedStringArray], placement:
 		MapBuilder.set_tile(terrain, address, "O")
 		map.interactables[address] = {"name": placement["name"], "line": str(placement["name"]), "action": "read"}
 	return address
+
+
+static func _open_road(map: MapDef, terrain: Array[PackedStringArray], approach: Array[Vector2i], outward: Vector2i, used: Dictionary, spawn: String, label: String) -> void:
+	var cross := Vector2i(-outward.y, outward.x)
+	var bounds := Rect2i(Vector2i.ZERO, Vector2i(terrain[0].size(), terrain.size()))
+	for offset: int in [0, -1, 1]:
+		var mouth: Vector2i = approach[0] + cross * offset
+		var lane: Array[Vector2i] = []
+		for base: Vector2i in approach:
+			var tile: Vector2i = base + cross * offset
+			if not bounds.has_point(tile) or map.terrain_underlays.has(tile) or terrain[tile.y][tile.x] in ["l", "W", "D", "O"]:
+				break
+			if offset != 0 and terrain[tile.y][tile.x] == "~":
+				break
+			lane.append(tile)
+		if lane.size() != approach.size():
+			continue
+		for tile: Vector2i in lane:
+			var code: String = terrain[tile.y][tile.x]
+			MapBuilder.set_tile(terrain, tile, "=" if code in ["~", "="] else ":")
+			used[tile] = true
+		map.warps[map.pos_key(mouth)] = {
+			"target_map": TianxuMaps.WORLD_ID, "target_spawn": spawn, "label": label, "show_label": offset == 0,
+		}
 
 
 static func _gate_approach(portals: Array, terrain: Array[PackedStringArray], streets: Dictionary, foundations: Dictionary, direction: Vector2i, extent: Vector2i) -> Array[Vector2i]:
@@ -155,25 +173,36 @@ static func _link_gate(edge: Vector2i, direction: Vector2i, terrain: Array[Packe
 		if foundations.has(tile) or terrain[tile.y][tile.x] in ["l", "W", "D", "O"]:
 			break
 		line.append(tile)
-		if streets.has(tile):
+		if distance >= 2 and streets.has(tile):
 			return line
 	return []
 
 
-static func _connected_floor(terrain: Array[PackedStringArray], start: Vector2i) -> Dictionary:
-	var floor: Dictionary = {start: true}
-	var queue: Array[Vector2i] = [start]
+static func _main_streets(terrain: Array[PackedStringArray]) -> Dictionary:
 	var bounds := Rect2i(Vector2i.ZERO, Vector2i(terrain[0].size(), terrain.size()))
-	var cursor: int = 0
-	while cursor < queue.size():
-		var tile: Vector2i = queue[cursor]
-		cursor += 1
-		for direction: Vector2i in TianxuMaps.CARDINAL:
-			var next: Vector2i = tile + direction
-			if bounds.has_point(next) and not floor.has(next) and terrain[next.y][next.x] in WALKABLE:
-				floor[next] = true
-				queue.append(next)
-	return floor
+	var visited: Dictionary = {}
+	var main: Dictionary = {}
+	for y: int in bounds.size.y:
+		for x: int in bounds.size.x:
+			var start := Vector2i(x, y)
+			if visited.has(start) or terrain[y][x] not in [":", "="]:
+				continue
+			var street: Dictionary = {start: true}
+			var queue: Array[Vector2i] = [start]
+			visited[start] = true
+			var cursor: int = 0
+			while cursor < queue.size():
+				var tile: Vector2i = queue[cursor]
+				cursor += 1
+				for direction: Vector2i in TianxuMaps.CARDINAL:
+					var next: Vector2i = tile + direction
+					if bounds.has_point(next) and not visited.has(next) and terrain[next.y][next.x] in [":", "="]:
+						street[next] = true
+						visited[next] = true
+						queue.append(next)
+			if street.size() > main.size():
+				main = street
+	return main
 
 
 
@@ -191,7 +220,7 @@ func _add_settlement_content(map: MapDef, terrain: Array[PackedStringArray], pla
 		if entry[2] == "network" and not city:
 			continue
 		var tile: Vector2i = nearest(terrain, start + (entry[3] as Vector2i), used, ".gF,", Vector2i.DOWN)
-		var line: String = "The paved streets connect the gates, public halls and market."
+		var line: String = "The paved streets connect the public halls, market and roads out of town."
 		if entry[0] == "bamboo_signpost":
 			var addresses: Array[String] = []
 			for location: Dictionary in map.locations.values():
@@ -262,6 +291,8 @@ static func _add_props(map: MapDef, terrain: Array[PackedStringArray], placement
 	for placement: Dictionary in placements:
 		if placement["kind"] != "prop":
 			continue
+		if placement["asset"] in ["city_gate", "paifang_gate"]:
+			continue
 		var tile: Vector2i = point(placement["tile"]) + offset
 		if tile.x < 0 or tile.y < 0 or tile.y >= terrain.size() or tile.x >= terrain[0].size() or used.has(tile):
 			continue
@@ -290,12 +321,12 @@ func border(map: MapDef, schools: Array) -> void:
 	for portal: Dictionary in plan["portals"]:
 		var first: bool = portal["to"] == "region_" + str(schools[0])
 		var gate: Vector2i = point(portal["tile"])
-		var arrival: Vector2i = gate + (Vector2i.DOWN if gate.y == 0 else Vector2i.UP) * 3
-		TianxuMaps._door(map, terrain, gate, TianxuMaps.WORLD_ID, "pass_a" if first else "pass_b")
-		map.spawns["arrival_a" if first else "arrival_b"] = arrival
-		used[gate] = true
-		used[arrival] = true
+		var outward := Vector2i.UP if gate.y == 0 else Vector2i.DOWN
+		var arrival: Vector2i = gate - outward * 3
 		var school: String = schools[0 if first else 1]
+		var road: Array[Vector2i] = [gate, gate - outward, gate - outward * 2, arrival]
+		_open_road(map, terrain, road, outward, used, "pass_a" if first else "pass_b", "Road to " + school.capitalize())
+		map.spawns["arrival_a" if first else "arrival_b"] = arrival
 		var sign: Vector2i = nearest(terrain, arrival + Vector2i(3, 0), used, WALKABLE)
 		TianxuDistricts.fixture(map, terrain, sign, "bamboo_signpost", "%s Dominion" % school.capitalize(), "This road leads to %s." % school.capitalize())
 		used[sign] = true
