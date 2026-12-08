@@ -23,7 +23,7 @@ class CampaignHarness:
 	func _checkpoint_story() -> bool:
 		return true
 
-	func _request_story_scene(scene_id: String, purpose: String) -> bool:
+	func _request_story_scene(scene_id: String, purpose: String, _from_world: bool = false) -> bool:
 		return ChapterProgress.request_scene(profile, scene_id, purpose)
 
 	func resume_story_scene() -> bool:

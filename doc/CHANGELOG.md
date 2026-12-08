@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Connected Chapter 1 to exploration. Meet the home Pillar Hall instructor, enter the Relief Shelter near the inn, and follow the mill road to Deng and the stranded carts. The recovered order and witnesses lead to Duan at the damaged gate, then back to the shelter for the Foundation resolution.
+- Story scenes and battles started in the world return to the player’s current location. An interrupted expedition can be retried from its contact. The cleared road, sheltered survivors and repaired gate are rebuilt from saved quest progress.
 - Integrated the corrected fixed map pack into campaign walking. The mainland streams the 12 authored regions with their repaired river crossings, 48 settlement maps and 17 Border Passes. Settlement doors, service interiors, directional arrivals and pass action costs carry over. Existing saves recover to an authored arrival when their saved tile is blocked.
 - Imported authored building footprints, NPC posts and prop collisions using the game’s pixel-art tilesets and façades. The conversion validates source terrain, dimensions and portal arrivals. The standalone atlas, Maw samples and legacy preview links stay outside campaign travel.
 - Added a shared deck editor to AI Arena and Boss Duels. Search and filter cards across all schools, then add, remove, or replace cards with live deck validation. The Arena supports custom decks on both sides at any match realm. Boss Trials offer a main school and realm selection, and campaign rematches start from a copy of the saved deck when it passes validation.

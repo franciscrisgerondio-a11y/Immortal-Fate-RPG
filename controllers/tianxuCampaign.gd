@@ -7,7 +7,7 @@ signal walk_requested()
 signal maw_requested(zone: int, depth: int)
 signal settlement_reached(id: String)
 signal panel_required()
-signal world_duel_finished(summary: String)
+signal world_encounter_finished(summary: String)
 signal story_scene_requested(scene_id: String)
 
 var profile: PlayerProfile
@@ -138,7 +138,7 @@ func _checkpoint_story() -> bool:
 	return false
 
 
-func _request_story_scene(scene_id: String, purpose: String) -> bool:
+func _request_story_scene(scene_id: String, purpose: String, from_world: bool = false) -> bool:
 	if _scene_in_flight or not _encounter.is_empty() or _screen.visible:
 		return false
 	if _days_left() == 0 and purpose != "replay" and not ChapterProgress.final_prerequisites(profile):
@@ -146,6 +146,8 @@ func _request_story_scene(scene_id: String, purpose: String) -> bool:
 		return false
 	if not ChapterProgress.request_scene(profile, scene_id, purpose):
 		return false
+	if from_world:
+		ChapterProgress.state(profile)["pending_scene"]["from_world"] = true
 	if not _checkpoint_story():
 		ChapterProgress.state(profile)["pending_scene"] = {}
 		_render()
@@ -157,6 +159,7 @@ func complete_story_scene(scene_id: String) -> void:
 	if scene_id != pending_story_scene():
 		return
 	var pending: Dictionary = ChapterProgress.state(profile)["pending_scene"]
+	var from_world: bool = pending.get("from_world", false)
 	if pending.get("purpose") == "resolution" and profile.realm < 8 and not _gate_blocker(true).is_empty():
 		_scene_in_flight = false
 		_message = _gate_blocker(true)
@@ -176,11 +179,11 @@ func complete_story_scene(scene_id: String) -> void:
 			return
 		"expedition":
 			if _checkpoint_story():
-				_start_story_mission()
+				_start_story_mission(from_world)
 			return
 		"challenge":
 			if _checkpoint_story():
-				_prepare_echo()
+				_prepare_echo(from_world)
 			return
 		"revelation":
 			if _checkpoint_story():
@@ -190,13 +193,57 @@ func complete_story_scene(scene_id: String) -> void:
 	_render()
 
 
-func _request_story_resolution() -> bool:
+func _request_story_resolution(from_world: bool = false) -> bool:
 	if not pending_story_scene().is_empty():
 		return resume_story_scene()
 	var scene_id: String = ChapterProgress.chapter_id(profile.realm) + "_resolution"
 	if profile.realm == 8:
 		scene_id = str(ChapterStory.ending(ChapterProgress.final_choice(profile)).get("scene", "c09_resolution"))
-	return _request_story_scene(scene_id, "resolution")
+	return _request_story_scene(scene_id, "resolution", from_world)
+
+
+func story_scene_returns_to_world() -> bool:
+	return ChapterProgress.state(profile).get("pending_scene", {}).get("from_world", false)
+
+
+func request_world_story_action(action: String) -> bool:
+	if not StoryWorldBindings.integrated(profile.realm):
+		return false
+	var count: int = ChapterProgress.completed_quests(profile)
+	var prefix: String = ChapterProgress.chapter_id(profile.realm)
+	match action:
+		"briefing":
+			return count == 0 and _request_story_scene(prefix + "_briefing", "briefing", true)
+		"expedition":
+			if count != 1:
+				return false
+			if ChapterProgress.scene_seen(profile, prefix + "_expedition"):
+				_start_story_mission(true)
+				return _screen.visible
+			return _request_story_scene(prefix + "_expedition", "expedition", true)
+		"testimony":
+			return count == 2 and _request_story_scene(prefix + "_testimony", "testimony", true)
+		"challenge":
+			if count != 3 or not _gate_blocker(true).is_empty():
+				return false
+			_prepare_echo(true)
+			return _screen.visible or _scene_in_flight
+		"resolution":
+			return count == 4 and (profile.realm == 8 or _gate_blocker(true).is_empty()) and _request_story_resolution(true)
+	return false
+
+
+func read_evacuation_order() -> bool:
+	if profile.realm != 0 or ChapterProgress.completed_quests(profile) != 2:
+		return false
+	var flags: Dictionary = profile.campaign["story_flags"]
+	if flags.get(StoryWorldBindings.ORDER_FLAG, false):
+		return true
+	flags[StoryWorldBindings.ORDER_FLAG] = true
+	if _checkpoint_story():
+		return true
+	flags.erase(StoryWorldBindings.ORDER_FLAG)
+	return false
 
 
 func _cancel_battle_preview() -> void:
@@ -206,7 +253,7 @@ func _cancel_battle_preview() -> void:
 	_render()
 
 
-func _start_story_mission() -> void:
+func _start_story_mission(from_world: bool = false) -> void:
 	if not _encounter.is_empty() or not pending_story_scene().is_empty() or _screen.visible or _days_left() == 0:
 		return
 	var names: Array[String] = ["Debt Collector's Captain", "Registry Enforcer", "Furnace Convoy Overseer",
@@ -229,7 +276,7 @@ func _start_story_mission() -> void:
 	if token.is_empty():
 		return
 	_encounter = {"kind": "story_mission", "enemy": enemy, "story_attempt": token,
-		"location": locations[profile.realm], "backdrop": backdrops[profile.realm]}
+		"location": locations[profile.realm], "backdrop": backdrops[profile.realm], "from_world": from_world}
 	if not _checkpoint_story():
 		_encounter.clear()
 		ChapterProgress.clear_interrupted_attempt(profile)
@@ -981,6 +1028,7 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 	var enemy: EnemyGenome = _encounter["enemy"]
 	var kind: String = str(_encounter["kind"])
 	var story_battle: bool = kind in ["story_mission", "echo", "final"]
+	var world_story: bool = story_battle and bool(_encounter.get("from_world", false))
 	var token: Dictionary = _encounter.get("story_attempt", {})
 	if story_battle and (state != _battle._state or not state.battle_over or won != (state.winner_side == 0)
 		or not ChapterProgress.attempt_matches(profile, token, enemy.id)):
@@ -1044,17 +1092,17 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 	if kind == "final" and not won and _days_left() == 0:
 		_end_story("breach", str(ChapterStory.ending("breach")["text"]))
 		return
-	if won and kind in ["echo", "final"] and (kind == "final" or _days_left() > 0):
+	if won and kind in ["echo", "final"] and not world_story and (kind == "final" or _days_left() > 0):
 		_request_story_resolution()
 		return
 	if story_battle and _days_left() > 0:
 		_checkpoint_story()
-	if kind == "world_duel":
+	if kind == "world_duel" or world_story:
 		hide()
 	_after_action(before)
 	# The deadline may open a required panel or begin the final quest.
-	if kind == "world_duel" and not visible:
-		world_duel_finished.emit(_message)
+	if (kind == "world_duel" or world_story) and not visible:
+		world_encounter_finished.emit(_message)
 
 
 func _hunt_rewards(enemy: EnemyGenome, zone: int, depth: int) -> void:
@@ -1097,6 +1145,9 @@ func main_objective() -> String:
 	if count >= 5:
 		return heading + "\nComplete your realm ascent."
 	var quest: Dictionary = chapter["quests"][count]
+	var destination: String = StoryWorldBindings.destination(profile)
+	if not destination.is_empty():
+		return heading + "\n" + str(quest["title"]) + " · " + destination
 	if profile.realm == 8 and count == 3:
 		if not _half_step():
 			return heading + "\nReach Ascension Late to begin The Ninth Oath."
@@ -1162,6 +1213,11 @@ func _quests(place: Dictionary) -> void:
 	var count: int = ChapterProgress.completed_quests(profile)
 	var prefix: String = ChapterProgress.chapter_id(profile.realm)
 	var quests: Array = chapter["quests"]
+	if StoryWorldBindings.integrated(profile.realm) and count < 5:
+		_line(StoryWorldBindings.destination(profile))
+		if count == 3:
+			_realm_chain(place)
+		return
 	match count:
 		0: _button(str(quests[0]["title"]), _request_story_scene.bind(prefix + "_briefing", "briefing"))
 		1:
@@ -1240,7 +1296,10 @@ func _realm_chain(place: Dictionary) -> void:
 				_render()
 		, bool(place["city"]) and place["school"] == profile.main_school)
 	else:
-		_button("Challenge · " + ChapterStory.boss_name(realm), _offer_breakthrough)
+		if StoryWorldBindings.integrated(realm):
+			_line(StoryWorldBindings.destination(profile))
+		else:
+			_button("Challenge · " + ChapterStory.boss_name(realm), _offer_breakthrough)
 
 
 func _path_options() -> Array[String]:
@@ -1338,21 +1397,24 @@ func _offer_breakthrough() -> void:
 	_breakthrough_prompt.popup_centered(Vector2i(850, 0))
 
 
-func _prepare_echo() -> void:
+func _prepare_echo(from_world: bool = false) -> void:
 	if not _gate_blocker(true).is_empty() or not _encounter.is_empty() or ChapterProgress.completed_quests(profile) != 3:
 		return
 	var scene_id: String = ChapterProgress.chapter_id(profile.realm) + "_challenge"
 	if not ChapterProgress.scene_seen(profile, scene_id):
-		_request_story_scene(scene_id, "challenge")
+		_request_story_scene(scene_id, "challenge", from_world)
 		return
 	var enemy: EnemyGenome = TianxuWorld.echo(profile)
 	var token: Dictionary = ChapterProgress.begin_attempt(profile, "echo", enemy.id)
 	if token.is_empty():
 		return
-	_encounter = {"kind": "echo", "enemy": enemy, "story_attempt": token}
+	_encounter = {"kind": "echo", "enemy": enemy, "story_attempt": token, "from_world": from_world}
 	if not _checkpoint_story():
 		_encounter.clear()
 		ChapterProgress.clear_interrupted_attempt(profile)
+		return
+	if from_world:
+		_begin_battle()
 		return
 	var map: MapDef = TianxuWorld.ascension_map(profile.realm)
 	_arena_intro.title = map.display_name

@@ -95,6 +95,7 @@ godot --headless --path . res://tests/testChapters.tscn
 godot --headless --fixed-fps 60 --path . res://tests/smokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyPresentationRunner.tscn
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn
 ```
 
 Run the game in a window for visual verification. Confirm that the title shows the vertical action list. Open **New Game**, change the appearance and school, and press Esc to return to its menu item. Open **Playtest** and check that it shows the starting stage. Check the title and setup at the default and a smaller window size. Change the Arena schools, then use both Boss Duels tabs and leave a fight through **Back to Boss Duels**. In a campaign, open the travel atlas and use Tab and the arrow keys, check card art and actions in Deck, and open a conversation and a Rift Gate. Check the Playtest character screen and market, and inspect the battle hand and HUD.

@@ -283,7 +283,7 @@ func _open_campaign() -> void:
 	_campaign.maw_requested.connect(_walk_into_maw)
 	_campaign.settlement_reached.connect(_visit_campaign_settlement)
 	_campaign.panel_required.connect(_cover_campaign_walk)
-	_campaign.world_duel_finished.connect(_show_world_duel_result)
+	_campaign.world_encounter_finished.connect(_show_world_encounter_result)
 	_campaign.story_scene_requested.connect(_show_campaign_story)
 	_ui_layer.add_child(_campaign)
 	if _campaign._screen.visible:
@@ -311,6 +311,9 @@ func _open_campaign() -> void:
 func _restore_campaign_walk() -> void:
 	var walking_map: String = str(_profile.campaign.get("walk_map", _profile.map_id))
 	var has_saved_tile: bool = _profile.campaign.has("walk_map")
+	if StoryWorldBindings.site_realm(walking_map) >= 0 and not StoryWorldBindings.can_enter(_profile, walking_map):
+		walking_map = _profile.map_id
+		has_saved_tile = false
 	if walking_map == TianxuMaps.WORLD_ID:
 		_load_world_at(_saved_world_tile())
 		if not _can_restore_walk_tile(_profile.tile_pos):
@@ -332,7 +335,9 @@ func _can_restore_walk_tile(tile: Vector2i) -> bool:
 
 func _campaign_map(id: String) -> MapDef:
 	if not _maps.has(id):
-		if id.contains("@"):
+		if StoryWorldBindings.site_realm(id) >= 0:
+			_maps[id] = StoryWorldBindings.build(id, _profile)
+		elif id.contains("@"):
 			_maps[id] = _world_generator.interior(id, _campaign_map(id.get_slice("@", 0)))
 		elif _world_generator.passes.has(id):
 			_maps[id] = _world_generator.border_pass(id)
@@ -340,6 +345,7 @@ func _campaign_map(id: String) -> MapDef:
 			_maps[id] = _world_generator.depth_map(id.get_slice("_", 1).to_int(), id.get_slice("_", 2).to_int())
 		else:
 			_maps[id] = _world_generator.settlement(id)
+			StoryWorldBindings.add_town_entrances(_maps[id], _profile)
 	return _maps[id]
 
 
@@ -401,7 +407,7 @@ func _show_campaign_panel(section: String, zone: int = -1) -> void:
 	_campaign.present(section, in_town, zone)
 
 
-func _show_world_duel_result(summary: String) -> void:
+func _show_world_encounter_result(summary: String) -> void:
 	_resume_campaign_walk()
 	if _state == GameState.OVERWORLD:
 		var lines: Array[String] = []
@@ -419,7 +425,10 @@ func _resume_campaign_walk() -> void:
 		_show_campaign_panel("Quests")
 		return
 	var saved_map: String = str(_profile.campaign.get("walk_map", _profile.map_id))
-	if _current_map == null or _current_map.id != saved_map or _player_actor.tile_pos != _profile.tile_pos or saved_map.begins_with("maw_"):
+	if StoryWorldBindings.site_realm(saved_map) >= 0:
+		_maps.erase(saved_map)
+		_restore_campaign_walk()
+	elif _current_map == null or _current_map.id != saved_map or _player_actor.tile_pos != _profile.tile_pos or saved_map.begins_with("maw_"):
 		_load_campaign_map(saved_map, _profile.tile_pos)
 	_campaign.hide()
 	_enter_overworld()
@@ -991,7 +1000,12 @@ func _on_player_step_finished(tile: Vector2i) -> void:
 func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 	if _campaign != null:
 		_cancel_approach()
-		if target_map_id == TianxuMaps.WORLD_ID:
+		if StoryWorldBindings.site_realm(target_map_id) >= 0:
+			_enter_story_site(target_map_id, target_spawn_name)
+		elif StoryWorldBindings.site_realm(_current_map.id) >= 0:
+			var destination: MapDef = _campaign_map(target_map_id)
+			_load_campaign_map(target_map_id, destination.spawns.get(target_spawn_name, destination.spawns["arrival"]))
+		elif target_map_id == TianxuMaps.WORLD_ID:
 			if _world_generator.passes.has(_current_map.id):
 				var pass_data: Dictionary = _world_generator.passes[_current_map.id]
 				_load_world_at(pass_data["return_a" if target_spawn_name == "pass_a" else "return_b"])
@@ -1025,6 +1039,16 @@ func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 	_load_map(target_map_id, spawn_pos)
 	await _fade(0.0)
 	_input_locked = false
+
+
+func _enter_story_site(id: String, spawn_name: String = "arrival") -> void:
+	if not StoryWorldBindings.can_enter(_profile, id):
+		_show_dialogue(["Speak to the living instructor in your home Pillar Hall first."])
+		return
+	_maps.erase(id)
+	var destination: MapDef = _campaign_map(id)
+	_load_campaign_map(id, destination.spawns.get(spawn_name, destination.spawns["arrival"]))
+	_enter_overworld()
 
 
 func _check_world_duelist() -> bool:
@@ -1211,6 +1235,11 @@ func _try_interact() -> void:
 
 func _use_fixture(fixture: Dictionary) -> void:
 	match fixture["action"]:
+		"story_entry":
+			_enter_story_site(fixture["destination"])
+		"story_order":
+			_campaign.read_evacuation_order()
+			_show_dialogue([fixture["line"]], GameState.OVERWORLD, fixture["name"])
 		"network":
 			_show_campaign_panel("Lantern Network")
 		"notice":
@@ -1352,7 +1381,11 @@ func _talk_to_npc() -> void:
 		"campaign_altar":
 			_show_campaign_panel("Quests")
 		"campaign_pillar":
-			_show_campaign_panel("Pillar Hall")
+			var home_instructor: bool = _profile.realm == 0 and _current_map.id.get_slice("@", 0) == StoryWorldBindings.home(_profile)
+			if not home_instructor or not _campaign.request_world_story_action("briefing"):
+				_show_campaign_panel("Pillar Hall")
+		"story_contact":
+			_talk_to_story_contact(npc)
 		"innkeeper":
 			_profile.hp = _profile.get_max_hp()
 			_profile.respawn_map_id = _current_map.id
@@ -1363,6 +1396,35 @@ func _talk_to_npc() -> void:
 			_open_shop()
 		_:
 			_show_npc_dialogue(npc, npc.dialogue_lines)
+
+
+func _talk_to_story_contact(npc: NpcActor) -> void:
+	var count: int = ChapterProgress.completed_quests(_profile, 0)
+	var lines: Array[String] = npc.dialogue_lines
+	if _profile.realm == 0:
+		match npc.npc_id:
+			"c01_deng":
+				if _campaign.request_world_story_action("expedition"):
+					return
+			"c01_ruan":
+				if count == 2:
+					if _profile.campaign["story_flags"].get(StoryWorldBindings.ORDER_FLAG, false):
+						if _campaign.request_world_story_action("testimony"):
+							return
+					else:
+						lines = ["Read the patrol’s order at the record stand in the west bay. Then we can hear the witnesses together."]
+				elif count == 4 and _campaign.request_world_story_action("resolution"):
+					return
+			"c01_duan":
+				if count == 3:
+					if _campaign.request_world_story_action("challenge"):
+						return
+					var blocker: String = _campaign._gate_blocker(true)
+					if not blocker.is_empty():
+						lines = [blocker]
+				else:
+					lines = ["Hear the witnesses at the shelter before confronting Duan."]
+	_show_npc_dialogue(npc, lines)
 
 
 func _attack_npc() -> void:
@@ -1545,10 +1607,14 @@ func _on_dialogue_finished() -> void:
 		_enter_overworld()
 		return
 	if not completed_scene.is_empty() and _campaign != null:
+		var from_world: bool = _campaign.story_scene_returns_to_world()
 		_state = GameState.CAMPAIGN_PANEL
 		_campaign.complete_story_scene(completed_scene)
 		if _story_scene_id.is_empty() and not _campaign._screen.visible:
-			_show_campaign_panel("Quests")
+			if from_world and not _campaign_has_ended():
+				_resume_campaign_walk()
+			else:
+				_show_campaign_panel("Quests")
 		return
 	if is_instance_valid(_pending_world_duelist):
 		var npc: NpcActor = _pending_world_duelist

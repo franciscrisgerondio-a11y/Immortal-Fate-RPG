@@ -34,6 +34,8 @@ Cast sheets place their wind-up in the first two frames. Anchored spells hold th
 
 The opening conversation uses the portrait and directional idle art of the selected school’s mentor. The guest actor disappears when the dialogue switches to narration, and the scene releases the hero’s standing pose. [Opening conversation](../controllers/gameController.gd)
 
+The Relief Shelter and Evacuation Road reuse Tianxu’s courtyard, camp, crossing and barricade art. Deng, Ruan, Ji, Xu and Duan use their registered character art. The road’s barricade and the shelter’s occupied bays reflect the saved rescue state. [Chapter 1 placement](../data/storyWorldBindings.gd)
+
 The shared [interface theme](../views/storyUi.gd) supplies the panel palette, type, borders and control states. The title, Arena, Boss Duels and campaign screens reuse registered battlebacks under a shade for text legibility. Portraits, campaign section icons, atlas symbols and inventory card art come from the [asset manifest](../assets/assetManifest.json) and retain nearest-neighbor sampling. Menu and HUD accents complement the existing dialogue frame, battle card frames and combat meters. See [interface design](game_design.md#interface-design) for the screen layouts and references.
 
 The opening splash layers the registered Shen Yu, Bai Qinglan, Tang Mingxia, and Ravak portraits over the Cloud Observatory battleback. The portrait shader fades the lower edge of each bust into the scenery while preserving the sprite’s pixel sampling. New Game draws its hero and mentor previews from the current appearance and school. [Splash composition](../views/titleSplash.gd)

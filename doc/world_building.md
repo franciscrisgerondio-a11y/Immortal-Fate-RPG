@@ -470,7 +470,7 @@ Clock omens (from the Great Breach countdown):
 * Market Day: every 10 days merchants set up stalls in cities, and shops offer rare stock.
 * Tournament: every 90 days each city holds a bracket of 3 duels against genome NPCs. A win gives +1 Reputation (once per 90 days) and a prize.
 * Lantern Rite: the Pillar Hall holds a ceremony at the start of each year. It is a small cutscene with story updates.
-* Story events: the opening and nine realm chapters use the saved main-quest sequence in `ChapterStory` and `ChapterProgress`. The archive and Void Relic scenes preserve the mystery; only the final quest reveals the origin. [Quest and scene rules](chapters.md)
+* Story events: the opening and nine realm chapters use the saved main-quest sequence in `ChapterStory` and `ChapterProgress`. Chapter 1 connects each home capital to a Relief Shelter and Evacuation Road. The intact or cleared barricade, rescued families, and repaired ward follow quest progress. The archive and Void Relic scenes preserve the mystery, and the final quest reveals the origin. [Quest and scene rules](chapters.md)
 
 ## 19. Items, Nodes and Treasure Placement
 

@@ -36,7 +36,7 @@ Milestones are ordered by dependencies rather than promised dates. Measure the f
 |---|---|---|---|
 | **M0 — Approved foundation** | **Merged** | Story data, chapter state, dialogue, realm gates, endings and regression coverage | PR #3 merged; the documented baseline remains reproducible |
 | **Corrected geography** | Implemented before M1 | Native map adapter, authored entrances, service compatibility and safe save recovery | Map regressions exercise the corrected mainland, passes and all settlement services |
-| **M1 — Chapter 1 in the world** | Next; depends on M0 | Reusable quest-to-world bindings plus one complete, explorable chapter | A fresh character can finish Chapter 1 through world interactions, save/reload at its checkpoints, and advance exactly once after the resolution |
+| **M1 — Chapter 1 in the world** | Implemented | Home instructor, shelter, evacuation road and damaged ward gate | A fresh character can finish Chapter 1 through world interactions, save/reload at its checkpoints, and advance exactly once after the resolution |
 | **M2 — Investigation and rescue** | After M1 | Chapters 2–3: registry, transfer route, furnace convoy, witnesses and recovery | The evidence chain and rescued families persist across both chapters; neither route requires a later realm to enter |
 | **M3 — Regional consequences** | After M2 | Chapters 4–6: lake relief, Fangspine crossing and archive | Flood, alliance and testimony states survive travel/reload; consequences remain visible when revisiting earlier places |
 | **M4 — Tribunal and finale** | After M3 | Chapters 7–9: regent, tribunal, witness wards, Ravak and endings | The full campaign is traversable; all three final routes preserve the revelation/choice order and correct ward behavior |
@@ -59,7 +59,7 @@ The quest log becomes a guide to the next place and a way to resume a pending co
 
 ### 4.2 Chapter 1 interaction plan
 
-These are proposed bindings for the next implementation, not new requirements retroactively imposed on completed saves.
+The current bindings and save behavior are documented with the campaign rules. Earlier completed quests reconstruct the matching local consequences. [Chapter 1 walking route](chapters.md#chapter-1--the-gate-left-open)
 
 | Existing quest | Proposed world interaction | Visible result |
 |---|---|---|

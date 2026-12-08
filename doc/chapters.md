@@ -15,10 +15,21 @@ This is the implementation contract for the current campaign. The complete narra
 | `ChapterProgress` | Ordered quests, allowed scenes, encounter attempt identity, completion and migration |
 | `TianxuCampaign` | Playable actions, gate validation, mission/boss encounters, resources, ascent and ending transactions |
 | `GameController` / `DialogueBox` | Speaker changes, portraits, safe name substitution, opening staging and scene completion |
+| `StoryWorldBindings` | Story locations, contact positions and map changes derived from the existing chapter progress |
 
 The nine chapter IDs are `c01` through `c09`. Quest IDs append `_q01` through `_q05`. Existing `tribulation_1` through `tribulation_8` encounter IDs remain compatible; their numbers refer to the target realm index, while the chapter itself belongs to the realm being completed.
 
 ## Chapters 1–8
+
+### Chapter 1 — The Gate Left Open
+
+Begin at the home capital’s Pillar Hall. The living instructor directs the player to the Relief Shelter near the inn. Follow the east exit to the mill road, where Deng waits at the patrol’s barricade. Win that expedition to clear the crossing and move the stranded families to the shelter.
+
+Read the recovered order at the shelter’s record stand, then talk to Ruan to hear the witnesses. Pursue Foundation preparation through the existing home services, then meet Duan at the damaged gate beyond the mill crossing. Return to Ruan after victory to resolve the chapter and ascend. The quest panel shows directions and prerequisite actions for Chapter 1. It retains the existing chapter controls for Chapters 2–9.
+
+The order’s inspection is saved separately from testimony. Combat and dialogue still award only their existing quests. Chapter scenes opened from the world restore the current map and tile after the last line. The shelter’s occupants and the repaired route are derived from chapter progress, including on an older save with the corresponding quests completed.
+
+### Progression rules
 
 Each chapter follows this playable sequence:
 
@@ -85,9 +96,11 @@ godot --headless --editor --path . --import
 godot --headless --path . res://tests/testChapters.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyPresentationRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --sword
 ```
 
-The chapter suite checks ordering, gate conditions, exact encounter matching, duplicate callbacks, materials, migration and final-quest entry. The presentation runner checks the actual speaker/portrait flow, mandatory dialogue completion, custom names, school selection and save recovery. The existing story smoke suite continues to cover the broader world, combat presentation, services and campaign integration.
+The chapter suite checks ordering, gate conditions, exact encounter matching, duplicate callbacks, materials, migration and final-quest entry. The presentation runner checks the actual speaker and portrait flow, mandatory dialogue completion, custom names, school selection and save recovery. The story smoke suite covers broader world and combat presentation. The story-world runner checks the twelve home entrances and the full route from Fire and Sword through walking and dialogue. It covers interrupted and lost expeditions, local testimony and the saved Foundation resolution with controlled battle outcomes.
 
 Manual playthroughs should also check dialogue readability at small windows, all twelve school openings, loss/retry pacing, the costs of each cultivation path and the emotional continuity between chapters. Automated state checks establish that transitions work; they do not establish that the new campaign's combat difficulty or total duration is balanced.
 
