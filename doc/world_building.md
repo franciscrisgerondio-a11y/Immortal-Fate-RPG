@@ -123,11 +123,11 @@ Map types:
 
 ## 6. World Generation Pipeline
 
-The mainland uses a fixed landscape plan with grid-aligned lakes, shallows, groves, rock fields, and ridges. Adjacent rectangles form straight edges and stepped corners. Every story uses the same settlement layouts, Border Passes, and routes. Maw depths use a fixed layout seed. The optional signed 64-bit encounter seed is saved as text and controls variation such as route duelist genomes and daily weather.
+Every story uses the corrected authored mainland, settlements, Border Passes, and routes. The conversion validates the region grids against the mainland mosaic and preserves the five repaired river crossings. It translates source terrain into the game’s movement and encounter codes before runtime. Maw depths use a fixed layout seed. The optional signed 64-bit encounter seed is saved as text and controls variation such as route duelist genomes and daily weather.
 
-The mainland builder paints each dominion's 320 by 320 tile region using the coordinates in [TianxuLandscape](../data/tianxuLandscape.gd). It reserves the city and village footprints and connects their entrances to each other and the Border Pass mouths with tile-scale A*. Ground costs 1, forest costs 3, and shallows cost 8. Rock, cliffs, and deep water are blocked in the search. Trails are three tiles wide and pass roads are four tiles wide on dry terrain. The crossing itself uses bridge tiles where the route meets water. A blocked search can fall back to a direct route with a right-angle turn. The map regression checks that every settlement and pass mouth is reachable by road.
+The mainland builder streams the converted 320 by 320 region rows in 32 by 32 chunks. It adds the registered settlement and pass entrances at their authored coordinates. Route challengers, herbs and Field Art obstacles use nearby open tiles. The map regression checks that the 48 settlements and 17 passes are reachable by road. The campaign retains its nine native Maw layouts and six legacy Playtest maps. [Map adapter and data regeneration](narrative_verification.md#corrected-map-regression)
 
-The builder slices the resulting rows into 32 by 32 streamed chunks. Route challengers, herb spots, and Field Art obstacles have fixed positions near settlements. Additional ruins, Qi Springs, Treasure Caches, and hidden hollows remain part of the design targets.
+Continuing an existing story restores its saved location when the tile is safe. If the new layout blocks that tile or places a portal there, the game uses the corresponding map’s safe arrival. Mainland recovery returns the player to the road outside their current settlement.
 
 ## 7. Biomes by Dominion
 
@@ -139,7 +139,7 @@ Each dominion has a biome that sets its tileset, plants, weather and music. Name
 * Fist (Titan Gate Temple): granite foothills, boulder fields, snow caps. Weather: wind.
 * Palm (Hollow Lotus Convent): lotus marsh, boardwalks, willows. Weather: rain.
 * Finger (Needle Void Court): tall stone needles, salt flats, dry lakes. Weather: clear.
-* Fire (Ember Throne Sect): volcanic basalt, ash fields, lava rivers (blocked), hot springs. `~` marks lava, `s` marks hot springs, and `g` marks ash ground. Weather: ash.
+* Fire (Ember Throne Sect): volcanic basalt, ash fields, lava rivers and hot springs. The map uses `l` for blocked lava and `~` for water. Weather: ash.
 * Water (Nine Springs Hall): lakes, springs, frozen shores. Weather: rain, snow.
 * Thunder (Heavenly Tribulation Peak): copper plateau, lightning pylons. Weather: storm.
 * Wind (Skyfall Gale Court): open grassland, windmills, a desert near Sandwhisper. Weather: wind, sandstorm.
@@ -170,11 +170,11 @@ The renderer selects from 21 biome kits with 25 modular cells each, plus shared 
 
 ## 9. Settlement Generation
 
-Each settlement has its own fixed district order, street positions and NPC posts. Cross streets shift at block boundaries. Side lanes and forecourts connect the building fronts to the four signed gates. Clinic, inn, hall, and house façades use a shared front-facing projection and sit on grid-aligned paved foundations. Click the façade to approach its centered step. Leaving the interior returns to the doorstep immediately south of the door. Existing interior IDs are retained. Actors and props sort by their ground contact. [Street and district plans](../data/tianxuSettlementPlans.gd) · [Art placement profiles](../data/overworldArt.gd)
+Settlement streets, footprints, doors and NPC posts follow the corrected plans. Each town preserves its authored gates and has four directional exits. The adapter connects additional gates to the nearest usable approach. Clinic, inn, hall and house façades sit on grid-aligned foundations. Click the façade to approach its centered step. The existing service and interior IDs retain their functions at the new addresses, and leaving an interior returns to its doorstep. Other authored buildings can be inspected at the door. Actors and props sort by ground contact. [Map adapter](../data/fixedMapAdapter.gd) · [Art placement profiles](../data/overworldArt.gd)
 
 ### City (64 by 64 tiles)
 
-Capitals have 23 buildings. Each has a sect court with School and Pillar Halls, an academy block with dormitories, a market hall and restaurant, a clinic and inn precinct, a training yard with meditation and sparring halls, and two residential neighborhoods with nine houses. Herb plots, courtyards, market stalls and landmark gardens separate the busy streets from quieter spaces.
+Capitals retain 23 accessible interiors across their sect, market, clinic, training, and residential districts. The corrected plans add other exterior building footprints such as stalls and workshops. Herb plots, courtyards and landmark gardens separate the busy streets from quieter spaces.
 
 The civic court holds the Breakthrough Altar, Rift Gate, notice board, directory, spring and interactive Lantern Tower. Springmere's public district centers on its quay, Starcut's on its garden, and Cinderhold's on its kiln yard. The planned story-driven Lantern Tower visual states include dimming after the Prologue and relighting at Realm 9 Early.
 
@@ -184,7 +184,7 @@ The Settlement panel illustrates local destinations and shows their compass dist
 
 ### Village (32 by 32 tiles)
 
-Villages have ten buildings. Each places its Task Hall and school branch beside an outdoor training ground, the shop, restaurant and inn around a market lane, and five residences around a shared garden. The common holds the Rift Gate, well and notice board. Its landmark may be a pond, canal, grove, orchard, stalls, smithy or memorial. Canal bridges connect both banks. The four district positions, crooked junction, doorstep coordinates and staffed gate are fixed separately for every village.
+Villages retain ten accessible interiors, including the Task Hall, shop, school branch, inn, restaurant and five residences. The corrected plans place those destinations among local farms, ferries, caravan quarters and watch posts. The common area includes a Rift Gate and a notice board. Outdoor instructors and guards occupy fixed posts.
 
 ### Interiors
 
@@ -204,7 +204,7 @@ Routes:
 
 Border Passes:
 * 17 passes in total: 9 between neighbors in a row and 8 between neighbors in a column.
-* Each pass is its own map, 20 by 40 tiles, with the biome of both sides blended.
+* Each pass is its own 20 by 40 map with terrain from both adjoining schools. Crossing a walkable region boundary follows that border’s pass and spends the same entry slot as using its marked gate.
 * A pass has a guard post (2 NPCs), a rest pavilion and 1 to 2 duelists.
 
 The Seal Wall:
@@ -529,7 +529,7 @@ Saving:
 
 Streaming:
 * Chunks of 32 by 32 tiles. Keep the player's chunk and the 8 around it loaded, and prepare the next ring when the player is within 16 tiles of a chunk edge. Unload chunks that are 3 or more away.
-* The first visit prepares the fixed terrain and route rows for the dominion. Chunk streaming slices the prepared rows. Measure the 5 ms chunk target separately from the first region build.
+* The first visit loads the dominion’s authored terrain rows and portal coordinates. Chunk streaming slices the prepared rows. Measure the 5 ms chunk target separately from initial region loading.
 * At most 120 active NPCs and beasts are updated at a time. NPCs outside the loaded area only keep their schedule and do not move.
 * Click to interact path finding uses A star limited to 400 nodes.
 * Texture atlas limit: 2048 by 2048 per biome.

@@ -2,7 +2,7 @@
 
 **Status:** Approved narrative and campaign foundation merged on 8 December 2026 through [PR #3](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/pull/3), merge commit `2e82fab33edce4d0ff1c385c3454252d913a6306`, into `Trial-Branch-Testing-Purposes-Only`.
 
-This roadmap describes the next work. It does not claim that the proposed maps, interactions, effects, or playtests already exist. The story is already playable through the quest interface, authored dialogue, dedicated card encounters, and saved chapter progression. The next goal is to make that campaign live naturally in the explorable world.
+The story foundation provides authored dialogue, dedicated card encounters and saved chapter progression. The geography milestone brings the corrected authored mainland, settlements and Border Passes into campaign walking. The following milestones connect chapter actions and persistent consequences to those locations. [Current map integration](world_building.md#6-world-generation-pipeline)
 
 The approved [story bible](story.md) and [dialogue manuscript](dialogue_script.md) remain the narrative sources. [Chapter implementation](chapters.md) defines the progression contract. [Narrative verification](narrative_verification.md) records the tests performed before the merge. Future requested story changes should update those sources and their affected bindings together, keeping stable quest and character IDs wherever possible.
 
@@ -35,6 +35,7 @@ Milestones are ordered by dependencies rather than promised dates. Measure the f
 | Milestone | Status / dependency | Deliverable | Completion gate |
 |---|---|---|---|
 | **M0 — Approved foundation** | **Merged** | Story data, chapter state, dialogue, realm gates, endings and regression coverage | PR #3 merged; the documented baseline remains reproducible |
+| **Corrected geography** | Implemented before M1 | Native map adapter, authored entrances, service compatibility and safe save recovery | Map regressions exercise the corrected mainland, passes and all settlement services |
 | **M1 — Chapter 1 in the world** | Next; depends on M0 | Reusable quest-to-world bindings plus one complete, explorable chapter | A fresh character can finish Chapter 1 through world interactions, save/reload at its checkpoints, and advance exactly once after the resolution |
 | **M2 — Investigation and rescue** | After M1 | Chapters 2–3: registry, transfer route, furnace convoy, witnesses and recovery | The evidence chain and rescued families persist across both chapters; neither route requires a later realm to enter |
 | **M3 — Regional consequences** | After M2 | Chapters 4–6: lake relief, Fangspine crossing and archive | Flood, alliance and testimony states survive travel/reload; consequences remain visible when revisiting earlier places |

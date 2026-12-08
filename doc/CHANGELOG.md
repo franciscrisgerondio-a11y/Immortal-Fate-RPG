@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Integrated the corrected fixed map pack into campaign walking. The mainland streams the 12 authored regions with their repaired river crossings, 48 settlement maps and 17 Border Passes. Settlement doors, service interiors, directional arrivals and pass action costs carry over. Existing saves recover to an authored arrival when their saved tile is blocked.
+- Imported authored building footprints, NPC posts and prop collisions using the game’s pixel-art tilesets and façades. The conversion validates source terrain, dimensions and portal arrivals. The standalone atlas, Maw samples and legacy preview links stay outside campaign travel.
 - Added a shared deck editor to AI Arena and Boss Duels. Search and filter cards across all schools, then add, remove, or replace cards with live deck validation. The Arena supports custom decks on both sides at any match realm. Boss Trials offer a main school and realm selection, and campaign rematches start from a copy of the saved deck when it passes validation.
 - Directional movement effects such as Lightning Step, Shadow Step, and Ripple Slip now travel from either caster to the opposing fighter. The effect fades at the end of its path while Evade remains on the caster. Local hops play above the caster.
 - Intent Release now erupts at the defender’s feet. Stationary attacks such as Charge Up and Harden Skin play on the defender from either side of the arena. Self-only effects such as Qi Shield play on the caster.

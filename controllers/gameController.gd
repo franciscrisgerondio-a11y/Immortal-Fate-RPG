@@ -288,21 +288,7 @@ func _open_campaign() -> void:
 	_ui_layer.add_child(_campaign)
 	if _campaign._screen.visible:
 		return
-	var walking_map: String = str(_profile.campaign.get("walk_map", _profile.map_id))
-	var has_saved_tile: bool = _profile.campaign.has("walk_map")
-	if walking_map == TianxuMaps.WORLD_ID:
-		_load_world_at(_saved_world_tile())
-		if not _is_tile_walkable(_profile.tile_pos):
-			_load_world_at(_world_generator.anchors[_profile.map_id] + Vector2i.DOWN)
-	else:
-		var map: MapDef = _campaign_map(walking_map)
-		var arrival: Vector2i = map.spawns.get("start", map.spawns.get("arrival", Vector2i.ZERO))
-		var spawn: Vector2i = _profile.tile_pos if has_saved_tile and map.is_in_bounds(_profile.tile_pos) else arrival
-		_load_campaign_map(walking_map, spawn)
-		if spawn != arrival and (not _is_tile_walkable(spawn) or map.warps.has(map.pos_key(spawn))):
-			_player_actor.place_at_tile(arrival)
-			_profile.tile_pos = arrival
-			_update_debug_overlay()
+	_restore_campaign_walk()
 	if _campaign_has_ended():
 		_show_campaign_panel("Settlement")
 	else:
@@ -320,6 +306,28 @@ func _open_campaign() -> void:
 				_show_campaign_panel("Quests")
 			elif not _campaign.resume_story_scene():
 				_resume_campaign_walk()
+
+
+func _restore_campaign_walk() -> void:
+	var walking_map: String = str(_profile.campaign.get("walk_map", _profile.map_id))
+	var has_saved_tile: bool = _profile.campaign.has("walk_map")
+	if walking_map == TianxuMaps.WORLD_ID:
+		_load_world_at(_saved_world_tile())
+		if not _can_restore_walk_tile(_profile.tile_pos):
+			_load_world_at(_world_generator.settlement_exit(_profile.map_id, "south"))
+	else:
+		var map: MapDef = _campaign_map(walking_map)
+		var arrival: Vector2i = map.spawns.get("start", map.spawns.get("arrival", Vector2i.ZERO))
+		var spawn: Vector2i = _profile.tile_pos if has_saved_tile and map.is_in_bounds(_profile.tile_pos) else arrival
+		_load_campaign_map(walking_map, spawn)
+		if spawn != arrival and not _can_restore_walk_tile(spawn):
+			_player_actor.place_at_tile(arrival)
+			_profile.tile_pos = arrival
+			_update_debug_overlay()
+
+
+func _can_restore_walk_tile(tile: Vector2i) -> bool:
+	return _is_tile_walkable(tile) and not _current_map.warps.has(_current_map.pos_key(tile))
 
 
 func _campaign_map(id: String) -> MapDef:
@@ -381,7 +389,9 @@ func _show_campaign_panel(section: String, zone: int = -1) -> void:
 		_campaign.world_position = _current_map.world_origin + _player_actor.tile_pos
 	elif _world_generator.passes.has(_current_map.id):
 		var ends: Dictionary = _world_generator.passes[_current_map.id]
-		_campaign.world_position = ends["a" if _player_actor.tile_pos.y >= TianxuMaps.BORDER_SIZE.y / 2 else "b"]
+		var a: Vector2i = _current_map.spawns["arrival_a"]
+		var b: Vector2i = _current_map.spawns["arrival_b"]
+		_campaign.world_position = ends["a" if _player_actor.tile_pos.distance_squared_to(a) < _player_actor.tile_pos.distance_squared_to(b) else "b"]
 	else:
 		_campaign.world_position = _world_generator.anchors[_profile.map_id]
 	if section in ["Travel", "Lantern Network"]:
@@ -420,8 +430,7 @@ func _show_campaign_world(side: String) -> void:
 		return
 	if not _campaign_places.has(_current_map.id):
 		return
-	var direction: Vector2i = TianxuMaps.TOWN_GATES.get(side, Vector2i.DOWN)
-	_load_world_at(_world_generator.anchors[_current_map.id] + direction)
+	_load_world_at(_world_generator.settlement_exit(_current_map.id, side))
 	_resume_campaign_walk()
 
 
@@ -897,11 +906,9 @@ func _is_tile_walkable(pos: Vector2i) -> bool:
 	if _current_map == null or not _current_map.is_in_bounds(pos):
 		return false
 	var ch: String = _current_map.get_tile_char(pos)
-	if ch in ["#", "T", "I", "M", "L", "W", "O"] or (ch == "~" and _campaign == null):
+	if ch in ["#", "T", "I", "M", "L", "W", "O", "l", "q"] or (ch == "~" and _campaign == null):
 		return false
 	if _campaign != null:
-		if ch == "~" and _is_lava(pos):
-			return false
 		var art_key: String = _obstacle_key(pos)
 		if ch in ["~", "s", "i"] and int(_frozen_tiles.get(art_key, 0)) > Time.get_ticks_msec():
 			return true
@@ -928,10 +935,16 @@ func _is_tile_walkable(pos: Vector2i) -> bool:
 
 
 func _on_player_step_finished(tile: Vector2i) -> void:
+	var previous: Vector2i = _profile.tile_pos
 	_profile.tile_pos = tile
 	_update_debug_overlay()
 
 	if _campaign != null and _current_map.id == TianxuMaps.WORLD_ID:
+		var crossing: Dictionary = _world_generator.border_crossing(_current_map.world_origin + previous, _current_map.world_origin + tile)
+		if not crossing.is_empty():
+			_record_world_tile(_current_map.world_origin + previous)
+			await _perform_warp(crossing["target_map"], crossing["target_spawn"])
+			return
 		_record_world_tile(_current_map.world_origin + tile)
 	var warp_key: String = _current_map.pos_key(tile)
 	if _current_map.warps.has(warp_key):
@@ -981,8 +994,7 @@ func _perform_warp(target_map_id: String, target_spawn_name: String) -> void:
 		if target_map_id == TianxuMaps.WORLD_ID:
 			if _world_generator.passes.has(_current_map.id):
 				var pass_data: Dictionary = _world_generator.passes[_current_map.id]
-				var inward: Vector2i = Vector2i(pass_data["b"] - pass_data["a"]).sign()
-				_load_world_at(pass_data["a"] - inward if target_spawn_name == "pass_a" else pass_data["b"] + inward)
+				_load_world_at(pass_data["return_a" if target_spawn_name == "pass_a" else "return_b"])
 			else:
 				_show_campaign_world(target_spawn_name)
 		elif _world_generator.passes.has(target_map_id):
@@ -1167,6 +1179,8 @@ func _try_interact() -> void:
 	var ch: String = _current_map.get_tile_char(faced)
 	if ch == "R" and _campaign != null:
 		_enter_rift_gate()
+	elif ch == "l" and _campaign != null:
+		_show_dialogue(["The lava blocks the way."])
 	elif _campaign != null and (TianxuMaps.FIELD_ARTS.has(ch) or ch == "~"):
 		_use_field_art(faced, ch)
 	elif _campaign != null and ch == "h":
@@ -1227,9 +1241,6 @@ func _is_winter_water() -> bool:
 
 
 func _use_field_art(tile: Vector2i, code: String) -> void:
-	if code == "~" and _is_lava(tile):
-		_show_dialogue(["The lava blocks the way."])
-		return
 	var key: String = _obstacle_key(tile)
 	if _profile.is_picked_up(key):
 		return
@@ -1245,7 +1256,7 @@ func _use_field_art(tile: Vector2i, code: String) -> void:
 	if school == "water":
 		for distance: int in range(6):
 			var position: Vector2i = tile + direction * distance
-			if _current_map.get_tile_char(position) not in ["~", "s", "i"] or _is_lava(position):
+			if _current_map.get_tile_char(position) not in ["~", "s", "i"]:
 				break
 			_frozen_tiles[_obstacle_key(position)] = Time.get_ticks_msec() + 60000
 		return
@@ -1265,11 +1276,6 @@ func _use_field_art(tile: Vector2i, code: String) -> void:
 		return
 	_profile.set_picked_up(key, true)
 	_update_debug_overlay()
-
-
-func _is_lava(tile: Vector2i) -> bool:
-	return _current_map.id == TianxuMaps.WORLD_ID and _current_map.get_tile_char(tile) == "~" \
-		and TianxuMaps.dominion_at(_current_map.world_origin + tile) == "fire"
 
 
 func _start_maw_hunt(npc: NpcActor = null) -> void:

@@ -190,8 +190,10 @@ func _painted_cell(tile: Vector2i, code: String, lots: Dictionary) -> Vector3i:
 				"s": index = _shore_index(tile)
 			if index >= 0:
 				return Vector3i(_terrain_sources[kit], index % 5, floori(index / 5.0))
-			if code in ["~", "s"] and _liquid_sources.has(kit):
-				return Vector3i(_liquid_sources[kit], 0, 0)
+			if code in ["~", "s", "l"]:
+				var liquid: String = "water" if _map.fixed_geography and kit == "fire" and code != "l" else kit
+				if _liquid_sources.has(liquid):
+					return Vector3i(_liquid_sources[liquid], 0, 0)
 	var fallback: Vector2i = _atlas_cell(_terrain_index(tile, code, lots))
 	return Vector3i(0, fallback.x, fallback.y)
 
@@ -219,8 +221,10 @@ func _atlas_cell(index: int) -> Vector2i:
 
 func _terrain_index(tile: Vector2i, code: String, lots: Dictionary) -> int:
 	var biome: String = _biome_at(tile)
+	if code == "l":
+		return Tile.FIRE_MAGMA
 	if code == "~":
-		if _map.id == TianxuMaps.WORLD_ID and biome == "fire":
+		if not _map.fixed_geography and _map.id == TianxuMaps.WORLD_ID and biome == "fire":
 			return Tile.FIRE_MAGMA
 		return Tile.DEEP_WATER
 	if _map.id.contains("@") or _map.id in ["inn", "market", "sect_hall", "tribulation_hall"]:
@@ -231,8 +235,8 @@ func _terrain_index(tile: Vector2i, code: String, lots: Dictionary) -> int:
 			return Tile.WOOD_FLOOR if temple else Tile.TEMPLE_FLOOR
 		return Tile.TEMPLE_FLOOR if temple else Tile.WOOD_FLOOR
 	match code:
-		"yard_sand": return Tile.YARD_SAND
-		"farm_soil": return Tile.FARM_SOIL
+		"yard_sand", ",": return Tile.YARD_SAND
+		"farm_soil", "q": return Tile.FARM_SOIL
 		"s": return Tile.SHALLOW_WATER
 		"=": return Tile.BRIDGE
 		"T":

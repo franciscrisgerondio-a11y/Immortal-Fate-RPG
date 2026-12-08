@@ -165,6 +165,7 @@ func _run() -> void:
 	_check_world_area(game._world_generator)
 	_check_fixed_tile_art(game)
 	_check_walkable_grove(game)
+	_check_fixed_map_save_recovery(game)
 	await _check_building_door(game)
 	_check_overworld_art(game)
 	await _check_overworld_fixture(game, campaign)
@@ -189,8 +190,10 @@ func _run() -> void:
 	game._load_world_at(border["a"] - Vector2i.RIGHT)
 	await _walk_one(game, Vector2i.RIGHT, &"move_right", pass_id)
 	_check("entering a Border Pass spends one slot", game._current_map.id == pass_id and profile.time_slot == 1)
-	game._load_campaign_map(pass_id, Vector2i(10, 1))
-	await _walk_one(game, Vector2i.UP, &"move_up", TianxuMaps.WORLD_ID)
+	var pass_exit: Vector2i = game._current_map.spawns["arrival_b"]
+	var exit_direction: Vector2i = Vector2i.UP if pass_exit.y < 20 else Vector2i.DOWN
+	game._load_campaign_map(pass_id, pass_exit + exit_direction * 2)
+	await _walk_one(game, exit_direction, &"move_up" if exit_direction.y < 0 else &"move_down", TianxuMaps.WORLD_ID)
 	_check("the far pass exit is free and reaches the neighboring dominion", profile.time_slot == 1
 		and TianxuMaps.dominion_at(game._saved_world_tile()) == "fist")
 	var village_tile: Vector2i = game._world_generator.anchors["fist_village1"]
@@ -201,7 +204,7 @@ func _run() -> void:
 	_check("arrival follows the approached gate", profile.tile_pos == game._current_map.spawns["west"])
 	await _walk_one(game, Vector2i.LEFT, &"move_left", TianxuMaps.WORLD_ID)
 	_check("leaving the west gate returns to the west road for free",
-		game._saved_world_tile() == village_tile + Vector2i.LEFT and profile.time_slot == 2)
+		game._saved_world_tile() == game._world_generator.settlement_exit("fist_village1", "west") and profile.time_slot == 2)
 	game._enter_mapped_settlement("fist_village1")
 	game._walk_into_maw(1, 1)
 	game._walk_into_maw(0, 2)
@@ -819,17 +822,36 @@ func _check_walkable_grove(game: GameController) -> void:
 	var grove: MapDef = game._current_map
 	var walkable: bool = false
 	var solid_trunk: bool = false
-	for y: int in range(grove.get_height()):
-		for x: int in range(grove.get_width() - 1):
-			var tile: Vector2i = Vector2i(x, y)
-			if grove.get_tile_char(tile) == "T" and grove.get_tile_char(tile + Vector2i.RIGHT) == "F":
-				walkable = game._is_tile_walkable(tile + Vector2i.RIGHT)
+	for prop: Dictionary in grove.props:
+		var tile: Vector2i = prop["tile"]
+		if not str(prop["asset"]).begins_with("tree_") or grove.get_tile_char(tile) != "O":
+			continue
+		for direction: Vector2i in TianxuMaps.CARDINAL:
+			if grove.get_tile_char(tile + direction) == "F" and game._is_tile_walkable(tile + direction):
+				walkable = true
 				solid_trunk = not game._is_tile_walkable(tile)
-				break
 		if walkable and solid_trunk:
 			break
 	_check("forest floor is walkable and visible tree trunks block their own tile", walkable and solid_trunk)
 	game._load_campaign_map(town.id, town.spawns["start"])
+
+
+func _check_fixed_map_save_recovery(game: GameController) -> void:
+	var town: MapDef = game._current_map
+	var saved_tile: Vector2i = game._player_actor.tile_pos
+	game._restore_campaign_walk()
+	_check("a safe saved town tile keeps its position", game._current_map.id == town.id and game._player_actor.tile_pos == saved_tile)
+	game._profile.tile_pos = Vector2i.ZERO
+	game._restore_campaign_walk()
+	_check("a blocked old town tile recovers to the authored start", game._current_map.id == town.id and game._player_actor.tile_pos == town.spawns["start"])
+	game._profile.campaign["walk_map"] = TianxuMaps.WORLD_ID
+	game._profile.campaign["world_x"] = -1
+	game._profile.campaign["world_y"] = -1
+	game._restore_campaign_walk()
+	_check("an invalid mainland save recovers to the town approach", game._current_map.id == TianxuMaps.WORLD_ID
+		and game._can_restore_walk_tile(game._player_actor.tile_pos)
+		and game._saved_world_tile() == game._world_generator.settlement_exit(town.id, "south"))
+	game._load_campaign_map(town.id, saved_tile)
 
 
 func _check_overworld_art(game: GameController) -> void:

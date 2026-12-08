@@ -8,6 +8,7 @@ var world_origin: Vector2i = Vector2i.ZERO
 var locations: Dictionary = {}
 var biome: String = ""
 var exit_biome: String = ""
+var fixed_geography: bool = false
 var props: Array[Dictionary] = []
 var interactables: Dictionary[Vector2i, Dictionary] = {}
 var landmarks: Array[Dictionary] = []

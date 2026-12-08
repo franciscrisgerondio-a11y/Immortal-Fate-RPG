@@ -33,7 +33,7 @@ The settlement layout follows the principle of tying services to recognizable bu
 
 ## Overworld and interaction
 
-- The mainland measures 1,280 × 960 tiles across 12 fixed dominions. It connects 12 capitals at 64 × 64, 36 villages at 32 × 32, and 17 separate Border Passes at 20 × 40. Terrain is streamed in 32 × 32 chunks. Each dominion has placed landscape features and the routes connect the same places in every story.
+- The corrected 1,280 × 960 mainland streams 32 × 32 chunks from 12 authored dominions. It links 12 capitals at 64 × 64, 36 villages at 32 × 32, and 17 separate Border Passes at 20 × 40. Terrain and settlement addresses stay fixed across encounter seeds. Nine native Maw zones and the older Playtest maps keep their own layouts.
 - Press M to survey the mainland. The map marks your position and each settlement and pass. Selecting a dominion shows all four settlements and their visited state. Using a Lantern Tower adds travel for eligible visited capitals after the Realm 4 unlock.
 - The signed 64-bit encounter seed is saved as text. Continuing from a blocked mainland tile places the player on the road outside their last settlement. Blocked local positions recover to the map's arrival or starting tile.
 - Move with WASD or arrows and hold Shift to run. Left-click an NPC or object to approach and interact. Manual movement or right-click cancels the approach. The NPC interaction menu offers Talk, Attack where available, and Nevermind.

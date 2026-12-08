@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="FixedMapRecord" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/fixedMapRecord.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rows = PackedStringArray(
+"####FFFgg:::gggg####",
+"###FFFFFg:::ggggg###",
+"###FFFFFg:::ggggg###",
+"##FFFFFFg:::ggggg###",
+"##FFFFFFg:::gggggg##",
+"##FFFFFgg:::gggggg##",
+"##FFFFFgg:::gggggg##",
+"#FFFFFFgg:::gggggg##",
+"#FF.....g:::gggggg##",
+"#FF.:::.::::ggggggg#",
+"#FF.:::.g:::ggggggg#",
+"#FF.:::.g:::ggggggg#",
+"#FF.:::.::::ggggggg#",
+"#FF.....:::gggggggg#",
+"#FFFFFFg:::gggggggg#",
+"##FFFFFg:::gggggggg#",
+"##FFFFFg:::gggggggg#",
+"##FFFFFF:::gggggggg#",
+"###FFFFF:::ggggggg##",
+"###FFFFF::::gggggg##",
+"####FFFFF:::gggggg##",
+"####FFFFF:::ggggg###",
+"####FFFFF::::ggg####",
+"####FFFFFg:::ggg####",
+"####FFFFFg:::ggg####",
+"####FFFFFg::.....###",
+"####FFFFFg::.:::.###",
+"####FFFFFg::.:::.###",
+"####FFFFF:::.:::.###",
+"####FFFFF:::.:::.###",
+"###FFFFFF:::.....###",
+"###FFFFFF:::ggggg###",
+"###FFFFFg:::ggggg###",
+"###FFFFFg:::ggggg###",
+"###FFFFFg:::gggggg##",
+"###FFFFFg:::gggggg##",
+"###FFFFFg:::gggggg##",
+"###FFFFFg:::gggggg##",
+"####FFFgg:::gggggg##",
+"#####gggg:::ggggg###"
+)
+metadata_json = "{\"spawn\":[10,3],\"placements\":[{\"kind\":\"building\",\"role\":\"watchhouse\",\"name\":\"North Pass Watch\",\"tile\":[6,10],\"footprint\":[4,8,4,3],\"door\":[6,11],\"asset\":\"watchhouse\",\"interaction\":\"inspect_only\",\"campaign_service_status\":\"unbound\"},{\"kind\":\"building\",\"role\":\"lodge\",\"name\":\"South Patrol Refuge\",\"tile\":[15,28],\"footprint\":[13,26,4,3],\"door\":[15,29],\"asset\":\"lodge\",\"interaction\":\"inspect_only\",\"campaign_service_status\":\"unbound\"},{\"kind\":\"prop\",\"name\":\"City Gate\",\"tile\":[10,2],\"asset\":\"city_gate\",\"blocking\":false,\"draw_size\":[4.5,3]},{\"kind\":\"prop\",\"name\":\"City Gate\",\"tile\":[10,37],\"asset\":\"city_gate\",\"blocking\":false,\"draw_size\":[4.5,3]},{\"kind\":\"prop\",\"name\":\"Campfire Lit\",\"tile\":[5,12],\"asset\":\"campfire_lit\",\"blocking\":false,\"draw_size\":[1.2,1.4]},{\"kind\":\"prop\",\"name\":\"Boulder\",\"tile\":[4,18],\"asset\":\"boulder\",\"blocking\":false,\"draw_size\":[1.35,1.3]},{\"kind\":\"prop\",\"name\":\"Notice Board\",\"tile\":[11,5],\"asset\":\"notice_board\",\"blocking\":false,\"draw_size\":[1.4,1.32]},{\"kind\":\"prop\",\"name\":\"Bamboo Signpost\",\"tile\":[12,35],\"asset\":\"bamboo_signpost\",\"blocking\":false,\"draw_size\":[1,1.4]},{\"kind\":\"npc\",\"id\":\"city_guard_1\",\"identity\":\"city_guard\",\"name\":\"City Guard\",\"tile\":[11,4],\"asset\":\"city_guard\",\"at\":\"North pass gate\",\"role\":\"watchhouse\",\"hostile\":false,\"character_id\":null},{\"kind\":\"npc\",\"id\":\"city_guard_2\",\"identity\":\"city_guard\",\"name\":\"City Guard\",\"tile\":[8,36],\"asset\":\"city_guard\",\"at\":\"South pass gate\",\"role\":\"watchhouse\",\"hostile\":false,\"character_id\":null},{\"kind\":\"npc\",\"id\":\"general_shop_merchant_1\",\"identity\":\"general_shop_merchant\",\"name\":\"General Shop Merchant\",\"tile\":[13,30],\"asset\":\"general_shop_merchant\",\"at\":\"Patrol refuge\",\"role\":\"trade\",\"hostile\":false,\"character_id\":null},{\"kind\":\"prop\",\"name\":\"Grass Clump\",\"tile\":[4,34],\"asset\":\"grass_clump\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Grass Clump\",\"tile\":[14,35],\"asset\":\"grass_clump\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Bush\",\"tile\":[2,13],\"asset\":\"bush\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Tree Pine\",\"tile\":[7,5],\"asset\":\"tree_pine\",\"blocking\":false,\"draw_size\":[1.64,2.12]},{\"kind\":\"prop\",\"name\":\"Fern\",\"tile\":[7,23],\"asset\":\"fern\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Bush\",\"tile\":[15,22],\"asset\":\"bush\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Bush\",\"tile\":[14,4],\"asset\":\"bush\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Tree Pine\",\"tile\":[5,37],\"asset\":\"tree_pine\",\"blocking\":false,\"draw_size\":[1.64,2.12]},{\"kind\":\"prop\",\"name\":\"Grass Clump\",\"tile\":[7,30],\"asset\":\"grass_clump\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Bush\",\"tile\":[5,16],\"asset\":\"bush\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Tree Pine\",\"tile\":[16,13],\"asset\":\"tree_pine\",\"blocking\":false,\"draw_size\":[1.64,2.12]},{\"kind\":\"prop\",\"name\":\"Grass Clump\",\"tile\":[14,31],\"asset\":\"grass_clump\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Grass Clump\",\"tile\":[3,19],\"asset\":\"grass_clump\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Boulder\",\"tile\":[17,18],\"asset\":\"boulder\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Fern\",\"tile\":[12,17],\"asset\":\"fern\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Grass Clump\",\"tile\":[4,5],\"asset\":\"grass_clump\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Tree Pine\",\"tile\":[4,22],\"asset\":\"tree_pine\",\"blocking\":false,\"draw_size\":[1.64,2.12]},{\"kind\":\"prop\",\"name\":\"Bush\",\"tile\":[16,8],\"asset\":\"bush\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Boulder\",\"tile\":[7,33],\"asset\":\"boulder\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Fern\",\"tile\":[5,2],\"asset\":\"fern\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Bush\",\"tile\":[4,25],\"asset\":\"bush\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Boulder\",\"tile\":[13,9],\"asset\":\"boulder\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Tree Pine\",\"tile\":[13,13],\"asset\":\"tree_pine\",\"blocking\":false,\"draw_size\":[1.64,2.12]},{\"kind\":\"prop\",\"name\":\"Grass Clump\",\"tile\":[4,28],\"asset\":\"grass_clump\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Bush\",\"tile\":[17,35],\"asset\":\"bush\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Grass Clump\",\"tile\":[2,10],\"asset\":\"grass_clump\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Grass Clump\",\"tile\":[3,31],\"asset\":\"grass_clump\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Fern\",\"tile\":[8,27],\"asset\":\"fern\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Boulder\",\"tile\":[6,19],\"asset\":\"boulder\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Fern\",\"tile\":[17,5],\"asset\":\"fern\",\"blocking\":false,\"draw_size\":[0.85,1.15]},{\"kind\":\"prop\",\"name\":\"Tree Pine\",\"tile\":[2,16],\"asset\":\"tree_pine\",\"blocking\":false,\"draw_size\":[1.64,2.12]}],\"districts\":[{\"name\":\"Patrol refuge\",\"rect\":[3,8,14,23],\"use\":\"Two guard posts and a sheltered rest stop\"}],\"portals\":[{\"name\":\"Thunder Dominion\",\"tile\":[10,0],\"to\":\"region_thunder\",\"arrival\":[177,315],\"id\":\"pass_thunder_palm:link:00\",\"purpose\":\"border_pass\",\"preview_only\":false,\"campaign_ready\":false},{\"name\":\"Palm Dominion\",\"tile\":[10,39],\"to\":\"region_palm\",\"arrival\":[177,4],\"id\":\"pass_thunder_palm:link:01\",\"purpose\":\"border_pass\",\"preview_only\":false,\"campaign_ready\":false}]}"

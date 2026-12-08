@@ -50,6 +50,19 @@ godot --headless --path . --script res://tests/testWrath.gd
 godot --headless --path . --script res://tools/exportDialogue.gd
 ```
 
+## Corrected map regression
+
+The campaign uses 77 converted records. The world mosaic is represented by its 12 region grids, alongside 48 settlements and 17 passes. To regenerate from the supplied standalone pack, run the following from the repository root.
+
+```text
+python tools/import_fixed_maps.py assets/Immortal_Fate_Fixed_Maps
+godot --headless --editor --path . --import
+godot --headless --path . --script res://tests/testMaps.gd
+godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
+```
+
+The importer checks the source schemas, dimensions, terrain codes, visual index bounds, footprints, portal arrivals, and region-to-world terrain agreement. The map runner checks the five repaired river seams, Fire lava, the pass graph, authored settlement lots, and access to the existing service rooms. The story smoke runner checks in-game walk collision, doorstep returns, directional arrivals, and action costs.
+
 Use a separate operating-system user-data directory for these runners because the integration suites intentionally create and overwrite save fixtures. The verified Linux runs set `XDG_DATA_HOME` to a distinct temporary directory per suite.
 
 When fixtures invoke the final battle callback directly, they set the defeated fighter’s HP to zero, record the winner and mark the battle complete so the campaign’s result guard accepts the callback.

@@ -560,6 +560,8 @@ func _settlement(place: Dictionary) -> void:
 	]
 	for landmark: Dictionary in settlement_map.landmarks:
 		var key: String = "%s@%d" % [settlement_map.id, landmark["index"]]
+		if not settlement_map.locations.has(key):
+			continue
 		var building: String = settlement_map.locations[key]["name"]
 		if not services.has(building):
 			continue

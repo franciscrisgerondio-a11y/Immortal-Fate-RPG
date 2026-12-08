@@ -346,6 +346,8 @@ Pillar Assist retains the existing combat rule. The new finale gives it a narrat
 
 The outer save version stays **2** and the existing user-data directory is preserved when the visible title changes. Existing player names, appearances, schools, cards, resources, map positions, time and side quests remain usable.
 
+Existing campaign saves keep their walk tile when it remains safe in the corrected geography. A blocked tile or portal resolves to the map’s arrival tile. On the mainland, recovery uses the road outside the saved settlement. The stable service and interior IDs preserve access to rooms from earlier saves. [Corrected geography](world_building.md#6-world-generation-pipeline)
+
 `campaign.chapter_state` adds its own schema version. It stores per-chapter quest completions, expedition and boss victories, resolution/ascent state, the pending scene, final revelation and ending choice. A scene is complete only after the dialogue finishes; pending scenes resume after loading. Saving during a pending resolution cannot award the next realm twice.
 
 Story checkpoints write and flush a temporary file before replacing the previous complete save. A failed or interrupted write therefore leaves the previous checkpoint available.
