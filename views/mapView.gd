@@ -36,13 +36,18 @@ const FIELD_PROPS: Dictionary = {
 	"p": "world_lightning_stone", "u": "world_updraft", "c": "world_mountain_stone",
 	"v": "world_sprout_bridge_unbuilt", "w": "stone_stele", "h": "herbs",
 }
+const CANOPY: Dictionary = {
+	"blade": "dead_tree", "fire": "dead_tree", "finger": "tree_blossom",
+	"palm": "tree_blossom", "spear": "bamboo_clump", "water": "tree_blossom", "wood": "tree_blossom",
+}
 
 var ground_layer: TileMapLayer
 var _miasma_layer: TileMapLayer
 var _props: Node2D
 var _shadows: Node2D
-var _wall_trim: Node2D
+var _terrain_edges: Node2D
 var _town_walls: Array[Vector2i] = []
+var _rock_steps: PackedByteArray
 var _prop_textures: Dictionary[String, AtlasTexture] = {}
 var _fixture_bounds: Dictionary[Vector2i, Rect2] = {}
 var _map: MapDef
@@ -74,9 +79,9 @@ func _ready() -> void:
 	_shadows = Node2D.new()
 	_shadows.z_index = 1
 	add_child(_shadows)
-	_wall_trim = Node2D.new()
-	_wall_trim.draw.connect(_draw_town_walls)
-	add_child(_wall_trim)
+	_terrain_edges = Node2D.new()
+	_terrain_edges.draw.connect(_draw_terrain_edges)
+	add_child(_terrain_edges)
 
 
 func render_map(map: MapDef) -> bool:
@@ -84,12 +89,15 @@ func render_map(map: MapDef) -> bool:
 	ground_layer.clear()
 	_miasma_layer.clear()
 	_town_walls.clear()
-	_wall_trim.queue_redraw()
+	_rock_steps.clear()
+	_terrain_edges.queue_redraw()
 	queue_redraw()
 	if map == null or ground_layer.tile_set == null:
 		_render_props()
 		return false
 	var town: bool = map.fixed_geography and not map.locations.is_empty()
+	if map.id == TianxuMaps.WORLD_ID or not map.exit_biome.is_empty():
+		_rock_steps = RockRelief.heights(map)
 	for y: int in range(map.get_height()):
 		for x: int in range(map.get_width()):
 			var tile: Vector2i = Vector2i(x, y)
@@ -103,6 +111,9 @@ func render_map(map: MapDef) -> bool:
 			if code == "yard_sand" or (map.id == TianxuMaps.WORLD_ID and code in ["F", "T"]):
 				band = MapDef.Elevation.HIGH
 			var choice: Vector3i = _painted_cell(tile, code)
+			if code == "#" and not _rock_steps.is_empty():
+				var height: int = _rock_height(tile)
+				band = [MapDef.Elevation.MID, MapDef.Elevation.HIGH, MapDef.Elevation.MID, MapDef.Elevation.LOW][height]
 			if code == "s" and band == MapDef.Elevation.MID:
 				band = MapDef.Elevation.LOW
 			layer.set_cell(tile, choice.x, Vector2i(choice.y, choice.z), band)
@@ -111,28 +122,66 @@ func render_map(map: MapDef) -> bool:
 
 
 func _draw() -> void:
-	if _map != null and (_map.id.contains("@") or not _map.interior_theme.is_empty()):
+	if _map != null and (_map.id.contains("@") or not _map.interior_theme.is_empty() or not _map.exit_biome.is_empty()):
 		var margin: Vector2 = Vector2.ONE * 512.0
 		var extent: Vector2 = Vector2(_map.get_width(), _map.get_height()) * Config.TILE_SIZE
 		draw_rect(Rect2(-margin, extent + margin * 2.0), Color("#20292e"))
 
 
-func _draw_town_walls() -> void:
+func _draw_terrain_edges() -> void:
 	const COPING: Color = Color("#c0b095")
 	const OUTLINE: Color = Color("#413830")
 	var edge: float = Config.TILE_SIZE
 	for tile: Vector2i in _town_walls:
 		var base: Vector2 = Vector2(tile) * edge
 		if _map.get_tile_char(tile + Vector2i.UP) != "#":
-			_wall_trim.draw_rect(Rect2(base, Vector2(edge, 1.0)), OUTLINE)
-			_wall_trim.draw_rect(Rect2(base + Vector2.DOWN, Vector2(edge, 2.0)), COPING)
+			_terrain_edges.draw_rect(Rect2(base, Vector2(edge, 1.0)), OUTLINE)
+			_terrain_edges.draw_rect(Rect2(base + Vector2.DOWN, Vector2(edge, 2.0)), COPING)
 		if _map.get_tile_char(tile + Vector2i.DOWN) != "#":
-			_wall_trim.draw_rect(Rect2(base + Vector2(0, edge - 3.0), Vector2(edge, 2.0)), COPING)
-			_wall_trim.draw_rect(Rect2(base + Vector2(0, edge - 1.0), Vector2(edge, 1.0)), OUTLINE)
+			_terrain_edges.draw_rect(Rect2(base + Vector2(0, edge - 3.0), Vector2(edge, 2.0)), COPING)
+			_terrain_edges.draw_rect(Rect2(base + Vector2(0, edge - 1.0), Vector2(edge, 1.0)), OUTLINE)
 		if _map.get_tile_char(tile + Vector2i.LEFT) != "#":
-			_wall_trim.draw_rect(Rect2(base, Vector2(1.0, edge)), OUTLINE)
+			_terrain_edges.draw_rect(Rect2(base, Vector2(1.0, edge)), OUTLINE)
 		if _map.get_tile_char(tile + Vector2i.RIGHT) != "#":
-			_wall_trim.draw_rect(Rect2(base + Vector2(edge - 1.0, 0), Vector2(1.0, edge)), OUTLINE)
+			_terrain_edges.draw_rect(Rect2(base + Vector2(edge - 1.0, 0), Vector2(1.0, edge)), OUTLINE)
+	if _rock_steps.is_empty():
+		return
+	var rock_textures: Dictionary = {}
+	for biome: String in TianxuWorld.GRID:
+		if _terrain_sources.has(biome):
+			var source: TileSetAtlasSource = ground_layer.tile_set.get_source(_terrain_sources[biome])
+			rock_textures[biome] = source.texture
+	for y: int in _map.get_height():
+		for x: int in _map.get_width():
+			var tile := Vector2i(x, y)
+			var height: int = _rock_height(tile)
+			if height == 0:
+				continue
+			_draw_rock_face(tile, height, edge, rock_textures)
+
+
+func _draw_rock_face(tile: Vector2i, height: int, edge: float, rock_textures: Dictionary) -> void:
+	var kit: String = _biome_at(tile)
+	var rock: Color = Color(TianxuMaps.BIOMES[kit][1])
+	var base: Vector2 = Vector2(tile) * edge
+	if _rock_height(tile + Vector2i.DOWN) < height:
+		const CLIFF_FACE := Rect2(32, 128, 32, 32)
+		var face := Rect2(base + Vector2.DOWN * 5.0, Vector2(edge, edge - 5.0))
+		var texture: Texture2D = rock_textures.get(kit)
+		if texture != null:
+			_terrain_edges.draw_texture_rect_region(texture, face, CLIFF_FACE)
+		else:
+			_terrain_edges.draw_rect(face, rock.darkened(0.30))
+		_terrain_edges.draw_rect(Rect2(base + Vector2.DOWN * 4.0, Vector2(edge, 1.0)), rock.lightened(0.32))
+		_terrain_edges.draw_rect(Rect2(base + Vector2(0, edge - 1.0), Vector2(edge, 1.0)), rock.darkened(0.48))
+	if _rock_height(tile + Vector2i.LEFT) < height:
+		_terrain_edges.draw_rect(Rect2(base, Vector2(1.0, edge)), rock.darkened(0.32))
+	if _rock_height(tile + Vector2i.RIGHT) < height:
+		_terrain_edges.draw_rect(Rect2(base + Vector2(edge - 2.0, 0), Vector2(2.0, edge)), rock.darkened(0.41))
+
+
+func _rock_height(tile: Vector2i) -> int:
+	return RockRelief.height_at(_rock_steps, _map.get_width(), tile)
 
 
 func _build_tileset() -> TileSet:
@@ -211,11 +260,14 @@ func _painted_cell(tile: Vector2i, code: String) -> Vector3i:
 				".", "m": index = 0
 				"g", "F", "T": index = 4
 				"#", "L":
-					if _map.landmarks.is_empty():
+					if code == "#" and not _rock_steps.is_empty():
+						index = 2
+					elif _map.landmarks.is_empty():
 						index = 21
 				"s": index = _shore_index(tile)
 			if index >= 0:
-				return Vector3i(_terrain_sources[kit], index % 5, floori(index / 5.0))
+				var shore_kit: String = "water" if code == "s" and kit == "fire" and _map.fixed_geography else kit
+				return Vector3i(_terrain_sources.get(shore_kit, _terrain_sources[kit]), index % 5, floori(index / 5.0))
 			if code in ["~", "s", "l"]:
 				var liquid: String = "water" if _map.fixed_geography and kit == "fire" and code != "l" else kit
 				if _liquid_sources.has(liquid):
@@ -333,7 +385,7 @@ func _render_props() -> void:
 			elif ch == "B":
 				_add_prop("stone_stele", tile)
 			elif ch == "T" and (_map.id == TianxuMaps.WORLD_ID or posmod(hash(tile), 11) == 0):
-				_add_prop("tree_pine", tile)
+				_add_prop(CANOPY.get(_biome_at(tile), "tree_pine"), tile)
 			elif FIELD_PROPS.has(ch):
 				var world: Vector2i = _map.world_origin + tile
 				var key: String = "%s_obstacle_%d_%d" % [_map.id, world.x, world.y]

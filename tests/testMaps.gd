@@ -31,7 +31,10 @@ func _init() -> void:
 	print("%s: corrected river joins, lava, and reciprocal pass entrances" % ["PASS" if geography else "FAIL"])
 	var edge_roads: bool = _validate_edge_roads()
 	print("%s: settlements and passes use continuous roads through their map edges" % ["PASS" if edge_roads else "FAIL"])
-	var all_passed: bool = complete and passed == maps.size() and mainland_connected and districts_connected and geography and edge_roads
+	var landscape: bool = _validate_landscape()
+	print("%s: all 12 regions have fixed roadside features and rock relief agrees across stream windows" % ["PASS" if landscape else "FAIL"])
+	var all_passed: bool = complete and passed == maps.size() and mainland_connected and districts_connected \
+		and geography and edge_roads and landscape
 	print("%s: %d/%d maps passed" % ["PASS" if all_passed else "FAIL", passed, maps.size()])
 	quit(0 if all_passed else 1)
 
@@ -136,6 +139,34 @@ func _is_edge_road(map: MapDef, edge: Vector2i, outward: Vector2i, arrival: Stri
 
 func _is_arch_prop(prop: Dictionary) -> bool:
 	return prop["asset"] in ["city_gate", "paifang_gate", "paifang_frontal"]
+
+
+func _validate_landscape() -> bool:
+	var generator := TianxuMaps.new(0, TianxuWorld.settlements())
+	for school: String in TianxuWorld.GRID:
+		var rows: Array[String] = generator._build_region(school)
+		for site: Array in MainlandLandscape.SITES[school]:
+			var form: int = site[0]
+			var expected: String = ["FT", "g", "#", "~", "s", "FT"][form]
+			if rows[site[2]][site[1]] not in expected:
+				print("Missing ",
+					MainlandLandscape.Form.keys()[form], " at ", school, " ", Vector2i(site[1], site[2]))
+				return false
+		var origin: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(school))
+		var a: MapDef = generator.walk_window(origin + Vector2i(107, 104))
+		var b: MapDef = generator.walk_window(origin + Vector2i(139, 104))
+		var first: PackedByteArray = RockRelief.heights(a)
+		var second: PackedByteArray = RockRelief.heights(b)
+		var bounds := Rect2i(a.world_origin, Vector2i(a.get_width(), a.get_height()))
+		var overlap: Rect2i = bounds.intersection(Rect2i(b.world_origin, Vector2i(b.get_width(), b.get_height())))
+		for y: int in range(overlap.position.y, overlap.end.y):
+			for x: int in range(overlap.position.x, overlap.end.x):
+				var point := Vector2i(x, y)
+				if RockRelief.height_at(first, a.get_width(), point - a.world_origin) \
+					!= RockRelief.height_at(second, b.get_width(), point - b.world_origin):
+					print("Relief seam at ", school, " ", point)
+					return false
+	return true
 
 
 func _validate_districts() -> bool:

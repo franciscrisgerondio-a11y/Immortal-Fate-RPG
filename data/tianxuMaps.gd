@@ -165,14 +165,16 @@ func settlement_exit(id: String, side: String) -> Vector2i:
 
 
 func _build_region(school: String) -> Array[String]:
-	var rows: Array[String] = FixedMapAdapter.rows("region_" + school)
+	var source_id: String = "region_" + school
+	var terrain: Array[PackedStringArray] = FixedMapAdapter.grid(source_id)
+	MainlandLandscape.compose(school, terrain, _fixed.metadata(source_id)["placements"])
 	var origin: Vector2i = _origin(TianxuWorld.GRID.find(school))
 	for tile: Vector2i in _entrances:
 		if dominion_at(tile) == school:
 			var local: Vector2i = tile - origin
-			if rows[local.y][local.x] != "=":
-				rows[local.y][local.x] = ":"
-	return rows
+			if terrain[local.y][local.x] != "=":
+				terrain[local.y][local.x] = ":"
+	return MapBuilder.to_rows(terrain)
 
 
 func _chunk(chunk: Vector2i) -> Array[PackedStringArray]:
@@ -228,7 +230,7 @@ func walk_window(center: Vector2i) -> MapDef:
 		var origin: Vector2i = _origin(index)
 		if Rect2i(origin, Vector2i.ONE * REGION_SIZE).intersects(Rect2i(map.world_origin, Vector2i(96, 96))):
 			_fixed.region_contents(map, grid, TianxuWorld.GRID[index], origin, occupied)
-	_record_shore_neighbors(map, grid)
+	_record_terrain_neighbors(map)
 	var position_in_chunk: Vector2i = center - chunk_center * CHUNK_SIZE
 	var forward: Vector2i = Vector2i(-1 if position_in_chunk.x < CHUNK_SIZE / 2.0 else 1, -1 if position_in_chunk.y < CHUNK_SIZE / 2.0 else 1)
 	for offset: int in range(-2, 3):
@@ -241,20 +243,27 @@ func walk_window(center: Vector2i) -> MapDef:
 	return map
 
 
-func _record_shore_neighbors(map: MapDef, grid: Array[PackedStringArray]) -> void:
-	var last: int = grid.size() - 1
-	for i: int in grid.size():
-		var edge: Array[Vector2i] = [Vector2i(i, 0), Vector2i(last, i), Vector2i(i, last), Vector2i(0, i)]
-		for side: int in CARDINAL.size():
-			var tile: Vector2i = edge[side]
-			if grid[tile.y][tile.x] not in ["s", ","]:
-				continue
-			var neighbor: Vector2i = tile + CARDINAL[side]
-			var world: Vector2i = map.world_origin + neighbor
-			if not Rect2i(Vector2i.ZERO, WORLD_SIZE).has_point(world):
-				continue
-			var chunk: Vector2i = Vector2i(Vector2(world) / float(CHUNK_SIZE))
-			map.terrain_fringe[neighbor] = _chunk(chunk)[world.y % CHUNK_SIZE][world.x % CHUNK_SIZE]
+func _record_terrain_neighbors(map: MapDef) -> void:
+	var window := Rect2i(map.world_origin, Vector2i.ONE * CHUNK_SIZE * 3)
+	var surrounding: Rect2i = window.grow(RockRelief.REACH).intersection(Rect2i(Vector2i.ZERO, WORLD_SIZE))
+	for y: int in range(surrounding.position.y, surrounding.end.y):
+		if y < window.position.y or y >= window.end.y:
+			_record_terrain_strip(map, y, surrounding.position.x, surrounding.end.x)
+		else:
+			_record_terrain_strip(map, y, surrounding.position.x, window.position.x)
+			_record_terrain_strip(map, y, window.end.x, surrounding.end.x)
+
+
+func _record_terrain_strip(map: MapDef, y: int, start_x: int, end_x: int) -> void:
+	var x: int = start_x
+	while x < end_x:
+		var chunk := Vector2i(floori(x / float(CHUNK_SIZE)), floori(y / float(CHUNK_SIZE)))
+		var row: PackedStringArray = _chunk(chunk)[y % CHUNK_SIZE]
+		var next_chunk: int = mini(end_x, (chunk.x + 1) * CHUNK_SIZE)
+		for world_x: int in range(x, next_chunk):
+			var local := Vector2i(world_x, y) - map.world_origin
+			map.terrain_fringe[local] = row[world_x % CHUNK_SIZE]
+		x = next_chunk
 
 
 func _bake_maw_elevation(map: MapDef, noise: FastNoiseLite) -> void:

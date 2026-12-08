@@ -125,7 +125,7 @@ Map types:
 
 Every story uses the corrected authored mainland, settlements, Border Passes, and routes. The conversion validates the region grids against the mainland mosaic and preserves the five repaired river crossings. It translates source terrain into the game’s movement and encounter codes before runtime. Maw depths use a fixed layout seed. The optional signed 64-bit encounter seed is saved as text and controls variation such as route duelist genomes and daily weather.
 
-The mainland builder streams the converted 320 by 320 region rows in 32 by 32 chunks. It adds the registered settlement and pass entrances at their authored coordinates. Route challengers, herbs and Field Art obstacles use nearby open tiles. The map regression checks that the 48 settlements and 17 passes are reachable by road. The campaign retains its nine native Maw layouts and six legacy Playtest maps. [Map adapter and data regeneration](narrative_verification.md#corrected-map-regression)
+The mainland builder streams the converted 320 by 320 region rows in 32 by 32 chunks. It adds the registered settlement and pass entrances at their authored coordinates. Four fixed terrain sites per dominion bring groves, meadows, ponds and ridges closer to settlement roads. Tree stands follow existing forest floor, leaving space around roads and authored props. Route challengers, herbs and Field Art obstacles use nearby open tiles. The map regression checks that the 48 settlements and 17 passes are reachable by road. The campaign retains its nine native Maw layouts and six legacy Playtest maps. [Map adapter and data regeneration](narrative_verification.md#corrected-map-regression)
 
 Continuing an existing story restores its saved location when the tile is safe. If the new layout blocks that tile or places a portal there, the game uses the corresponding map’s safe arrival. Mainland recovery returns the player to the road outside their current settlement.
 
@@ -166,7 +166,7 @@ Rules for terrain types:
 * Lava, deep void, and tree trunks are blocked. On the mainland `F` marks walkable forest floor and `T` marks a visible trunk. A canopy can cover nearby walkable tiles.
 * Updraft tiles (Wind biome and cliffs) carry the player up one cliff level with Glide.
 
-The renderer selects from 21 biome kits with 25 modular cells each, plus shared paving, bridge and wall art. Liquid surfaces run four 0.5-second frames, with lava or void art where the biome calls for it. Straight and corner shoreline pieces match cardinal neighbors where available. Hollow Maw ground and liquid retain elevation shades. The map tile codes still define movement and depth. Full 47-mask transitions and animated flowers and banners remain design targets.
+The renderer selects from 21 biome kits with 25 modular cells each, plus shared paving, bridge and wall art. Liquid surfaces run four 0.5-second frames, with lava or void art where the biome calls for it. Straight and corner shoreline pieces match cardinal neighbors where available. Mainland and Border Pass cliffs use rock caps, exposed faces and up to three stepped shelves. The renderer samples the neighborhood beyond the stream window so cliff and shoreline art join at its edges. Hollow Maw ground and liquid retain their own elevation shades. The map tile codes still define movement and depth. Full 47-mask transitions and animated flowers and banners remain design targets.
 
 ## 9. Settlement Generation
 

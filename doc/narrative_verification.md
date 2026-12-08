@@ -4,6 +4,8 @@
 
 The map suite checks the pavement at the edge and approach of all four roads in each of the 48 settlements and both ends of all 17 Border Passes. Map connectivity, landmark doors and bridge returns are verified in the same run, and campaign smoke exercises moving out to the mainland and back through an approach.
 
+The landscape regression verifies the authored terrain at each of the 48 roadside sites and compares every overlapping cliff height in paired streamed windows across the 12 dominions. The corrected river joins, bridge arrivals and all 3,809 original Fire lava cells remain covered.
+
 ## Early campaign navigation and presentation
 
 Verified with Godot 4.7.2 on Windows using isolated save directories.
