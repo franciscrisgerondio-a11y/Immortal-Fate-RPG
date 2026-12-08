@@ -6,6 +6,8 @@ The story foundation provides authored dialogue, dedicated card encounters and s
 
 The approved [story bible](story.md) and [dialogue manuscript](dialogue_script.md) remain the narrative sources. [Chapter implementation](chapters.md) defines the progression contract. [Narrative verification](narrative_verification.md) records the tests performed before the merge. Future requested story changes should update those sources and their affected bindings together, keeping stable quest and character IDs wherever possible.
 
+The table below describes the original foundation milestone. The [current manuscript](dialogue_script.md) and [chapter rules](chapters.md) reflect the subsequent dialogue and quest-guidance revision.
+
 ## 1. What is already integrated
 
 | Area | Merged behavior | Remaining integration work |

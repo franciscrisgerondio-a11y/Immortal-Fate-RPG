@@ -12,40 +12,40 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "The Gate Left Open",
 		"boss_name": "Duan Jinheng, the Broken Spear",
 		"boss_asset": "echo_hollow_disciple",
-		"summary": "Recover the people and promises scattered by the broken home gate.",
+		"summary": "Three carts are marked safe on the evacuation tally. None reached the shelter.",
 		"quests": [
 			{
 				"id": "c01_q01",
 				"title": "The Empty Place",
-				"objective": "Meet the living instructor and count the survivors of the home-gate breach.",
+				"objective": "Meet the instructor in the home Pillar Hall and check the evacuation tally.",
 				"kind": "briefing",
 				"scene": "c01_briefing"
 			},
 			{
 				"id": "c01_q02",
 				"title": "The Last Evacuation",
-				"objective": "Escort the stranded refugees through the evacuation route and win its story encounter.",
+				"objective": "Speak to Deng An at the mill barricade and defeat the patrol holding the carts.",
 				"kind": "expedition",
 				"scene": "c01_expedition"
 			},
 			{
 				"id": "c01_q03",
 				"title": "A Captain's Signature",
-				"objective": "Hear the survivors and compare the evacuation order with the gate damage.",
+				"objective": "Read the Evacuation Order at the Relief Shelter, then hear the survivors with Ruan Qinghe.",
 				"kind": "testimony",
 				"scene": "c01_testimony"
 			},
 			{
 				"id": "c01_q04",
 				"title": "The Broken Spear",
-				"objective": "Reach Late Qi Gathering, prepare the Foundation gate, and confront Duan Jinheng.",
+				"objective": "Prepare for Foundation at the home Breakthrough Altar and defeat Duan at the damaged gate.",
 				"kind": "tribulation",
 				"scene": "c01_challenge"
 			},
 			{
 				"id": "c01_q05",
 				"title": "Room at the Table",
-				"objective": "Resolve Duan's defeat and secure the refugees before entering Foundation.",
+				"objective": "Return to Ruan at the Relief Shelter and hear Duan's statement.",
 				"kind": "resolution",
 				"scene": "c01_resolution"
 			}
@@ -57,40 +57,40 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "A Price for Every Name",
 		"boss_name": "Xie Canglan, the Glass Magistrate",
 		"boss_asset": "echo_glass_elder",
-		"summary": "Challenge a magistrate who turns missing people into profitable debts.",
+		"summary": "Duan's debt release leads to the magistrate who controls the refugee rolls and the official account of the breach.",
 		"quests": [
 			{
 				"id": "c02_q01",
 				"title": "The Unregistered",
-				"objective": "Bring Duan's debt order to the refugee registry and hear Xie Canglan's terms.",
+				"objective": "Meet Ruan Qinghe at the Refugee Registry by the Needlegate Library.",
 				"kind": "briefing",
 				"scene": "c02_briefing"
 			},
 			{
 				"id": "c02_q02",
 				"title": "The Seized Register",
-				"objective": "Recover the original refugee register from its guarded transfer.",
+				"objective": "Speak to Deng An at the transfer office and defeat the registry escort.",
 				"kind": "expedition",
 				"scene": "c02_expedition"
 			},
 			{
 				"id": "c02_q03",
 				"title": "Two Copies of the Truth",
-				"objective": "Compare the original register with the charge against your mentor.",
+				"objective": "Read the Original Register and Copied Register, then speak to Xu Yunniang.",
 				"kind": "testimony",
 				"scene": "c02_testimony"
 			},
 			{
 				"id": "c02_q04",
 				"title": "The Glass Magistrate",
-				"objective": "Reach Late Foundation, prepare the Crystal gate, and confront Xie Canglan.",
+				"objective": "Prepare for Crystal Condensation and defeat Xie Canglan in the registry hearing room.",
 				"kind": "tribulation",
 				"scene": "c02_challenge"
 			},
 			{
 				"id": "c02_q05",
 				"title": "A Name Restored",
-				"objective": "Restore the refugees' standing and follow the missing names to the furnaces.",
+				"objective": "Return to Ruan at the Refugee Registry to reopen the ration rolls.",
 				"kind": "resolution",
 				"scene": "c02_resolution"
 			}
@@ -102,40 +102,40 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "The Furnace of Borrowed Years",
 		"boss_name": "Pei Shouyuan, the Furnace Warden",
 		"boss_asset": "echo_furnace_warden",
-		"summary": "Free the people whose lives have become fuel for the war's medicine.",
+		"summary": "The names missing from Needlegate turn up on the Cinderhold wagon lists. Ji's clinic receives medicine from the same yard.",
 		"quests": [
 			{
 				"id": "c03_q01",
 				"title": "The Price of a Pill",
-				"objective": "Trace the registry transfers to Pei Shouyuan's war-pill furnaces.",
+				"objective": "Meet Ji Mengyi at the Furnace Convoy Yard by the Cinderhold Clinic.",
 				"kind": "briefing",
 				"scene": "c03_briefing"
 			},
 			{
 				"id": "c03_q02",
 				"title": "The Furnace Road",
-				"objective": "Break the prisoner convoy's escort and bring the workers out alive.",
+				"objective": "Meet Ruan Qinghe at the wagon checkpoint and defeat the convoy escort.",
 				"kind": "expedition",
 				"scene": "c03_expedition"
 			},
 			{
 				"id": "c03_q03",
 				"title": "Years on the Ledger",
-				"objective": "Hear the freed workers and expose the source of the furnace's power.",
+				"objective": "Read the Lifespan Ledger and Clinic Receipts, then speak to Xu Yunniang.",
 				"kind": "testimony",
 				"scene": "c03_testimony"
 			},
 			{
 				"id": "c03_q04",
 				"title": "The Furnace Warden",
-				"objective": "Reach Late Crystal Condensation, prepare the Golden Core gate, and confront Pei Shouyuan.",
+				"objective": "Prepare for Golden Core and defeat Pei Shouyuan at the furnace controls.",
 				"kind": "tribulation",
 				"scene": "c03_challenge"
 			},
 			{
 				"id": "c03_q05",
 				"title": "Medicine Without Chains",
-				"objective": "Close the forced-labor furnace and arrange care for the freed workers.",
+				"objective": "Return to Ji in the Furnace Convoy Yard to arrange care and trace the water shipments.",
 				"kind": "resolution",
 				"scene": "c03_resolution"
 			}
@@ -147,40 +147,40 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "The City Beneath the Lake",
 		"boss_name": "Wen Qingshu, the Drowned Sage",
 		"boss_asset": "echo_drowned_sage",
-		"summary": "Keep a relief effort alive while a city sacrifices its poorest districts.",
+		"summary": "The furnace orders name Springmere's lower sluices. The fortress has stayed dry while the lower streets call for boats.",
 		"quests": [
 			{
 				"id": "c04_q01",
 				"title": "The Lower Bells",
-				"objective": "Follow the furnace's supply maps to the threatened lake settlements.",
+				"objective": "Meet Ruan Qinghe at the Lakeside Relief Post by the Springmere Inn.",
 				"kind": "briefing",
 				"scene": "c04_briefing"
 			},
 			{
 				"id": "c04_q02",
 				"title": "The Floodgate Road",
-				"objective": "Defeat the force blocking the relief boats and recover the floodgate controls.",
+				"objective": "Meet Deng An at the spillway gatehouse and defeat the warden blocking the landing.",
 				"kind": "expedition",
 				"scene": "c04_expedition"
 			},
 			{
 				"id": "c04_q03",
 				"title": "The Waterline",
-				"objective": "Compare the evacuation routes with Wen Qingshu's flood order.",
+				"objective": "Read the Evacuation Route and Reserve Spillway Plan, then speak to Ji Mengyi.",
 				"kind": "testimony",
 				"scene": "c04_testimony"
 			},
 			{
 				"id": "c04_q04",
 				"title": "The Drowned Sage",
-				"objective": "Reach Late Golden Core, prepare the Nascent Soul gate, and confront Wen Qingshu.",
+				"objective": "Prepare for Nascent Soul and defeat Wen Qingshu at the lake control platform.",
 				"kind": "tribulation",
 				"scene": "c04_challenge"
 			},
 			{
 				"id": "c04_q05",
 				"title": "A City for Everyone",
-				"objective": "Settle the flood dispute and carry its war requisitions to Fangspine Ridge.",
+				"objective": "Return to Ruan at the Lakeside Relief Post to settle the spillway order.",
 				"kind": "resolution",
 				"scene": "c04_resolution"
 			}
@@ -192,40 +192,40 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "The Mercy of Beasts",
 		"boss_name": "Lu Hongzhao, the Beast Slayer",
 		"boss_asset": "echo_beast_slayer",
-		"summary": "Investigate whether a celebrated campaign is feeding the tides it promises to end.",
+		"summary": "Springmere's missing grain and altered tide report both lead to Lu Hongzhao's Fangspine campaign.",
 		"quests": [
 			{
 				"id": "c05_q01",
 				"title": "An Old Comrade",
-				"objective": "Question Lu Hongzhao, your mentor's former comrade, about the Fangspine campaign.",
+				"objective": "Meet Ruan Qinghe at the Fangspine Refuge by the Titangate Sparring Ring.",
 				"kind": "briefing",
 				"scene": "c05_briefing"
 			},
 			{
 				"id": "c05_q02",
 				"title": "Under a White Banner",
-				"objective": "Protect the ceasefire messengers and win the encounter on their approach.",
+				"objective": "Meet Ji Mengyi at the white-stone crossing and defeat the hunters surrounding the messengers.",
 				"kind": "expedition",
 				"scene": "c05_expedition"
 			},
 			{
 				"id": "c05_q03",
 				"title": "Who Drove the Herds",
-				"objective": "Hear the neutral clans and compare their losses with the human tide reports.",
+				"objective": "Inspect the White-Stone Track Marks and Refuge Supply Record, then hear Nhalira.",
 				"kind": "testimony",
 				"scene": "c05_testimony"
 			},
 			{
 				"id": "c05_q04",
 				"title": "The Beast Slayer",
-				"objective": "Reach Late Nascent Soul, prepare the Spirit Severing gate, and confront Lu Hongzhao.",
+				"objective": "Prepare for Spirit Severing and defeat Lu Hongzhao at the barred refuge entrance.",
 				"kind": "tribulation",
 				"scene": "c05_challenge"
 			},
 			{
 				"id": "c05_q05",
 				"title": "The First Safe Crossing",
-				"objective": "Protect the ceasefire and follow the missing casualty records into the Whisper Archive.",
+				"objective": "Speak to Nhalira at Fangspine Refuge to open the crossing and collect the casualty roll.",
 				"kind": "resolution",
 				"scene": "c05_resolution"
 			}
@@ -237,40 +237,40 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "The Names We Keep",
 		"boss_name": "Zhao Mingxu, Keeper of Erased Names",
 		"boss_asset": "echo_silent_scribe",
-		"summary": "Recover the testimony a keeper offers to erase in exchange for painless advancement.",
+		"summary": "Both sides of Fangspine want their dead on the public roll. The Whisper Archive has returned the rolls with names missing.",
 		"quests": [
 			{
 				"id": "c06_q01",
 				"title": "The Quiet Offer",
-				"objective": "Enter the Whisper Archive and hear Zhao Mingxu's terms for access.",
+				"objective": "Meet Deng An at the Whisper Archive by the Needlegate Pillar Hall.",
 				"kind": "briefing",
 				"scene": "c06_briefing"
 			},
 			{
 				"id": "c06_q02",
 				"title": "Pages in the Dark",
-				"objective": "Recover the sealed witness pages from the archive's guarded stacks.",
+				"objective": "Meet Ruan Qinghe at the erasure chamber and defeat the wardens moving the witness case.",
 				"kind": "expedition",
 				"scene": "c06_expedition"
 			},
 			{
 				"id": "c06_q03",
 				"title": "Say It Again",
-				"objective": "Restore the witnesses' names and challenge the archive's false account.",
+				"objective": "Read the Refused Waivers and Companion Testimony, then speak to Ji Mengyi.",
 				"kind": "testimony",
 				"scene": "c06_testimony"
 			},
 			{
 				"id": "c06_q04",
 				"title": "The Keeper of Erased Names",
-				"objective": "Reach Late Spirit Severing, prepare the Dao gate, and confront Zhao Mingxu.",
+				"objective": "Authenticate the index, prepare for Dao Comprehension, and defeat Zhao Mingxu at the witness circle.",
 				"kind": "tribulation",
 				"scene": "c06_challenge"
 			},
 			{
 				"id": "c06_q05",
 				"title": "What We Carry",
-				"objective": "Preserve the testimony and send the linked orders to the Lantern Council.",
+				"objective": "Return to Ruan in the Whisper Archive to publish the testimony and trace the orders.",
 				"kind": "resolution",
 				"scene": "c06_resolution"
 			}
@@ -282,40 +282,40 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "A Heaven Without Masters",
 		"boss_name": "Yan Shouque, the Hollow Regent",
 		"boss_asset": "echo_empty_sovereign",
-		"summary": "Expose the ruler whose emergency system made suffering into policy.",
+		"summary": "The same emergency office approved the seizures and handled complaints against them. Its wagon books can show where the supplies went.",
 		"quests": [
 			{
 				"id": "c07_q01",
 				"title": "The Council's Guest",
-				"objective": "Present the linked orders to Yan Shouque and the council's witnesses.",
+				"objective": "Meet Ruan Qinghe at the Relief Council by the home capital's General Shop.",
 				"kind": "briefing",
 				"scene": "c07_briefing"
 			},
 			{
 				"id": "c07_q02",
 				"title": "The Locked Granaries",
-				"objective": "Take the sealed supply ledger from the regent's guarded storehouses.",
+				"objective": "Meet Deng An at the supply road checkpoint and defeat the storehouse guard.",
 				"kind": "expedition",
 				"scene": "c07_expedition"
 			},
 			{
 				"id": "c07_q03",
 				"title": "The Cost of Order",
-				"objective": "Bring together the registry, furnace, flood, and archive evidence.",
+				"objective": "Read the Diverted Relief Ledger and Emergency Orders, then speak to Ruan Qinghe.",
 				"kind": "testimony",
 				"scene": "c07_testimony"
 			},
 			{
 				"id": "c07_q04",
 				"title": "The Hollow Regent",
-				"objective": "Reach Late Dao Comprehension, prepare the Void gate, and confront Yan Shouque.",
+				"objective": "Collect the Void anchor at the Relief Council, prepare for Void Refinement, and defeat Yan Shouque at the hearing pavilion.",
 				"kind": "tribulation",
 				"scene": "c07_challenge"
 			},
 			{
 				"id": "c07_q05",
 				"title": "A Council That Answers",
-				"objective": "Return the emergency powers to public oversight and answer the tribunal's summons.",
+				"objective": "Return to Deng at the Relief Council to open the stores and read the tribunal summons.",
 				"kind": "resolution",
 				"scene": "c07_resolution"
 			}
@@ -327,40 +327,40 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "The Unwritten Judgment",
 		"boss_name": "Gu Wuxiang, the Unwritten Judge",
 		"boss_asset": "echo_of_the_seed",
-		"summary": "Face a tribunal that mistakes a perfect record of technique for a complete account of a person.",
+		"summary": "The masked witness has been collecting public meridian readings and combat records. Now his tribunal controls access to the Seal.",
 		"quests": [
 			{
 				"id": "c08_q01",
 				"title": "The Masked Witness",
-				"objective": "Enter the tribunal and demand the source of its copied techniques.",
+				"objective": "Meet Deng An at the Unwritten Tribunal by the Needlegate School Hall.",
 				"kind": "briefing",
 				"scene": "c08_briefing"
 			},
 			{
 				"id": "c08_q02",
 				"title": "The Record Vault",
-				"objective": "Recover the tribunal's training records and your mentor's sealed relic.",
+				"objective": "Meet Ruan Qinghe at the record vault and defeat the wardens before they purge the petitions.",
 				"kind": "expedition",
 				"scene": "c08_expedition"
 			},
 			{
 				"id": "c08_q03",
 				"title": "An Ordinary Letter",
-				"objective": "Read the relic's letter and test the tribunal's records against living testimony.",
+				"objective": "Read the Public Technique Register and Personal Letter, then speak to Ji Mengyi.",
 				"kind": "testimony",
 				"scene": "c08_testimony"
 			},
 			{
 				"id": "c08_q04",
 				"title": "The Unwritten Judge",
-				"objective": "Reach Late Void Refinement, prepare the Ascension gate, and confront Gu Wuxiang.",
+				"objective": "Prepare for Ascension and defeat Gu Wuxiang at the judgment dais.",
 				"kind": "tribulation",
 				"scene": "c08_challenge"
 			},
 			{
 				"id": "c08_q05",
 				"title": "Permission to Refuse",
-				"objective": "Win an independent hearing and carry the Twelvefold witness wards to the Throne Maw.",
+				"objective": "Return to Ruan at the Unwritten Tribunal to collect the witness wards.",
 				"kind": "resolution",
 				"scene": "c08_resolution"
 			}
@@ -372,40 +372,40 @@ const CHAPTERS: Array[Dictionary] = [
 		"title": "The Ninth Oath",
 		"boss_name": "Ravak, the Myriad Beast God",
 		"boss_asset": "ravak",
-		"summary": "Bring the surviving wards to the Throne Maw before the Great Breach.",
+		"summary": "Eleven Pillars hold their anchors from home. The repaired twelfth ward and the tribunal record must reach the Throne Threshold.",
 		"quests": [
 			{
 				"id": "c09_q01",
 				"title": "Eleven Lights",
-				"objective": "Coordinate with the surviving Pillars and gather the ward bearers who will hold the route behind you.",
+				"objective": "Meet Ruan Qinghe at the Outer Witness Line by the home Pillar Hall.",
 				"kind": "briefing",
 				"scene": "c09_briefing"
 			},
 			{
 				"id": "c09_q02",
 				"title": "The Last Approach",
-				"objective": "Defend the witness wards on the approach to Ravak's throne.",
+				"objective": "Meet Deng An at the outer anchor and defeat the throne guard.",
 				"kind": "expedition",
 				"scene": "c09_expedition"
 			},
 			{
 				"id": "c09_q03",
 				"title": "Before the Threshold",
-				"objective": "Confirm the wards, hear your companions, and prepare the final crossing.",
+				"objective": "Read the Anchor Roster and Retreat Route, then speak to Ji Mengyi.",
 				"kind": "testimony",
 				"scene": "c09_testimony"
 			},
 			{
 				"id": "c09_q04",
 				"title": "The Ninth Oath",
-				"objective": "Reach Late Ascension, hear the final testimony, choose your oath, and confront Ravak.",
+				"objective": "Confirm all four Witness Wards, reach Ascension Late, and examine the Authenticated Record. Hear the witnesses and confront Ravak under your chosen oath.",
 				"kind": "finale",
 				"scene": "c09_revelation"
 			},
 			{
 				"id": "c09_q05",
 				"title": "The World After",
-				"objective": "Witness the ending and resolve the consequences of your chosen oath.",
+				"objective": "Go through the north passage beyond the Throne Threshold and interact with the ending marker.",
 				"kind": "resolution",
 				"scene": "c09_resolution"
 			}
@@ -416,22 +416,22 @@ const CHAPTERS: Array[Dictionary] = [
 const ENDINGS: Dictionary = {
 	"defy": {
 		"title": "A Heaven Unowned",
-		"text": "Ravak falls after the second confrontation. You cross into Sovereign without taking ownership of the people who helped you live. Tianxu begins the difficult work of peace.",
+		"text": "Ravak falls and you reach Sovereign. The crossing reopens under its old agreement. The council still needs two signatures, even when one of them is yours.",
 		"scene": "c09_ending_defy"
 	},
 	"bind": {
 		"title": "The Last Watch",
-		"text": "You bind Ravak within the repaired Twelvefold Seal and remain at the Half Step. Your companions keep the crossings open and return to share the watch.",
+		"text": "The repaired Twelvefold Seal holds Ravak. You remain at the Half Step and keep the twelfth watch. By evening, there is a second bowl beside the ward.",
 		"scene": "c09_ending_bind"
 	},
 	"obey": {
 		"title": "The Sovereign's Vessel",
-		"text": "After securing your companions' retreat, you surrender your protection to Ravak. He reclaims the Mortal Heart. The person your friends knew is submerged beneath his command.",
+		"text": "Your companions reach safety before you release the ward. Ravak reclaims the Mortal Heart and your will disappears into his. By dawn, every watch has orders to swear allegiance.",
 		"scene": "c09_ending_obey"
 	},
 	"breach": {
 		"title": "The Broken Sky",
-		"text": "The thirty-year limit passes before the final preparations are complete. The Twelvefold Seal collapses. Your companions lead whoever they can toward the last shelters as the Great Breach opens.",
+		"text": "The last anchor goes dark. As the Great Breach opens, the shelter crews use the inn rolls to find whoever can still answer. There are names left on every page.",
 		"scene": "ending_breach"
 	}
 }
@@ -440,2764 +440,2584 @@ const SCENES: Dictionary = {
 	"prologue": [
 		{
 			"speaker": "Narrator",
-			"text": "Evening settles over {sect}. Your mentor sets two bowls beside a pot with a badly scorched bottom.",
+			"text": "On your eighteenth birthday, the kitchen at {sect} smells of scorched rice. Your mentor sets out two bowls anyway.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Eighteen years, and you still put the rice in before the water.",
+			"text": "Take the one with the crack. You always put it at my place when you think I'm looking away.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{player}",
-			"text": "You said to commit to a decision.",
+			"text": "It leaks.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "I also said to listen when the pot complains.",
+			"text": "Only if you give me enough to fill it.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The kitchen can spare another supper. It cannot spare another pot.",
+			"text": "Set out a third. That boy at the door has been waiting for someone to invite him.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I brought the gate roster. And a spoon, if that counts as an invitation.",
+			"text": "I'm on duty. I only came to leave the gate roster.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Sit down. A table is a poor place to practice guarding a border.",
+			"text": "You're on duty with a spoon in your sleeve, Deng. Sit.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Is that my first cultivation card under your bowl?",
+			"text": "There's a card under my bowl.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "It is. I wanted you to remember receiving it with dinner, not orders.",
+			"text": "Your first. You can look at it after you eat.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "Captain Duan has moved tonight's evacuation drill to the eastern road.",
+			"text": "Duan moved the evacuation drill to the east road. I can't find a second signature on the roster.",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Then we will check the road after we eat. No one should learn the route for the first time in a fire.",
+			"text": "Leave it with me. I'll walk the road after supper.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{player}",
-			"text": "And when I pass my first gate?",
+			"text": "Next time, can I cook without you standing over the pot?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "You can cook for me again. We will have water ready.",
+			"text": "Next time I'll bring my own bowl.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The gate bell rings. Its second note breaks in the middle.",
+			"text": "The first stroke of the gate bell rattles the spoons. The second cuts off before Deng has left his chair.",
 			"portrait": ""
 		}
 	],
 	"prologue_aftermath": [
 		{
 			"speaker": "Narrator",
-			"text": "The eastern gate bursts open. Beyond it, a crack runs through the light of the Twelvefold Seal.",
+			"text": "Smoke blows inward through the Rift Gate. Something on the other side presses against the twelve strands of the Seal.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "The return ward has been cut. {instructor}, take the people through the mill road!",
+			"text": "The return ward's been cut. {instructor}, get them out by the mill!",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I can hold the gate with you.",
+			"text": "Give me your hand. I can take some of it.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "You cannot bear what is pressing against it. Hold that rope. Give them a path through the smoke.",
+			"text": "Take the rope. They can't see the road.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "There is a cart overturned behind us. I can hear a child.",
+			"text": "There’s a child under the cart. I can hear her, but I can't see the wheel.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Ruan, take the rope. Deng, with me!",
+			"text": "Ruan, take my end. Deng, call to her again.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I have it. Keep calling so we can find you.",
+			"text": "I've got you. If you let go, tell me first.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Your mentor takes the broken ward between both hands. The distant pressure drives stone to dust.",
+			"text": "You and Deng lift the cart enough to free the child. Her mother carries her toward the mill while you go back for the rope.",
+			"portrait": ""
+		},
+		{
+			"speaker": "Narrator",
+			"text": "Your mentor holds the ward until the smoke clears. When the gate closes at dawn, you have to pry their fingers from the stone.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "The fracture has reached every anchor. The remaining Pillars can hold it for thirty years. No longer.",
+			"text": "The other Pillars answered. The crack reached every anchor.",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Master! The road is clear. Come back!",
+			"text": "How long can they hold it?",
 			"portrait": "player"
 		},
 		{
-			"speaker": "{mentor}",
-			"text": "You left room for them. Good.",
-			"portrait": "mentor"
-		},
-		{
-			"speaker": "{player}",
-			"text": "We still owe you dinner.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "{mentor}",
-			"text": "Then keep a place for someone who needs it.",
-			"portrait": "mentor"
+			"speaker": "{instructor}",
+			"text": "Thirty years. That's what we're telling the other halls. I wish I had a different number.",
+			"portrait": "instructor"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "At dawn, the gate closes. Your mentor does not rise. The Great Breach is thirty years away.",
+			"text": "Someone brought the bowls in from the kitchen. Your mentor's is clean. You pick it up and set it down again.",
 			"portrait": ""
 		}
 	],
 	"c01_briefing": [
 		{
 			"speaker": "Narrator",
-			"text": "A clean bowl rests before your mentor's empty seat. {instructor} waits at the other side of the hall.",
+			"text": "{instructor} is pinning the duty roster to the Pillar Hall door. Your mentor's handwriting stops halfway down the page.",
 			"portrait": ""
 		},
 		{
-			"speaker": "{instructor}",
-			"text": "I will keep the school open. I cannot take your mentor's place.",
-			"portrait": "instructor"
-		},
-		{
 			"speaker": "{player}",
-			"text": "Then help me find who opened the gate.",
+			"text": "Did you find out who cut the ward?",
 			"portrait": "player"
 		},
 		{
+			"speaker": "{instructor}",
+			"text": "I found this. The last three carts were checked off before they reached the shelter.",
+			"portrait": "instructor"
+		},
+		{
 			"speaker": "Ji Mengyi",
-			"text": "After we count the living. Several carts never reached the shelter.",
+			"text": "I've asked every patient here. Nobody saw them come in.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Xu Yunniang and her child are among the missing. Deng saw their cart on the eastern road.",
+			"text": "Xu Yunniang took Xiaoman down the east road after you lifted the cart. The mill was the last place anyone saw them.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Captain Duan ordered that road cleared. He knew the alternate route.",
+			"text": "I signed the tally. Duan told me the rest of his patrol would bring them through.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "He taught me to tie the rescue knots. Why would he abandon it?",
+			"text": "He taught me to check a rope with my own hands.",
 			"portrait": "player"
 		},
 		{
+			"speaker": "Deng An",
+			"text": "He taught me, too.",
+			"portrait": "city_guard"
+		},
+		{
 			"speaker": "{instructor}",
-			"text": "Find the carts before you decide what his silence means.",
+			"text": "I'll keep the hall open. Take the Relief Shelter's east exit. If the road's clear, there should be tracks all the way to the mill.",
 			"portrait": "instructor"
 		},
 		{
-			"speaker": "Ji Mengyi",
-			"text": "The remaining Pillars are holding the broken seal. Pull one away and we may lose another gate.",
-			"portrait": "clinic_healer"
-		},
-		{
 			"speaker": "{player}",
-			"text": "We take the mill road. People first; answers with them.",
+			"text": "Deng, bring the tally. We need to know who we're looking for.",
 			"portrait": "player"
 		}
 	],
 	"c01_expedition": [
 		{
+			"speaker": "Deng An",
+			"text": "That's Xu's cart behind the fence. I can see the broken shaft.",
+			"portrait": "city_guard"
+		},
+		{
 			"speaker": "Ruan Qinghe",
-			"text": "The stranded carts are beyond this barricade. Duan's patrol has turned away every volunteer.",
+			"text": "Can they hear us?",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I still have a courier's badge. Perhaps they will listen.",
+			"text": "The patrol won't even let me shout. They wrote down the names of the last two people I brought.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "You have asked twice. Both times they took the names of the people who came with you.",
+			"text": "Who's standing at the bridge?",
 			"portrait": "player"
-		},
-		{
-			"speaker": "Ji Mengyi",
-			"text": "Keep the fight at the barricade. I need a clear lane for the injured.",
-			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "One guard used to share my watch. I do not want to kill him.",
+			"text": "A man I shared watch with. He'd let me through if I came alone.",
 			"portrait": "city_guard"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Then give him a way to lower his weapon. We need the road, not his body.",
-			"portrait": "player"
+			"speaker": "Ji Mengyi",
+			"text": "And they'd keep you with the others. I need that bridge clear to move anyone who can't walk.",
+			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "When their formation breaks, I will bring the carts through.",
+			"text": "I've got a cart on this side. A good one this time.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "A patrol signal rises over the barricade. The guards lower their spears.",
+			"text": "Across the bridge, a guard turns his spear around and pushes a hand back through the fence.",
 			"portrait": ""
 		},
 		{
-			"speaker": "Deng An",
-			"text": "They have seen us. I am staying this time.",
-			"portrait": "city_guard"
-		},
-		{
 			"speaker": "{player}",
-			"text": "Stay beside the rope. We open the road together.",
+			"text": "Stay where the drivers can see you, Deng. I'll get the patrol off the bridge.",
 			"portrait": "player"
 		}
 	],
 	"c01_testimony": [
 		{
 			"speaker": "Xu Yunniang",
-			"text": "Xiaoman is asleep. She kept asking whether the rope would disappear.",
+			"text": "She fell asleep holding the rope. I couldn't get it out of her fist, so I cut her a piece.",
 			"portrait": "farmer"
 		},
 		{
-			"speaker": "{player}",
-			"text": "It will be here when she wakes.",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Deng An",
-			"text": "The patrol carried Duan's order. It says no witnesses are to leave the eastern route.",
+			"text": "Here's Duan's order. It says to hold everybody on the road until they can be questioned.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "This is not an evacuation order. It is a quarantine written after the breach.",
+			"text": "The date is after the breach. Those people had already spent a night out there.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "There is another page stitched inside: a debt release for the Duan household.",
+			"text": "Look under the stitching. Someone fastened a debt release to the patrol's copy.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Signed before the gate opened.",
+			"text": "The date on that one is before the breach.",
 			"portrait": "player"
 		},
 		{
-			"speaker": "Duan Jinheng",
-			"text": "I asked for one empty passage. They promised there would be no one on it.",
-			"portrait": "echo_hollow_disciple"
+			"speaker": "Deng An",
+			"text": "I've carried papers with this seal. The magistrate doesn't cancel a debt for a favor he's already received.",
+			"portrait": "city_guard"
+		},
+		{
+			"speaker": "Xu Yunniang",
+			"text": "They asked what I'd seen at the gate. I told them I saw your hands under the wheel. They asked again.",
+			"portrait": "farmer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "You were the evacuation captain. Checking was your duty.",
+			"text": "Duan was supposed to check that route himself. Where is he?",
 			"portrait": "player"
 		},
 		{
-			"speaker": "Duan Jinheng",
-			"text": "You think I have not counted them every night?",
-			"portrait": "echo_hollow_disciple"
+			"speaker": "Deng An",
+			"text": "At the gate. He took the ward key with him when the patrol pulled back.",
+			"portrait": "city_guard"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Counting does not bring them home. Give us the gate key and the names of the people who paid you.",
-			"portrait": "player"
+			"speaker": "Ruan Qinghe",
+			"text": "Keep these papers here. If he asks to see them, he can come where everyone else had to come.",
+			"portrait": "su_lanqing"
 		}
 	],
 	"c01_challenge": [
 		{
 			"speaker": "Narrator",
-			"text": "Duan waits at the damaged gate, his spear lashed across the only intact ward key.",
+			"text": "Duan waits beyond the mill bridge. The ward key is tied to his belt with the same knot he taught you.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "If I surrender that key, the magistrate will seize my family before sunset.",
+			"text": "I asked for one empty road. They told me the carts would be gone.",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Your family is in our shelter. Ruan brought them in with everyone else.",
+			"text": "You could have walked it in the time it took to write the order.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "You expect me to trust that?",
+			"text": "I know.",
+			"portrait": "echo_hollow_disciple"
+		},
+		{
+			"speaker": "{player}",
+			"text": "And the quarantine?",
+			"portrait": "player"
+		},
+		{
+			"speaker": "Duan Jinheng",
+			"text": "Xie said he'd put the debt back. My brother would've gone to the furnaces.",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Your little brother still sleeps with his boots on. He says you told him to be ready.",
+			"text": "He's asleep at the shelter. Boots on. He said you'd told him to be ready to run.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "I sold a route because I thought I could choose who paid for my mistake.",
+			"text": "You went to the house?",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
 			"speaker": "{player}",
-			"text": "My mentor held the pressure from the Maw. They did not die because your spear was stronger.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Duan Jinheng",
-			"text": "Then take it from me. I cannot walk back carrying this.",
-			"portrait": "echo_hollow_disciple"
-		},
-		{
-			"speaker": "{player}",
-			"text": "You can walk back in custody. You will answer to the people on that road.",
+			"text": "Ruan did. You can come back with us and tell the people at the shelter whose order you took.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Duan plants his broken spear. The ward key flares behind him.",
+			"text": "Duan closes his hand over the key. For a moment he looks down the road home. Then he levels his spear.",
 			"portrait": ""
 		}
 	],
 	"c01_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "The broken spear lies beside the gate. Duan gives Deng the ward key and a sealed debt order.",
+			"text": "At the shelter Duan lays the ward key beside a sealed paper. Deng opens a fresh page for his statement.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "Xie Canglan signed it. He keeps the original in the refugee registry.",
+			"text": "Xie Canglan signed the release. You'll find the original in his registry in Needlegate.",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I will deliver your statement. I will not leave out what you did.",
+			"text": "Start with who brought it to you. I'll write it the way you say it.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Duan Jinheng",
-			"text": "Do not leave out the people who helped me either.",
+			"text": "My brother can stay here while you do this?",
 			"portrait": "echo_hollow_disciple"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Your family stays under our roof. That is not your pardon.",
+			"text": "He's eaten. I'll find him somewhere to sleep without those boots.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Xu Yunniang",
-			"text": "Xiaoman saved a bowl for the person who held the rope.",
+			"text": "Xiaoman put out a bowl for you. She put one out for Deng, too. She'll wake up if you move them.",
 			"portrait": "farmer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "There are several people she should invite.",
+			"text": "I wasn't sure I could sit down in here.",
 			"portrait": "player"
+		},
+		{
+			"speaker": "Ruan Qinghe",
+			"text": "Then hold the soup while I clear a space.",
+			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "A foundation must bear more than its owner's weight. You have begun to understand that.",
+			"text": "When you're ready, come tell me where the school can send blankets. I'll have the altar ready.",
 			"portrait": "instructor"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Then our first promise is simple: no one is left outside because they cannot pay.",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Narrator",
-			"text": "With the road secure, you prepare to cross into Foundation. The magistrate's seal waits on the next page.",
+			"text": "You leave Duan's statement drying by the stove. In the margin, Deng has written the address of the Needlegate registry.",
 			"portrait": ""
 		}
 	],
 	"c02_briefing": [
 		{
 			"speaker": "Narrator",
-			"text": "At the registry, refugees queue beneath a board charging a fee for every restored name.",
+			"text": "At the Refugee Registry in Needlegate, a clerk sends a woman to the back of the queue. The coin in her palm hasn't changed.",
 			"portrait": ""
 		},
 		{
-			"speaker": "Xie Canglan",
-			"text": "Duan's paper concerns a private debt. Your mentor's negligence remains a public matter.",
-			"portrait": "echo_glass_elder"
-		},
-		{
-			"speaker": "{player}",
-			"text": "My mentor died holding a ward someone cut.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Xie Canglan",
-			"text": "A moving claim. Bring the original registry and perhaps the court will accept it.",
-			"portrait": "echo_glass_elder"
-		},
-		{
 			"speaker": "Ruan Qinghe",
-			"text": "Your officers confiscated that registry.",
+			"text": "She was at my inn the night of the breach. You can put down my name if you need someone to vouch.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Xie Canglan",
-			"text": "And until it is recovered, these people have no recognized homes or ration claims.",
+			"text": "It's her name I need. The one on the roll, with the entry fee.",
+			"portrait": "echo_glass_elder"
+		},
+		{
+			"speaker": "{player}",
+			"text": "You found a place on the roll for my mentor. It says they opened the ward.",
+			"portrait": "player"
+		},
+		{
+			"speaker": "Xie Canglan",
+			"text": "Bring the original inspection and I'll hear you. I can't amend the register on the word of a disciple in mourning.",
+			"portrait": "echo_glass_elder"
+		},
+		{
+			"speaker": "Ruan Qinghe",
+			"text": "You seized the original yourself.",
+			"portrait": "su_lanqing"
+		},
+		{
+			"speaker": "Xie Canglan",
+			"text": "The transfer is entered in the public book. You're welcome to make a request in the usual way.",
 			"portrait": "echo_glass_elder"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "A masked court witness is recording everyone's meridians. What does that have to do with their names?",
+			"text": "That man in the mask keeps asking refugees to lay their wrists on a plate.",
 			"portrait": "city_guard"
 		},
 		{
-			"speaker": "Xie Canglan",
-			"text": "Security. A proper record prevents dangerous people from passing as refugees.",
-			"portrait": "echo_glass_elder"
-		},
-		{
 			"speaker": "Ji Mengyi",
-			"text": "The council cannot annul a dominion's civil register on an accusation. We need its own evidence.",
+			"text": "He's recording meridians. My patients think it's part of their ration claim.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Then we recover the page you are making everyone pay to forget.",
+			"text": "Deng, find out where that transfer goes. Ruan, see if the woman has eaten.",
 			"portrait": "player"
 		}
 	],
 	"c02_expedition": [
 		{
 			"speaker": "Deng An",
-			"text": "The confiscated register leaves in that convoy. The route ends at a furnace labor office.",
+			"text": "There's the iron chest, in the first wagon. The rest are bound for the furnace labor office.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "There are names in it that I have been feeding for weeks. They are being transferred as unpaid debts.",
+			"text": "I know the woman on the step. The registry charged her for the bed I gave her.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "And people in the wagons who are too ill to travel.",
+			"text": "Two in the rear wagon can't sit upright.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "What happens if the convoy reaches the next jurisdiction?",
+			"text": "Can we bring the transfer back after it crosses the border?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The magistrate can claim the record is no longer his to produce.",
+			"text": "Then Xie can tell the hearing the original belongs to another office. He's done it before.",
 			"portrait": "city_guard"
 		},
 		{
-			"speaker": "Ruan Qinghe",
-			"text": "Then we stop it here, with witnesses.",
-			"portrait": "su_lanqing"
-		},
-		{
-			"speaker": "{player}",
-			"text": "Deng, keep the seals intact. Ji, bring the passengers behind us.",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Ji Mengyi",
-			"text": "That works if you draw the escort away from the wagons.",
+			"text": "I'll open the rear wagon when the escort moves. Keep their spears away from it.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The escort forms a ring around the clerk's iron document chest.",
+			"text": "The clerk lifts the chest by its chain. A woman in the wagon reaches for the step and the driver kicks her hand away.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{player}",
-			"text": "Break the ring. The chest and the people leave together.",
+			"text": "Deng, go for the chest. Keep its seal whole. I'll give you room.",
 			"portrait": "player"
 		}
 	],
 	"c02_testimony": [
 		{
-			"speaker": "Deng An",
-			"text": "The original says the east return ward passed inspection. This later copy says your mentor disabled it.",
-			"portrait": "city_guard"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "The later signature was stamped after the funeral.",
-			"portrait": "su_lanqing"
-		},
-		{
-			"speaker": "{player}",
-			"text": "So Xie changed the cause, then billed the survivors for it.",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Xu Yunniang",
-			"text": "My husband is listed as dead. That is why the clerk would not look for him.",
+			"text": "Read his name again. Every time I went to that window, they told me there was no one to look for.",
 			"portrait": "farmer"
 		},
 		{
-			"speaker": "Ji Mengyi",
-			"text": "This transfer sheet lists the same man as a furnace worker. Both entries earned someone money.",
-			"portrait": "clinic_healer"
-		},
-		{
 			"speaker": "Deng An",
-			"text": "I found the pressure seal used on Duan's debt order. It matches the registry seal.",
+			"text": "The death roll has him here. His name is on the furnace wagon list too. Same village, same age.",
 			"portrait": "city_guard"
 		},
 		{
+			"speaker": "Ji Mengyi",
+			"text": "The transfer is later. There may still be time.",
+			"portrait": "clinic_healer"
+		},
+		{
 			"speaker": "{player}",
-			"text": "Make copies for three dominions. He must not be able to erase one witness and call it settled.",
+			"text": "What did they change in the inspection?",
 			"portrait": "player"
 		},
 		{
+			"speaker": "Deng An",
+			"text": "The original says the ward passed at noon. The copy puts your mentor at the cut. The amendment is dated after the funeral.",
+			"portrait": "city_guard"
+		},
+		{
 			"speaker": "Ruan Qinghe",
-			"text": "I have innkeepers who will carry them. Quietly, if you want.",
+			"text": "They used the registry seal. It's the same one on Duan's debt release.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Openly. Let the people in the queue know what we found.",
+			"text": "Who can keep a copy if Xie sends someone for this one?",
 			"portrait": "player"
 		},
 		{
+			"speaker": "Ruan Qinghe",
+			"text": "I know three innkeepers who'll carry them. They'll ask whether to hide them.",
+			"portrait": "su_lanqing"
+		},
+		{
+			"speaker": "Xu Yunniang",
+			"text": "Put mine where the queue can read it. Let the next woman know to look in both books.",
+			"portrait": "farmer"
+		},
+		{
 			"speaker": "Narrator",
-			"text": "Outside, the masked witness records the testimony without speaking.",
+			"text": "The masked witness turns his plate over. Its rim bears a serial number, the kind stamped on entrance examinations.",
 			"portrait": ""
 		}
 	],
 	"c02_challenge": [
 		{
 			"speaker": "Xie Canglan",
-			"text": "You have dismantled an administration without learning how it feeds a city.",
+			"text": "A reserve lets a city survive winter. I didn't expect to have to explain that to an innkeeper.",
 			"portrait": "echo_glass_elder"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "It fed the city twice on paper. The second ration never reached a person.",
+			"text": "I know what a reserve looks like. Where's the second sack from every family entered twice?",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Xie Canglan",
-			"text": "A reserve is necessary. Panic empties granaries faster than corruption ever could.",
-			"portrait": "echo_glass_elder"
-		},
-		{
-			"speaker": "{player}",
-			"text": "Then show the reserve.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Xie Canglan",
-			"text": "I will not hand a city's stores to a grieving disciple with a borrowed following.",
+			"text": "My officers will bring the accounts when the city is secure.",
 			"portrait": "echo_glass_elder"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The court has your original seals. Your own officers have witnessed the copies.",
+			"text": "Two of your officers have already signed the copies. They'd like to be paid before winter too.",
 			"portrait": "city_guard"
 		},
 		{
+			"speaker": "{player}",
+			"text": "And the inspection my mentor supposedly signed? Would you read it with the dates this time?",
+			"portrait": "player"
+		},
+		{
 			"speaker": "Xie Canglan",
-			"text": "Paper cannot remove me from this hall.",
+			"text": "If I concede your amendment, every claim I've closed since the breach comes back through that door.",
+			"portrait": "echo_glass_elder"
+		},
+		{
+			"speaker": "Ruan Qinghe",
+			"text": "They're already through the door. Look up.",
+			"portrait": "su_lanqing"
+		},
+		{
+			"speaker": "Narrator",
+			"text": "Xie raises a wall of glass between the witnesses and the bench. One reflection still shows the old inspection.",
+			"portrait": ""
+		},
+		{
+			"speaker": "Xie Canglan",
+			"text": "This hearing is adjourned.",
 			"portrait": "echo_glass_elder"
 		},
 		{
 			"speaker": "{player}",
-			"text": "No. But it has taken away your right to hide behind it.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Narrator",
-			"text": "Glass panels rise around the magistrate. Every reflected warrant bears a different charge.",
-			"portrait": ""
-		},
-		{
-			"speaker": "{player}",
-			"text": "You will face the people whose names you sold.",
+			"text": "The clerk's still here. So am I.",
 			"portrait": "player"
 		}
 	],
 	"c02_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "The glass warrants shatter. The registry clerks reopen the doors under a witnessed order.",
+			"text": "The clerk pushes the broken glass out of the doorway. The first claimant to come in brings a stool for the next.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "No fees for restored names. Rations follow people, not the debt written beside them.",
+			"text": "No more restoration fee. Put it high enough that people can see it from the queue.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Your mentor's inspection has been entered into the public record.",
+			"text": "Your mentor’s inspection has been entered again. Do you want to watch him stamp it?",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I wanted that to make the empty seat hurt less.",
+			"text": "I thought I would. Can you bring me a copy later?",
 			"portrait": "player"
-		},
-		{
-			"speaker": "Ji Mengyi",
-			"text": "Truth does not replace them. It gives us somewhere sound to put the grief.",
-			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Xu Yunniang",
-			"text": "And somewhere to start looking for my husband.",
+			"text": "Will you come to Cinderhold? If they tell me my husband's gone, I want someone else to hear them say it.",
 			"portrait": "farmer"
 		},
 		{
+			"speaker": "Ji Mengyi",
+			"text": "I'll come. My clinic has been getting shipments from those furnaces.",
+			"portrait": "clinic_healer"
+		},
+		{
 			"speaker": "Ruan Qinghe",
-			"text": "The missing people were sent to Pei Shouyuan's furnaces. We have the transfer lists.",
+			"text": "Give me the wagon list. I'll send word ahead so there's a bed if we find him.",
 			"portrait": "su_lanqing"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Then we take every name with us.",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Deng An",
-			"text": "I used to carry orders without opening them. I will read these aloud.",
+			"text": "I'll read the rest of the names to the people outside. Give me a hand if I get one wrong.",
 			"portrait": "city_guard"
-		},
-		{
-			"speaker": "Narrator",
-			"text": "You prepare to enter Crystal Condensation. Beyond the reopened registry, the furnace road continues.",
-			"portrait": ""
 		}
 	],
 	"c03_briefing": [
 		{
 			"speaker": "Narrator",
-			"text": "The transfer list leads to a furnace compound. Its wall bears a promise: medicine for every defender.",
+			"text": "A furnace wagon rolls past the Cinderhold Clinic. From a distance the rattling sounds like empty pill jars.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "These pills reached my clinic. I signed the receipts.",
+			"text": "I signed for these. The lot numbers match the ones in my cupboard.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "You did not know where they came from.",
+			"text": "Who sent the invoices?",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "I know now. That makes the next choice mine.",
+			"text": "Pei. I used to be glad when his seal meant another week's supply.",
 			"portrait": "clinic_healer"
 		},
 		{
+			"speaker": "Xu Yunniang",
+			"text": "My husband was on the Needlegate list. Which door do I knock on?",
+			"portrait": "farmer"
+		},
+		{
 			"speaker": "Pei Shouyuan",
-			"text": "If you close my furnaces, wounded defenders will die waiting for your conscience to produce medicine.",
+			"text": "The transfers have contracts. You wouldn't get an answer at the workers' door.",
 			"portrait": "echo_furnace_warden"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Let us speak to the workers.",
+			"text": "Show her where he signed.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Pei Shouyuan",
-			"text": "They owe labor under lawful contracts. You have no authority to remove them.",
+			"text": "The registry guaranteed the debts. Take your complaint to the registry.",
 			"portrait": "echo_furnace_warden"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The contracts name people your magistrate declared dead.",
+			"text": "We did. They had him down as dead.",
 			"portrait": "city_guard"
 		},
 		{
-			"speaker": "Xu Yunniang",
-			"text": "My husband's name is there. I am not leaving with another stamped refusal.",
-			"portrait": "farmer"
-		},
-		{
-			"speaker": "{player}",
-			"text": "We find the workers. Then everyone hears what this medicine costs.",
-			"portrait": "player"
+			"speaker": "Ji Mengyi",
+			"text": "Ruan, the next wagon may already be loaded. Find out which way it leaves.",
+			"portrait": "clinic_healer"
 		}
 	],
 	"c03_expedition": [
 		{
-			"speaker": "Deng An",
-			"text": "The next convoy leaves before dawn. Its escort carries the keys to the workers' restraints.",
-			"portrait": "city_guard"
-		},
-		{
-			"speaker": "Ji Mengyi",
-			"text": "Those restraints draw vitality whenever a prisoner struggles. Do not ask them to run yet.",
-			"portrait": "clinic_healer"
-		},
-		{
-			"speaker": "{player}",
-			"text": "We draw the escort away and take the keys first.",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Ruan Qinghe",
-			"text": "I have carts and blankets behind the ridge. Enough for everyone on the list.",
+			"text": "The last wagon's still being loaded. I brought two empty carts and all the blankets the clinic could spare.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Xu Yunniang",
-			"text": "There may be people who never reached the list.",
+			"text": "How many people were on your sheet?",
 			"portrait": "farmer"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Then we make another journey.",
+			"text": "Forty. We'll go back as many times as we have to.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "I will release the restraints when the escort falls back. Keep the furnace guards occupied.",
+			"text": "See how the cuffs flare when somebody pulls? Tell them to sit still. I'll open the cuffs once we've got the keys.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Their captain is moving the first wagon. We cannot wait for another warrant.",
+			"text": "The overseer has the keys at his hip. He's signaling the driver.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "We have living witnesses in chains. That is enough reason to stand here.",
+			"text": "Can you hold the first cart here?",
 			"portrait": "player"
 		},
 		{
+			"speaker": "Ruan Qinghe",
+			"text": "I'll stand in the ruts. The drivers will know who I am.",
+			"portrait": "su_lanqing"
+		},
+		{
 			"speaker": "Narrator",
-			"text": "The escort turns toward you. Behind its formation, the prisoners' lamps burn pale.",
+			"text": "The overseer waves the wagon on. When it stops, he comes to see who is in the road.",
 			"portrait": ""
+		},
+		{
+			"speaker": "{player}",
+			"text": "Ji, get to the back of the wagon. I'll keep him looking this way.",
+			"portrait": "player"
 		}
 	],
 	"c03_testimony": [
 		{
 			"speaker": "Xu Yunniang",
-			"text": "I found him. He knew my voice before he could open his eyes.",
+			"text": "He heard me and asked how tall Xiaoman was. Then he asked the same thing again. He kept forgetting I'd answered.",
 			"portrait": "farmer"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "The restraints are off. I cannot give him back the years they took.",
+			"text": "Leave the water where he can reach it. His hands might be steadier when he wakes.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Can he recover?",
+			"text": "How much can he get back?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Some strength. Time, food, company. No promise I have the right to make beyond that.",
+			"text": "Some strength, if we can get him eating. The ledger is right about the years.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The ledger counts lifespan as fuel. Each sick worker was replaced with another registry transfer.",
+			"text": "One column for years, one for doses. A blank on the next line means they sent for another worker.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Pei knew the cost before the first batch.",
+			"text": "Pei initialed the first one. There are inspectors' marks all the way down.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "So did the inspectors. Their marks are on every page.",
+			"text": "And my name on the receipts. Keep the lot numbers with them.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "We keep the medicine already made for the patients who need it. No one else goes into those restraints.",
+			"text": "Can you use what he's already sent?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "And when those supplies run out?",
+			"text": "I have patients who won't last the week without it. After that, I'll have to tell the families what we actually have.",
 			"portrait": "clinic_healer"
 		},
 		{
-			"speaker": "{player}",
-			"text": "We will have to build something harder than a furnace with a locked door.",
-			"portrait": "player"
+			"speaker": "Xu Yunniang",
+			"text": "Tell them. Just don't leave them standing at a window.",
+			"portrait": "farmer"
 		}
 	],
 	"c03_challenge": [
 		{
 			"speaker": "Pei Shouyuan",
-			"text": "You freed a hundred workers. My last shipment kept a thousand soldiers on their feet.",
+			"text": "How many of my pills do you have left, Doctor?",
 			"portrait": "echo_furnace_warden"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "You made those lives enemies of one another, then called the arithmetic inevitable.",
+			"text": "Enough to get the worst cases through the week.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Pei Shouyuan",
-			"text": "You used my pills. Do not come here wearing clean hands.",
+			"text": "And after that? Perhaps the men on the wall will appreciate what you've done here while they bleed out.",
 			"portrait": "echo_furnace_warden"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "I have brought my receipts. They will go into the same inquiry as yours.",
+			"text": "Give me the formula. I'll have two alchemists working on it by nightfall.",
 			"portrait": "clinic_healer"
 		},
 		{
+			"speaker": "Pei Shouyuan",
+			"text": "I tried the slow formula before you opened your clinic. The orders doubled and the alchemists stayed the same.",
+			"portrait": "echo_furnace_warden"
+		},
+		{
 			"speaker": "{player}",
-			"text": "Unlock the remaining wards and surrender the formula.",
+			"text": "That's when you started taking people from Needlegate?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Pei Shouyuan",
-			"text": "Without the borrowed vitality, the formula is too slow. The front will not wait.",
+			"text": "That's when the front stopped sending back its wounded.",
 			"portrait": "echo_furnace_warden"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "Then the front must stop spending people faster than we can save them.",
-			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Pei opens the furnace vents. A guard of burning pill ash rises around him.",
+			"text": "Ji lays her receipts beside the ledger. Pei reaches for the furnace control and the vents open.",
 			"portrait": ""
 		},
 		{
-			"speaker": "Pei Shouyuan",
-			"text": "If you insist on shutting it down, you will do it through me.",
-			"portrait": "echo_furnace_warden"
-		},
-		{
-			"speaker": "{player}",
-			"text": "We came to end the chains. We are not leaving them on anyone.",
-			"portrait": "player"
+			"speaker": "Ji Mengyi",
+			"text": "I'll stay by the controls. If you get him away from them, I can shut the intake.",
+			"portrait": "clinic_healer"
 		}
 	],
 	"c03_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "The extraction wards go dark. Ji inventories the remaining medicine in front of the freed workers.",
+			"text": "The furnace goes quiet. Behind the clinic doors, Ji counts doses with a freed worker watching every mark she makes.",
 			"portrait": ""
 		},
 		{
-			"speaker": "Ji Mengyi",
-			"text": "Every patient gets a dose by need. Every worker gets to refuse the rebuilding work.",
-			"portrait": "clinic_healer"
-		},
-		{
 			"speaker": "Ruan Qinghe",
-			"text": "The relief houses will take the injured. I have already asked the other inns.",
+			"text": "The other inns can take anyone who doesn't need a clinic bed. I'll send for more blankets.",
 			"portrait": "su_lanqing"
 		},
 		{
+			"speaker": "Xu Yunniang",
+			"text": "My husband asked if he could mend the carts. He used to do it without looking.",
+			"portrait": "farmer"
+		},
+		{
+			"speaker": "Ji Mengyi",
+			"text": "Ask him again in a few weeks. Right now he needs to know the bed is his either way.",
+			"portrait": "clinic_healer"
+		},
+		{
 			"speaker": "Deng An",
-			"text": "Pei's water accounts point to the lake districts. An emergency order diverted their clean supply here.",
+			"text": "The cooling-water receipts say Springmere. The order closes its lower sluices before the next shipment.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "We break one cruel bargain and find another holding it up.",
+			"text": "To keep this furnace running?",
 			"portrait": "player"
 		},
 		{
-			"speaker": "Ji Mengyi",
-			"text": "Then we follow it. But we leave doctors here, not just a proclamation.",
-			"portrait": "clinic_healer"
-		},
-		{
-			"speaker": "Xu Yunniang",
-			"text": "My husband asked whether he can mend the carts when his hands stop shaking.",
-			"portrait": "farmer"
+			"speaker": "Deng An",
+			"text": "That was the reason on the copy here. The same seal is on the transport order for its grain.",
+			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Tell him we will ask again when he can say no without fear.",
+			"text": "I know the woman who runs the Springmere boats. If the sluices are closing, I'll send her a message now.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Their years are their own. Our next realm will not be built out of stolen ones.",
+			"text": "Tell her what the order says. Ask her what the water's doing.",
 			"portrait": "player"
-		},
-		{
-			"speaker": "Narrator",
-			"text": "You carry the water accounts toward the lake, ready for the Golden Core gate.",
-			"portrait": ""
 		}
 	],
 	"c04_briefing": [
 		{
+			"speaker": "Narrator",
+			"text": "At the Lakeside Relief Post, wet shoes line the wall. Someone has stuffed the smallest pairs with dry grass.",
+			"portrait": ""
+		},
+		{
 			"speaker": "Ruan Qinghe",
-			"text": "The lakeside shelters have chosen you as relief steward. I said yes only if you agreed.",
+			"text": "The boat crews want one name on their orders. I said I'd ask you.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I can organize boats. I cannot command an army.",
+			"text": "Do they want a name or someone who knows the lake?",
 			"portrait": "player"
 		},
 		{
+			"speaker": "Ruan Qinghe",
+			"text": "They know the lake. They need somebody the garrison will listen to.",
+			"portrait": "su_lanqing"
+		},
+		{
 			"speaker": "{instructor}",
-			"text": "The elders retain military command. The shelters need someone who answers when they knock.",
+			"text": "The elders still command the garrison. I can get their ears. What shall I ask them?",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Wen Qingshu is closing the lower spillways. The fortress districts will stay dry.",
+			"text": "Ask why the fortress gets a dry approach while half of Springmere rings for boats.",
 			"portrait": "city_guard"
 		},
 		{
-			"speaker": "Ji Mengyi",
-			"text": "The settlements below them will not.",
-			"portrait": "clinic_healer"
-		},
-		{
 			"speaker": "Wen Qingshu",
-			"text": "The fortress protects the whole shore. Lose it, and a tide takes every district.",
+			"text": "If I flood the fortress, the next tide takes the whole shore. I can show you the figures.",
 			"portrait": "echo_drowned_sage"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Your evacuation map has no route out of the lower wards.",
+			"text": "Show me the lower roads on your map.",
 			"portrait": "player"
 		},
 		{
-			"speaker": "Wen Qingshu",
-			"text": "I had hours to choose. You have the luxury of judging what survived.",
-			"portrait": "echo_drowned_sage"
+			"speaker": "Narrator",
+			"text": "Wen spreads the map. Its bottom edge stops at the fortress wall.",
+			"portrait": ""
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The lower bells are still ringing. Those people are not an outcome yet.",
+			"text": "Deng, go to the spillway gatehouse. Bring me back a count from somebody who's actually been below it.",
 			"portrait": "su_lanqing"
-		},
-		{
-			"speaker": "{player}",
-			"text": "We take the relief boats through before the last spillway closes.",
-			"portrait": "player"
 		}
 	],
 	"c04_expedition": [
 		{
-			"speaker": "Narrator",
-			"text": "Relief boats crowd the bank below the gatehouse. Armed wardens hold the landing.",
-			"portrait": ""
+			"speaker": "Deng An",
+			"text": "The boat crews can get to the lower streets if we open this landing. The warden has locked it from the dry side.",
+			"portrait": "city_guard"
+		},
+		{
+			"speaker": "Ji Mengyi",
+			"text": "I can set up at the top of the steps. Anyone who falls in comes to me before they get back in a boat.",
+			"portrait": "clinic_healer"
+		},
+		{
+			"speaker": "Ruan Qinghe",
+			"text": "Can the crews hear me from the gatehouse?",
+			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "They have the controls and the only dry road to the lower shelters.",
+			"text": "The captain says they'll be charged with sabotaging the fortress if they land.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Break their blockade and the boat crews can move both ways.",
+			"text": "I hired them. Tell him which name to put on the charge.",
 			"portrait": "su_lanqing"
 		},
 		{
-			"speaker": "Ji Mengyi",
-			"text": "I will keep the landing clear. No one jumps into that current wearing armor.",
-			"portrait": "clinic_healer"
-		},
-		{
 			"speaker": "{player}",
-			"text": "We do not need to hold the whole district. We need one usable crossing.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Deng An",
-			"text": "The captain says opening it will count as sabotaging the fortress.",
-			"portrait": "city_guard"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "Write down my name. I hired the boats.",
-			"portrait": "su_lanqing"
-		},
-		{
-			"speaker": "Ji Mengyi",
-			"text": "Mine too. I have already moved the clinic.",
-			"portrait": "clinic_healer"
-		},
-		{
-			"speaker": "{player}",
-			"text": "Stay with the landing. I will take the gatehouse guard.",
+			"text": "Get everyone off the steps first. They'll be looking our way when the gate opens.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The wardens advance before the last boat can reach shore.",
+			"text": "The oars go quiet one boat at a time. Above the landing, the warden draws the gate chain up behind him.",
 			"portrait": ""
+		},
+		{
+			"speaker": "Deng An",
+			"text": "He's cutting us off from the controls. This is the last dry approach.",
+			"portrait": "city_guard"
 		}
 	],
 	"c04_testimony": [
 		{
 			"speaker": "Deng An",
-			"text": "The landing is ours. The boat crews are bringing people out under the reopened controls.",
+			"text": "The first boats are back. One crew went up to a second floor and came down with five people.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The lower shelters are empty. Some of their homes are already underwater.",
+			"text": "Some are asking if they can go home. See if the old spillway is still there before I tell them anything.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Your Riftmark burned when the old gate ward failed. Let me see it.",
+			"text": "Give me your wrist a moment. You were holding it when the ward went down.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "It stopped when the pressure eased. Do you know why?",
+			"text": "It felt like a burn. It's gone now.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "No. Rift exposure could do this. So could an old protective ward. I will not turn a guess into a diagnosis.",
+			"text": "No heat in the skin. It could be exposure or an old protective ward. Tell me if it happens away from a Rift.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "There is a second spill route on the original plan. It empties into the regent's grain stores.",
+			"text": "The old spillway is on this plan. Somebody built the regent's grain stores in its flood basin.",
 			"portrait": "city_guard"
 		},
 		{
-			"speaker": "Ruan Qinghe",
-			"text": "So the choice was also houses or stored grain. The families never got to hear that part.",
-			"portrait": "su_lanqing"
-		},
-		{
 			"speaker": "{player}",
-			"text": "Can the fortress hold if we use it?",
+			"text": "Could we open it without taking down the fortress?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "With the relief crews reinforcing the banks, yes. The stores will be lost.",
+			"text": "If the garrison holds the banks. The grain goes first. There's no moving that much grain with the road underwater.",
 			"portrait": "clinic_healer"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Then Wen faces the full choice in front of the people who bear it.",
-			"portrait": "player"
+			"speaker": "Ruan Qinghe",
+			"text": "I'll get someone from the lower streets and someone from the garrison. Wen can tell both of them where he wants the water to go.",
+			"portrait": "su_lanqing"
 		}
 	],
 	"c04_challenge": [
 		{
 			"speaker": "Wen Qingshu",
-			"text": "You would drown a season's reserve to save a district we cannot defend.",
+			"text": "I know what the old outlet does. I signed the order putting the stores there.",
 			"portrait": "echo_drowned_sage"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "We brought the district out. We are asking you to stop flooding the next one.",
+			"text": "Did the people who built those stores know what was under them?",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Wen Qingshu",
-			"text": "And who feeds the survivors through winter?",
+			"text": "They knew the grain had to stay near the garrison. Do you know how much is down there?",
 			"portrait": "echo_drowned_sage"
-		},
-		{
-			"speaker": "{player}",
-			"text": "We carry that debt together. You do not settle it by making people disappear.",
-			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The relief plan has three district seals. The garrison has agreed to hold the banks.",
+			"text": "Enough that the crews will count every sack we lose. The garrison's agreed to shore up the banks.",
 			"portrait": "city_guard"
 		},
 		{
+			"speaker": "{player}",
+			"text": "We've got most of the lower terrace out. The water's still rising at their doors.",
+			"portrait": "player"
+		},
+		{
 			"speaker": "Wen Qingshu",
-			"text": "Their agreement does not relieve me of responsibility.",
+			"text": "When the first frost comes, they'll ask why there isn't flour. I hope you remember the answer.",
 			"portrait": "echo_drowned_sage"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Neither does refusing to share it.",
+			"text": "I'll be there when they ask. Give the crews the release.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Wen lifts the lake's ward staff. Water climbs the chamber walls and closes the doors.",
+			"text": "Wen grips the staff instead. Lake water climbs the platform steps one tread at a time.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Wen Qingshu",
-			"text": "Then show me you can hold a line when the water reaches you.",
+			"text": "See how far your promises carry you when you can't touch the bottom.",
 			"portrait": "echo_drowned_sage"
-		},
-		{
-			"speaker": "{player}",
-			"text": "We have been holding one below your windows.",
-			"portrait": "player"
 		}
 	],
 	"c04_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "With Wen defeated, the witnessed relief order opens the reserve spillway. The lower bells fall silent.",
+			"text": "The reserve spillway opens. By evening, the lower bells are quiet and split sacks of grain are washing against the embankment.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Everyone on the evacuation lists has a shelter. Now we have to find grain.",
+			"text": "Everyone on the boat lists has a bed. I need a second page for the people who came out on their own.",
 			"portrait": "su_lanqing"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Put the ruined stores beside the names of the homes we saved. No triumphant report that hides the cost.",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Ji Mengyi",
-			"text": "Wen is helping the engineers. Under guard, and with the lower districts watching.",
+			"text": "Wen's with the engineers under guard. They need him to keep the other gate steady overnight.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "His tide forecasts were altered by the Fangspine campaign office.",
+			"text": "I found two tide forecasts in his office. The later one's stamped at the Fangspine campaign office. The peaks move the wrong way.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Who commands it?",
+			"text": "Who signed for those figures?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Lu Hongzhao. The comrade your mentor used to speak of.",
+			"text": "Lu Hongzhao. Your mentor wrote to him when the first pass was taken.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "He requested the grain that never reached our shelters.",
+			"text": "His office also drew grain we never saw. Ask about that before you ask whether he remembers your mentor.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Then we ask him where it went. Being grateful to a hero cannot mean being afraid to question one.",
+			"text": "Give me the wagon numbers. If the grain passed through Titangate, somebody there had to unload it.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The relief crews keep their work. You take the altered forecasts toward Nascent Soul and Fangspine Ridge.",
+			"text": "You leave the boat crews the gate keys. In the morning they'll use the landing to bring flour in.",
 			"portrait": ""
 		}
 	],
 	"c05_briefing": [
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "Your mentor once held a pass beside me for six nights. I heard you held a gate.",
+			"text": "Your mentor used to take the first watch with me. Never could sleep while somebody else was standing it.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "They held it. I brought people out.",
+			"text": "I came about the grain and the tide reports. Where are the missing wagons?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "Then keep bringing our people out. I will make sure the beasts cannot follow.",
+			"text": "Feeding the people who hold the ridge. Springmere would have fewer mouths left to feed without them.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Your campaign burns camps before they join a tide. Some are flying truce banners.",
+			"text": "The dates on your reports come after the camps were burned. Some flew truce cloth.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "I have seen white cloth used to hide teeth.",
+			"text": "I let a party under one of those cloths into my own camp once. We can talk about the grain.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I have seen a uniform used to hide a debt collector. Neither settles who is in this camp.",
+			"text": "We will. And Ji has a message from people at the white stones.",
 			"portrait": "su_lanqing"
 		},
 		{
-			"speaker": "Lu Hongzhao",
-			"text": "Your dead would have less patience.",
-			"portrait": "echo_beast_slayer"
-		},
-		{
-			"speaker": "{player}",
-			"text": "My mentor taught me to check a road before calling it empty.",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Ji Mengyi",
-			"text": "A matriarch named Nhalira has asked to bring witnesses. Let us hear them.",
+			"text": "Nhalira wants to send witnesses and supplies. Her messengers asked where they could put down their weapons.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "Hear them if you must. My patrols have orders to stop anything crossing the ridge.",
+			"text": "My patrols have standing orders. They see a track cross the ridge, they follow it.",
 			"portrait": "echo_beast_slayer"
+		},
+		{
+			"speaker": "{player}",
+			"text": "Then we'd better get to the white stones before they do.",
+			"portrait": "player"
 		}
 	],
 	"c05_expedition": [
 		{
-			"speaker": "Deng An",
-			"text": "Nhalira's messengers are at the white stones. A hunting detachment has surrounded them.",
-			"portrait": "city_guard"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "They brought grain samples and a map. The hunters took both for a war signal.",
-			"portrait": "su_lanqing"
-		},
-		{
 			"speaker": "Ji Mengyi",
-			"text": "I treated wounds from Lu's raids. The marks match our weapons.",
+			"text": "Two messengers at the white stones. The one kneeling has an arrow through his sleeve. I can't see his arm.",
 			"portrait": "clinic_healer"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Can the messengers reach cover if we open a gap?",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Deng An",
-			"text": "Yes. They agreed to keep their weapons sheathed while we approach.",
+			"text": "The hunting detachment took their supply list for a signal code. I've tried telling them what it says.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "They are trusting us with more than a map.",
+			"text": "Is the grain still there?",
 			"portrait": "su_lanqing"
 		},
 		{
+			"speaker": "Deng An",
+			"text": "One sack. They cut it open to check for weapons.",
+			"portrait": "city_guard"
+		},
+		{
 			"speaker": "{player}",
-			"text": "Then we meet that trust. Keep the witnesses behind the stones.",
+			"text": "Will the messengers move if we open the crossing?",
 			"portrait": "player"
+		},
+		{
+			"speaker": "Ji Mengyi",
+			"text": "If I go first. They said they would leave their blades sheathed.",
+			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "A warning arrow strikes the truce banner. The hunting detachment moves to close the gap.",
+			"text": "An arrow takes the bottom corner off the white cloth. The kneeling messenger folds his free hand over the stone to get up.",
 			"portrait": ""
 		},
 		{
-			"speaker": "Ji Mengyi",
-			"text": "I am ready at the crossing. Bring the injured to me, whichever side they come from.",
-			"portrait": "clinic_healer"
-		},
-		{
 			"speaker": "{player}",
-			"text": "We stop the hunters here.",
+			"text": "Wait for Ji. I'll draw the hunters off the crossing.",
 			"portrait": "player"
 		}
 	],
 	"c05_testimony": [
 		{
 			"speaker": "Nhalira",
-			"text": "Ravak takes the strong for his tides. Your commander burns the camps where the others hide.",
+			"text": "Those hoofprints leave my burned camp. The drag marks are where we carried the ones who couldn't keep up.",
+			"portrait": "queen_vell"
+		},
+		{
+			"speaker": "Deng An",
+			"text": "Lu's report has the herds moving the other way. It calls the camp a staging ground.",
+			"portrait": "city_guard"
+		},
+		{
+			"speaker": "Nhalira",
+			"text": "Ravak took fighters from us. After that we slept where we could keep our children out of reach of both armies.",
 			"portrait": "queen_vell"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Why bring us grain?",
+			"text": "Why send grain to Springmere?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "Because your lake settlements have hungry children. Because mine need somewhere a patrol will not follow.",
+			"text": "Because I have grain and Ji has fever bark. If you'd rather have a monument to our friendship, I have very little stone to spare.",
 			"portrait": "queen_vell"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "We can make a market at the crossing, watched by both sides.",
+			"text": "Two wagons each way. People from both sides count them. We can settle the next trip when the first is home.",
 			"portrait": "su_lanqing"
 		},
 		{
-			"speaker": "Deng An",
-			"text": "The herd tracks begin at the burned camps. The attacks pushed them toward the human gates.",
-			"portrait": "city_guard"
-		},
-		{
 			"speaker": "Ji Mengyi",
-			"text": "Lu's reports called those movements a new invasion.",
+			"text": "Some of my patients will ask who attacked their village.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "Some of my clans have attacked your villages. I will name them. I will not let that make every child a soldier.",
+			"text": "Give me the names of the villages. Some of the people who did it are mine. I'll bring the ones I can answer for.",
 			"portrait": "queen_vell"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Then our agreement names conduct, not blood.",
+			"text": "Will you say all of this in front of Lu?",
 			"portrait": "player"
 		},
 		{
-			"speaker": "Ruan Qinghe",
-			"text": "That will anger people who lost family.",
-			"portrait": "su_lanqing"
-		},
-		{
-			"speaker": "{player}",
-			"text": "They deserve witnesses and answers. We will not buy their silence with another funeral.",
-			"portrait": "player"
+			"speaker": "Nhalira",
+			"text": "Yes. First I'm going to see if my messenger can move his fingers.",
+			"portrait": "queen_vell"
 		}
 	],
 	"c05_challenge": [
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "I buried my daughter after a truce opened our camp. You bring me another banner and call it proof.",
+			"text": "My daughter was carrying broth when the truce party came through. She was the first one they met.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I brought survivors, tracks, and your altered reports.",
+			"text": "Were either of those messengers there?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "I changed the reports so the council would send enough people to finish this.",
+			"text": "I couldn't tell you.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "You sent hungry herds toward towns and called the towns evidence that you needed more raids.",
+			"text": "But you could tell which way the herds ran. You changed it on the map yourself.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "I will not leave that work to another generation.",
+			"text": "The council kept sending men to the places I marked. I needed them on the ridge.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Then stop teaching them that every wound needs a new victim.",
+			"text": "The next report will say who fired first at the crossing. I pulled the arrow out myself.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Lu Hongzhao",
-			"text": "Your mentor would have stood with me.",
+			"text": "Your mentor would've known what I meant to prevent.",
 			"portrait": "echo_beast_slayer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "They stood beside you once. You do not get to make every later choice in their name.",
+			"text": "They would've walked down to the stones and looked.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Lu unhooks the campaign blade. Behind him, the truce road remains barred.",
+			"text": "Lu slides the bar across the refuge entrance. His hand stays on the wood until the blade in his other hand stops shaking.",
 			"portrait": ""
 		},
 		{
-			"speaker": "{player}",
-			"text": "Open the crossing. Or answer for keeping it closed.",
-			"portrait": "player"
+			"speaker": "Lu Hongzhao",
+			"text": "If you want that crossing, you'll have to open it yourself.",
+			"portrait": "echo_beast_slayer"
 		}
 	],
 	"c05_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "Lu's blade falls. Human couriers and Maw messengers cross the white stones under the same witnesses.",
+			"text": "The bar comes off the refuge entrance. At the white stones, two clerks argue over the weight of a sack.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The first grain carts are going to the lake shelters.",
+			"text": "Let them weigh it again. When both have signed, the grain can head for Springmere.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "And the first human healer has entered my camp without a chain behind her.",
+			"text": "The boy at the crossing asks if Ji can come tomorrow. He wants his mother to see him move his hand.",
 			"portrait": "queen_vell"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Two camps, actually. The second needed more bandages.",
+			"text": "I'll go when the carts go. I used most of my clean bandages in his camp.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Lu kept letters from your mentor. None of them asked him to avenge every loss.",
+			"text": "Lu wanted these letters back. Your mentor's hand is on every one.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Let him read them while he waits for the hearing.",
+			"text": "Give them to him. Keep his altered reports for the inquiry.",
 			"portrait": "player"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "Several campaign casualty lists have vanished from the public archive.",
-			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "Our names disappeared first. Then yours did.",
+			"text": "Take this copy of our dead. The Whisper Archive returned it with the names rubbed out. We kept the original.",
 			"portrait": "queen_vell"
 		},
 		{
-			"speaker": "{player}",
-			"text": "We will carry both sets to the keeper. No one gets erased to make a victory look clean.",
-			"portrait": "player"
+			"speaker": "Ruan Qinghe",
+			"text": "Our casualty clerk got hers back the same way.",
+			"portrait": "su_lanqing"
 		},
 		{
-			"speaker": "Narrator",
-			"text": "The ceasefire needs daily work. You leave people you trust at the crossing and turn toward Spirit Severing.",
-			"portrait": ""
+			"speaker": "{player}",
+			"text": "Tell the keeper we're coming with both. I want to see where he files them.",
+			"portrait": "player"
 		}
 	],
 	"c06_briefing": [
 		{
 			"speaker": "Narrator",
-			"text": "The Whisper Archive has a counter for restored memories and another for memories surrendered.",
+			"text": "There are two queues in the Whisper Archive. In one, people give their names. In the other, an attendant asks them to speak softly.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "You brought names from both sides of the war. That is a heavy collection to keep carrying.",
-			"portrait": "echo_silent_scribe"
-		},
-		{
-			"speaker": "{player}",
-			"text": "We need the casualty rolls Lu's office removed.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Zhao Mingxu",
-			"text": "I can return them. I can also take away the nights you hear the gate bell.",
+			"text": "I can find the rolls from Fangspine. Your courier mentioned another matter.",
 			"portrait": "echo_silent_scribe"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "What would you want in exchange?",
+			"text": "I asked where visitors were allowed to sit. That was all.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "Nothing painful. The loyalties tied to those memories. A clean passage through Spirit Severing.",
-			"portrait": "echo_silent_scribe"
-		},
-		{
-			"speaker": "Ji Mengyi",
-			"text": "A person can ask for relief without consenting to become someone easier to govern.",
-			"portrait": "clinic_healer"
-		},
-		{
-			"speaker": "Zhao Mingxu",
-			"text": "I have kept the screams of three wars. Do not mistake exhaustion for cruelty.",
+			"text": "You both hear the gate bell in your sleep. I can give you a night without it. The first one's small enough to take right here.",
 			"portrait": "echo_silent_scribe"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Then let the people who made those memories choose what happens to them.",
+			"text": "What else goes with it?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "Their requests are sealed in the restricted stacks. Bring them, if you can endure the noise.",
+			"text": "Some of what makes the bell matter. The teacher, the road, the feeling that somebody ought to pay. A gentler passage to the next realm.",
+			"portrait": "echo_silent_scribe"
+		},
+		{
+			"speaker": "Ji Mengyi",
+			"text": "Can someone ask you to stop halfway through?",
+			"portrait": "clinic_healer"
+		},
+		{
+			"speaker": "Narrator",
+			"text": "Zhao sets a waiver on the counter. The space for a witness is already stamped.",
+			"portrait": ""
+		},
+		{
+			"speaker": "{player}",
+			"text": "I'd like to see the waivers from Fangspine.",
+			"portrait": "player"
+		},
+		{
+			"speaker": "Zhao Mingxu",
+			"text": "The restricted stacks are through the inner door. People seldom ask for their papers back.",
 			"portrait": "echo_silent_scribe"
 		}
 	],
 	"c06_expedition": [
 		{
-			"speaker": "Deng An",
-			"text": "The witness pages are in that locked case. The archive wardens are moving it to the erasure room.",
-			"portrait": "city_guard"
-		},
-		{
 			"speaker": "Ruan Qinghe",
-			"text": "Zhao gave us access to the stacks, not permission to keep what we find.",
+			"text": "The case came out of the stacks. They're bringing it straight to the erasure chamber.",
 			"portrait": "su_lanqing"
 		},
 		{
+			"speaker": "Deng An",
+			"text": "I copied the shelf marks. If the lamps go out, the chalk'll still be here.",
+			"portrait": "city_guard"
+		},
+		{
 			"speaker": "Ji Mengyi",
-			"text": "The wardens carry blanking seals. If they reach the case, names and statements go together.",
+			"text": "See the paper on their wrists? When those seals open, don't try to read the shelves beside them. Keep your eyes on the case.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Then we take the case before they cross the inner door.",
+			"text": "Will the pages survive if we get it out of the room?",
 			"portrait": "player"
 		},
 		{
-			"speaker": "Deng An",
-			"text": "I have copied the shelf numbers. If the halls shift, follow my chalk marks.",
-			"portrait": "city_guard"
+			"speaker": "Ji Mengyi",
+			"text": "I'll take it as soon as you clear the door. Let me be the one to open it.",
+			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "You used to hate opening official packages.",
+			"text": "Deng, come back a step. You were staring at the case.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I still do. Now I know who pays when I leave them closed.",
+			"text": "I know. For a second I couldn't remember what I was meant to write on it.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The wardens lift their seals. The lettering on the nearest shelves begins to thin.",
+			"text": "A warden raises his wrist. The shelf mark nearest him fades down to a single stroke.",
 			"portrait": ""
 		},
 		{
-			"speaker": "Ji Mengyi",
-			"text": "I will steady the pages once you break their formation.",
-			"portrait": "clinic_healer"
-		},
-		{
 			"speaker": "{player}",
-			"text": "Keep the witnesses' voices with the pages. We are taking both out.",
+			"text": "Ruan, stay with Deng. Ji, get ready for the case.",
 			"portrait": "player"
 		}
 	],
 	"c06_testimony": [
 		{
 			"speaker": "Deng An",
-			"text": "The workers refused the memory waivers. Someone changed every refusal into consent.",
+			"text": "This one says they withdrew the complaint. The paper underneath has a thumbprint by declined.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Here are the lower-district families. Here are Nhalira's missing messengers.",
+			"text": "No initials beside the amendment. It's the same on the Fangspine pages.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "And here is my signature on the furnace receipts. Keep that page visible.",
+			"text": "Here's my furnace receipt. Put it with the complaints. The patients who got those doses should be able to find it, too.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "It does not make you the person who chained them.",
+			"text": "All right. I'll help make the copies.",
 			"portrait": "player"
 		},
 		{
-			"speaker": "Ji Mengyi",
-			"text": "It makes me someone who has to explain why I did not ask sooner.",
-			"portrait": "clinic_healer"
-		},
-		{
 			"speaker": "Deng An",
-			"text": "I can no longer remember the sound of the cart at the gate. Did the ward take it?",
+			"text": "What did I say the cart sounded like when it went over? I can see it, but there's no sound.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "You told me it sounded like a pot rolling down stairs. You hated that it made you think of supper.",
+			"text": "A pot rolling down the stairs. You said the thing you hated was that it made you think of supper.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Yes. Yes, that was it.",
+			"text": "A pot. Yes. That's what I said.",
 			"portrait": "city_guard"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Say the names aloud. We will hold what the archive tried to take from one of us.",
-			"portrait": "player"
+			"speaker": "Ji Mengyi",
+			"text": "Sit a moment. We can do one name at a time.",
+			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "One by one, the recovered pages answer to living voices.",
+			"text": "Deng reads until a person across the table answers. Ruan turns the page for him.",
 			"portrait": ""
 		}
 	],
 	"c06_challenge": [
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "You restored the pain and called it justice. What will you do when they ask for quiet again?",
+			"text": "The woman at the counter waited three days for a quiet night. Did you ask whether she wanted these shelves opened?",
 			"portrait": "echo_silent_scribe"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Listen. Offer care. Let a refusal remain a refusal.",
+			"text": "I did. She wants sleep. She wants the clerk to stop telling her she withdrew her son's complaint.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "Crossing beyond Spirit Severing means letting something go.",
+			"text": "I can give her one of those things today.",
 			"portrait": "echo_silent_scribe"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Then I let go of the belief that grief gives you authority over me.",
+			"text": "Then ask her which one she came for, and let her take her papers home.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Zhao Mingxu",
-			"text": "You would carry every attachment into a realm meant to free you?",
+			"text": "You're close to severing. I can hear how it frightens you. I could take your hand and end that part now.",
 			"portrait": "echo_silent_scribe"
-		},
-		{
-			"speaker": "{player}",
-			"text": "I can end a command without ending the love someone used to enforce it.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Deng An",
-			"text": "The pages are copied. Breaking the originals will not end the hearing.",
-			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Zhao draws a blank scroll across the doorway. The room loses the sound of its own rain.",
+			"text": "He stretches a blank scroll across the door. The rain outside goes silent.",
 			"portrait": ""
 		},
 		{
+			"speaker": "{player}",
+			"text": "Wait. Is that how it feels?",
+			"portrait": "player"
+		},
+		{
 			"speaker": "Zhao Mingxu",
-			"text": "I can still give you one moment without the bell.",
+			"text": "It can last, if you'll let it.",
 			"portrait": "echo_silent_scribe"
 		},
 		{
+			"speaker": "Narrator",
+			"text": "You almost give him your hand. From the other side of the scroll, Deng taps twice on the table.",
+			"portrait": ""
+		},
+		{
 			"speaker": "{player}",
-			"text": "I know. You still need my permission.",
+			"text": "Open the door, Zhao. They'll be waiting for me.",
 			"portrait": "player"
 		}
 	],
 	"c06_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "The blank scroll tears. The recovered testimony remains readable, and the archive doors open.",
+			"text": "The scroll tears. By the time Deng reaches the public shelves, three people have asked to carry a copy home.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The linked orders all pass through Yan Shouque's emergency office.",
+			"text": "All the refusals came back through Yan Shouque's emergency office. Same routing clause as the flood orders.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The registry, furnaces, flood reserves, and raids. Separate hands drawing from the same account.",
+			"text": "Furnace, rations, raids. We can put the orders in date order now.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Separate choices, too. No one is excused because a regent rewarded them.",
+			"text": "Leave the receipts where we agreed. We may need witnesses of our own when this reaches the council.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "We will present the whole chain. Including what we failed to see.",
+			"text": "I'll take my copy with yours.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I was afraid you would ask me to forget the gate once I became useful.",
+			"text": "I kept the first page. The one where I checked off Xu's cart. I could've gone back to look for her sooner.",
 			"portrait": "city_guard"
 		},
 		{
-			"speaker": "{player}",
-			"text": "You were useful when you held the rope. You did not have to become anything else first.",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Ruan Qinghe",
-			"text": "Come eat before we leave. Grief is not improved by an empty stomach.",
+			"text": "Bring it, then. And sit down a minute. There's rice left.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Keep the names. Share the weight.",
+			"text": "You can tell me about the pot again while we eat.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "As you prepare for Dao Comprehension, witnesses set out for the Lantern Council.",
+			"text": "Outside, the courier for the home Relief Council waits for a second bundle. Deng asks him to wait for a third.",
 			"portrait": ""
 		}
 	],
 	"c07_briefing": [
 		{
 			"speaker": "Yan Shouque",
-			"text": "The council appointed me to keep supplies moving while the Pillars held the seal. I did.",
-			"portrait": "echo_empty_sovereign"
-		},
-		{
-			"speaker": "{player}",
-			"text": "And when the numbers failed, your offices made people into numbers that could be removed.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Yan Shouque",
-			"text": "Your victories have closed a registry, a furnace, a reserve, and a campaign. I inherit the shortages.",
+			"text": "When the Pillars went to their anchors, I had six towns asking for the same wagon. Which one of you would like to tell me where it should have gone?",
 			"portrait": "echo_empty_sovereign"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "We have brought replacement accounts and the people doing the work.",
+			"text": "I can tell you where six wagons went last week. Three came through my yard. You charged us for all six.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Yan Shouque",
-			"text": "You have brought a coalition held together by your presence. What happens when you leave?",
-			"portrait": "echo_empty_sovereign"
-		},
-		{
-			"speaker": "Deng An",
-			"text": "Public records. Shared keys. People allowed to challenge an order before it kills them.",
-			"portrait": "city_guard"
-		},
-		{
-			"speaker": "Yan Shouque",
-			"text": "An excellent speech for a calm season.",
-			"portrait": "echo_empty_sovereign"
-		},
-		{
-			"speaker": "{instructor}",
-			"text": "The Pillars cannot leave their anchors to govern every dispute. That never made your emergency powers permanent.",
-			"portrait": "instructor"
-		},
-		{
-			"speaker": "Yan Shouque",
-			"text": "Then prove I used them for myself.",
+			"text": "You have carts today because I put down money when nobody would lend it.",
 			"portrait": "echo_empty_sovereign"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Open the granary accounts. Let your own stores answer.",
+			"text": "I brought the receipts. They're from the people you charged for that money.",
 			"portrait": "player"
+		},
+		{
+			"speaker": "Yan Shouque",
+			"text": "You've lost a furnace, damaged a grain reserve and given supplies to people across the Maw. I still have a front to feed.",
+			"portrait": "echo_empty_sovereign"
+		},
+		{
+			"speaker": "Ji Mengyi",
+			"text": "So do I. The wall clinic has half a cupboard, and apparently you've already sent them enough to fill it twice.",
+			"portrait": "clinic_healer"
+		},
+		{
+			"speaker": "{instructor}",
+			"text": "The Pillars asked you to keep the roads open. They can still read what you signed.",
+			"portrait": "instructor"
+		},
+		{
+			"speaker": "Yan Shouque",
+			"text": "Then bring me the original accounts. We have more than enough copies in this room.",
+			"portrait": "echo_empty_sovereign"
+		},
+		{
+			"speaker": "Deng An",
+			"text": "Ruan, the clerk just left by the supply road. He was holding the ledger we came for.",
+			"portrait": "city_guard"
 		}
 	],
 	"c07_expedition": [
 		{
 			"speaker": "Deng An",
-			"text": "The regent's clerk is destroying the duplicate supply ledger. That one links all four emergency accounts.",
+			"text": "The clerk's behind that door. I saw him carry the duplicate ledger in. Now there's smoke under the sill.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The storehouse is full. He announced a shortage this morning.",
+			"text": "The warehouse is full of sacks with Springmere marks. He read out a shortage this morning.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Reserve medicine is inside too. Keep the fighting away from the lamp oil.",
+			"text": "There are medicine crates beside the oil. Get the door clear and I'll move them inside the courtyard.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "We need the ledger intact and the stores witnessed.",
+			"text": "Who can count the sacks without getting blamed for taking them?",
 			"portrait": "player"
+		},
+		{
+			"speaker": "Ruan Qinghe",
+			"text": "Two of the people who filled the store are outside. They agreed to put their names down if we open it.",
+			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The guard commander says council authority ends at this door.",
+			"text": "The guard commander says the council's warrant ends at the step.",
 			"portrait": "city_guard"
 		},
 		{
-			"speaker": "Ruan Qinghe",
-			"text": "The clerks who helped fill these shelves are waiting outside. They will count with us.",
-			"portrait": "su_lanqing"
-		},
-		{
 			"speaker": "{player}",
-			"text": "Once the guard falls back, bring them in. No looting, no private seizure.",
+			"text": "Tell him the clerks can bring their own stools. We need the ledger while there's still something left to count.",
 			"portrait": "player"
-		},
-		{
-			"speaker": "Ji Mengyi",
-			"text": "That includes your allies. Hunger does not make a stampede safe.",
-			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The storehouse guard closes ranks while smoke slips beneath the records-room door.",
+			"text": "The guard captain shoulders the door shut. The smoke changes color.",
 			"portrait": ""
-		},
-		{
-			"speaker": "{player}",
-			"text": "We reach that room before the last account burns.",
-			"portrait": "player"
 		}
 	],
 	"c07_testimony": [
 		{
-			"speaker": "Deng An",
-			"text": "Here is Duan's debt cancellation. Here are the furnace quotas and the payments for altered tide reports.",
-			"portrait": "city_guard"
-		},
-		{
 			"speaker": "Ruan Qinghe",
-			"text": "Each office earned more authority when the emergency grew.",
+			"text": "Three wagons marked delivered at my yard. Same wagon numbers on these warehouse receipts. You can ask the drivers.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Yan Shouque",
-			"text": "I rewarded results. I did not dictate every method.",
+			"text": "How many wagons could you send out this week if I stopped underwriting your roads?",
+			"portrait": "echo_empty_sovereign"
+		},
+		{
+			"speaker": "Ruan Qinghe",
+			"text": "Fewer than I need. Bring that to the hearing too.",
+			"portrait": "su_lanqing"
+		},
+		{
+			"speaker": "Deng An",
+			"text": "Your office paid for Duan's debt. It raised Pei's quotas, and it bought the forecast that justified Lu's raids.",
+			"portrait": "city_guard"
+		},
+		{
+			"speaker": "Yan Shouque",
+			"text": "I paid for an open road, an armed garrison and medicine at the front.",
 			"portrait": "echo_empty_sovereign"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "You received warnings naming those methods. Your seal denied every inquiry.",
+			"text": "You were told what was in the furnace wagons. Here's your order sending the complaint back to Pei.",
 			"portrait": "clinic_healer"
 		},
 		{
-			"speaker": "Yan Shouque",
-			"text": "If each dominion had turned on its officers, the war effort would have collapsed.",
-			"portrait": "echo_empty_sovereign"
-		},
-		{
-			"speaker": "{player}",
-			"text": "The war effort was eating the people it claimed to protect.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "The coalition has opened its relief accounts to inspection. Will you do the same?",
-			"portrait": "su_lanqing"
-		},
-		{
-			"speaker": "Yan Shouque",
-			"text": "You would put the realm's survival to a vote?",
-			"portrait": "echo_empty_sovereign"
-		},
-		{
-			"speaker": "{player}",
-			"text": "No. We would stop letting you treat disagreement as treason.",
-			"portrait": "player"
-		},
-		{
 			"speaker": "Narrator",
-			"text": "The witnesses place the unbroken chain of orders before the council's empty anchor seats.",
+			"text": "Yan reaches for one of the orders. The clerk turns it around so he can read it without taking it.",
 			"portrait": ""
+		},
+		{
+			"speaker": "{player}",
+			"text": "The next page is Ruan's audit. She agreed to open her books. Will you open yours?",
+			"portrait": "player"
+		},
+		{
+			"speaker": "Yan Shouque",
+			"text": "Tell the clerk to bring the warrant to the pavilion. I'll answer there.",
+			"portrait": "echo_empty_sovereign"
 		}
 	],
 	"c07_challenge": [
 		{
 			"speaker": "Yan Shouque",
-			"text": "I was a quartermaster when the Pillars went to the seal. Someone had to sit in the chair they left.",
+			"text": "Do you remember where you were the first night the gates failed?",
 			"portrait": "echo_empty_sovereign"
 		},
 		{
 			"speaker": "{player}",
-			"text": "You were asked to serve from it.",
+			"text": "At the mill.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Yan Shouque",
-			"text": "A servant who must decide which border gets its last wagon becomes a ruler, whatever the title says.",
+			"text": "I was at a desk with a pen that didn't write. I sent the last grain wagon out with my blood on the order.",
 			"portrait": "echo_empty_sovereign"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "And a ruler can still be removed.",
+			"text": "Give us the keys, Yan. You can stay to tell us which road needs that wagon tonight.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Yan Shouque",
-			"text": "Only if someone stronger can keep the roads open afterward.",
-			"portrait": "echo_empty_sovereign"
-		},
-		{
-			"speaker": "Deng An",
-			"text": "The roads have people on them. They are not waiting to be owned.",
-			"portrait": "city_guard"
-		},
-		{
-			"speaker": "Narrator",
-			"text": "Yan draws the emergency warrant into a circle of ward blades. The council guards withdraw from his order.",
-			"portrait": ""
-		},
-		{
-			"speaker": "Yan Shouque",
-			"text": "They may abandon me. My cultivation is still my own.",
+			"text": "And when a dominion refuses to send any, whose name do you put under the order?",
 			"portrait": "echo_empty_sovereign"
 		},
 		{
 			"speaker": "{player}",
-			"text": "So is the choice you make with it.",
+			"text": "Two names, to start with. The people at the door can watch them sign.",
 			"portrait": "player"
 		},
 		{
+			"speaker": "Narrator",
+			"text": "The guards step away from the chair. Yan lays the emergency warrant across his knees, and a ring of ward blades rises.",
+			"portrait": ""
+		},
+		{
 			"speaker": "Yan Shouque",
-			"text": "Then come take the chair you say no one should possess.",
+			"text": "Stay and see how many of them come back tomorrow.",
 			"portrait": "echo_empty_sovereign"
+		},
+		{
+			"speaker": "{player}",
+			"text": "I'll be here.",
+			"portrait": "player"
 		}
 	],
 	"c07_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "The emergency warrant falls in two pieces. The witnesses leave the regent's chair empty.",
+			"text": "The chair is still empty when the stores open. A porter uses the regent's footstool to reach the first shelf.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "The dominions will share the store keys. Emergency orders need a second seal and a public account.",
+			"text": "Each district gets a copy of the count. Two seals on emergency orders, and both signers answer at the public desk.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Do not give me his permanent authority because I defeated him.",
+			"text": "If my name's already on the new chair, scrape it off.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "The relief councils keep their work. The elders keep military command. Both will answer questions.",
+			"text": "The elders need someone to tell them where the troops are needed. The shopkeepers can ask us in the open from now on.",
 			"portrait": "instructor"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "There will still be shortages. At least now people can see them before they become graves.",
+			"text": "Tell the wall clinic the real count. They'll have patients waiting for the delivery you announced yesterday.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The masked witness has delivered a summons. The tribunal is judging who may take the final route through the seal.",
+			"text": "The masked witness left this summons. The Unwritten Tribunal wants to decide who can go through the Seal.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "On whose evidence?",
+			"text": "Who's been telling it what we can do?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Every public battle record and meridian examination since the breach. Including ours.",
+			"text": "Anybody who's ever entered an examination or fought in front of a public seal. Look at the numbers. Mine's on there too.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Then we will ask who built the witness from those records.",
+			"text": "Then start with the record he took at Needlegate. Let's ask him why a ration queue needed a meridian plate.",
 			"portrait": "su_lanqing"
-		},
-		{
-			"speaker": "Narrator",
-			"text": "The road to Void Refinement opens with a hearing still to face.",
-			"portrait": ""
 		}
 	],
 	"c08_briefing": [
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "I am Gu Wuxiang, tribunal witness and instrument of judgment. Your record is extensive.",
+			"text": "Your left hand was closed at the Needlegate hearing. It is open now. Is that an intentional change?",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "{player}",
-			"text": "You stood at the registry and the relief hearings. Were you watching the people or only my techniques?",
+			"text": "I remember you. What happened to the people whose wrists you put on that plate?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "Both were recorded. Only one can be reproduced without error.",
+			"text": "Their complaints were filed. Their meridian readings entered the public register.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "That is why you collected the meridian plates.",
+			"text": "They thought they were waiting for rations.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "I was constructed from public examination and combat records. I can test a petitioner's technique without favor.",
+			"text": "Their purpose did not affect the readings. I was assembled from examinations and public bouts, including yours.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "A technique does not tell you whether its owner was opening a road or closing one.",
+			"text": "Can the register tell you why the woman ahead of us was sent to the back of the queue?",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "Intent is disputed. Outcomes can be counted.",
+			"text": "No. I have an accurate record of the time she was made to wait.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "{player}",
-			"text": "So could the furnace's output. Show us the records that trained you.",
+			"text": "Show me the complaints that went with the readings.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "They remain in the tribunal vault beside the estates of fallen Pillars.",
+			"text": "They remain in the vault with the plates and the estates of the fallen Pillars. A release request is pending.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Then we begin with the evidence you have kept out of the hearing.",
-			"portrait": "player"
+			"speaker": "Deng An",
+			"text": "Since when? Bring me the book you use to count the wait.",
+			"portrait": "city_guard"
 		}
 	],
 	"c08_expedition": [
 		{
-			"speaker": "Deng An",
-			"text": "The vault wardens have locked the training records and the intercepted petitions in the same chamber.",
-			"portrait": "city_guard"
-		},
-		{
 			"speaker": "Ruan Qinghe",
-			"text": "Your mentor's Void Relic is listed among the impounded estate pieces.",
+			"text": "The petitions and the plates are behind the same inner door. The warden's brought out the purge lamps.",
 			"portrait": "su_lanqing"
 		},
 		{
+			"speaker": "Deng An",
+			"text": "Your mentor's things are on that inventory. The clerk called the container a Void Relic.",
+			"portrait": "city_guard"
+		},
+		{
 			"speaker": "{player}",
-			"text": "Why was it never returned to the school?",
+			"text": "We sent for that after the funeral.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The regent called it possible evidence. Then every request for release was postponed.",
+			"text": "The regent impounded it. I carried your request back twice. Both times they told me to wait outside.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "The relic can survive the vault's pressure. The paper petitions cannot survive its purge.",
+			"text": "The plates can take the heat. The paper petitions can't.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "We stop the wardens before they clear the chamber.",
+			"text": "Take the bags with names on them first. If we get time, I'll look for mine.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I will gather the petitions. Deng, take the record plates.",
+			"text": "I can see it from here. I'll bring it out with the rest.",
 			"portrait": "su_lanqing"
 		},
 		{
-			"speaker": "Deng An",
-			"text": "And you take the relic. You should be the one to open it.",
-			"portrait": "city_guard"
-		},
-		{
 			"speaker": "Narrator",
-			"text": "The vault wardens raise their copying blades. The purge lamps begin to brighten.",
+			"text": "A lamp catches. The nearest warden draws a blade and its twin moves a heartbeat later.",
 			"portrait": ""
-		},
-		{
-			"speaker": "{player}",
-			"text": "Hold the doorway. We bring the whole record back to the hearing.",
-			"portrait": "player"
 		}
 	],
 	"c08_testimony": [
 		{
 			"speaker": "Narrator",
-			"text": "The recovered plates list the public trials used to build Gu Wuxiang. The Void Relic holds a folded letter.",
+			"text": "The technique plates carry public examination numbers. In the recovered container there is a folded letter with a tea leaf caught in the crease.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "If you are reading this, I have finally failed to keep my desk in order.",
+			"text": "{player}, there is money for the roof in the jar with the bad tea. Ruan knows which one. I owe her for two bags of rice.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "Ruan knows which jar holds the good tea. The others are for guests who complain.",
+			"text": "If you've learned enough by now to disagree with me, I should be pleased. Give me a little time if I don't look it.",
 			"portrait": "mentor"
 		},
 		{
 			"speaker": "{mentor}",
-			"text": "I hope you have people who tell you when you are being foolish. Listen before you decide they are wrong.",
+			"text": "Come and eat here even if you lose your next trial. I meant to say this to your face. We keep talking about the trial instead.",
 			"portrait": "mentor"
 		},
 		{
-			"speaker": "{mentor}",
-			"text": "You once thought growing stronger would mean never needing help. I hope I taught you better than that.",
-			"portrait": "mentor"
-		},
-		{
-			"speaker": "{mentor}",
-			"text": "Whatever your rank, eat while the food is warm. Leave room at the table. I was happy to have you at mine.",
-			"portrait": "mentor"
+			"speaker": "Narrator",
+			"text": "The rest of the page is blank. You turn it over and find a ring left by a cup.",
+			"portrait": ""
 		},
 		{
 			"speaker": "{player}",
-			"text": "It is just a letter.",
+			"text": "I thought they'd have left instructions.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "It was always allowed to be.",
+			"text": "They did. There's the roof.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "These plates account for every move Gu copied. Each one came from a public trial or examination.",
+			"text": "I can account for every move on Gu's list. The registry was a collection point, the same as the trial halls.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "And this letter proves nothing to a court. You can keep it anyway.",
+			"text": "I need the plates for the hearing. You can keep the letter in your sleeve if you want.",
 			"portrait": "clinic_healer"
 		}
 	],
 	"c08_challenge": [
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "I have accepted the corrected record. Your technique remains reproducible. Your judgment remains inconsistent.",
+			"text": "Your objections have been entered. I can reproduce your technique. I cannot predict when you will decline an order.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I changed my mind when people showed me what I had missed.",
+			"text": "Give me one you think I ought to have followed.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "A final guardian must be predictable.",
+			"text": "Wen Qingshu ordered the lower landing closed. Keeping it closed preserved his stores.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "To whom? The people depending on them, or the people giving them orders?",
+			"text": "Which part of the record lists the people on the stairs?",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "A guardian who refuses command may endanger every life beyond the seal.",
+			"text": "It gives the number of households at risk.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
-			"speaker": "{player}",
-			"text": "A guardian who cannot refuse can be ordered to do the same.",
-			"portrait": "player"
+			"speaker": "Ruan Qinghe",
+			"text": "Then start with the first name. I'll tell you what happened to them.",
+			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Gu's stance shifts through techniques copied from your public trials. Every movement has a recorded source.",
+			"text": "Gu opens his hand in the stance you used at the landing. A mark under his thumb matches the number Deng read from the plate.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "Then demonstrate the judgment no record can settle.",
+			"text": "If I cannot predict your response, I must test it here.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I will answer for my choices. I will not surrender them in advance.",
+			"text": "All right. Put down that I asked you to read the names first.",
 			"portrait": "player"
-		},
-		{
-			"speaker": "Narrator",
-			"text": "The tribunal circle closes. Beyond it, your companions keep the corrected record open.",
-			"portrait": ""
 		}
 	],
 	"c08_resolution": [
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "The test is concluded. I can record your refusal. I cannot declare it an error merely because it was not commanded.",
+			"text": "I have entered the refusal. The finding form requires an error. I cannot give it one.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Will the tribunal release the route?",
+			"text": "Can the clerk let it stand that way?",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "Yes. And the Twelvefold witness wards. Their original compact can be read only at the source it binds.",
+			"text": "Yes. I am instructing him to. The route is open and the witness wards can leave the vault.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "At Ravak's throne.",
+			"text": "What can we read with the wards in place?",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Gu Wuxiang",
-			"text": "The wards compare all twelve founding seals. A substituted record will fail the comparison.",
+			"text": "The original compact, at the source it binds. All twelve impressions have to agree. A copy will show where it was changed.",
 			"portrait": "echo_of_the_seed"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Then we bring a record he cannot simply rewrite.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "And people he cannot pretend were never there.",
-			"portrait": "su_lanqing"
-		},
-		{
 			"speaker": "{instructor}",
-			"text": "The eleven remaining Pillars will hold their anchors. You carry the repaired twelfth ward.",
+			"text": "The eleven Pillars must stay at their anchors. Take the repaired twelfth ward to the Outer Witness Line near our Pillar Hall.",
 			"portrait": "instructor"
 		},
 		{
+			"speaker": "Ruan Qinghe",
+			"text": "I'll be at the sign. Leave the heavy crates for the carts.",
+			"portrait": "su_lanqing"
+		},
+		{
 			"speaker": "{player}",
-			"text": "I will carry my mentor's letter too. It can be useful without being a weapon.",
+			"text": "I think I'll keep this one with me.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "At the Ascension threshold, the final route opens. The Great Breach still draws nearer.",
+			"text": "You slide the letter into your sleeve. For the first time since the vault, nobody asks to see it.",
 			"portrait": ""
 		}
 	],
 	"c09_briefing": [
 		{
 			"speaker": "Narrator",
-			"text": "Eleven distant anchor lights answer the repaired twelfth ward. The Pillars remain at their stations.",
+			"text": "Eleven distant anchor lights answer the repaired twelfth. Down at the wagons, someone asks for help lifting a wheel.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "We can hold the route while you cross. We cannot march away from the anchors beside you.",
+			"text": "The Pillars can hold the line from our halls. When you cross, look for the lights behind you.",
 			"portrait": "instructor"
 		},
 		{
-			"speaker": "Ruan Qinghe",
-			"text": "The relief houses have their own stewards now. They will keep working when we leave.",
-			"portrait": "su_lanqing"
-		},
-		{
 			"speaker": "Deng An",
-			"text": "Xu Yunniang sent new ropes. Her husband mended the carts that brought the ward bearers.",
+			"text": "Xu sent the ropes. Her husband mended this cart himself. He told me to listen for the left wheel.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "I have left the clinic accounts open, including the furnace receipts.",
+			"text": "Does it sound wrong?",
 			"portrait": "clinic_healer"
 		},
 		{
+			"speaker": "Deng An",
+			"text": "He said if I can still hear it, the wheel's still on.",
+			"portrait": "city_guard"
+		},
+		{
+			"speaker": "Ruan Qinghe",
+			"text": "Our stewards have the shelter keys. They asked me how many beds to save for the way back.",
+			"portrait": "su_lanqing"
+		},
+		{
 			"speaker": "Nhalira",
-			"text": "My clans will guard the return path. No one who comes back unarmed is to be hunted.",
+			"text": "My clans will watch the covered road. Tell the bearers to leave their weapons sheathed when they come through.",
 			"portrait": "queen_vell"
 		},
 		{
 			"speaker": "{player}",
-			"text": "You have all made lives that do not depend on me standing in the room.",
+			"text": "Can you get all the way out if the outer anchor falls?",
 			"portrait": "player"
 		},
 		{
-			"speaker": "Ruan Qinghe",
-			"text": "That was the point. We still want you in the room.",
-			"portrait": "su_lanqing"
-		},
-		{
 			"speaker": "Deng An",
-			"text": "The tribunal wards are ready. First we have to carry them past the throne's outer guard.",
+			"text": "Once we move the wards into their sockets, yes. The guard's been breaking up every group that tries.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Then we make a road home before we make our last advance.",
+			"text": "Show me where they come down. Let's give the wagons a chance to get past.",
 			"portrait": "player"
 		}
 	],
 	"c09_expedition": [
 		{
 			"speaker": "Deng An",
-			"text": "The witness wards must reach the inner boundary intact. The throne guard is striking at their bearers.",
+			"text": "The guard is coming for the wagons again. The lead driver's stopped just short of the outer anchor.",
 			"portrait": "city_guard"
-		},
-		{
-			"speaker": "Ji Mengyi",
-			"text": "Their attack is keeping the ward formation from settling. We cannot read anything under this pressure.",
-			"portrait": "clinic_healer"
-		},
-		{
-			"speaker": "{player}",
-			"text": "I will hold the guard here. Move the wards into the sheltered channel.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "The return crews are staying with us. I have counted every bearer twice.",
-			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "Ravak's guard will try to scatter the line. Keep your people where they can hear one another.",
+			"text": "They'll try to drive us off the path. Keep somebody where the driver can see them.",
 			"portrait": "queen_vell"
 		},
 		{
+			"speaker": "Ruan Qinghe",
+			"text": "That's me. Deng, can you and Ji move the wards one at a time?",
+			"portrait": "su_lanqing"
+		},
+		{
+			"speaker": "Ji Mengyi",
+			"text": "Once the guard's looking elsewhere. Each one stays in its socket after we set it.",
+			"portrait": "clinic_healer"
+		},
+		{
+			"speaker": "{player}",
+			"text": "I'll meet them on this side of the wagon. Call to the driver when the road opens.",
+			"portrait": "player"
+		},
+		{
+			"speaker": "Narrator",
+			"text": "The left wheel squeals once and stops. Beyond it something much heavier has come onto the road.",
+			"portrait": ""
+		},
+		{
 			"speaker": "Deng An",
-			"text": "We learned that at the first gate.",
+			"text": "I remember how far your voice carried at the mill. It's the same distance here.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Call the names. If someone falls, close the space around them.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Ji Mengyi",
-			"text": "And let the healer decide whether a person can stand. Courage is not a diagnosis.",
-			"portrait": "clinic_healer"
-		},
-		{
-			"speaker": "Narrator",
-			"text": "The throne guard advances. Behind you, twelve ward lights begin to find their places.",
-			"portrait": ""
-		},
-		{
-			"speaker": "{player}",
-			"text": "They need time to settle. We give them that time.",
+			"text": "Then keep calling to me.",
 			"portrait": "player"
 		}
 	],
 	"c09_testimony": [
 		{
-			"speaker": "Narrator",
-			"text": "The outer guard is driven back. The witness wards stand in the same order as the original Twelvefold Seal.",
-			"portrait": ""
-		},
-		{
 			"speaker": "Deng An",
-			"text": "All twelve signatures match the tribunal record. The comparison will open at the throne.",
+			"text": "There's your anchor roster. Compare it to the four witness towers. We still have to confirm each of them before you cross.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "The wards can verify what is shown there. They cannot promise we will like the answer.",
+			"text": "The signatures agree. We'll see what they open when you reach the Throne Threshold.",
 			"portrait": "clinic_healer"
 		},
 		{
+			"speaker": "Nhalira",
+			"text": "The covered way on that route sheet is clear. Follow the rope if you can't see the next person.",
+			"portrait": "queen_vell"
+		},
+		{
 			"speaker": "Ruan Qinghe",
-			"text": "You have gone quiet.",
+			"text": "You've been rubbing ink off your thumb for a while.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I keep thinking about the first supper. How ordinary the room was before the bell.",
+			"text": "I was thinking about the kitchen. I can't remember if I thanked my mentor for the card.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "It was ordinary afterward too. We still had to wash the bowls.",
+			"text": "You didn't have time. They'd have brought that up for years if they could.",
 			"portrait": "su_lanqing"
 		},
 		{
-			"speaker": "Nhalira",
-			"text": "There are people on both sides of this boundary who want another ordinary evening.",
-			"portrait": "queen_vell"
-		},
-		{
 			"speaker": "{player}",
-			"text": "Then whatever happens inside, get the ward bearers back to them.",
+			"text": "Ruan, if it goes wrong in there, get the people out. Leave the wards where they are.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "You are on my return list too.",
+			"text": "I've had to write your name on the return list twice now. The ink keeps smudging.",
 			"portrait": "city_guard"
 		},
 		{
+			"speaker": "{player}",
+			"text": "Let it dry this time.",
+			"portrait": "player"
+		},
+		{
 			"speaker": "Narrator",
-			"text": "At Late Ascension, the final threshold can be crossed. Beyond it waits Ravak, the Myriad Beast God.",
+			"text": "Four towers stand past the checkpoint. Beyond them, the east passage leads to the Throne Threshold.",
 			"portrait": ""
 		}
 	],
 	"c09_revelation": [
 		{
 			"speaker": "Narrator",
-			"text": "At the throne, all twelve witness wards agree. An unaltered record opens between Ravak and your Riftmark.",
+			"text": "The Authenticated Record opens. Twelve impressions agree. Ravak's face appears in the oldest layer, next to an open Rift.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Narrator",
-			"text": "It shows Ravak cutting out his Mortal Heart. Cast through a Rift, the living heart takes the form of an infant.",
+			"text": "You watch him cut out his Mortal Heart. Something with a pulse falls through the Rift and lands on the other side as a child.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ravak",
-			"text": "I removed mercy and fear to reach Sovereign. I believed what I discarded would cease to matter.",
+			"text": "When I cut it out, I could go on giving orders after I'd counted the dead. Sovereignty came that night.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The heart's oldest memory answers the record: your mentor finding the infant and hiding its signature beneath a sanctuary ward.",
+			"text": "A second memory rises from your Riftmark. You see the same bank from the ground, and your mentor reaching down with a strip of cloth.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{player}",
-			"text": "The infant was me.",
+			"text": "Those hands. I knew those hands.",
 			"portrait": "player"
 		},
 		{
+			"speaker": "Ji Mengyi",
+			"text": "Both records show the same riverbank and the same child. The seals hold. In your memory I can see the mark take hold.",
+			"portrait": "clinic_healer"
+		},
+		{
 			"speaker": "Ravak",
-			"text": "You are my discarded Mortal Heart. Every year you lived apart was a defect I intend to correct.",
+			"text": "You are the Mortal Heart I left there. How long did it take them to give you a name?",
 			"portrait": "ravak"
 		},
 		{
+			"speaker": "{player}",
+			"text": "They never told me. Did they know what they were hiding?",
+			"portrait": "player"
+		},
+		{
 			"speaker": "Ji Mengyi",
-			"text": "The original seals and the memory agree. This is not his claim alone.",
+			"text": "The sanctuary ward is theirs. They laid it over your signature while the Seal was still new.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "My mentor knew. All that time, they knew.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "Yes. And the life you lived with us is still a life. He cannot make it disappear by naming where it began.",
-			"portrait": "su_lanqing"
-		},
-		{
-			"speaker": "{player}",
-			"text": "Why could you not take me before now?",
+			"text": "You knew where to look. Why couldn't you cross before?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ravak",
-			"text": "The seal barred my Sovereign signature. Your mentor concealed yours. Here, at the broken root of the seal, neither can keep us apart.",
+			"text": "The Seal kept my power out and your mentor kept your mark quiet. You've brought it to the broken root for me.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The thirty years measured the fracture. You did not set that clock by being alive.",
+			"text": "The thirty years came from the fracture. I wrote the figures down from all eleven halls. Nobody was measuring you.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The sanctuary ward still protects your separate will. It can be broken, sustained, or willingly released.",
+			"text": "Your Riftmark pulls toward the throne. Under the pull, you can still feel the ward your mentor left.",
 			"portrait": ""
 		},
 		{
 			"speaker": "{player}",
-			"text": "You cast this heart away. The person who grew around it does not belong to you.",
+			"text": "Don't call me that again. You can ask me my name.",
 			"portrait": "player"
 		}
 	],
 	"c09_choice": [
 		{
 			"speaker": "Ravak",
-			"text": "Without the Mortal Heart, Heaven's judgment is wearing my Sovereignty away. Yield it, and my rule becomes whole.",
+			"text": "Heaven wears my power down a little at a time. Give back the heart and I'll be strong enough to put every gate under one order.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "{player}",
-			"text": "My mentor should have told me.",
+			"text": "Including the people trying to get out behind me?",
 			"portrait": "player"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "Yes. Loving you did not make that silence right. The choice belongs to you now.",
-			"portrait": "su_lanqing"
-		},
-		{
-			"speaker": "Ji Mengyi",
-			"text": "The sanctuary ward protects your will. It does not decide what you must do with it.",
-			"portrait": "clinic_healer"
-		},
-		{
-			"speaker": "Nhalira",
-			"text": "Defy him, and you must break the throne's power, then face Ravak unbound.",
-			"portrait": "queen_vell"
-		},
-		{
-			"speaker": "Ji Mengyi",
-			"text": "If you win both confrontations, you can cross into an independent Sovereignty. Failure gives him the opening he wants.",
-			"portrait": "clinic_healer"
-		},
-		{
-			"speaker": "Deng An",
-			"text": "Bind him, and the repaired seal can hold. You remain at the Half Step and keep the last watch.",
-			"portrait": "city_guard"
-		},
-		{
-			"speaker": "Ruan Qinghe",
-			"text": "Obey, and he reclaims the heart. Your independent will ends beneath his. There is no promise of freedom in that bargain.",
-			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ravak",
-			"text": "I will crush the witness wards and anyone still sheltering behind them. No court will bind me again.",
+			"text": "Especially those people. How many times would you like to go back for them?",
 			"portrait": "ravak"
 		},
 		{
-			"speaker": "{player}",
-			"text": "Then you face me while the last bearers leave. Whatever I choose, they get their road.",
-			"portrait": "player"
-		},
-		{
-			"speaker": "Deng An",
-			"text": "The wards are fixed. We need time to bring the last bearer back through.",
-			"portrait": "city_guard"
-		},
-		{
 			"speaker": "Ruan Qinghe",
-			"text": "I will not choose for you. I will remember that you were allowed to.",
+			"text": "I wish your mentor had told you. I don't know what I'd have done at that age either.",
 			"portrait": "su_lanqing"
 		},
 		{
-			"speaker": "Narrator",
-			"text": "Ravak gathers his power against the ward line. Every path begins by resisting that assault.",
-			"portrait": ""
+			"speaker": "Ji Mengyi",
+			"text": "If you Defy, you'll have to beat him at the throne and again when the throne breaks. Win both and you reach Sovereign with a will of your own.",
+			"portrait": "clinic_healer"
+		},
+		{
+			"speaker": "Deng An",
+			"text": "If you Bind, the repaired Seal can hold him. You stay at the Half Step. Somebody has to keep the twelfth watch, and that would be you.",
+			"portrait": "city_guard"
+		},
+		{
+			"speaker": "{player}",
+			"text": "And Obey?",
+			"portrait": "player"
+		},
+		{
+			"speaker": "Ji Mengyi",
+			"text": "You let the sanctuary ward go. Ravak takes the heart into himself. After that you won't be able to speak or choose apart from him.",
+			"portrait": "clinic_healer"
+		},
+		{
+			"speaker": "Ravak",
+			"text": "The people at your back are still within reach. I can take the wards down before they clear the passage.",
+			"portrait": "ravak"
+		},
+		{
+			"speaker": "Deng An",
+			"text": "The wards are fixed in place. Two bearers left to get across. Keep him here until you hear me.",
+			"portrait": "city_guard"
+		},
+		{
+			"speaker": "{player}",
+			"text": "Go. Whatever I choose, I'll hold him here first.",
+			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The sanctuary ward holds for one final decision. No oath has yet been sworn.",
+			"text": "The chamber floor shifts toward the throne. For a moment, the sound is almost the gate bell.",
 			"portrait": ""
 		}
 	],
 	"c09_resolution": [
 		{
 			"speaker": "Narrator",
-			"text": "The final oath has been witnessed. Its consequences pass beyond the throne into the lives of the people who reached it.",
+			"text": "By the time the witnesses can hear each other again, the lamps on the return rope have burned low.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The record will include the road, the wards, and the people who carried them.",
+			"text": "I can count the ward bearers from here. I'll need somebody on the far bank to check.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Include the people who could not walk it.",
+			"text": "Count the ones we brought back through the clinic as well. They always get left off the list.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "And those who were once counted only as enemies.",
+			"text": "My people are waiting on that bank. I'll send their count over with yours.",
 			"portrait": "queen_vell"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "I will keep the empty place at the table. It can mean waiting, remembering, or making room.",
+			"text": "The kitchen's open. Anybody who gets in from the road tonight can have whatever's left.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Do we call the account a victory?",
+			"text": "What do I write on the first line?",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "We tell what happened. Let the people living with it decide what comes next.",
+			"text": "How many made it across. Then we'll go and look again.",
 			"portrait": "su_lanqing"
-		},
-		{
-			"speaker": "Narrator",
-			"text": "The story of the ninth oath enters the record beside the names that made it possible.",
-			"portrait": ""
 		}
 	],
 	"c09_ending_defy": [
 		{
 			"speaker": "Narrator",
-			"text": "The throne breaks. You withstand Ravak's unbound power and end the second confrontation without yielding your will.",
+			"text": "The throne splits. Ravak comes through the wreckage unbound. You withstand the second assault, and his hand goes still.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ravak",
-			"text": "That heart was mine.",
+			"text": "I remember taking that heart out.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "{player}",
-			"text": "It became a life you did not live.",
+			"text": "Do you remember carrying anyone after that?",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Ravak falls. Heaven's pressure passes through a will that has learned to answer for its choices. You stand as Sovereign.",
+			"text": "He does not answer. With Ravak fallen, you pass into Sovereign as yourself. At the outer wards, the pressure drops.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "My clans are free of his command. That does not make our neighbors trust us.",
+			"text": "My clans felt his command lift. One of my guards asked if she could come home. I said she could ask again when she got here.",
 			"portrait": "queen_vell"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Then we keep the crossing open tomorrow. Peace will need people at work.",
+			"text": "Send her with the next cart. We still need a second clerk at the crossing.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The council asks what authority you claim over Tianxu.",
+			"text": "The council sent an order with nowhere for a second seal. They thought you'd want to sign it yourself.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "None that the people cannot question. I did not come here to inherit his chair.",
+			"text": "Give it back. Tell them I'm coming to hear what the second signer thinks.",
 			"portrait": "player"
 		},
 		{
-			"speaker": "Ji Mengyi",
-			"text": "Good. I would hate to discover that treating a Sovereign requires filling out another warrant.",
-			"portrait": "clinic_healer"
+			"speaker": "Narrator",
+			"text": "Back home, Xiaoman sets a bowl in front of you. It's the one with the crack. Somebody has mended it with a crooked line of glaze.",
+			"portrait": ""
 		},
 		{
-			"speaker": "Narrator",
-			"text": "Back at the school, there is water in the pot before the rice. Someone has left room at the table.",
-			"portrait": ""
+			"speaker": "{player}",
+			"text": "How much do you think it'll hold now?",
+			"portrait": "player"
+		},
+		{
+			"speaker": "Ruan Qinghe",
+			"text": "Sit down and we'll find out.",
+			"portrait": "su_lanqing"
 		}
 	],
 	"c09_ending_bind": [
 		{
 			"speaker": "Narrator",
-			"text": "You turn Ravak's assault aside and hold the repaired twelfth ward in place. The Twelvefold Seal closes around him.",
+			"text": "You hold Ravak back while the bearers clear the crossing. Then you take the twelfth ward in both hands. The Seal closes around him.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Ravak",
-			"text": "You choose a prison beside mine.",
+			"text": "I can wait longer than you can.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I choose the people beyond it. You do not get to name that choice for me.",
+			"text": "You're going to have to.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The final threshold remains a Half Step away. Your power stays with the seal, and the last watch begins.",
+			"text": "You remain at the Half Step. The ward settles against your palms and stays there as the sky begins to lighten.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I have drawn up the return route. Not an evacuation route this time. A visiting route.",
+			"text": "I just walked back from the shelter. There's a way in without stepping over the rope.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "There will be a kitchen by the outer ward. You are not being excused from supper.",
+			"text": "Good. Ask the masons to leave room for a stove. We'll need somewhere to put it when the wind changes.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Or from examinations. Holding a seal is not a treatment plan.",
+			"text": "And a bench. I can get here once a week if you tell me when your hands start to hurt.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "Nhalira",
-			"text": "My people will keep the far crossing. No clan owes you worship for it.",
+			"text": "We can bring the flour as far as the covered way. One of the old camps is growing barley again.",
 			"portrait": "queen_vell"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Good. Send news instead. Tell me what grows where the camps burned.",
+			"text": "Bring me a little dirt from there. I want to see what's coming up.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The watch is long. It is not empty. Along the ward line, other lights answer yours.",
+			"text": "By evening, someone has set a second bowl beside the ward. For a while Deng eats with you in silence.",
 			"portrait": ""
 		}
 	],
 	"c09_ending_obey": [
 		{
 			"speaker": "Narrator",
-			"text": "You repel Ravak's assault long enough for the last ward bearers to withdraw. The return road clears.",
+			"text": "You repel Ravak's assault at the fixed wards. From the covered way, Deng calls that the last bearer is across.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Deng An",
-			"text": "Everyone is through. Come back with us.",
+			"text": "Your turn. The rope's still here.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "{player}",
-			"text": "Keep going. Keep the names.",
+			"text": "I heard you. Go on a little farther.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "You do not owe him this because he made part of you.",
+			"text": "We can still set out another bowl. You can still change your mind.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I know. I am afraid of the next war. I am choosing the certainty he offers, and I know its price.",
+			"text": "I keep thinking about how many roads we had to open. I don't know if we could do it again. I want to believe he can end it.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "Then let the record say we asked you to stay.",
+			"text": "Then listen to what he's promising before you let go.",
 			"portrait": "clinic_healer"
 		},
 		{
-			"speaker": "Narrator",
-			"text": "You release the sanctuary ward. Ravak takes the Mortal Heart into his rule, and your separate voice begins to vanish.",
-			"portrait": ""
-		},
-		{
 			"speaker": "Ravak",
-			"text": "At last, no will within me refuses.",
+			"text": "By dawn, each gate will answer when I call.",
 			"portrait": "ravak"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "A familiar hand closes under another command. The promised certainty reaches Tianxu as an order to submit.",
+			"text": "You release the sanctuary ward. When Ravak reclaims the heart, the next breath answers a will you can no longer resist.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Far from the throne, your companions preserve your name. Ravak possesses the heart; he cannot make their memories call this freedom.",
+			"text": "By dawn his first order reaches every gate. The relief roads shut until the watch can swear allegiance.",
 			"portrait": ""
+		},
+		{
+			"speaker": "Deng An",
+			"text": "The new roll came with your name crossed out.",
+			"portrait": "city_guard"
+		},
+		{
+			"speaker": "Ruan Qinghe",
+			"text": "Give me the old one. I've got a copy of the other names in the kitchen.",
+			"portrait": "su_lanqing"
 		}
 	],
 	"ending_breach": [
 		{
 			"speaker": "Narrator",
-			"text": "The thirtieth year reaches its limit before the final preparations are complete. The Twelvefold Seal begins to fail.",
+			"text": "At dawn the twelfth anchor goes dark. Before the watch can send a rider, the other lights go out too.",
 			"portrait": ""
 		},
 		{
 			"speaker": "Deng An",
-			"text": "The eastern anchors are dark. The roads on my old map are gone.",
+			"text": "The east road's gone. I can still see the shelter roof.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Ruan Qinghe",
-			"text": "Then use the shelter lists. Call the places where someone is still answering.",
+			"text": "Use the list from the inn. If someone answers, bring the people in from their house too.",
 			"portrait": "su_lanqing"
 		},
 		{
 			"speaker": "Ji Mengyi",
-			"text": "The wounded go first. Anyone who can walk carries something for someone who cannot.",
+			"text": "Leave the heavy chests. Get the patients who can walk onto the road first. They'll make room for the carts.",
 			"portrait": "clinic_healer"
 		},
 		{
 			"speaker": "{player}",
-			"text": "I will hold this crossing while you move.",
+			"text": "Deng, I need you at the rope.",
 			"portrait": "player"
 		},
 		{
 			"speaker": "Deng An",
-			"text": "I am staying at the rope.",
+			"text": "I'm here. Call when you've got the other end.",
 			"portrait": "city_guard"
 		},
 		{
 			"speaker": "Narrator",
-			"text": "The last anchor breaks. Above Tianxu, the Great Breach opens across a sky no ward can close.",
-			"portrait": ""
-		},
-		{
-			"speaker": "Narrator",
-			"text": "There is no final answer in the falling light. Only names being called, and people trying to bring one another home.",
+			"text": "The sky opens while there are still names left on the list. From the shelter, somebody calls the next one.",
 			"portrait": ""
 		}
 	],

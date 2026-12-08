@@ -574,9 +574,9 @@ func _render() -> void:
 			if _at_settlement or _at_throne():
 				_quests(place)
 			else:
-				var objectives: VBoxContainer = _content_panel(_list, "Breakthrough Objectives")
+				var objectives: VBoxContainer = _content_panel(_list, str(ChapterStory.chapter(profile.realm)["title"]))
 				_add_gate_objectives(objectives, profile.realm)
-				StoryUi.caption(objectives, StoryWorldBindings.destination(profile))
+				_line(_story_instruction(), objectives)
 		"Side Quests":
 			var objectives: VBoxContainer = _content_panel(_list, "Active Requests")
 			var entries: Array[String] = side_objectives()
@@ -1188,17 +1188,25 @@ func main_objective() -> String:
 	var count: int = ChapterProgress.completed_quests(profile)
 	var heading: String = "Chapter %d · %s" % [profile.realm + 1, chapter["title"]]
 	if count >= 5:
-		return heading + "\nComplete your realm ascent."
+		return heading + "\n" + _story_instruction()
 	var quest: Dictionary = chapter["quests"][count]
+	return heading + "\n" + str(quest["title"]) + "\n" + _story_instruction()
+
+
+func _story_instruction() -> String:
+	var count: int = ChapterProgress.completed_quests(profile)
+	if not pending_story_scene().is_empty():
+		return "Continue the pending scene."
+	if count >= 5:
+		return "Complete realm ascent in the quest log." if profile.realm < 8 else "Complete the final oath in the quest log."
+	if count == 3 and profile.realm < 8:
+		var preparation: String = _gate_blocker(true)
+		if not preparation.is_empty():
+			return preparation
 	var destination: String = StoryWorldBindings.destination(profile)
 	if not destination.is_empty():
-		return heading + "\n" + str(quest["title"]) + " · " + destination
-	if profile.realm == 8 and count == 3:
-		if not _half_step():
-			return heading + "\nReach Ascension Late to begin The Ninth Oath."
-		if ChapterProgress.identity_revealed(profile) and ChapterProgress.final_choice(profile).is_empty():
-			return heading + "\nHear the witnesses, then choose your oath."
-	return heading + "\n" + str(quest["title"]) + " · " + str(quest["objective"])
+		return destination
+	return str(ChapterStory.chapter(profile.realm)["quests"][count]["objective"])
 
 
 func side_objectives() -> Array[String]:
@@ -1252,12 +1260,12 @@ func _quests(place: Dictionary) -> void:
 	var objectives: VBoxContainer = _content_panel(_list, "Chapter %d · %s" % [profile.realm + 1, chapter["title"]])
 	_line(str(chapter["summary"]), objectives)
 	_add_gate_objectives(objectives, profile.realm)
+	_line(_story_instruction(), objectives)
 	if not pending_story_scene().is_empty():
 		_button("Continue the story", resume_story_scene)
 		return
 	var count: int = ChapterProgress.completed_quests(profile)
 	if count < 5:
-		_line(StoryWorldBindings.destination(profile))
 		if count == 3:
 			if profile.realm < 8:
 				_realm_chain(place)
@@ -1283,7 +1291,6 @@ func _realm_chain(place: Dictionary) -> void:
 	var objectives: VBoxContainer = _content_panel(_list, "%s · Realm preparation" % _realms[realm].display_name)
 	StoryUi.caption(objectives, "Resolve this chapter and defeat %s before ascending to %s." % [ChapterStory.boss_name(realm), _realms[realm + 1].display_name])
 	if profile.stage < 2 or not profile.bottleneck:
-		StoryUi.caption(objectives, "Reach Late stage and fill its XP bar. Stage breakthroughs remain available at the Meditation Hall.")
 		return
 	var quest_flags: Dictionary = profile.campaign["quests"]
 	if _path_options().is_empty():
@@ -1293,6 +1300,11 @@ func _realm_chain(place: Dictionary) -> void:
 		if realm != 4 or profile.get_item_count("spirit_trial") < 3:
 			var zone: int = mini(realm + 1, 6)
 			_button("Material expedition · " + TianxuWorld.MAW_NAMES[zone], func() -> void: _hunt(zone, depth, "quest_hunt"))
+	match realm:
+		0: _line("Buy a Foundation Pill from a city alchemist. Depth 4 or deeper in the Hollow Maw yields treasures and Qi Essences.")
+		1: _line("Gather four Maw Treasures on the material expedition, then have a city alchemist brew the Condensation Elixir.")
+		3: _line("The Drowned Sky Lake expedition yields a Soul Aura. Buy a Soul Elixir from a city alchemist.")
+		4: _line("Win three Depth 10 trials on Fangspine Ridge to earn the Spirit Trials.")
 	if realm == 5 and not bool(quest_flags.get("scribe", false)):
 		_line("Bring three Dao Fragments to the Authentication Desk in the Whisper Archive.")
 	if realm == 6 and profile.get_item_count("void_relic") < 1:
@@ -1303,9 +1315,10 @@ func _realm_chain(place: Dictionary) -> void:
 			profile.next_gate_choice = option
 			_render()
 		, _has_items(_choice_items(option)))
-	var missing: String = _gate_blocker(false)
-	if not missing.is_empty():
-		_line(missing)
+		var cost: String = _missing_gate_items(_choice_items(option))
+		if not cost.is_empty():
+			_line("Still needed for %s · %s" % [option, cost])
+	if not _gate_blocker(false).is_empty():
 		return
 	var prepared: String = "seclusion_%d" % realm
 	if not bool(quest_flags.get(prepared, false)):
@@ -1317,11 +1330,8 @@ func _realm_chain(place: Dictionary) -> void:
 				_checkpoint_story()
 				_render()
 		, bool(place["city"]) and place["school"] == profile.main_school)
-	else:
-		if StoryWorldBindings.integrated(realm):
-			_line(StoryWorldBindings.destination(profile))
-		else:
-			_button("Challenge · " + ChapterStory.boss_name(realm), _offer_breakthrough)
+	elif not StoryWorldBindings.integrated(realm):
+		_button("Challenge · " + ChapterStory.boss_name(realm), _offer_breakthrough)
 
 
 func _path_options() -> Array[String]:
@@ -1379,6 +1389,15 @@ func _has_items(required: Dictionary) -> bool:
 	return true
 
 
+func _missing_gate_items(required: Dictionary) -> String:
+	var missing: PackedStringArray = []
+	for id: String in required:
+		var count: int = int(required[id]) - profile.get_item_count(id)
+		if count > 0:
+			missing.append("%d %s" % [count, id.replace("_", " ")])
+	return ", ".join(missing)
+
+
 func _gate_blocker(require_prepared: bool) -> String:
 	if profile.realm < 0 or profile.realm >= Config.REALM_COUNT - 1:
 		return "This realm has no further realm ascent."
@@ -1387,28 +1406,28 @@ func _gate_blocker(require_prepared: bool) -> String:
 	if ChapterProgress.completed_quests(profile) < 3:
 		return "Complete this chapter's briefing, field mission, and testimony first."
 	if profile.stage < 2 or not profile.bottleneck:
-		return "Reach the Late-stage bottleneck."
+		return "Reach Late stage at the Meditation Hall, then fill the Late-stage XP bar."
 	if profile.total_days < profile.tribulation_cooldown_until_day:
 		return "Recover until day %d." % profile.tribulation_cooldown_until_day
 	var options: Array[String] = _path_options()
-	if not options.is_empty() and profile.next_gate_choice not in options:
-		return "Choose a valid breakthrough path."
-	if options.is_empty() and not profile.next_gate_choice.is_empty():
-		return "Clear the obsolete breakthrough path before continuing."
 	var quests: Dictionary = profile.campaign["quests"]
 	if profile.realm in [2, 3] and not bool(quests.get("audience_%d" % profile.realm, false)):
-		return "Attend the audience in your home Pillar Hall."
+		return "Choose Request an Audience at your home Pillar Hall."
 	if profile.realm == 5 and not bool(quests.get("scribe", false)):
-		return "Authenticate the recovered archive record."
-	var missing: PackedStringArray = []
-	for id: String in _gate_items():
-		var count: int = int(_gate_items()[id]) - profile.get_item_count(id)
-		if count > 0:
-			missing.append("%d %s" % [count, id.replace("_", " ")])
+		if profile.get_item_count("dao_fragment") < 3:
+			return "Use Material expedition in Quests for 3 Dao Fragments. Take them to the Whisper Archive’s Authentication Desk."
+		return "Use the Authentication Desk in the Whisper Archive to verify the recovered index."
+	if profile.realm == 6 and profile.get_item_count("void_relic") < 1:
+		return "Collect the Void anchor at the Void Anchor Station in your home capital’s Relief Council."
+	var missing: String = _missing_gate_items(_gate_items())
 	if not missing.is_empty():
-		return "Still needed: " + ", ".join(missing)
+		return "Gather %s for the breakthrough. See Quests for preparation." % missing
+	if not options.is_empty() and profile.next_gate_choice not in options:
+		return "Choose a breakthrough path in Quests at a settlement."
+	if options.is_empty() and not profile.next_gate_choice.is_empty():
+		return "Open Quests at a settlement to clear the old breakthrough path."
 	if require_prepared and not bool(quests.get("seclusion_%d" % profile.realm, false)):
-		return "Complete the realm preparation seclusion."
+		return "At your home Breakthrough Altar, select the %d-day realm preparation seclusion." % (7 if profile.realm == 0 else 30)
 	return ""
 
 

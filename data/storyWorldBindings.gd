@@ -40,11 +40,14 @@ static func destination(profile: PlayerProfile) -> String:
 		return ""
 	var capital: String = TianxuWorld.settlements()[home(profile)]["name"]
 	match ChapterProgress.completed_quests(profile):
-		0: return "Speak to your instructor in the Pillar Hall in %s." % capital
-		1: return "Enter the Relief Shelter near the inn in %s and take the mill road to Deng An." % capital
-		2: return "Read Duan’s order at the Relief Shelter and speak to Ruan Qinghe."
-		3: return "Choose a Foundation path and finish preparation at your home Breakthrough Altar. Then meet Duan at the damaged gate."
-		4: return "Return to Ruan Qinghe at the Relief Shelter."
+		0: return "Speak to %s in %s’s Pillar Hall." % [TianxuCast.instructor_name(profile.main_school), capital]
+		1: return "Use the Relief Shelter sign by the Inn in %s. Take the east exit and speak to Deng An at the barricade." % capital
+		2:
+			if profile.campaign["story_flags"].get(ORDER_FLAG, false):
+				return "Speak to Ruan Qinghe at the Relief Shelter to hear the cart survivors."
+			return "Read the Evacuation Order at the Relief Shelter’s west record stand, then speak to Ruan Qinghe."
+		3: return "Cross the mill bridge and challenge Duan Jinheng at the damaged gate."
+		4: return "Return to Ruan Qinghe at the Relief Shelter to hear Duan’s statement."
 	return ""
 
 
@@ -121,10 +124,10 @@ static func _shelter(profile: PlayerProfile) -> MapDef:
 	_npc(map, "c01_ruan", "Ruan Qinghe", Vector2i(8, 8), ruan_line, "story_contact")
 	_npc(map, "c01_ji", "Ji Mengyi", Vector2i(15, 5), "Put your spare blankets in the bay by the entrance. I need to keep this aisle clear.")
 	if count >= 2:
-		_fixture(map, grid, Vector2i(6, 6), "scroll_pedestal", "Evacuation Order", "The patrol seal is intact. The order says no witnesses were to leave the eastern road.", "story_order")
+		_fixture(map, grid, Vector2i(6, 6), "scroll_pedestal", "Evacuation Order", "Hold all travelers on the east road for questioning. Release requires the captain’s seal. A second sheet is sewn into the fold.", "story_order")
 		_fixture(map, grid, Vector2i(7, 12), "crate_open")
 		_npc(map, "c01_xu_shelter", "Xu Yunniang", Vector2i(5, 5), "Xiaoman is asleep. She kept asking whether the rope was still there.")
-		_npc(map, "c01_survivor_shelter", "Rescued Cart Driver", Vector2i(17, 11), "I thought the patrol would leave us there. Thank you for coming back.", "", "farmer")
+		_npc(map, "c01_survivor_shelter", "Rescued Cart Driver", Vector2i(17, 11), "I knew Deng’s voice from the mill. I got the ox to stand when I heard him call.", "", "farmer")
 		var deng_line: String = "The order we recovered is inside the shelter. Ruan has been keeping it for the witnesses."
 		if count >= 4:
 			deng_line = "Duan surrendered his ward key and gave us a sealed order for the registry."

@@ -2,7 +2,7 @@
 
 Story bible for **Immortal Fate RPG**. This document replaces the earlier Twelve Lanterns plot. Tianxu, its schools, locations, cultivation realms, combat cards, and stable asset identities remain the foundation of the game.
 
-The playable narrative is defined in [chapterStory.gd](../data/chapterStory.gd). Its dialogue is the source for exact wording, speakers, quest titles, and scene order. The [complete dialogue manuscript](dialogue_script.md) presents all 532 turns for reading and review. This bible explains the causal plot, character intentions, and facts the characters are not yet allowed to know.
+The playable narrative is defined in [chapterStory.gd](../data/chapterStory.gd). Its dialogue is the source for exact wording, speakers, quest titles, and scene order. The [complete dialogue manuscript](dialogue_script.md) presents all 496 turns for reading and review. This bible explains the causal plot, character intentions, and facts the characters are not yet allowed to know.
 
 ## 1. Player-facing premise
 
@@ -121,13 +121,13 @@ Ruan, Deng, and Ji disagree in front of the protagonist. They are not three vers
 
 ## 5. Opening and the first cause
 
-The opening has two scenes. **prologue** supplies a warm teacher–student relationship before the crisis: a scorched pot, an earned first card, a courier invited to dinner, and the promise of cooking again after a breakthrough. It introduces rescue competence as an ordinary duty. The mentor wants the player to remember the card as a gift shared over food.
+The birthday meal gives the mentor and protagonist a familiar disagreement over a cracked bowl. The mentor slips the first cultivation card beneath the protagonist’s place and invites Deng to sit down. The drill roster’s missing second signature gives the player a small detail to remember when Duan’s orders turn up.
 
 **prologue_aftermath** begins when the eastern return ward has been cut. Duan sold access to the evacuation route to have his family's debt canceled. He accepted assurances that the passage would be empty instead of performing the inspection entrusted to him. The sabotaged route lets pressure and a beast tide reach a vulnerable ward.
 
 The mentor is not defeated by a low-realm captain. The mentor takes the pressure from beyond the broken Twelvefold Seal and holds the fracture closed while the protagonist, Deng, and Ruan rescue people. That effort is lethal. The captain's wrongdoing creates the circumstances; Ravak's pressure makes them catastrophic.
 
-The final instruction is practical: keep a place for someone who needs it. The mentor does not deliver an origin speech, place a new divine core in the protagonist, or start a personal maturation clock. The thirty-year forecast comes from the fractured anchors visible throughout Tianxu.
+The mentor tells the protagonist to take the rope so people can find the road through the smoke. The protagonist and Deng free Xiaoman from under the overturned cart. Xu carries her toward the mill, where the patrol later strands them. The instructor reports the thirty-year forecast after the mentor’s death.
 
 ## 6. Complete chapter plots and quest payoffs
 
@@ -143,11 +143,11 @@ Each chapter below describes a chain of causes, not five interchangeable errands
 |---|---|---|
 | c01_q01 — The Empty Place; c01_briefing | Meet the living instructor and identify the missing carts. | Establishes a school that functions without resurrecting the mentor; Xu Yunniang and Xiaoman become specific rescue stakes. |
 | c01_q02 — The Last Evacuation; c01_expedition | Defeat the patrol blocking the evacuation route. | Ruan and Ji can move the stranded refugees through. The fight wins a road rather than merely producing loot. |
-| c01_q03 — A Captain's Signature; c01_testimony | Hear survivors and inspect the patrol's written order. | The quarantine and debt release connect Duan's responsibility to the magistrate. The protagonist rejects his excuse without denying his fear. |
-| c01_q04 — The Broken Spear; c01_challenge | At Late Qi Gathering, with gate preparations complete, defeat Duan at the ward key. | The captain loses the means to maintain the blockade. The protagonist explicitly distinguishes his betrayal from the force that killed the mentor. |
-| c01_q05 — Room at the Table; c01_resolution | Place Duan under witnessed accountability and secure the refugees. | His sealed debt order identifies Xie Canglan. The first oath is to leave no one outside for inability to pay; Foundation follows the resolution. |
+| c01_q03 — A Captain's Signature; c01_testimony | Hear survivors and inspect the patrol's written order. | The post-breach quarantine and the earlier debt release establish the order of events. Duan can answer for both when the group reaches the gate. |
+| c01_q04 — The Broken Spear; c01_challenge | At Late Qi Gathering, with gate preparations complete, defeat Duan at the ward key. | The captain loses the means to maintain the blockade. He admits he never checked the road and says Xie threatened to reinstate the debt. |
+| c01_q05 — Room at the Table; c01_resolution | Place Duan under witnessed accountability and secure the refugees. | His sealed debt order identifies Xie Canglan. His brother keeps his place at the shelter while Duan gives his statement. Foundation follows the resolution. |
 
-The boss confrontation has an earlier encounter through his orders, a personal defense of his actions in testimony, and a final stand at the gate. Defeat does not erase him from causality. His statement becomes evidence, and protecting his family demonstrates a principle that does not depend on liking him.
+The survivors describe Duan’s quarantine at the shelter. Duan gives his own account at the gate, where the relief party can verify that his brother is safe. After the duel, his signed statement supplies the Needlegate lead.
 
 ### Chapter 2 — A Price for Every Name
 
@@ -275,7 +275,7 @@ Ravak is the chapter's antagonist from the outset. Before the final quest, the c
 | c09_q04 — The Ninth Oath; c09_revelation followed by c09_choice | At Late Ascension, cross the final threshold, learn the evidenced truth, choose Defy, Bind, or Obey, and confront Ravak. | The discarded-heart origin is first explicit here. Every branch resists Ravak long enough for the bearers to withdraw; all wards remain anchored. Defy also defeats his second phase. This quest completes after the required confrontation, not merely after selecting a button. |
 | c09_q05 — The World After; branch ending scene | Witness the consequences of the chosen oath. | Defy establishes independent Sovereignty; Bind establishes the Half-Step watch; Obey relinquishes independent agency. The ending does not ask for another unrelated boss fight. |
 
-The protagonist's first response includes anger at the mentor's concealment. Ruan does not require gratitude to silence that anger. Love was real; withholding the truth was still a choice the protagonist has the right to question.
+The protagonist recognizes the mentor’s hands before making sense of the ward. Ruan wishes the mentor had told them and admits she has no easy answer for what she would have done at eighteen.
 
 ## 7. Private metaphysics and the final proof
 
@@ -293,7 +293,7 @@ As a founding Pillar, the mentor could recognize Ravak's signature on the cast-o
 
 The mentor placed a **sanctuary ward** around the signature. It concealed the connection and protected separate will; it did not create a Lantern Core, a second heart, or a hidden reserve transferred at death. Before the opening fracture, the complete twelve-anchor system permitted limited local movement and shared watches. The teacher could raise a child within the school's anchor network. The home gate is one of that network's working nodes.
 
-Keeping the origin secret was protective paternalism, not perfect wisdom. The mentor hoped to give the child an ordinary identity before imposing an impossible explanation. That hope became repeated postponement. The birthday letter demonstrates affection, but does not excuse the concealment. During the breach, the mentor's available action is holding the seal while people escape, not delivering a private cosmology lesson.
+Keeping the origin secret was protective paternalism, not perfect wisdom. The mentor hoped to give the child an ordinary identity before imposing an impossible explanation. That hope became repeated postponement. The letter about roof money and a meal after the next trial shows the mentor’s affection and habitual postponement. During the breach, the mentor's available action is holding the seal while people escape, not delivering a private cosmology lesson.
 
 ### Why Ravak could not reclaim the protagonist earlier
 
@@ -363,19 +363,19 @@ Before c09_revelation, avoid **Seed**, ripening, harvest language, “my child,�
 
 The protagonist defeats both Ravak confrontations and maintains an independent will. They reach Sovereign as the campaign's terminal achievement. They do not automatically inherit political ownership of Tianxu or begin Chapter 10.
 
-Nhalira points out that freedom from Ravak will not instantly create trust. Ruan keeps the crossing operating; Deng asks what authority the new Sovereign claims; Ji punctures the possibility of a new court demanding deference. The protagonist refuses unaccountable rule. The final image returns to the school meal, with water in the pot before the rice.
+Nhalira’s guard asks to come home, and Ruan asks for help staffing the crossing. Deng brings a council order with space for one seal. The protagonist sends it back and agrees to hear the second signer. Xiaoman serves the protagonist in the repaired bowl from the opening.
 
 ### Bind — The Last Watch
 
 The protagonist turns aside Ravak's assault and sustains the repaired twelfth anchor. They remain at the Half Step. The seal is a real continuing duty, not a temporary stop before an automatic Sovereign promotion.
 
-The companions build a visiting route, food arrangements, medical care, and a protected crossing. Nhalira offers reciprocal work rather than worship. The protagonist asks for news of ordinary recovery. This ending preserves attachments instead of suggesting that self-sacrifice requires becoming socially absent.
+Deng finds a visiting route. Ruan plans space for a stove, Ji arranges regular visits, and Nhalira brings news of barley growing at a burned camp. The second bowl at the ward belongs to a visitor.
 
 ### Obey — The Sovereign's Vessel
 
 After protecting the retreat, the protagonist knowingly releases the sanctuary ward. The dialogue has explicitly stated the cost: Ravak reclaims the Mortal Heart and independent will ends beneath his command. The stated motive is fear of continuing conflict and a choice of promised certainty, not ignorance of what surrender means.
 
-The companions ask the protagonist to stay and preserve that objection in the record. Ravak's restored power reaches Tianxu as an order to submit. He can possess the heart but cannot make the people who loved the protagonist call the outcome freedom. There is no subsequent battle against an unrelated avatar.
+The companions ask the protagonist to return. By dawn, Ravak orders the relief roads closed until the watch swears allegiance. When the new roll arrives with the protagonist’s name crossed out, Ruan asks Deng for the old one.
 
 ### Timeout — The Broken Sky
 
@@ -389,13 +389,13 @@ ChapterStory is a standalone RefCounted data class. Its public interface is:
 
 - TITLE: The Ninth Oath.
 - CHAPTERS: nine records, realm indices 0–8, each with five stable quest IDs.
-- SCENES: **52 authored scenes and 532 per-speaker dialogue entries**.
+- SCENES: **52 authored scenes and 496 per-speaker dialogue entries**.
 - chapter(realm): a safe copy of the chapter record, or an empty dictionary outside the valid range.
 - scene(id): a safely copied typed array of rows with speaker, text, and portrait.
 - boss_name(realm): the visible antagonist name.
 - ENDINGS and ending(id): title, short text, and scene for defy, bind, obey, and breach.
 
-All major scenes contain 8–14 rows. At content completion, the longest line is 133 characters. Player, mentor, instructor, sect, and school placeholders are resolved by the dialogue integration. Stable portrait IDs are separate from visible names, including all renamed bosses and school staff.
+The authored scenes have 7–14 turns. The longest line is 148 characters before name substitution. Player, mentor, instructor, sect, and school placeholders are resolved by the dialogue integration. Stable portrait IDs are separate from visible names, including all renamed bosses and school staff.
 
 For Chapters 1–8, the five kinds are briefing, expedition, testimony, tribulation, and resolution. The expedition scene briefs a dedicated story encounter; only its victory permits the testimony. A generic hunt, arena rematch, or wrong boss does not satisfy that requirement. The challenge is available after the required preparation, without requiring the chapter's own final resolution first. Victory is followed by the resolution scene before the transition spends resources and advances the realm.
 
@@ -413,7 +413,7 @@ The “multi-stage” antagonist arc consists of the antagonist's introduction a
 
 ### The nine commitments
 
-The title names a progression of earned commitments. Chapter 1 explicitly calls its decision a first promise; the others are expressed through choices and consequences. The game does not contain nine numbered ritual speeches or a separate set of collectible oath items.
+The title names nine commitments. Each becomes visible through an action and its consequence. The first is keeping Duan’s brother fed and sheltered while Duan answers for what he did.
 
 | Chapter | Earned promise | Where it becomes concrete |
 |---|---|---|
@@ -442,3 +442,15 @@ The research used cultivation fiction associated with the late 2010s, while dist
 Research limits: several Chinese publisher listings were available in indexed primary-source search results but failed direct opening. Exact original completion dates and unverified English launch dates are not asserted. The chapter observations came from official full samples or public teasers; the research did not claim a complete rereading of every novel.
 
 The transferable design inference is that a breakthrough should alter obligations, institutions, and relationships. Compressing that into **one game chapter per realm** is this project's design choice. The novels themselves are not claimed to use one literary chapter per cultivation realm.
+
+### English reading for the dialogue and quest revision
+
+The revision draws on selected English chapters and publicly readable passages from each requested novel. The two Mo Xiang Tong Xiu volumes provided the review benchmark. Goodreads listed *Grandmaster of Demonic Cultivation* at 4.54 and *Heaven Official’s Blessing* at 4.57, each with thousands of written reviews. Those figures describe the books. [Grandmaster reader reviews](https://www.goodreads.com/book/show/58701673) · [Heaven Official reader reviews](https://www.goodreads.com/book/show/59420690)
+
+| Reading | Technique applied to Tianxu |
+|---|---|
+| *I Shall Seal the Heavens*, chapters 1–2 | Meng Hao’s debts and food put a price on the sect’s offer. Duan’s debt and Xie’s ration charges give the first two chapters stakes the player can trace through dates, signatures and what happens at the shelter door. [Chapter 1](https://www.wuxiaworld.com/novel/i-shall-seal-the-heavens/issth-book-1-chapter-1) · [Chapter 2](https://www.wuxiaworld.com/novel/i-shall-seal-the-heavens/issth-book-1-chapter-2) |
+| *A Record of a Mortal’s Journey to Immortality*, chapters 1, 5 and 10 | Family income, sect patronage, and Han Li’s scrutiny of a small object make progression legible through ordinary facts. Ji’s lot numbers, the furnace’s two columns, and Springmere’s flood basin give the player evidence before asking for a judgment. [Wuxiaworld chapter index](https://lite.wuxiaworld.com/novel/rmji/) |
+| *Grandmaster of Demonic Cultivation*, opening and Mo household passages in English translation | Public rumor conflicts with what happens in front of witnesses. The original inspection, later amendment, and wage or ration claims put Tianxu’s official account in conflict with the people who lived it. [English edition](https://sevenseasentertainment.com/books/grandmaster-of-demonic-cultivation-mo-dao-zu-shi-novel-vol-1/) · [English opening passage](https://www.scribd.com/document/835829950/Grandmaster-of-Demonic-Cultivation-Volume-1-ERS) |
+| *Heaven Official’s Blessing*, third-ascension exchange in English translation | Ling Wen’s polite briefing turns into an itemized bill, and Xie Lian’s replies reveal his temperament. The cracked bowl, Deng’s spoon, and Ruan’s answer about the roof let the cast express affection or irritation inside the task at hand. [English edition](https://sevenseasentertainment.com/books/heaven-officials-blessing-tian-guan-ci-fu-novel-vol-1/) · [English exchange](https://www.sakhyulations.com/novel/heaven-officials-blessing/chapter-2/) |
+| *Reverend Insanity*, opening and Awakening Ceremony | Opponents act on incentives they can explain and evidence they can manipulate. Pei can recite what his pills bought, Wen has a grain count to defend, and Yan can point to a real supply crisis while refusing outside scrutiny of how he used it. [English chapter index](https://zelskytranslations.wordpress.com/novels/reverend-insanity/index/) |
