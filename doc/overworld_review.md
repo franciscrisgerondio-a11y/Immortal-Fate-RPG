@@ -18,6 +18,8 @@ Keep locations that are important to progression recognizable from multiple appr
 
 FireRed and LeafGreen’s Route 1 reads as one continuous walk between settlements, with grass and ledges shaping the sides. Tianxu keeps the paving continuous across each edge opening and uses exposed masonry to identify collision near a building. The Zenonia 4 return-route question shows why each road also carries its destination. [Route 1 walkthrough](https://bulbapedia.bulbagarden.net/wiki/Appendix:FireRed_and_LeafGreen_walkthrough/Section_2) · [Zenonia 4 return-route question](https://gamefaqs.gamespot.com/iphone/654711-zenonia-4-return-of-the-legend/answers/308420-how-can-i-return-to-the-jail-to-kill-leviathan)
 
+Hoenn Routes 104 and 119 use woodland and water crossings to give each stretch of road a recognizable setting. Route 114 and Zenonia’s Canyon District show how a continuous rock mass reads through its top surface, face and banks. Tianxu places grouped terrain near its existing roads and marks exposed cliff faces while preserving the authored shorelines, crossings and routes. [Route 104](https://bulbapedia.bulbagarden.net/wiki/Hoenn_Route_104) · [Route 119](https://bulbapedia.bulbagarden.net/wiki/Hoenn_Route_119) · [Route 114](https://bulbapedia.bulbagarden.net/wiki/Route_114) · [Sunmin Kim’s environment art](https://sunkim.artstation.com/projects/b31bm)
+
 ## Settlement drone review
 
 The original drone views showed repeated street crosses, long building rows and scattered curbside residents. Current maps use authored offsets and service blocks. Starcut's sect court, Springmere's central quay, and Cinderhold's kiln yard give each city a landmark you can navigate by. Villages group market services, a school yard, housing and a named common around a stepped junction.
@@ -49,5 +51,6 @@ The current pack replaces the static props and character sheets and uses the sha
 - Follow the pavement through a settlement edge, turn around and reenter. Check the matching side on return. Continue through a Border Pass and check the named road exit and arrival cost.
 - In a home capital, read the building labels, select the Inn in the Town Directory, and follow the pin to its entrance. After the instructor's briefing, enter the Relief Shelter through the Inn's rear door and walk back through it to check the return point. Follow the quest marker from the Inn to Deng and later from the recovered order to Ruan.
 - Cross Mistcross's bridge in both directions. Read its sign from the bank. Walk beside the pond to check that the shallow edge and bridge remain distinguishable.
+- Look north of Starcut for the grove, west of Cinderhold for the stepped ridge, and north of Springmere for the pond. Walk across a stream-window boundary and confirm that the rock edges and tree positions match on return.
 - Follow the side road to Starwatch Cairn, read the marker and open the chest. Leaving the stream window and returning should retain the opened chest.
 - Open the atlas with M. Select a dominion and confirm that the gold location ring stays on your position and the place list changes without moving the character.

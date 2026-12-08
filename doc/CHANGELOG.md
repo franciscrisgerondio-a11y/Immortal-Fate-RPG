@@ -4,6 +4,9 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Dressed the roads around all 48 mainland settlements with fixed groves, meadows, ridges, ponds and marshes. Existing forests now have denser, biome-specific tree stands with gaps for walking. The authored rivers, lava, bridges and road network retain their geography.
+- Gave mainland mountains and Border Pass cliffs up to three rock shelves, with separate rock tops, exposed faces and sides. Adjacent streamed windows show the same relief where they overlap.
+
 - Made settlement walls and exposed building foundations readable as masonry with a contrasting stone cap. Ground underlays no longer make blocked strips look like extra sidewalk.
 - Replaced city, village and Border Pass arches with roads continuing through their map edges. Road openings use the available space, carry a destination label and retain directional town arrivals, bridges and travel costs.
 
