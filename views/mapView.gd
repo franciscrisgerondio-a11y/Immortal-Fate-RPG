@@ -47,6 +47,7 @@ var _props: Node2D
 var _shadows: Node2D
 var _terrain_edges: Node2D
 var _town_walls: Array[Vector2i] = []
+var _water_cells: Array[Vector2i] = []
 var _rock_steps: PackedByteArray
 var _prop_textures: Dictionary[String, AtlasTexture] = {}
 var _fixture_bounds: Dictionary[Vector2i, Rect2] = {}
@@ -89,6 +90,7 @@ func render_map(map: MapDef) -> bool:
 	ground_layer.clear()
 	_miasma_layer.clear()
 	_town_walls.clear()
+	_water_cells.clear()
 	_rock_steps.clear()
 	_terrain_edges.queue_redraw()
 	queue_redraw()
@@ -106,6 +108,8 @@ func render_map(map: MapDef) -> bool:
 				_town_walls.append(tile)
 				# The old ground underlay hid the collision footprint beside smaller façades.
 				code = "foundation" if map.terrain_underlays.has(tile) else "#"
+			if code == "~" and map.fixed_geography:
+				_water_cells.append(tile)
 			var layer: TileMapLayer = _miasma_layer if code == "m" else ground_layer
 			var band: int = map.elevation_band(tile)
 			if code == "approach_road":
@@ -146,6 +150,7 @@ func _draw_terrain_edges() -> void:
 			_terrain_edges.draw_rect(Rect2(base, Vector2(1.0, edge)), OUTLINE)
 		if _map.get_tile_char(tile + Vector2i.RIGHT) != "#":
 			_terrain_edges.draw_rect(Rect2(base + Vector2(edge - 1.0, 0), Vector2(1.0, edge)), OUTLINE)
+	_draw_water_banks(edge)
 	if _rock_steps.is_empty():
 		return
 	var rock_textures: Dictionary = {}
@@ -160,6 +165,19 @@ func _draw_terrain_edges() -> void:
 			if height == 0:
 				continue
 			_draw_rock_face(tile, height, edge, rock_textures)
+
+
+func _draw_water_banks(edge: float) -> void:
+	const WET_EDGE := Color(0.52, 0.78, 0.75, 0.42)
+	for tile: Vector2i in _water_cells:
+		var base: Vector2 = Vector2(tile) * edge
+		for direction: Vector2i in TianxuMaps.CARDINAL:
+			var ground: String = _map.get_terrain_char(tile + direction)
+			if ground in ["~", "s", "=", "l"]:
+				continue
+			var start := base + Vector2(maxi(0, direction.x), maxi(0, direction.y)) * (edge - 2.0)
+			var strip := Vector2(2.0, edge) if direction.x != 0 else Vector2(edge, 2.0)
+			_terrain_edges.draw_rect(Rect2(start, strip), WET_EDGE)
 
 
 func _draw_rock_face(tile: Vector2i, height: int, edge: float, rock_textures: Dictionary) -> void:
@@ -388,6 +406,11 @@ func _render_props() -> void:
 				_add_prop("stone_stele", tile)
 			elif ch == "T" and (_map.id == TianxuMaps.WORLD_ID or posmod(hash(tile), 11) == 0):
 				_add_prop(CANOPY.get(_biome_at(tile), "tree_pine"), tile)
+			elif ch == "," and _map.id == TianxuMaps.WORLD_ID:
+				var world: Vector2i = _map.world_origin + tile
+				if posmod(world.x + world.y * 3, 11) in [1, 2] \
+					and TianxuMaps.CARDINAL.any(func(step: Vector2i) -> bool: return _map.get_terrain_char(tile + step) == "~"):
+					_add_prop("reeds", tile, 14.0)
 			elif FIELD_PROPS.has(ch):
 				var world: Vector2i = _map.world_origin + tile
 				var key: String = "%s_obstacle_%d_%d" % [_map.id, world.x, world.y]

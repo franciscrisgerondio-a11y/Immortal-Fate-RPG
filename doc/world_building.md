@@ -204,7 +204,7 @@ Routes:
 
 Border Passes:
 * 17 passes in total: 9 between neighbors in a row and 8 between neighbors in a column.
-* Each pass is its own 20 by 40 map with terrain from both adjoining schools. Crossing a walkable region boundary follows that border’s pass and spends the same entry slot as using its marked gate.
+* Each pass is its own 20 by 40 map with terrain from both adjoining schools. Follow the road or bridge opening through the rock or tree line to enter the pass for one action slot. Its far road returns to the next dominion.
 * A pass has a guard post (2 NPCs), a rest pavilion and 1 to 2 duelists.
 
 The Seal Wall:
@@ -224,7 +224,7 @@ Field Arts are movement tricks like the HM moves in Pokemon. Each is tied to a s
 * Palm: Wave Step. Walks over shallow water.
 * Finger: Seal Break. Opens sealed doors and chests that have a seal mark.
 * Fire: Burn Brush. Burns brambles and cobwebs.
-* Water: Frost Bridge. Freezes up to 6 tiles of water into ice for 60 seconds.
+* Water: Frost Bridge. Freezes up to 6 tiles of water into ice for 60 seconds. Marked Frost Bridge spots in the Water Dominion lie on shallow banks with dry access and deep water ahead.
 * Thunder: Spark. Powers dead lightning pylons, which opens gates.
 * Wind: Glide. Rides updraft tiles up one cliff level.
 * Earth: Rock Smash. Breaks cracked rocks.
