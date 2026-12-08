@@ -30,6 +30,8 @@ Zenonia 3 gives routes distinct surroundings through areas like Shade Woods, Lor
 
 Hoenn’s Route 113 gives the longer walk a distinct volcanic setting, and Route 115 alternates beach and rocky terrain. Tianxu’s longer trails now pass flowering woods, volcanic ridges or water beside the road according to the dominion. [Route 113](https://bulbapedia.bulbagarden.net/wiki/Hoenn_Route_113) · [Route 115](https://bulbapedia.bulbagarden.net/wiki/Hoenn_Route_115)
 
+Route 29 and Cherrygrove provide adjacent rural and town surfaces for comparison. Tianxu uses the local packed soil or sand palette farther from town and stone near the town’s road openings. [Johto Route 29 gameplay map](https://bulbapedia.bulbagarden.net/wiki/File:Johto_Route_29_HGSS.png) · [Cherrygrove terrain map](https://pokenoha.com/en/hgss/places/cherrygrove-city)
+
 ## Settlement drone review
 
 The original drone views showed repeated street crosses, long building rows and scattered curbside residents. Current maps use authored offsets and service blocks. Starcut's sect court, Springmere's central quay, and Cinderhold's kiln yard give each city a landmark you can navigate by. Villages group market services, a school yard, housing and a named common around a stepped junction.

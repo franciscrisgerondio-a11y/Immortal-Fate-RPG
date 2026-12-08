@@ -543,6 +543,20 @@ func _check_fixed_tile_art(game: GameController) -> void:
 	_check("bridge planks continue across the crossing with rails confined to the edges",
 		layer.get_cell_atlas_coords(center_deck) == game._map_view._atlas_cell(MapView.Tile.WOOD_FLOOR)
 		and center_deck in game._map_view._bridge_cells)
+	var country_tile := Vector2i(214, 546)
+	var forest_road: MapDef = game._world_generator.walk_window(country_tile)
+	game._map_view.render_map(forest_road)
+	var country_local: Vector2i = country_tile - forest_road.world_origin
+	var surface: bool = forest_road.get_tile_char(country_local) == ":" \
+		and layer.get_cell_source_id(country_local) == game._map_view._terrain_sources["wood"] \
+		and layer.get_cell_atlas_coords(country_local) == Vector2i(1, 0)
+	var city_pin: Vector2i = game._world_generator.anchors["wood_city"]
+	var city_road: MapDef = game._world_generator.walk_window(city_pin)
+	game._map_view.render_map(city_road)
+	var city_local: Vector2i = city_pin - city_road.world_origin
+	_check("packed earth gives way to stone where the same road reaches town", surface \
+		and city_road.get_tile_char(city_local) == ":" and layer.get_cell_source_id(city_local) == 0 \
+		and layer.get_cell_atlas_coords(city_local) == game._map_view._atlas_cell(MapView.Tile.PLAZA))
 	game._map_view.render_map(game._current_map)
 
 

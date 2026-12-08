@@ -247,6 +247,7 @@ func walk_window(center: Vector2i) -> MapDef:
 			grid.append(first[row] + second[row] + third[row])
 	var occupied: Dictionary = {}
 	var view := Rect2i(0, 0, 96, 96)
+	_paint_settlement_forecourts(map, grid, view)
 	for entrance: Vector2i in _entrances:
 		var local: Vector2i = entrance - map.world_origin
 		var warp: Dictionary = _entrances[entrance]
@@ -277,6 +278,18 @@ func walk_window(center: Vector2i) -> MapDef:
 		if absi(chunk.x - chunk_center.x) >= 3 or absi(chunk.y - chunk_center.y) >= 3:
 			_chunks.erase(chunk)
 	return map
+
+
+func _paint_settlement_forecourts(map: MapDef, grid: Array[PackedStringArray], view: Rect2i) -> void:
+	for id: String in anchors:
+		var radius: int = 11 if places[id]["city"] else 7
+		var center: Vector2i = anchors[id] - map.world_origin
+		var extent: Vector2i = Vector2i.ONE * radius
+		var forecourt: Rect2i = Rect2i(center - extent, extent * 2 + Vector2i.ONE).intersection(view)
+		for y: int in range(forecourt.position.y, forecourt.end.y):
+			for x: int in range(forecourt.position.x, forecourt.end.x):
+				if grid[y][x] == ":":
+					map.terrain_underlays[Vector2i(x, y)] = "town_paving"
 
 
 func _paint_approach_lane(map: MapDef, grid: Array[PackedStringArray], mouth: Vector2i, inward: Vector2i) -> void:

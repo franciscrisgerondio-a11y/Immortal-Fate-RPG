@@ -10,6 +10,8 @@ Mainland and Border Pass rocks use biome stone for the top surface. Lower ground
 
 Deep water uses a thin wet bank where it meets dry ground. The authored mainland and Border Pass maps share the Water kit's animated surface across boundaries. Shoreline reeds sit on sand next to water and the Frost Bridge cue is drawn over a real shallow-water tile. Use the shared plain wood plank for the bridge deck. The renderer draws rails on sides that face water, lava or void.
 
+The open mainland road uses the packed earth tile from the current region. Water's overland paths use pale sand. Paved stone surrounds settlement approaches and continues through the local street network.
+
 The corrected atlas supplies the campaign’s grid, collision footprints and placement coordinates. The live renderer uses the native biome kits and façade crops at those coordinates. Water in Fire uses water art, while the explicit lava cells use the Fire strip. Source-only buildings and foliage resolve to registered art with matching ground contact. [Map adapter](../data/fixedMapAdapter.gd)
 
 The runtime includes the source pack’s cropped smithy, crate and regional foliage sprites. Watchhouses, ferries, workshops, restaurants and market halls use their corresponding registered frontal art. Settlement collision walls use the shared stone tile and a contrasting coping strip. Roads and bridge decking run through open map edges. Cultivated strips frame the lighter approach paving near mainland towns. The readiness runner checks the drawn contact point and ground cell for every settlement façade and checks that each NPC has a valid, distinct standing tile. [Placement profiles](../data/overworldArt.gd)
