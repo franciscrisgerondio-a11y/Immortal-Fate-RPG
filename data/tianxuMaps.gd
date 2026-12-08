@@ -99,8 +99,7 @@ static func _origin(index: int) -> Vector2i:
 func _build_anchors() -> void:
 	for index: int in range(TianxuWorld.GRID.size()):
 		var school: String = TianxuWorld.GRID[index]
-		var region: Dictionary = _fixed.metadata("region_" + school)
-		for link: Dictionary in region["portals"]:
+		for link: Dictionary in _fixed.world_links("region_" + school):
 			if link["purpose"] != "settlement_access" or not places.has(link["to"]):
 				continue
 			var id: String = link["to"]
@@ -111,8 +110,7 @@ func _build_anchors() -> void:
 func _build_passes() -> void:
 	for index: int in range(TianxuWorld.GRID.size()):
 		var school: String = TianxuWorld.GRID[index]
-		var region: Dictionary = _fixed.metadata("region_" + school)
-		for link: Dictionary in region["portals"]:
+		for link: Dictionary in _fixed.world_links("region_" + school):
 			if link["purpose"] != "border_pass":
 				continue
 			var id: String = link["to"]
@@ -121,7 +119,7 @@ func _build_passes() -> void:
 			var gate: Vector2i = _origin(index) + FixedMapAdapter.point(link["tile"])
 			passes[id][end] = gate
 			_entrances[gate] = {"target_map": id, "target_spawn": "arrival_" + end}
-			for return_link: Dictionary in _fixed.metadata(id)["portals"]:
+			for return_link: Dictionary in _fixed.world_links(id):
 				if return_link["to"] == "region_" + school:
 					passes[id]["return_" + end] = _origin(index) + FixedMapAdapter.point(return_link["arrival"])
 
@@ -315,9 +313,11 @@ func _spawn_route_content(map: MapDef, grid: Array[PackedStringArray]) -> void:
 func _roadside_tiles(id: String, anchor: Vector2i) -> Dictionary:
 	var school: String = places[id]["school"]
 	var origin: Vector2i = _origin(TianxuWorld.GRID.find(school))
-	var terrain: Array[PackedStringArray] = FixedMapAdapter.grid("region_" + school)
+	if not _region_rows.has(school):
+		_region_rows[school] = _build_region(school)
+	var terrain: Array[String] = _region_rows[school]
 	var reserved: Dictionary = {}
-	for link: Dictionary in _fixed.metadata("region_" + school)["portals"]:
+	for link: Dictionary in _fixed.world_links("region_" + school):
 		var gate: Vector2i = FixedMapAdapter.point(link["tile"])
 		reserved[gate] = true
 		for heading: Vector2i in CARDINAL:

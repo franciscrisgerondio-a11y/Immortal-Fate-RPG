@@ -15,16 +15,12 @@ const VILLAGE_SERVICES: Dictionary = {
 	"Inn": ["inn"], "Restaurant": ["restaurant"],
 }
 const FACADES: Dictionary = {
-	"watchhouse": "facade_hall", "lodge": "facade_house", "farmhouse": "facade_house",
-	"ferry_house": "facade_house", "workshop": "facade_house", "coliseum": "facade_hall",
-	"inn": "facade_inn", "restaurant": "facade_inn", "market_hall": "facade_house",
+	"watchhouse": "building_thunder", "lodge": "facade_inn", "farmhouse": "facade_house",
+	"ferry_house": "building_water", "workshop": "building_earth", "coliseum": "facade_hall",
+	"inn": "facade_inn", "restaurant": "building_wood", "market_hall": "building_palm",
 }
 const PROP_ART: Dictionary = {
-	"bamboo_clump": "tree_pine", "boulder": "world_mountain_stone", "bush": "herbs",
-	"crystal_cluster": "stone_stele", "dead_tree": "tree_pine", "fern": "herbs",
-	"flower_bush": "herbs", "grass_clump": "herbs", "lightning_stone": "world_lightning_stone",
-	"lotus": "herbs", "mountain_stone": "world_mountain_stone", "paifang_gate": "paifang_frontal",
-	"reeds": "herbs", "training_dummy": "stone_stele", "wind_spirit": "stone_stele",
+	"paifang_gate": "paifang_frontal", "training_dummy": "stone_stele",
 }
 
 var _metadata: Dictionary = {}
@@ -35,6 +31,10 @@ func metadata(id: String) -> Dictionary:
 		var record: FixedMapRecord = load(ROOT + id + ".tres")
 		_metadata[id] = JSON.parse_string(record.metadata_json)
 	return _metadata[id]
+
+
+func world_links(id: String) -> Array:
+	return metadata("world_links")[id]
 
 
 static func point(coordinates: Array) -> Vector2i:
@@ -210,8 +210,9 @@ func _add_settlement_content(map: MapDef, terrain: Array[PackedStringArray], pla
 		map.npcs.append(TianxuMaps._npc(map.id + ":trainer", "Training Instructor", trainer, "campaign_sparring"))
 
 
-static func nearest(terrain: Array[PackedStringArray], center: Vector2i, reserved: Dictionary, allowed: String, enter_from: Vector2i = Vector2i.ZERO) -> Vector2i:
-	var extent := Vector2i(terrain[0].size(), terrain.size())
+static func nearest(terrain: Array, center: Vector2i, reserved: Dictionary, allowed: String, enter_from: Vector2i = Vector2i.ZERO) -> Vector2i:
+	var width: int = terrain[0].length() if terrain[0] is String else terrain[0].size()
+	var extent := Vector2i(width, terrain.size())
 	var inner := Rect2i(Vector2i.ONE, extent - Vector2i(2, 2))
 	for radius: int in range(maxi(extent.x, extent.y)):
 		for y: int in range(-radius, radius + 1):

@@ -40,8 +40,8 @@ Milestones are ordered by dependencies rather than promised dates. Measure the f
 | **M2 — Investigation and rescue** | Implemented | Refugee Registry and Furnace Convoy Yard | The registered evidence, restored names and worker recovery persist across both chapters |
 | **M3 — Regional consequences** | Implemented | Lakeside Relief Post, Fangspine Refuge and Whisper Archive | Flood, alliance and testimony states can be revisited after travel or reload |
 | **M4 — Tribunal and finale** | Implemented | Relief Council, Unwritten Tribunal, Outer Witness Line, Throne threshold and three epilogues | The campaign reaches every ending through local interactions, and the four wards and revelation save correctly |
-| **M5 — Campaign tuning and presentation** | Iterative from M1; final pass after M4 | Boss tuning, resource/time pacing, directions, scene readability, focused art and audio | Representative real playthroughs meet the agreed difficulty and clarity targets without progression blockers |
-| **M6 — Release candidate** | After M5 | Verified build and updated documentation | Fresh and migrated saves, supported inputs/window sizes, endings and campaign regression gates pass |
+| **M5 — Campaign tuning and presentation** | Automated candidate checks complete | Legal deck growth, façade and prop audit, deadline and seat-balance checks | All starting schools pass the map and deck audit. Single-duel balance observations remain in the verification report. |
+| **M6 — Release candidate** | Verified headless candidate | Fresh and migrated saves, full Fire and Sword routes, all three endings and campaign regressions | Automated exploration reaches each ending with controlled battle outcomes. Manual combat tuning and desktop export remain unverified. |
 
 M1 is the template for later chapters. Finish and play it before constructing all nine dedicated story spaces or commissioning a broad new asset set.
 

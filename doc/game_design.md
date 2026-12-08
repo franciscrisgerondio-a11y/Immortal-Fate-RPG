@@ -96,6 +96,8 @@ godot --headless --fixed-fps 60 --path . res://tests/smokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyPresentationRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale
+godot --headless --fixed-fps 60 --path . res://tests/campaignReadinessRunner.tscn
 ```
 
 Run the game in a window for visual verification. Confirm that the title shows the vertical action list. Open **New Game**, change the appearance and school, and press Esc to return to its menu item. Open **Playtest** and check that it shows the starting stage. Check the title and setup at the default and a smaller window size. Change the Arena schools, then use both Boss Duels tabs and leave a fight through **Back to Boss Duels**. In a campaign, open the travel atlas and use Tab and the arrow keys, check card art and actions in Deck, and open a conversation and a Rift Gate. Check the Playtest character screen and market, and inspect the battle hand and HUD.
@@ -116,7 +118,7 @@ Use the cross-school mode to compare the twelve preset decks across opponents. I
 godot --headless --path . --script res://tests/seatBalance.gd -- --policy=random --pairs=6 --realms=1,4,7,8 --matchups=true
 ```
 
-The preview runner verifies all 144 card budgets and plays a starter-to-finisher combo in every school. It checks that detonation keeps its base damage, landed attacks spend the listed stacks, Evade preserves the setup, and fully charged skills still obey the damage cap.
+The preview runner verifies all 144 card budgets and plays a starter-to-finisher combo in every school. It checks that detonation keeps its base damage, landed attacks spend the listed stacks, Evade preserves the setup, and fully charged skills still obey the damage cap. Campaign readiness checks all schools’ starter decks through Ascension and validates the 48 settlement renders. [Candidate and seat-balance results](narrative_verification.md#campaign-candidate-verification)
 
 Across Realms 1, 4, 7 and 8, the Random policy won 48.6% of 5,760 mirror duels as the opener. In 6,336 cross-school duels, the schools averaged 41.8–56.9% wins across the four realms. Individual school and realm groups varied more widely. A separate 96-duel Sword run with the one-turn search policy gave the opener 69.8% of wins.
 

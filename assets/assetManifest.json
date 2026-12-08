@@ -3778,6 +3778,90 @@
     "frameHeight": 85,
     "frameCount": 1
   },
+  "sprite_building_smithy": {
+    "path": "props/building_smithy.png",
+    "frameWidth": 152,
+    "frameHeight": 120,
+    "frameCount": 1
+  },
+  "sprite_crate_intact": {
+    "path": "props/crate_intact.png",
+    "frameWidth": 47,
+    "frameHeight": 51,
+    "frameCount": 1
+  },
+  "sprite_boulder": {
+    "path": "props/boulder.png",
+    "frameWidth": 56,
+    "frameHeight": 41,
+    "frameCount": 1
+  },
+  "sprite_bush": {
+    "path": "props/bush.png",
+    "frameWidth": 56,
+    "frameHeight": 36,
+    "frameCount": 1
+  },
+  "sprite_crystal_cluster": {
+    "path": "props/crystal_cluster.png",
+    "frameWidth": 53,
+    "frameHeight": 56,
+    "frameCount": 1
+  },
+  "sprite_dead_tree": {
+    "path": "props/dead_tree.png",
+    "frameWidth": 55,
+    "frameHeight": 52,
+    "frameCount": 1
+  },
+  "sprite_fern": {
+    "path": "props/fern.png",
+    "frameWidth": 56,
+    "frameHeight": 38,
+    "frameCount": 1
+  },
+  "sprite_flower_bush": {
+    "path": "props/flower_bush.png",
+    "frameWidth": 56,
+    "frameHeight": 41,
+    "frameCount": 1
+  },
+  "sprite_grass_clump": {
+    "path": "props/grass_clump.png",
+    "frameWidth": 55,
+    "frameHeight": 50,
+    "frameCount": 1
+  },
+  "sprite_lightning_stone": {
+    "path": "props/lightning_stone.png",
+    "frameWidth": 56,
+    "frameHeight": 54,
+    "frameCount": 1
+  },
+  "sprite_lotus": {
+    "path": "props/lotus.png",
+    "frameWidth": 56,
+    "frameHeight": 39,
+    "frameCount": 1
+  },
+  "sprite_mountain_stone": {
+    "path": "props/mountain_stone.png",
+    "frameWidth": 56,
+    "frameHeight": 45,
+    "frameCount": 1
+  },
+  "sprite_reeds": {
+    "path": "props/reeds.png",
+    "frameWidth": 55,
+    "frameHeight": 56,
+    "frameCount": 1
+  },
+  "sprite_wind_spirit": {
+    "path": "props/wind_spirit.png",
+    "frameWidth": 35,
+    "frameHeight": 54,
+    "frameCount": 1
+  },
   "sprite_facade_house": {
     "path": "props/facade_house.png",
     "frameWidth": 96,

@@ -27,7 +27,7 @@ const MAW_KITS: Array[String] = ["maw_ashgrass", "maw_hollowroot", "maw_glasshid
 const PROP_ASSETS: Dictionary = {
 	"lotus_sword_shrine": "altar", "bagua_stele": "stone_stele",
 	"fountain": "healing_spring", "wayside_shrine": "building_lantern_shrine",
-	"incense_censer": "scroll_pedestal",
+	"incense_censer": "scroll_pedestal", "crate_open": "chest_open",
 }
 const FIELD_PROPS: Dictionary = {
 	"f": "world_vines_intact", "x": "world_vault_fence", "b": "world_rock_cracked",

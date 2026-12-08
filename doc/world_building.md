@@ -531,7 +531,7 @@ Saving:
 
 Streaming:
 * Chunks of 32 by 32 tiles. Keep the player's chunk and the 8 around it loaded, and prepare the next ring when the player is within 16 tiles of a chunk edge. Unload chunks that are 3 or more away.
-* The first visit loads the dominion’s authored terrain rows and portal coordinates. Chunk streaming slices the prepared rows. Measure the 5 ms chunk target separately from initial region loading.
+* World startup reads the compact portal index. The first visit loads the dominion’s terrain and placements, and chunk streaming slices the prepared rows. Measure the 5 ms chunk target separately from region loading and complete walking-window work. [Streaming measurements](narrative_verification.md#campaign-candidate-verification)
 * At most 120 active NPCs and beasts are updated at a time. NPCs outside the loaded area only keep their schedule and do not move.
 * Click to interact path finding uses A star limited to 400 nodes.
 * Texture atlas limit: 2048 by 2048 per biome.

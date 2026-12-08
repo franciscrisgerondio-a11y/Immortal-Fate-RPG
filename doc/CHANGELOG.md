@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Keep campaign decks usable when a realm increases the required card count. Fill vacancies from owned and unlocked cards first, then supply the school reserve or a validated training deck if needed. Apply the same recovery to older campaign saves.
+- Restored the authored smithy sprite and grounded workshop, market, guard, foliage and crate art. The live world reads a compact portal index before loading regional terrain and props. Added checks for all twelve starts, 48 settlement renders, save migration and streamed edges.
 - Connected the regent hearing and tribunal to local evidence, battles and post-resolution records. The council issues the Void anchor on site, and the tribunal keeps the mentor’s personal letter separate from the public technique register.
 - Added the Outer Witness Line, four saved ward confirmations and the Throne threshold. Ravak’s encounter follows the final revelation and informed oath choice. Defy, Bind and Obey each end in a distinct explorable scene, with Defy retaining Sovereign free roam.
 - Connected Chapters 2–6 to the Refugee Registry, Furnace Convoy Yard, Lakeside Relief Post, Fangspine Refuge, and Whisper Archive. Each site has its own approach, expedition checkpoint, evidence, witnesses, confrontation and resolution. The quest tracker names the next location.

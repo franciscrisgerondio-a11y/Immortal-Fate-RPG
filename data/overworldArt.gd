@@ -48,6 +48,20 @@ const PROFILES: Dictionary = {
 	"healing_spring": [Rect2i(8, 22, 112, 98), Vector2i(64, 120), 30, 23],
 	"campfire_lit": [Rect2i(5, 4, 53, 56), Vector2i(31, 60), 16, 11],
 	"bamboo_signpost": [Rect2i(4, 21, 56, 71), Vector2i(32, 92), 15, 8],
+	"building_smithy": [Rect2i(0, 0, 152, 120), Vector2i(76, 120), 74, 38],
+	"crate_intact": [Rect2i(0, 0, 47, 51), Vector2i(23, 51), 15, 9],
+	"boulder": [Rect2i(0, 0, 56, 41), Vector2i(28, 41), 22, 13],
+	"bush": [Rect2i(0, 0, 56, 36), Vector2i(28, 36), 17, 7],
+	"crystal_cluster": [Rect2i(0, 0, 53, 56), Vector2i(26, 56), 19, 9],
+	"dead_tree": [Rect2i(0, 0, 55, 52), Vector2i(27, 52), 22, 9],
+	"fern": [Rect2i(0, 0, 56, 38), Vector2i(28, 38), 15, 0],
+	"flower_bush": [Rect2i(0, 0, 56, 41), Vector2i(28, 41), 17, 6],
+	"grass_clump": [Rect2i(0, 0, 55, 50), Vector2i(27, 50), 12, 0],
+	"lightning_stone": [Rect2i(0, 0, 56, 54), Vector2i(28, 54), 17, 9],
+	"lotus": [Rect2i(0, 0, 56, 39), Vector2i(28, 39), 14, 0],
+	"mountain_stone": [Rect2i(0, 0, 56, 45), Vector2i(28, 45), 22, 11],
+	"reeds": [Rect2i(0, 0, 55, 56), Vector2i(27, 56), 13, 0],
+	"wind_spirit": [Rect2i(0, 0, 35, 54), Vector2i(17, 54), 15, 0],
 }
 
 

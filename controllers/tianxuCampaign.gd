@@ -48,6 +48,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ChapterProgress.normalize(profile)
 	ChapterProgress.clear_interrupted_attempt(profile)
+	_complete_campaign_deck()
 	profile.campaign.get_or_add("harvest_start", profile.total_days)
 	_rng.seed = Config.DEFAULT_GAME_SEED + profile.total_days
 	StoryUi.backdrop(self, "BB01-01")
@@ -1027,6 +1028,7 @@ func _begin_battle() -> void:
 		if not valid:
 			_cancel_battle_preview()
 			return
+	_complete_campaign_deck()
 	panel_required.emit()
 	show()
 	_hub.hide()
@@ -1487,27 +1489,44 @@ func _win_echo() -> bool:
 	profile.bottleneck = false
 	profile.breakthrough_fail_count = 0
 	profile.hp = profile.get_max_hp()
-	var starter: Array[String] = RealmPreview.make_deck(profile.main_school, mini(next, 2))
-	for id: String in starter:
-		if profile.deck.size() >= Config.deck_size(profile.realm):
-			break
-		var owned: int = int(profile.collection.get(id, 0))
-		if profile.deck.count(id) < mini(owned, starter.count(id)):
-			profile.deck.append(id)
-	while profile.deck.size() < Config.deck_size(profile.realm):
-		var filled: bool = false
-		for id: String in profile.collection:
-			if _card_unlocked(id) and profile.deck.count(id) < mini(int(profile.collection[id]), Config.MAX_COPIES_PER_CARD):
-				profile.deck.append(id)
-				filled = true
-				break
-		if not filled:
-			break
+	_complete_campaign_deck()
 	_section = "Quests"
 	_message = "Chapter %d resolved. You have reached %s Early." % [source + 1, _realms[next].display_name]
 	_checkpoint_story()
 	_render()
 	return true
+
+
+func _complete_campaign_deck() -> void:
+	var needed: int = Config.deck_size(profile.realm)
+	if profile.deck.size() >= needed:
+		return
+	var training_deck: Array[String] = RealmPreview.make_deck(profile.main_school, mini(profile.realm, 3))
+	var candidate: Array[String] = profile.deck.duplicate()
+	for id: String in training_deck + profile.collection.keys():
+		if candidate.size() == needed:
+			break
+		if not _card_unlocked(id):
+			continue
+		var copies: int = mini(int(profile.collection.get(id, 0)), Config.MAX_COPIES_PER_CARD)
+		while candidate.size() < needed and candidate.count(id) < copies:
+			candidate.append(id)
+	# This pair is the school's reserve at the first 12-card realm.
+	if profile.realm >= 3:
+		for slot: String in ["s1", "s2"]:
+			var id: String = profile.main_school + "_" + slot
+			if candidate.size() < needed and id not in candidate:
+				candidate.append(id)
+	var cards: Dictionary = CardDatabase.get_all_cards()
+	if not DeckRules.validate(candidate, profile.realm, cards)["ok"]:
+		candidate = training_deck
+	for id: String in candidate:
+		var owned: int = int(profile.collection.get(id, 0))
+		if owned < candidate.count(id):
+			profile.collection[id] = candidate.count(id)
+		if not _card_unlocked(id):
+			profile.campaign["unlock_cards"][id] = true
+	profile.deck.assign(candidate)
 
 
 func _at_throne() -> bool:

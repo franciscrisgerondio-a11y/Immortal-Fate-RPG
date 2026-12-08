@@ -63,15 +63,21 @@ def write(output, record):
     fields = ("spawn", "placements", "districts")
     metadata = {field: record[field] for field in fields}
     metadata["portals"] = [portal for portal in record["portals"] if not portal["preview_only"]]
-    encode = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-    rows = ",\n".join(encode(row.translate(TILE_IDS)) for row in record["rows"])
+    write_resource(output / f"{map_id}.tres", metadata, (row.translate(TILE_IDS) for row in record["rows"]))
+
+
+def write_resource(path, metadata, terrain=()):
+    def encode(value):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+    rows = ",\n".join(encode(row) for row in terrain)
     payload = (
         '[gd_resource type="Resource" script_class="FixedMapRecord" load_steps=2 format=3]\n\n'
         '[ext_resource type="Script" path="res://data/fixedMapRecord.gd" id="1"]\n\n'
         f'[resource]\nscript = ExtResource("1")\nrows = PackedStringArray(\n{rows}\n)\n'
         f'metadata_json = {encode(encode(metadata))}\n'
     )
-    (output / f"{map_id}.tres").write_text(payload, encoding="utf-8", newline="\n")
+    path.write_text(payload, encoding="utf-8", newline="\n")
 
 
 def main():
@@ -116,6 +122,11 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     for record, _size in records.values():
         write(args.output, record)
+    links = {
+        map_id: [portal for portal in record["portals"] if not portal["preview_only"]]
+        for map_id, (record, _) in records.items() if map_id.startswith(("region_", "pass_"))
+    }
+    write_resource(args.output / "world_links.tres", links)
     print(f"Imported {len(records)} campaign maps. The mainland is stored once in the 12 region records.")
 
 

@@ -68,6 +68,30 @@ The importer checks the source schemas, dimensions, terrain codes, visual index 
 
 The regional journey exercises all five sites from walking and NPC interactions. It reloads inspected evidence, verifies every dedicated mission and boss identity, and checks that the changed site state survives ascent and a save reload. Battles use controlled outcomes so the route checks can run independently of combat balance.
 
+## Campaign candidate verification
+
+Godot 4.7.2 on Windows was used for the candidate checks. The story-world runner follows all nine chapters from Fire and Sword with both hero appearances across those runs. It verifies travel and interactions, individual encounter IDs, blocked early entry, ward and evidence checkpoints, and all three endings. It seeds cultivation preparation and uses controlled battle outcomes. The chapter and presentation runners cover the exact Great Breach boundary, the eligible emergency finale and the early-failure outcome.
+
+```sh
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale --sword
+godot --headless --fixed-fps 60 --path . res://tests/campaignReadinessRunner.tscn
+```
+
+The readiness runner checks all 12 starts and 48 settlement renders, doorway grounding, NPC art and positions, valid deck growth, and a migrated version-2 save. In an isolated run, the portal index loaded in 5.28 ms. Across 1,200 chunks sliced from loaded regions, the 95th percentile was 0.249 ms and the maximum was 0.482 ms. The longest measured warm three-by-three window took 11.61 ms. The overlapping windows retained matching terrain.
+
+| Paired simulation | Scope | First-seat wins |
+|---|---|---|
+| Random | 2,880 same-school duels, all 12 schools, realms 1, 4, 7 and 9 | 48.1% overall, 35.0–63.3% across school and realm groups |
+| One-turn search | 192 Sword mirror duels, realms 1, 4, 7 and 9 | 66.1% overall, 45.8–75.0% across the four realms |
+
+```sh
+godot --headless --path . --script res://tests/seatBalance.gd -- --policy=random --pairs=30 --realms=1,4,7,9
+godot --headless --path . --script res://tests/seatBalance.gd -- --policy=search --pairs=24 --realms=1,4,7,9 --school=sword
+```
+
+The measurements show a first-seat advantage for the tested late-realm search matchups. Paired Arena sets still give each player one opening. This candidate check covers the headless game, map rendering geometry and scripted camera contact. Manual full-length combat playthroughs and a packaged desktop build remain unverified.
+
 Use a separate operating-system user-data directory for these runners because the integration suites intentionally create and overwrite save fixtures. The verified Linux runs set `XDG_DATA_HOME` to a distinct temporary directory per suite.
 
 When fixtures invoke the final battle callback directly, they set the defeated fighter’s HP to zero, record the winner and mark the battle complete so the campaign’s result guard accepts the callback.
