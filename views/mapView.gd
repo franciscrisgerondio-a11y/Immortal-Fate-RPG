@@ -48,6 +48,7 @@ var _miasma_layer: TileMapLayer
 var _props: Node2D
 var _shadows: Node2D
 var _terrain_edges: Node2D
+var _exterior_art: Node2D
 var _town_walls: Array[Vector2i] = []
 var _water_cells: Array[Vector2i] = []
 var _bridge_cells: Array[Vector2i] = []
@@ -97,6 +98,9 @@ func _ready() -> void:
 	_terrain_edges = Node2D.new()
 	_terrain_edges.draw.connect(_draw_terrain_edges)
 	add_child(_terrain_edges)
+	_exterior_art = Node2D.new()
+	_exterior_art.name = "PaintedCityGround"
+	add_child(_exterior_art)
 
 
 func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
@@ -107,6 +111,7 @@ func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
 		return ground_layer.tile_set != null
 	_map = map
 	ground_layer.clear()
+	_render_exterior_art()
 	_surface_layer.clear()
 	_miasma_layer.clear()
 	_town_walls.clear()
@@ -157,6 +162,22 @@ func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
 			layer.set_cell(tile, choice.x, Vector2i(choice.y, choice.z), band)
 	_render_props()
 	return true
+
+
+func _render_exterior_art() -> void:
+	for child: Node in _exterior_art.get_children():
+		_exterior_art.remove_child(child)
+		child.queue_free()
+	if _map == null:
+		return
+	for layer: Dictionary in _map.exterior_art:
+		var art := Sprite2D.new()
+		var rect: Rect2i = layer["bounds"]
+		art.texture = load(layer["path"])
+		art.centered = false
+		art.position = Vector2(rect.position * Config.TILE_SIZE)
+		art.scale = Vector2(rect.size * Config.TILE_SIZE) / art.texture.get_size()
+		_exterior_art.add_child(art)
 
 
 func _draw() -> void:
@@ -492,7 +513,15 @@ func _render_props() -> void:
 		child.queue_free()
 	if _map == null:
 		return
+	for layer: Dictionary in _map.exterior_art:
+		_add_painted_gate_roof(layer)
 	for building: Dictionary in _map.landmarks:
+		if building.get("painted", false):
+			var door: Vector2i = building["tile"]
+			var lot: Rect2i = building["lot"]
+			var hit: Rect2i = lot.merge(Rect2i(door, Vector2i.ONE))
+			_fixture_bounds[door] = Rect2(Vector2(hit.position * Config.TILE_SIZE), Vector2(hit.size * Config.TILE_SIZE))
+			continue
 		_add_prop(building["asset"], building["tile"], float(building["width"]) * Config.TILE_SIZE,
 			building["threshold"], building.get("tint", Color.WHITE), true)
 	for prop: Dictionary in _map.props:
@@ -527,6 +556,22 @@ func _render_props() -> void:
 	for pickup: Dictionary in _map.pickups:
 		var opened: bool = _picked_up.get(pickup.get("flag_id", ""), false)
 		_add_prop("chest_open" if opened else "chest_closed", pickup["pos"])
+
+
+func _add_painted_gate_roof(layer: Dictionary) -> void:
+	var texture: Texture2D = load(layer["path"])
+	var art: Rect2 = Rect2(layer["bounds"])
+	var roof: Rect2 = layer["roof"]
+	var source_per_tile: Vector2 = texture.get_size() / art.size
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2((roof.position - art.position) * source_per_tile, roof.size * source_per_tile)
+	sprite.centered = false
+	sprite.scale = Vector2.ONE * Config.TILE_SIZE / source_per_tile
+	sprite.position = Vector2(roof.get_center().x, roof.end.y) * Config.TILE_SIZE
+	sprite.offset = Vector2(-0.5, -1.0) * sprite.region_rect.size
+	_props.add_child(sprite)
 
 
 func _add_prop(

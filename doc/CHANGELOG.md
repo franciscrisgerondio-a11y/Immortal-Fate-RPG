@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Registered the 12 reviewed capital paintings directly in the streamed exterior. Fixed walking grids follow the visible courts, bridges, stairs, and entrances. All 23 room IDs per capital, resident IDs, and four seven-tile road openings stay attached to their stories and travel routes.
+
 - Connected the campaign’s 48 settlements, 17 Border Passes and mainland routes on one world grid. The view shows the actual street, bridge or pass ahead before the player crosses. Crossing preserves the player’s lane and the camera’s sightline. Shared road and water terrain tiles join across the boundary.
 
 - Replaced the Rift Gate region list with a three- or four-column grid of in-game map previews. Region names sit beneath the images. Locked regions show a padlock and their unlock requirement. The depth picker retains unlocks, free entry and Quick Hunt.

@@ -112,7 +112,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 ## Corrected map regression
 
-The campaign uses 77 converted records. The world mosaic is represented by its 12 region grids, alongside 48 settlements and 17 passes. To regenerate from the supplied standalone pack, run the following from the repository root.
+The campaign uses 77 converted records for the mainland and settlement base, with 12 registered painting-backed capital records taking precedence over the original city records. The world mosaic is represented by its 12 region grids, alongside 48 settlements and 17 passes. To regenerate from the supplied standalone pack, run the following from the repository root.
 
 ```text
 python tools/import_fixed_maps.py assets/Immortal_Fate_Fixed_Maps
@@ -122,6 +122,16 @@ godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 ```
 
 The importer checks the source schemas, dimensions, terrain codes, visual index bounds, footprints, portal arrivals, and region-to-world terrain agreement. The map runner checks the five repaired river seams, Fire lava, the pass graph, authored settlement lots, and access to the existing service rooms. The story smoke runner checks in-game walk collision, doorstep returns, directional arrivals, and action costs.
+
+For the painting-backed capitals, install Pillow and NumPy and pass the extracted design atlas directory to the dedicated importer. Reimport in Godot afterward. The checks below cover all 12 art registrations, room accessibility from each of the four roads, NPC spacing, and streamed seam stability.
+
+```text
+python tools/import_capital_layouts.py path/to/Tianxu_Capital_Redesign
+godot --headless --editor --path . --import --quit
+godot --headless --path . --script res://tests/testMaps.gd
+godot --headless --fixed-fps 60 --path . res://tests/exteriorRunner.tscn
+godot --headless --fixed-fps 60 --path . res://tests/campaignReadinessRunner.tscn
+```
 
 The regional journey exercises all five sites from walking and NPC interactions. It reloads inspected evidence, verifies every dedicated mission and boss identity, and checks that the changed site state survives ascent and a save reload. Battles use controlled outcomes so the route checks can run independently of combat balance.
 

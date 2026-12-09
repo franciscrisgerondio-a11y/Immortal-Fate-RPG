@@ -212,6 +212,13 @@ func _remove_proxy_content(map: MapDef, lot: Rect2i) -> void:
 
 func _add_area_content(map: MapDef, part: MapDef, bounds: Rect2i) -> void:
 	var offset: Vector2i = part.world_origin - bounds.position
+	for layer: Dictionary in part.exterior_art:
+		var region: Rect2i = layer["bounds"]
+		region.position += offset
+		if region.intersects(Rect2i(Vector2i.ZERO, bounds.size)):
+			var roof: Rect2 = layer["roof"]
+			roof.position += Vector2(offset)
+			map.exterior_art.append({"path": layer["path"], "bounds": region, "roof": roof})
 	_copy_positions(part.landmarks, map.landmarks, "tile", offset, bounds.size)
 	_copy_positions(part.props, map.props, "tile", offset, bounds.size)
 	_copy_positions(part.npcs, map.npcs, "pos", offset, bounds.size)
@@ -225,6 +232,10 @@ func _copy_positions(from: Array[Dictionary], to: Array[Dictionary], key: String
 		if view.has_point(tile):
 			var copy: Dictionary = element.duplicate()
 			copy[key] = tile
+			if element.has("lot"):
+				var lot: Rect2i = element["lot"]
+				lot.position += offset
+				copy["lot"] = lot
 			to.append(copy)
 
 

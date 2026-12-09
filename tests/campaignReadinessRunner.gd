@@ -62,7 +62,9 @@ func _check_settlement_art(view: MapView, map: MapDef) -> bool:
 		var tile: Vector2i = building["tile"]
 		var contact: Vector2 = (Vector2(tile) + OverworldArt.CELL_CONTACT) * Config.TILE_SIZE
 		var bounds: Rect2 = view._fixture_bounds.get(tile, Rect2())
-		if not bounds.has_area() or absf(bounds.end.y - contact.y) > 1.0 or absf(bounds.get_center().x - contact.x) > 1.0:
+		var aligned: bool = bounds.has_point(contact) if building.get("painted", false) else (
+			absf(bounds.end.y - contact.y) <= 1.0 and absf(bounds.get_center().x - contact.x) <= 1.0)
+		if not bounds.has_area() or not aligned:
 			print("Façade is off its door anchor: ", map.id, " ", building["source_name"])
 			return false
 		if view.ground_layer.get_cell_source_id(tile) < 0:
