@@ -4,7 +4,7 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
-- Added Willowford Walk to the title menu. The new village and Reedbank Trail share one walkable map, so the road, river, ridge and tree line stay visible as you cross. Two bridges, a flood lookout and conversations with local residents connect the village to the trail.
+- Connected the campaign’s 48 settlements, 17 Border Passes and mainland routes on one world grid. The view shows the actual street, bridge or pass ahead before the player crosses. Crossing preserves the player’s lane and the camera’s sightline. Shared road and water terrain tiles join across the boundary.
 
 - Replaced the Rift Gate region list with a three- or four-column grid of in-game map previews. Region names sit beneath the images. Locked regions show a padlock and their unlock requirement. The depth picker retains unlocks, free entry and Quick Hunt.
 - Moved settlement travel to visible boundaries. Capitals have seven-tile road openings and villages have five-tile openings. The mainland approaches join regional roads, and crossing in either direction keeps the side and lane. Building doors serve their own interiors.

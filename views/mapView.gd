@@ -2,6 +2,8 @@ class_name MapView
 extends Node2D
 
 const SOURCE_TILE_SIZE: Vector2i = Vector2i(32, 32)
+const SHARED_TILESET: String = "res://data/tianxu_tiles.tres"
+const EDGE_SOURCE: int = 100
 # These indices follow the row order of tileset_tianxu.png.
 enum Tile {
 	FIRE_MAGMA = 13, DEEP_WATER = 16, SHALLOW_WATER = 17, PLAZA = 28, WOOD_FLOOR = 29,
@@ -41,6 +43,7 @@ const CANOPY: Dictionary = {
 }
 
 var ground_layer: TileMapLayer
+var _surface_layer: TileMapLayer
 var _miasma_layer: TileMapLayer
 var _props: Node2D
 var _shadows: Node2D
@@ -56,6 +59,8 @@ var _picked_up: Dictionary = {}
 var _terrain_sources: Dictionary[String, int] = {}
 var _liquid_sources: Dictionary[String, int] = {}
 var _interior_sources: Dictionary[String, Vector2i] = {}
+var _view_offset: Vector2i
+var _edge_cells: Dictionary
 
 
 func _ready() -> void:
@@ -64,12 +69,21 @@ func _ready() -> void:
 	ground_layer = TileMapLayer.new()
 	ground_layer.collision_enabled = false
 	add_child(ground_layer)
+	_surface_layer = TileMapLayer.new()
+	_surface_layer.name = "PathsAndWater"
+	_surface_layer.collision_enabled = false
+	add_child(_surface_layer)
 	_miasma_layer = TileMapLayer.new()
 	_miasma_layer.collision_enabled = false
 	_miasma_layer.modulate = Color("#bd737c")
 	add_child(_miasma_layer)
-	var tileset: TileSet = _build_tileset()
-	for layer: TileMapLayer in [ground_layer, _miasma_layer]:
+	var tileset: TileSet = load(SHARED_TILESET) if ResourceLoader.exists(SHARED_TILESET) else build_tileset()
+	if tileset != null:
+		_terrain_sources.assign(tileset.get_meta("terrain_sources", {}))
+		_liquid_sources.assign(tileset.get_meta("liquid_sources", {}))
+		_interior_sources.assign(tileset.get_meta("interior_sources", {}))
+		_edge_cells = tileset.get_meta("edge_cells", {})
+	for layer: TileMapLayer in [ground_layer, _surface_layer, _miasma_layer]:
 		layer.tile_set = tileset
 		layer.scale = Vector2.ONE * Config.TILE_SIZE / Vector2(SOURCE_TILE_SIZE)
 	_props = Node2D.new()
@@ -85,9 +99,15 @@ func _ready() -> void:
 	add_child(_terrain_edges)
 
 
-func render_map(map: MapDef) -> bool:
+func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
+	_view_offset = offset
+	position = Vector2(offset * Config.TILE_SIZE)
+	_props.position = position
+	if map != null and map.connected_exterior and _map == map:
+		return ground_layer.tile_set != null
 	_map = map
 	ground_layer.clear()
+	_surface_layer.clear()
 	_miasma_layer.clear()
 	_town_walls.clear()
 	_water_cells.clear()
@@ -112,6 +132,10 @@ func render_map(map: MapDef) -> bool:
 			elif code == "=" and map.fixed_geography:
 				_bridge_cells.append(tile)
 			var layer: TileMapLayer = _miasma_layer if code == "m" else ground_layer
+			if map.connected_exterior and code in [":", "approach_road", "town_paving", "=", "s", "~"]:
+				layer = _surface_layer
+				var base: Vector3i = _painted_cell(tile, ".")
+				ground_layer.set_cell(tile, base.x, Vector2i(base.y, base.z))
 			var band: int = map.elevation_band(tile)
 			if code == "approach_road":
 				band = MapDef.Elevation.LOW
@@ -120,6 +144,11 @@ func render_map(map: MapDef) -> bool:
 			elif code == "yard_sand" or (map.id == TianxuMaps.WORLD_ID and code in ["F", "T"]):
 				band = MapDef.Elevation.HIGH
 			var choice: Vector3i = _painted_cell(tile, code)
+			if map.connected_exterior and not _edge_cells.is_empty():
+				var edge: Vector2i = _exterior_edge(tile, code)
+				if edge.x >= 0:
+					choice = Vector3i(EDGE_SOURCE, edge.x, edge.y)
+					band = 0
 			if code == "#" and not _rock_steps.is_empty():
 				var height: int = _rock_height(tile)
 				band = [MapDef.Elevation.MID, MapDef.Elevation.HIGH, MapDef.Elevation.MID, MapDef.Elevation.LOW][height]
@@ -225,7 +254,7 @@ func _rock_height(tile: Vector2i) -> int:
 	return RockRelief.height_at(_rock_steps, _map.get_width(), tile)
 
 
-func _build_tileset() -> TileSet:
+func build_tileset() -> TileSet:
 	var texture: Texture2D = AssetRegistry.get_texture("tileset_tianxu")
 	if texture == null:
 		return null
@@ -262,7 +291,62 @@ func _build_tileset() -> TileSet:
 				sources[kind] = tileset.get_source_id(tileset.get_source_count() - 1)
 				_add_cell(room, Vector2i.ZERO)
 		_interior_sources[theme] = sources
+	if ResourceLoader.exists("res://data/willowford_tiles.tres"):
+		var reference: TileSet = load("res://data/willowford_tiles.tres")
+		for slot: int in reference.get_terrain_sets_count():
+			tileset.add_terrain_set()
+			tileset.set_terrain_set_mode(slot, reference.get_terrain_set_mode(slot))
+			tileset.add_terrain(slot)
+			tileset.set_terrain_name(slot, 0, reference.get_terrain_name(slot, 0))
+			tileset.set_terrain_color(slot, 0, reference.get_terrain_color(slot, 0))
+		var edge_source: TileSetAtlasSource = reference.get_source(2).duplicate()
+		tileset.add_source(edge_source, EDGE_SOURCE)
+		var cells: Dictionary = {}
+		for index: int in edge_source.get_tiles_count():
+			var cell: Vector2i = edge_source.get_tile_id(index)
+			var data: TileData = edge_source.get_tile_data(cell, 0)
+			var sides: int = 0
+			var corners: int = 0
+			for side: int in 4:
+				if data.get_terrain_peering_bit(_side_bit(side)) == 0:
+					sides |= 1 << side
+				if data.get_terrain_peering_bit(_corner_bit(side)) == 0:
+					corners |= 1 << side
+			cells[Vector3i(sides, corners, data.terrain_set)] = cell
+		tileset.set_meta("edge_cells", cells)
+	tileset.set_meta("terrain_sources", _terrain_sources)
+	tileset.set_meta("liquid_sources", _liquid_sources)
+	tileset.set_meta("interior_sources", _interior_sources)
 	return tileset
+
+
+static func _side_bit(index: int) -> int:
+	return [TileSet.CELL_NEIGHBOR_TOP_SIDE, TileSet.CELL_NEIGHBOR_RIGHT_SIDE,
+		TileSet.CELL_NEIGHBOR_BOTTOM_SIDE, TileSet.CELL_NEIGHBOR_LEFT_SIDE][index]
+
+
+static func _corner_bit(index: int) -> int:
+	return [TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER, TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER,
+		TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER, TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER][index]
+
+
+func _exterior_edge(tile: Vector2i, code: String) -> Vector2i:
+	var terrain: int = 1 if code == "~" else (0 if code == ":" or code == "approach_road" else -1)
+	if terrain < 0:
+		return Vector2i(-1, -1)
+	var matching: Array = ["~"] if terrain == 1 else [":", "approach_road", "town_paving", "=", "D", "R"]
+	var sides: int = 0
+	var corners: int = 0
+	for index: int in 4:
+		var cardinal: Vector2i = TianxuMaps.CARDINAL[index]
+		if _map.get_terrain_char(tile + cardinal) in matching:
+			sides |= 1 << index
+	for index: int in 4:
+		var next: int = (index + 1) % 4
+		var offset: Vector2i = TianxuMaps.CARDINAL[index] + TianxuMaps.CARDINAL[next]
+		if (sides & (1 << index)) != 0 and (sides & (1 << next)) != 0 and _map.get_terrain_char(tile + offset) in matching:
+			corners |= 1 << index
+	return _edge_cells.get(Vector3i(sides, corners, terrain), Vector2i(-1, -1))
 
 
 func _add_atlas(tileset: TileSet, asset: String) -> TileSetAtlasSource:
@@ -386,13 +470,14 @@ func update_pickups(flags: Dictionary) -> void:
 
 
 func fixture_at(tile: Vector2i) -> Vector2i:
+	tile -= _view_offset
 	if _map.warps.has(_map.pos_key(tile)) or _map.get_tile_char(tile) == "R" or _fixture_bounds.has(tile):
-		return tile
+		return tile + _view_offset
 	var center: Vector2 = (Vector2(tile) + Vector2.ONE * 0.5) * Config.TILE_SIZE
 	for foot: Vector2i in _fixture_bounds:
 		if _fixture_bounds[foot].has_point(center):
-			return foot
-	return tile
+			return foot + _view_offset
+	return tile + _view_offset
 
 
 func _render_props() -> void:
