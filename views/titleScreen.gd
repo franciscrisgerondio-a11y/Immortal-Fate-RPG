@@ -6,7 +6,6 @@ signal continue_requested()
 signal arena_requested()
 signal story_requested()
 signal boss_duels_requested()
-signal willowford_requested()
 
 enum Page { MENU, STORY, PLAYTEST }
 
@@ -75,7 +74,6 @@ func _build_main(column: Control) -> void:
 	_menu_item("AI Arena", func() -> void: arena_requested.emit())
 	_menu_item("Boss Duels", func() -> void: boss_duels_requested.emit())
 	_playtest_button = _menu_item("Playtest", func() -> void: _show_setup(Page.PLAYTEST))
-	_menu_item("Willowford Walk", func() -> void: willowford_requested.emit()).name = "WillowfordWalkButton"
 
 
 func _make_page(column: Control) -> VBoxContainer:

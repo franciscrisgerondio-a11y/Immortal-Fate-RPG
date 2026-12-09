@@ -87,11 +87,11 @@ Cursor shapes (so the player knows what a click will do):
 
 Click priority: UI first, then the object nearest the cursor, then the tile.
 
-### Willowford Walk
+### Connected campaign exteriors
 
-The title-screen walk opens a separate 68 × 42 map. Willowford occupies the west side and Reedbank Trail the east, with the boundary between columns 33 and 34 on the 16-pixel grid. A three-tile packed-earth road, a stretch of river, the north ridge and the southern windbreak cross that line. The houses and inn give way to garden plots and trees before the road bends toward the eastern footbridge. The flood mark and ridge lookout give both bridge crossings a common landmark. Walk in either direction to update the district’s name without interrupting the camera or changing player coordinates. Space reads signs and starts local conversations.
+The mainland displays the full town and village layouts around their atlas anchors. Each Border Pass occupies a strip across its two dominions. Its approach roads meet the local paths or bridge decks on both sides. The renderer composes a three-by-three chunk window with a terrain fringe for shores and cliff relief. Road openings keep the same lane across the boundary. The packed-earth approach tapers outdoors, and paved streets begin deeper inside the settlement. Watchhouses, rooftops and bridge rails are visible before the player crosses.
 
-Open the landscape scene to edit the tile layers. Enable 16 × 16 world grid snapping for props and actors. The layers scale the common 32-pixel atlas to 16 world pixels per cell. Paint packed earth and river in their own layers with the Terrain Connect tool so their corners and banks follow their neighbors across the whole grid. Tile data defines water, rocks, bridges, and impassable brush. Keep the full forest and ridge margins in view at the outer edges. [Willowford landscape](../scenes/willowfordLandscape.tscn) · [Shared TileSet](../data/willowford_tiles.tres) · [TileMapLayer documentation](https://docs.godotengine.org/en/stable/classes/class_tilemaplayer.html)
+Settlement IDs and local addresses still describe service doors, quest targets and saved progress. Exterior rendering and camera bounds use the world grid, while houses, story rooms and Rift maps use their own entry rules. Older saves in a Border Pass are converted to its new orientation. Old mainland positions inside the expanded settlement footprint recover onto a nearby connected road. [Exterior composition](../data/tianxuExterior.gd) · [Bridge and terrain art](environment_sprites.md)
 
 ## 4. Movement Rules
 

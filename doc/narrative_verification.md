@@ -1,12 +1,12 @@
 # The Ninth Oath: verification record
 
-## Willowford Walk
+## Connected campaign exteriors
 
 Run the dedicated check from the repository root.
 
-`godot --headless --fixed-fps 60 --path . res://tests/willowfordRunner.tscn`
+`godot --headless --fixed-fps 60 --path . res://tests/exteriorRunner.tscn`
 
-The runner opens the map from the title, compares terrain and matching atlas cells at the district line, checks water and scenery collision, reaches both bridges and the lookout, and moves the actual player and camera across the line in both directions. A visual check from the center lane should show the houses behind the player and trail ahead on both sides of the boundary. Follow the trail to its footbridge and take the branching path to the Flood Mark for the second sightline.
+The runner checks all 1,158 lanes across the 48 settlement and 17 pass maps. It compares the geography in overlapping streamed windows and walks real campaign crossings through a city and two differently oriented passes. The camera must move one tile while the same rendered view and shared TileSet remain active. Review Starcut, Boulder Ford and the Spear–Sword bridge in a window to check the sightlines in both directions.
 
 ## Settlement collision and road openings
 

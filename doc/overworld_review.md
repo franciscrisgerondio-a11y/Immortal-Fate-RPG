@@ -36,11 +36,11 @@ The continued Route 1 road through Pallet Town and the side exits around Zenonia
 
 The Rift Gate uses image-led selection like Kirby 64’s level screen, with Tianxu’s own map renders and visible indicators for progression locks. [Kirby 64 level selection](https://www.mobygames.com/game/20578/kirby-64-the-crystal-shards/screenshots/n64/172617/)
 
-## Willowford and Reedbank Trail
+## Connected campaign exteriors
 
-The new walkthrough takes the connected-map principle further. One viewport can show Willowford’s last houses, the shared riverbank and the trail ahead. The road keeps the same width and color through twelve tiles around the district line. Tree spacing and the bend in the road show where the village gives way to the trail. The two bridges and a flood mark give the crossing a purpose within the setting. [Essentials map connections](https://essentialsdocs.fandom.com/wiki/Connecting_maps) · [FireRed Route 1 map](https://bulbapedia.bulbagarden.net/wiki/File:Kanto_Route_1_FRLG.png)
+The campaign places the actual town and pass terrain beside the routes within one camera view. From Starcut’s west road you can see the first residence and smithy. Boulder Ford’s canal and doorways come into view before the crossing. At Spear–Sword, the bridge continues straight from the river into the pass road. [Essentials map connections](https://essentialsdocs.fandom.com/wiki/Connecting_maps) · [FireRed Route 1 map](https://bulbapedia.bulbagarden.net/wiki/File:Kanto_Route_1_FRLG.png)
 
-The first desktop render made the packed-earth road hard to distinguish from the grass and the rock ridge read as a flat mass. The revised scene uses lighter earth, a wooded crest, exposed cliff faces and smaller paved doorsteps. Walk across the district line and back to compare the river, road, canopy and camera through the same sightline. [Map layout and editing](world_building.md#willowford-walk)
+Walk across each opening and back to compare the road, props and camera through the same sightline. The road shares one autotile surface until it reaches the street inside the town. Nearby road approaches retain the surrounding biome terrain and landmarks. [Campaign exterior layout](world_building.md#connected-campaign-exteriors)
 
 ## Settlement drone review
 

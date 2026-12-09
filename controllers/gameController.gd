@@ -60,6 +60,9 @@ var _fade_rect: ColorRect = null
 var _campaign: TianxuCampaign
 var _campaign_places: Dictionary = {}
 var _world_generator: TianxuMaps
+var _exterior: TianxuExterior
+var _exterior_view: MapDef
+var _scenery_npcs: Array[NpcActor] = []
 var _town_arrival: String = "arrival"
 var _town_arrival_lane: Vector2i = Vector2i.ZERO
 var _click_path: Array[Vector2i] = []
@@ -187,7 +190,6 @@ func _build_ui() -> void:
 	_title_screen.arena_requested.connect(_open_arena)
 	_title_screen.story_requested.connect(_new_story)
 	_title_screen.boss_duels_requested.connect(_open_boss_duels)
-	_title_screen.willowford_requested.connect(_open_willowford)
 
 	_touch_controls = TouchControls.new()
 	_touch_controls.visible = false
@@ -244,17 +246,6 @@ func _open_boss_duels() -> void:
 	)
 
 
-func _open_willowford() -> void:
-	var scene: PackedScene = preload("res://scenes/willowford.tscn")
-	var walk := scene.instantiate() as WillowfordWalk
-	_title_screen.hide()
-	_ui_layer.add_child(walk)
-	walk.closed.connect(func() -> void:
-		walk.queue_free()
-		_enter_title()
-	)
-
-
 func _open_arena() -> void:
 	_title_screen.hide()
 	var arena: ArenaScreen = ArenaScreen.new()
@@ -292,6 +283,7 @@ func _open_campaign() -> void:
 		_profile.campaign.erase("walk_map")
 	_world_generator = TianxuMaps.new(str(_profile.campaign["world_seed"]).to_int(), _campaign_places)
 	_world_generator.bind_profile(_profile)
+	_exterior = TianxuExterior.new(_world_generator)
 	_profile.campaign.get_or_add("last_arrival", _profile.map_id)
 	_maps = WorldCatalog.build_maps()
 	var needs_prologue: bool = not bool(_profile.campaign.get("prologue_done", false))
@@ -337,13 +329,16 @@ func _restore_campaign_walk() -> void:
 		walking_map = _profile.map_id
 		has_saved_tile = false
 	if walking_map == TianxuMaps.WORLD_ID:
-		_load_world_at(_world_generator.restore_mainland_position(_saved_world_tile()))
+		_load_world_at(_exterior.restore_legacy_world(_saved_world_tile()))
 		if not _can_restore_walk_tile(_profile.tile_pos):
-			_load_world_at(_world_generator.settlement_exit(_profile.map_id, "south"))
+			_load_world_at(_exterior.outside(_profile.map_id, "south"))
 	else:
 		var map: MapDef = _campaign_map(walking_map)
-		var arrival: Vector2i = map.spawns.get("start", map.spawns.get("arrival", Vector2i.ZERO))
-		var spawn: Vector2i = _profile.tile_pos if has_saved_tile and map.is_in_bounds(_profile.tile_pos) else arrival
+		var arrival: Vector2i = map.spawns.get("start", map.spawns.get("arrival", map.spawns.get("arrival_a", Vector2i.ZERO)))
+		var saved: Vector2i = _profile.tile_pos
+		if _world_generator.passes.has(walking_map) and not bool(_profile.campaign.get("exterior_coordinates", false)):
+			saved = _exterior.restore_legacy_pass(walking_map, saved)
+		var spawn: Vector2i = saved if has_saved_tile and map.is_in_bounds(saved) else arrival
 		_load_campaign_map(walking_map, spawn)
 		if spawn != arrival and not _can_restore_walk_tile(spawn):
 			_player_actor.place_at_tile(arrival)
@@ -352,7 +347,8 @@ func _restore_campaign_walk() -> void:
 
 
 func _can_restore_walk_tile(tile: Vector2i) -> bool:
-	return _is_tile_walkable(tile) and not _current_map.warps.has(_current_map.pos_key(tile))
+	var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(tile), {})
+	return _is_tile_walkable(tile) and (warp.is_empty() or warp.has("road_lane"))
 
 
 func _campaign_map(id: String) -> MapDef:
@@ -363,11 +359,11 @@ func _campaign_map(id: String) -> MapDef:
 		elif id.contains("@"):
 			_maps[id] = _world_generator.interior(id, _campaign_map(id.get_slice("@", 0)))
 		elif _world_generator.passes.has(id):
-			_maps[id] = _world_generator.border_pass(id)
+			_maps[id] = _exterior.area(id)
 		elif id.begins_with("maw_"):
 			_maps[id] = _world_generator.depth_map(id.get_slice("_", 1).to_int(), id.get_slice("_", 2).to_int())
 		else:
-			_maps[id] = _world_generator.settlement(id)
+			_maps[id] = _exterior.area(id)
 	return _maps[id]
 
 
@@ -480,7 +476,7 @@ func _mainland_marker(town: String) -> Dictionary:
 	var goal_school: String = TianxuMaps.dominion_at(destination)
 	var label: String = _campaign_places[town]["name"]
 	if current_school == goal_school:
-		var mouth: Vector2i = _world_generator.nearest_settlement_mouth(town, current)
+		var mouth: Vector2i = _exterior.nearest_road(town, current)
 		return {"tile": mouth - _current_map.world_origin, "label": label, "road": true}
 	var goal_region: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(goal_school))
 	var current_region: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(current_school))
@@ -492,7 +488,7 @@ func _mainland_marker(town: String) -> Dictionary:
 			continue
 		var neighbor: String = schools[1 - side]
 		var region: Vector2i = TianxuMaps._origin(TianxuWorld.GRID.find(neighbor))
-		var mouth: Vector2i = ends["a" if side == 0 else "b"]
+		var mouth: Vector2i = _exterior.outside("pass_%s_%s" % [schools[0], schools[1]], "a" if side == 0 else "b")
 		var distance: float = current.distance_squared_to(mouth)
 		if region.distance_squared_to(goal_region) < current_region.distance_squared_to(goal_region) and distance < best_distance:
 			best_distance = distance
@@ -524,6 +520,7 @@ func _load_campaign_map(id: String, tile: Vector2i) -> void:
 	_campaign_map(id)
 	_cancel_approach()
 	_profile.campaign["walk_map"] = id
+	_profile.campaign["exterior_coordinates"] = true
 	_load_map(id, tile)
 
 
@@ -540,6 +537,8 @@ func _close_campaign() -> void:
 	_campaign.hide()
 	_campaign.queue_free()
 	_campaign = null
+	_exterior = null
+	_exterior_view = null
 	_enter_title()
 
 
@@ -566,10 +565,7 @@ func _show_campaign_panel(section: String, zone: int = -1) -> void:
 	if _current_map.id == TianxuMaps.WORLD_ID:
 		_campaign.world_position = _current_map.world_origin + _player_actor.tile_pos
 	elif _world_generator.passes.has(_current_map.id):
-		var ends: Dictionary = _world_generator.passes[_current_map.id]
-		var a: Vector2i = _current_map.spawns["arrival_a"]
-		var b: Vector2i = _current_map.spawns["arrival_b"]
-		_campaign.world_position = ends["a" if _player_actor.tile_pos.distance_squared_to(a) < _player_actor.tile_pos.distance_squared_to(b) else "b"]
+		_campaign.world_position = _current_map.world_origin + _player_actor.tile_pos
 	else:
 		_campaign.world_position = _world_generator.anchors[_profile.map_id]
 	if section in ["Travel", "Lantern Network"]:
@@ -616,7 +612,7 @@ func _show_campaign_world(side: String, lane: int = 0) -> void:
 		return
 	if not _campaign_places.has(_current_map.id):
 		return
-	_load_world_at(_world_generator.settlement_exit(_current_map.id, side, lane))
+	_load_world_at(_exterior.outside(_current_map.id, side, lane))
 	_resume_campaign_walk()
 
 
@@ -644,7 +640,7 @@ func _record_world_tile(tile: Vector2i) -> void:
 
 
 func _load_world_at(tile: Vector2i) -> void:
-	var map: MapDef = _world_generator.walk_window(tile)
+	var map: MapDef = _exterior_view if _exterior_view != null and _view_has_sightline(tile) else _exterior.window(tile)
 	_maps[map.id] = map
 	_record_world_tile(tile)
 	_load_campaign_map(map.id, tile - map.world_origin)
@@ -656,6 +652,76 @@ func _visit_campaign_settlement(id: String) -> void:
 	_profile.campaign["visited"][id] = true
 	_load_campaign_map(id, (map.spawns[_town_arrival] as Vector2i) + _town_arrival_lane)
 	_resume_campaign_walk()
+
+
+func _is_connected_exterior() -> bool:
+	return _campaign != null and _current_map != null and (_current_map.id == TianxuMaps.WORLD_ID or _exterior.areas.has(_current_map.id))
+
+
+func _leave_exterior_map(tile: Vector2i, previous: Vector2i) -> bool:
+	if not _is_connected_exterior():
+		return false
+	var id: String = _current_map.id
+	var world_tile: Vector2i = _current_map.world_origin + tile
+	var destination: String = _exterior.area_at(world_tile)
+	if destination == id:
+		return false
+	if id != TianxuMaps.WORLD_ID and not _current_map.warps.get(_current_map.pos_key(previous), {}).has("road_lane"):
+		return false
+	if destination == TianxuMaps.WORLD_ID:
+		_load_world_at(world_tile)
+		return true
+	var landing: Vector2i = world_tile - _exterior.areas[destination].position
+	if _campaign_places.has(destination):
+		_town_arrival = "arrival"
+		_town_arrival_lane = landing - (_campaign_map(destination).spawns["arrival"] as Vector2i)
+		if destination == str(_profile.campaign["last_arrival"]):
+			_visit_campaign_settlement(destination)
+		else:
+			_campaign._take_trip(destination, 1)
+		_town_arrival_lane = Vector2i.ZERO
+	else:
+		var before: int = _campaign._days_left()
+		_cultivation.advance_time_slot()
+		_campaign._after_action(before)
+		if not _campaign_has_ended():
+			_load_campaign_map(destination, landing)
+	if _current_map.id == id:
+		_player_actor.place_at_tile(previous)
+		_profile.tile_pos = previous
+	return true
+
+
+func _present_exterior(spawn: Vector2i) -> bool:
+	var center: Vector2i = _current_map.world_origin + spawn
+	if _current_map.id == TianxuMaps.WORLD_ID:
+		_exterior_view = _current_map
+	elif _exterior_view == null or not _view_has_sightline(center):
+		_exterior_view = _exterior.window(center)
+	var offset: Vector2i = _exterior_view.world_origin - _current_map.world_origin
+	var painted: bool = _map_view.render_map(_exterior_view, offset)
+	for npc: NpcActor in _scenery_npcs:
+		npc.queue_free()
+	_scenery_npcs.clear()
+	if _current_map.id != TianxuMaps.WORLD_ID:
+		for entry: Dictionary in _exterior_view.npcs:
+			var tile: Vector2i = entry["pos"] + offset
+			if _current_map.is_in_bounds(tile):
+				continue
+			var projected: Dictionary = entry.duplicate()
+			projected["pos"] = tile
+			var actor := NpcActor.new()
+			_world_root.add_child(actor)
+			actor.configure(projected)
+			_scenery_npcs.append(actor)
+	return painted
+
+
+func _view_has_sightline(center: Vector2i) -> bool:
+	var full := Rect2i(_exterior_view.world_origin, Vector2i(_exterior_view.get_width(), _exterior_view.get_height()))
+	var visible: Vector2i = Vector2i((Vector2(_world_viewport.size) / (Config.WORLD_CAMERA_ZOOM * Config.TILE_SIZE * 2.0)).ceil())
+	var sightline := Rect2i(center - visible, visible * 2 + Vector2i.ONE).grow(3)
+	return full.encloses(sightline.intersection(Rect2i(Vector2i.ZERO, TianxuMaps.WORLD_SIZE)))
 
 
 func _enter_mapped_settlement(id: String, arrival_side: String = "", lane: int = 0) -> void:
@@ -740,7 +806,12 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 		npc.queue_free()
 	_npcs.clear()
 
-	var has_tileset: bool = _map_view.render_map(_current_map)
+	var exterior: bool = _is_connected_exterior()
+	var has_tileset: bool = _present_exterior(spawn_tile) if exterior else _map_view.render_map(_current_map)
+	if not exterior:
+		for npc: NpcActor in _scenery_npcs:
+			npc.queue_free()
+		_scenery_npcs.clear()
 	if _debug_user_override == -1:
 		_debug_overlay.set_debug_visible(not has_tileset)
 	else:
@@ -750,6 +821,12 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	for npc_data: Dictionary in _current_map.npcs:
 		if int(defeated_beasts.get(str(npc_data["id"]), 0)) == _profile.total_days:
 			continue
+		if exterior and map_id == TianxuMaps.WORLD_ID and _exterior.area_at(_current_map.world_origin + npc_data["pos"]) != map_id:
+			var actor := NpcActor.new()
+			_world_root.add_child(actor)
+			actor.configure(npc_data)
+			_scenery_npcs.append(actor)
+			continue
 		_add_map_npc(npc_data)
 
 	_player_actor.asset_id = AssetRegistry.hero_sprite(_profile.appearance)
@@ -757,13 +834,15 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	_player_actor.place_at_tile(spawn_tile)
 	_player_actor.refresh_sprite_frames()
 
-	var map_size: Vector2 = Vector2(_current_map.get_width(), _current_map.get_height()) * Config.TILE_SIZE
+	var map_size: Vector2 = Vector2(TianxuMaps.WORLD_SIZE) * Config.TILE_SIZE if exterior \
+		else Vector2(_current_map.get_width(), _current_map.get_height()) * Config.TILE_SIZE
+	var corner: Vector2i = -_current_map.world_origin * Config.TILE_SIZE if exterior else Vector2i.ZERO
 	_camera.position = (Vector2.ONE * 0.5 - OverworldArt.CELL_CONTACT) * Config.TILE_SIZE
 	_camera.zoom = Vector2.ONE * Config.WORLD_CAMERA_ZOOM
-	_camera.limit_left = 0
-	_camera.limit_top = 0
-	_camera.limit_right = int(map_size.x)
-	_camera.limit_bottom = int(map_size.y)
+	_camera.limit_left = corner.x
+	_camera.limit_top = corner.y
+	_camera.limit_right = corner.x + int(map_size.x)
+	_camera.limit_bottom = corner.y + int(map_size.y)
 	_camera.force_update_scroll()
 	_update_debug_overlay()
 
@@ -959,6 +1038,14 @@ func _building_at_door(tile: Vector2i) -> Dictionary:
 	return _current_map.locations.get(warp.get("target_map", ""), {})
 
 
+func _road_heading(tile: Vector2i) -> Vector2i:
+	if _current_map.id == TianxuMaps.WORLD_ID:
+		var road: Dictionary = _current_map.exterior_roads.get(tile, {})
+		return road["direction"] if road.get("lip", false) else Vector2i.ZERO
+	var exit: Dictionary = _current_map.warps.get(_current_map.pos_key(tile), {})
+	return exit["entry_direction"] if exit.has("road_lane") else Vector2i.ZERO
+
+
 func _begin_approach(tile: Vector2i) -> void:
 	_cancel_approach()
 	if not _current_map.is_in_bounds(tile):
@@ -974,7 +1061,8 @@ func _begin_approach(tile: Vector2i) -> void:
 			break
 	var code: String = _current_map.get_tile_char(tile)
 	var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(tile), {})
-	var usable: bool = not warp.is_empty() or code in ["D", "R", "h", "~"] \
+	var road: Vector2i = _road_heading(tile)
+	var usable: bool = road != Vector2i.ZERO or not warp.is_empty() or code in ["D", "R", "h", "~"] \
 		or TianxuMaps.FIELD_ARTS.has(code) or _current_map.interactables.has(tile)
 	for npc: NpcActor in _npcs:
 		if npc.tile_pos == tile:
@@ -987,12 +1075,17 @@ func _begin_approach(tile: Vector2i) -> void:
 	if _player_actor.tile_pos == tile:
 		if code == "R":
 			_enter_rift_gate()
+		elif road != Vector2i.ZERO and _current_map.id != TianxuMaps.WORLD_ID:
+			_player_actor.face_direction(road, false)
+			_handle_move_input(road)
 		return
 	var start: Vector2i = _player_actor.tile_pos
 	var goals: Array[Vector2i] = []
 	var directions: Array[Vector2i] = TianxuMaps.CARDINAL
 	if not _building_at_door(tile).is_empty():
 		directions = [Vector2i.DOWN]
+	elif road != Vector2i.ZERO:
+		directions = [-road]
 	elif warp.has("entry_direction"):
 		directions = [-(warp["entry_direction"] as Vector2i)]
 	for direction: Vector2i in directions:
@@ -1057,9 +1150,11 @@ func _physics_process(_delta: float) -> void:
 		_cancel_approach()
 		if absi(offset.x) + absi(offset.y) == 1:
 			_player_actor.face_direction(offset, false)
-			var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(target), {})
-			if warp.has("road_lane") and _is_tile_walkable(target):
-				_player_actor.step_to_tile(target, Config.WALK_STEP_SEC)
+			var road: Vector2i = _road_heading(target)
+			if road != Vector2i.ZERO and _is_tile_walkable(target):
+				await _player_actor.step_to_tile(target, Config.WALK_STEP_SEC)
+				if _current_map.id != TianxuMaps.WORLD_ID and _player_actor.tile_pos == target and _can_cross_exterior_edge(target + road, road):
+					_handle_move_input(road)
 			else:
 				_try_interact()
 
@@ -1083,6 +1178,8 @@ func _handle_move_input(dir: Vector2i) -> void:
 
 	var target: Vector2i = _player_actor.tile_pos + dir
 	if not _current_map.is_in_bounds(target):
+		if _can_cross_exterior_edge(target, dir):
+			await _player_actor.step_to_tile(target, Config.RUN_STEP_SEC if _player_actor.is_running else Config.WALK_STEP_SEC)
 		return
 
 	var ch: String = _current_map.get_tile_char(target)
@@ -1108,6 +1205,17 @@ func _handle_move_input(dir: Vector2i) -> void:
 
 	var dur: float = Config.RUN_STEP_SEC if _player_actor.is_running else Config.WALK_STEP_SEC
 	await _player_actor.step_to_tile(target, dur)
+
+
+func _can_cross_exterior_edge(target: Vector2i, direction: Vector2i) -> bool:
+	if not _is_connected_exterior() or _current_map.id == TianxuMaps.WORLD_ID:
+		return false
+	var lip: Vector2i = target - direction
+	var exit: Dictionary = _current_map.warps.get(_current_map.pos_key(lip), {})
+	if not exit.has("road_lane") or exit.get("entry_direction") != direction:
+		return false
+	var display_tile: Vector2i = _current_map.world_origin + target - _exterior_view.world_origin
+	return _exterior_view.get_tile_char(display_tile) in [":", "="]
 
 
 func _is_tile_walkable(pos: Vector2i) -> bool:
@@ -1145,26 +1253,25 @@ func _is_tile_walkable(pos: Vector2i) -> bool:
 func _on_player_step_finished(tile: Vector2i) -> void:
 	var previous: Vector2i = _profile.tile_pos
 	_profile.tile_pos = tile
-	_update_debug_overlay()
 
+	if _leave_exterior_map(tile, previous):
+		return
+	_update_debug_overlay()
 	if _campaign != null and _current_map.id == TianxuMaps.WORLD_ID:
-		var crossing: Dictionary = _world_generator.border_crossing(_current_map.world_origin + previous, _current_map.world_origin + tile)
-		if not crossing.is_empty():
-			_record_world_tile(_current_map.world_origin + previous)
-			await _perform_warp(crossing["target_map"], crossing["target_spawn"])
-			return
 		_record_world_tile(_current_map.world_origin + tile)
 	var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(tile), {})
-	if not warp.is_empty() and warp.get("entry_direction", tile - previous) == tile - previous:
+	if not warp.is_empty() and not warp.has("road_lane") and warp.get("entry_direction", tile - previous) == tile - previous:
 		await _perform_warp(str(warp["target_map"]), str(warp["target_spawn"]), int(warp.get("road_lane", 0)))
 		return
 
 	if _campaign != null:
-		if _current_map.id == TianxuMaps.WORLD_ID:
+		if _is_connected_exterior():
 			var position_in_world: Vector2i = _current_map.world_origin + tile
-			var origin: Vector2i = TianxuMaps.window_origin(position_in_world)
-			if origin != _current_map.world_origin and _click_path.is_empty() and _click_target.x < 0:
-				_load_world_at(position_in_world)
+			if not _view_has_sightline(position_in_world):
+				if _current_map.id == TianxuMaps.WORLD_ID:
+					_load_world_at(position_in_world)
+				else:
+					_present_exterior(tile)
 		if _current_map.id == TianxuMaps.WORLD_ID or _world_generator.passes.has(_current_map.id):
 			if await _check_world_duelist():
 				return
@@ -1205,8 +1312,7 @@ func _perform_warp(target_map_id: String, target_spawn_name: String, road_lane: 
 			await _walk_through_door(target_map_id, destination.spawns.get(target_spawn_name, destination.spawns["arrival"]))
 		elif target_map_id == TianxuMaps.WORLD_ID:
 			if _world_generator.passes.has(_current_map.id):
-				var pass_data: Dictionary = _world_generator.passes[_current_map.id]
-				_load_world_at(pass_data["return_a" if target_spawn_name == "pass_a" else "return_b"])
+				_load_world_at(_exterior.outside(_current_map.id, target_spawn_name, road_lane))
 			else:
 				_show_campaign_world(target_spawn_name, road_lane)
 		elif _world_generator.passes.has(target_map_id):

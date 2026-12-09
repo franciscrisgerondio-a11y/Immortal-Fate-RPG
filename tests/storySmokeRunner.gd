@@ -182,47 +182,48 @@ func _run() -> void:
 	_click_world_tile(game, gate, MOUSE_BUTTON_RIGHT)
 	_check("right click closes the panel", game._state == GameController.GameState.OVERWORLD)
 	var city: MapDef = game._campaign_map("sword_city")
-	game._load_campaign_map("sword_city", city.spawns["south"])
+	game._load_campaign_map("sword_city", city.spawns["south"] + Vector2i.DOWN)
 	await _walk_one(game, Vector2i.DOWN, &"move_down", TianxuMaps.WORLD_ID)
 	_check("leaving a city on foot is free", game._current_map.id == TianxuMaps.WORLD_ID and profile.time_slot == 0)
 	var pass_id: String = "pass_sword_fist"
-	var border: Dictionary = game._world_generator.passes[pass_id]
-	game._load_world_at(border["a"] - Vector2i.RIGHT)
+	game._load_world_at(game._exterior.outside(pass_id, "a"))
 	await _walk_one(game, Vector2i.RIGHT, &"move_right", pass_id)
 	_check("entering a Border Pass spends one slot", game._current_map.id == pass_id and profile.time_slot == 1)
 	var pass_exit: Vector2i = game._current_map.spawns["arrival_b"]
-	var exit_direction: Vector2i = Vector2i.UP if pass_exit.y < 20 else Vector2i.DOWN
-	game._load_campaign_map(pass_id, pass_exit + exit_direction * 2)
-	await _walk_one(game, exit_direction, &"move_up" if exit_direction.y < 0 else &"move_down", TianxuMaps.WORLD_ID)
+	var exit_direction: Vector2i = game._exterior.mouths[pass_id]["b"]["outward"]
+	game._load_campaign_map(pass_id, pass_exit + exit_direction * 3)
+	await _walk_one(game, exit_direction, &"move_right", TianxuMaps.WORLD_ID)
 	_check("the far pass exit is free and reaches the neighboring dominion", profile.time_slot == 1
 		and TianxuMaps.dominion_at(game._saved_world_tile()) == "fist")
-	game._load_world_at(game._world_generator.settlement_exit("fist_village1", "west"))
+	var village: MapDef = game._campaign_map("fist_village1")
+	var west_edge: Vector2i = village.spawns["west"] + Vector2i.LEFT
+	game._load_world_at(game._exterior.outside(village.id, "west"))
 	await _walk_one(game, Vector2i.RIGHT, &"move_right", "fist_village1")
 	_check("the new village charges a second slot", game._current_map.id == "fist_village1"
 		and profile.map_id == "fist_village1" and profile.time_slot == 2)
-	_check("arrival follows the approach road", profile.tile_pos == game._current_map.spawns["west"])
+	_check("arrival follows the approach road", profile.tile_pos == west_edge)
 	await _walk_one(game, Vector2i.LEFT, &"move_left", TianxuMaps.WORLD_ID)
 	_check("leaving the west road returns to the same approach for free",
-		game._saved_world_tile() == game._world_generator.settlement_exit("fist_village1", "west") and profile.time_slot == 2)
+		game._saved_world_tile() == game._exterior.outside(village.id, "west") and profile.time_slot == 2)
 	await _walk_one(game, Vector2i.RIGHT, &"move_right", "fist_village1")
 	_check("turning around at the edge returns to the same side without another charge",
-		game._current_map.id == "fist_village1" and profile.tile_pos == game._current_map.spawns["west"] and profile.time_slot == 2)
+		game._current_map.id == "fist_village1" and profile.tile_pos == west_edge and profile.time_slot == 2)
 	await _walk_one(game, Vector2i.LEFT, &"move_left", TianxuMaps.WORLD_ID)
-	var approach: Vector2i = game._world_generator.settlement_mouth("fist_village1", "west")
+	var approach: Vector2i = village.world_origin + west_edge
 	_click_world_tile(game, approach - game._current_map.world_origin, MOUSE_BUTTON_LEFT)
 	for frame: int in range(FRAME_LIMIT):
 		if game._current_map.id == "fist_village1":
 			break
 		await get_tree().process_frame
 	_check("clicking the paved road enters through the matching side",
-		game._current_map.id == "fist_village1" and profile.tile_pos == game._current_map.spawns["west"] and profile.time_slot == 2)
+		game._current_map.id == "fist_village1" and profile.tile_pos == west_edge and profile.time_slot == 2)
 	if game._current_map.id != "fist_village1":
 		game._enter_mapped_settlement("fist_village1", "west")
 	var west_lane := Vector2i(0, -2)
-	var west_arrival: Vector2i = game._current_map.spawns["west"]
+	var west_arrival: Vector2i = west_edge
 	game._load_campaign_map("fist_village1", west_arrival + west_lane)
 	await _walk_one(game, Vector2i.LEFT, &"move_left", TianxuMaps.WORLD_ID)
-	var lane_return: Vector2i = game._world_generator.settlement_exit("fist_village1", "west", 2)
+	var lane_return: Vector2i = game._exterior.outside(village.id, "west", 2)
 	_check("a side lane reaches the corresponding mainland road tile", game._saved_world_tile() == lane_return)
 	await _walk_one(game, Vector2i.RIGHT, &"move_right", "fist_village1")
 	_check("the outside lane returns to the same village lane without charging twice",
@@ -447,7 +448,7 @@ func _walk_one(game: GameController, direction: Vector2i, action: StringName, ex
 func _check_route_duel_return(game: GameController, campaign: TianxuCampaign) -> void:
 	var profile: PlayerProfile = campaign.profile
 	var settlement: String = profile.map_id
-	var road_tile: Vector2i = game._world_generator.anchors["sword_city"] + Vector2i.DOWN
+	var road_tile: Vector2i = game._exterior.outside("sword_city", "south") + Vector2i.DOWN
 	game._load_world_at(road_tile)
 	var duelist: NpcActor
 	for npc: NpcActor in game._npcs:
@@ -923,7 +924,7 @@ func _check_fixed_map_save_recovery(game: GameController) -> void:
 	game._restore_campaign_walk()
 	_check("an invalid mainland save recovers to the town approach", game._current_map.id == TianxuMaps.WORLD_ID
 		and game._can_restore_walk_tile(game._player_actor.tile_pos)
-		and game._saved_world_tile() == game._world_generator.settlement_exit(town.id, "south"))
+		and game._saved_world_tile() == game._exterior.outside(town.id, "south"))
 	game._load_campaign_map(town.id, saved_tile)
 
 
@@ -1028,16 +1029,29 @@ func _check_building_door(game: GameController) -> void:
 	var door: Vector2i = entrance["door"]
 	var doorstep: Vector2i = entrance["outside"]
 	var building: Dictionary = town.landmarks[0]
-	var sprite: Sprite2D = game._map_view._props.get_child(0)
-	var painted_entrance: Vector2 = sprite.position + (sprite.offset + (building["threshold"] as Vector2)
+	game._load_campaign_map(town.id, doorstep)
+	var foot: Vector2 = (Vector2(door) + OverworldArt.CELL_CONTACT) * Config.TILE_SIZE
+	var sprite: Sprite2D
+	for candidate: Sprite2D in game._map_view._props.get_children():
+		if (candidate.position + game._map_view._props.position).is_equal_approx(foot):
+			sprite = candidate
+			break
+	_check("the rendered façade is anchored at its service entrance", sprite != null)
+	if sprite == null:
+		return
+	var painted_entrance: Vector2 = sprite.position + game._map_view._props.position + (sprite.offset + (building["threshold"] as Vector2)
 		* sprite.texture.get_size() - sprite.texture.get_size() * 0.5) * sprite.scale
 	var painted_tile: Vector2i = Vector2i((painted_entrance / Config.TILE_SIZE).floor())
 	_check("painted door and warp share the same tile with a walkable doorstep",
 		painted_tile == door and town.get_tile_char(door) == "D" and town.get_tile_char(doorstep) == ":"
 		and town.warps[town.pos_key(door)]["target_map"] == interior_id)
-	var layer: TileMapLayer = game._map_view.ground_layer
+	var door_layer: TileMapLayer = game._map_view.ground_layer
+	var street: TileMapLayer = game._map_view._surface_layer
+	var draw_offset: Vector2i = game._map_view._view_offset
+	if street.get_cell_source_id(door - draw_offset) >= 0:
+		door_layer = street
 	_check("front-facing building rests on the same paving as the street",
-		building["asset"] == "building_sword" and layer.get_cell_atlas_coords(door) == layer.get_cell_atlas_coords(doorstep)
+		building["asset"] == "building_sword" and door_layer.get_cell_atlas_coords(door - draw_offset) == street.get_cell_atlas_coords(doorstep - draw_offset)
 		and is_equal_approx(painted_entrance.y + 1.0, doorstep.y * Config.TILE_SIZE))
 	game._load_campaign_map(town.id, doorstep + Vector2i.RIGHT)
 	game._begin_approach(door + Vector2i.UP)
