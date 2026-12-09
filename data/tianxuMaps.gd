@@ -546,7 +546,10 @@ func settlement(id: String) -> MapDef:
 	map.display_name = place["name"]
 	map.biome = place["school"]
 	map.fixed_geography = true
-	_fixed.settlement(map, place["city"])
+	if place["city"]:
+		CapitalLayouts.apply(map)
+	else:
+		_fixed.settlement(map, false)
 	return map
 
 

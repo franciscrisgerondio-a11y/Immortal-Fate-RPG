@@ -13,6 +13,7 @@ var interior_theme: String = ""
 var props: Array[Dictionary] = []
 var interactables: Dictionary[Vector2i, Dictionary] = {}
 var landmarks: Array[Dictionary] = []
+var exterior_art: Array[Dictionary] = []
 var ledges: Dictionary[Vector2i, Vector2i] = {}
 var terrain_underlays: Dictionary[Vector2i, String] = {}
 var terrain_fringe: Dictionary[Vector2i, String] = {}

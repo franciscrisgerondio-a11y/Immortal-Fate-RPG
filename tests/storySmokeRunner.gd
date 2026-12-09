@@ -1030,29 +1030,18 @@ func _check_building_door(game: GameController) -> void:
 	var doorstep: Vector2i = entrance["outside"]
 	var building: Dictionary = town.landmarks[0]
 	game._load_campaign_map(town.id, doorstep)
-	var foot: Vector2 = (Vector2(door) + OverworldArt.CELL_CONTACT) * Config.TILE_SIZE
-	var sprite: Sprite2D
-	for candidate: Sprite2D in game._map_view._props.get_children():
-		if (candidate.position + game._map_view._props.position).is_equal_approx(foot):
-			sprite = candidate
-			break
-	_check("the rendered façade is anchored at its service entrance", sprite != null)
-	if sprite == null:
-		return
-	var painted_entrance: Vector2 = sprite.position + game._map_view._props.position + (sprite.offset + (building["threshold"] as Vector2)
-		* sprite.texture.get_size() - sprite.texture.get_size() * 0.5) * sprite.scale
-	var painted_tile: Vector2i = Vector2i((painted_entrance / Config.TILE_SIZE).floor())
+	var view: MapView = game._map_view
+	var local_door: Vector2i = door - view._view_offset
+	var local_step: Vector2i = doorstep - view._view_offset
+	if building.get("painted", false):
+		var bounds: Rect2i = view._map.exterior_art[0]["bounds"]
+		_check("the painted capital covers its registered door and doorstep",
+			bounds.has_point(local_door) and bounds.has_point(local_step)
+			and view.fixture_at(door + Vector2i.UP) == door
+			and view._exterior_art.get_child_count() > 0)
 	_check("painted door and warp share the same tile with a walkable doorstep",
-		painted_tile == door and town.get_tile_char(door) == "D" and town.get_tile_char(doorstep) == ":"
+		town.get_tile_char(door) == "D" and town.get_tile_char(doorstep) == ":"
 		and town.warps[town.pos_key(door)]["target_map"] == interior_id)
-	var door_layer: TileMapLayer = game._map_view.ground_layer
-	var street: TileMapLayer = game._map_view._surface_layer
-	var draw_offset: Vector2i = game._map_view._view_offset
-	if street.get_cell_source_id(door - draw_offset) >= 0:
-		door_layer = street
-	_check("front-facing building rests on the same paving as the street",
-		building["asset"] == "building_sword" and door_layer.get_cell_atlas_coords(door - draw_offset) == street.get_cell_atlas_coords(doorstep - draw_offset)
-		and is_equal_approx(painted_entrance.y + 1.0, doorstep.y * Config.TILE_SIZE))
 	game._load_campaign_map(town.id, doorstep + Vector2i.RIGHT)
 	game._begin_approach(door + Vector2i.UP)
 	for frame: int in range(FRAME_LIMIT):

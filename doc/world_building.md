@@ -177,7 +177,9 @@ The renderer selects from 21 biome kits with 25 modular cells each, plus shared 
 
 ## 9. Settlement Generation
 
-Settlement streets, building lots, doors and NPC posts follow the corrected plans. Each town has four road openings at its actual edges. Capitals use seven tiles across and villages use five. The adapter joins the openings to the main street network. A matching edge bounds the settlement footprint on the mainland, where country paths connect the approaches to nearby regional roads. An edge crossing keeps the road’s side and lane. Bridge decking continues the road where it crosses a canal. Clinic, inn, hall and house façades block movement along the lower part of the sprite. The rear of the lot retains its authored terrain and can be walked through wherever the ground is clear. Contrasting masonry marks actual perimeter walls. Click the façade to approach its centered step. The existing service and interior IDs keep their addresses, and leaving an interior returns to its doorstep. Other authored buildings can be inspected at the door. Actors and props sort by ground contact. [Map adapter](../data/fixedMapAdapter.gd) · [Art placement profiles](../data/overworldArt.gd)
+Capital streets and buildings use their reviewed paintings on a fixed 64 × 64 movement grid. Paving, stairs, bridges and named door thresholds register to the visible artwork. The source image is drawn with nearest-neighbor sampling. Its roof over the main gate draws above characters while they pass beneath it. Door placement follows the drawn entrances, and the service ID and return warp are preserved. Village buildings continue to use their authored lots, terrain, and façade profiles.
+
+Each town has four road openings at its actual edges. Capitals use seven tiles across and villages use five. A capital verge connects the painting to the original road mouths. An edge crossing keeps the road’s side and lane. The streamed map and collision grid use the same world transform. [Capital layout](../data/capitalLayouts.gd) · [Map adapter](../data/fixedMapAdapter.gd) · [Art placement profiles](../data/overworldArt.gd)
 
 ### City (64 by 64 tiles)
 
