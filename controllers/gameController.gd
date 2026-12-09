@@ -1070,7 +1070,8 @@ func _begin_approach(tile: Vector2i) -> void:
 	for pickup: Dictionary in _current_map.pickups:
 		if pickup["pos"] == tile and not _profile.is_picked_up(str(pickup["flag_id"])):
 			usable = true
-	if not usable:
+	var walk_to_road: bool = not usable and code in [":", "="] and _is_tile_walkable(tile)
+	if not usable and not walk_to_road:
 		return
 	if _player_actor.tile_pos == tile:
 		if code == "R":
@@ -1082,8 +1083,11 @@ func _begin_approach(tile: Vector2i) -> void:
 	var start: Vector2i = _player_actor.tile_pos
 	var goals: Array[Vector2i] = []
 	var directions: Array[Vector2i] = TianxuMaps.CARDINAL
-	if not _building_at_door(tile).is_empty():
-		directions = [Vector2i.DOWN]
+	var building: Dictionary = _building_at_door(tile)
+	if walk_to_road:
+		directions = [Vector2i.ZERO]
+	elif not building.is_empty():
+		directions = [(building["outside"] as Vector2i) - tile]
 	elif road != Vector2i.ZERO:
 		directions = [-road]
 	elif warp.has("entry_direction"):
@@ -1108,7 +1112,8 @@ func _begin_approach(tile: Vector2i) -> void:
 				best = index
 		var current: Vector2i = open.pop_at(best)
 		if goals.has(current):
-			_click_target = tile
+			if not walk_to_road:
+				_click_target = tile
 			while current != start:
 				_click_path.push_front(current)
 				current = previous[current]
@@ -1118,7 +1123,7 @@ func _begin_approach(tile: Vector2i) -> void:
 			continue
 		for direction: Vector2i in TianxuMaps.CARDINAL:
 			var next: Vector2i = current + direction
-			if next == tile or next_cost >= int(cost.get(next, Config.WORLD_CLICK_SEARCH_LIMIT)):
+			if (next == tile and not walk_to_road) or next_cost >= int(cost.get(next, Config.WORLD_CLICK_SEARCH_LIMIT)):
 				continue
 			if not _is_tile_walkable(next) or _current_map.warps.has(_current_map.pos_key(next)):
 				continue

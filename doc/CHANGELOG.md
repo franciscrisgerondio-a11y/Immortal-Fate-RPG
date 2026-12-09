@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Rejoined four disconnected mainland road sections, including the Water Village 3 approach. Capital NPCs and fixtures leave the full street network connected, and clicking an ordinary road or bridge tile walks to it.
+
 - Registered the 12 reviewed capital paintings directly in the streamed exterior. Fixed walking grids follow the visible courts, bridges, stairs, and entrances. All 23 room IDs per capital, resident IDs, and four seven-tile road openings stay attached to their stories and travel routes.
 
 - Connected the campaign’s 48 settlements, 17 Border Passes and mainland routes on one world grid. The view shows the actual street, bridge or pass ahead before the player crosses. Crossing preserves the player’s lane and the camera’s sightline. Shared road and water terrain tiles join across the boundary.

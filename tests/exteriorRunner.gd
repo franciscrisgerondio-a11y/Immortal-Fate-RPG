@@ -45,6 +45,8 @@ func _run() -> void:
 	_check("all 48 settlements and 17 passes have walkable matching road edges", lanes == 1158 and _failures == 0)
 	print("Slowest nearby 96 × 96 composition in this traversal: %.2f ms" % (warmed / 1000.0))
 
+	_check_road_network(exterior)
+
 	var game := GameController.new()
 	add_child(game)
 	game._title_screen._new_story_button.pressed.emit()
@@ -53,9 +55,98 @@ func _run() -> void:
 		game._dialogue_box.advance()
 	await get_tree().process_frame
 	await _walk_crossings(game, "sword_city", "west")
+	await _walk_crossings(game, "water_village3", "west")
+	await _click_capital_road(game)
 	await _walk_crossings(game, "pass_sword_fist", "a")
 	await _walk_crossings(game, "pass_spear_sword", "b")
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _check_road_network(exterior: TianxuExterior) -> void:
+	var size: Vector2i = TianxuMaps.WORLD_SIZE
+	var walkable := PackedByteArray()
+	var road := PackedByteArray()
+	var district := PackedByteArray()
+	walkable.resize(size.x * size.y)
+	road.resize(walkable.size())
+	district.resize(walkable.size())
+	var gate_links: Dictionary = {}
+	var area_index: int = 0
+	for id: String in exterior.areas:
+		area_index += 1
+		var rect: Rect2i = exterior.areas[id]
+		for y: int in range(rect.position.y, rect.end.y):
+			for x: int in range(rect.position.x, rect.end.x):
+				district[y * size.x + x] = area_index
+		for side: String in exterior.mouths[id]:
+			var mouth: Dictionary = exterior.mouths[id][side]
+			var outward: Vector2i = mouth["outward"]
+			var shoulder := Vector2i(-outward.y, outward.x)
+			for lane: int in range(-int(mouth["width"]), int(mouth["width"]) + 1):
+				var outside: Vector2i = exterior.outside(id, side, lane)
+				var edge: Vector2i = outside - outward
+				gate_links[edge.y * size.x + edge.x] = outside.y * size.x + outside.x
+
+	# Sample the composed windows, including road fixtures and exact transition mouths.
+	const STRIDE: int = 64
+	for y: int in range(0, size.y, STRIDE):
+		for x: int in range(0, size.x, STRIDE):
+			var block := Rect2i(x, y, STRIDE, STRIDE)
+			var map: MapDef = exterior.window(block.get_center())
+			for gy: int in range(y, block.end.y):
+				for gx: int in range(x, block.end.x):
+					var index: int = gy * size.x + gx
+					var code: String = map.get_tile_char(Vector2i(gx, gy) - map.world_origin)
+					road[index] = int(code in [":", "="])
+					walkable[index] = int(road[index] != 0 or (district[index] != 0 and code in [".", "g", "F", ",", "R"]))
+			for item: Dictionary in map.npcs + map.pickups:
+				var pos: Vector2i = item["pos"] + map.world_origin
+				if block.has_point(pos):
+					var index: int = pos.y * size.x + pos.x
+					walkable[index] = 0
+					road[index] = 0
+
+	var start: Vector2i = exterior.outside("sword_city", "south")
+	var start_index: int = start.y * size.x + start.x
+	var queue := PackedInt32Array([start_index])
+	var cursor: int = 0
+	walkable[start_index] = 2
+	while cursor < queue.size():
+		var index: int = queue[cursor]
+		cursor += 1
+		var x: int = index % size.x
+		for step: int in [-1, 1, -size.x, size.x]:
+			var next: int = index + step
+			if next < 0 or next >= walkable.size() or (step == -1 and x == 0) or (step == 1 and x == size.x - 1):
+				continue
+			if walkable[next] != 1:
+				continue
+			if district[index] != district[next] and gate_links.get(index, -1) != next and gate_links.get(next, -1) != index:
+				continue
+			walkable[next] = 2
+			queue.append(next)
+
+	var isolated: int = 0
+	for index: int in road.size():
+		if road[index] != 0 and walkable[index] != 2:
+			if isolated < 5:
+				print("Unreachable road tile: ", Vector2i(index % size.x, floori(float(index) / size.x)))
+			isolated += 1
+	_check("every unoccupied road tile connects through the mainland and real gate crossings (%d isolated)" % isolated, isolated == 0)
+
+
+func _click_capital_road(game: GameController) -> void:
+	var id: String = "sword_city"
+	var town: MapDef = game._campaign_map(id)
+	var start: Vector2i = town.spawns["south"]
+	var target: Vector2i = start + Vector2i.UP * 2
+	game._load_campaign_map(id, start)
+	game._begin_approach(target)
+	for frame: int in 120:
+		if game._player_actor.tile_pos == target:
+			break
+		await get_tree().physics_frame
+	_check("clicking a plain capital road walks to the chosen tile", game._player_actor.tile_pos == target)
 
 
 func _walk_crossings(game: GameController, id: String, side: String) -> void:

@@ -258,11 +258,9 @@ def trace_buildings(plan, rect, floor, middle_step, median):
     return buildings, used, original_to_new
 
 
-def trace_population(plan, floor, buildings, taken, original_to_new, spawns, fixtures):
+def trace_population(plan, floor, taken, original_to_new, spawns):
     reserved = taken | set(spawns.values())
     departure = tuple(spawns["south"])
-    required = {tuple(b["outside"]) for b in buildings} | set(spawns.values())
-    required |= {(x, y + 1) for x, y in fixtures.values()}
     people = []
     roomier = {
         p for p in floor if sum(neighbor in floor for neighbor in adjacent(p)) >= 2
@@ -274,7 +272,9 @@ def trace_population(plan, floor, buildings, taken, original_to_new, spawns, fix
         options = sorted(roomier - reserved - occupied, key=lambda p: ((p[0]-x)**2 + (p[1]-y)**2, p[1], p[0]))
         for point in options:
             free = flood(floor - occupied - {point}, departure)
-            if required <= free and all(any(n in free for n in adjacent(p)) for p in occupied | {point}):
+            if len(free) == len(floor) - len(occupied) - 1 and all(
+                any(n in free for n in adjacent(p)) for p in occupied | {point}
+            ):
                 people.append({**npc, "pos": point})
                 occupied.add(point)
                 break
@@ -283,7 +283,7 @@ def trace_population(plan, floor, buildings, taken, original_to_new, spawns, fix
     return people, occupied
 
 
-def fixtures_on_paving(floor, reserved, required, start):
+def fixtures_on_paving(floor, reserved, start):
     targets = {"Rift Gate": (35, 48), "Town Directory": (36, 45),
                "Lantern Network": (28, 47), "Notice Board": (12, 36)}
     fixtures = {}
@@ -297,13 +297,12 @@ def fixtures_on_paving(floor, reserved, required, start):
         )
         for tile in options:
             obstacles = blocked if kind == "Rift Gate" else blocked | {tile}
-            if required | {(tile[0], tile[1]+1)} <= flood(floor - obstacles, start):
+            if len(flood(floor - obstacles, start)) == len(floor) - len(obstacles):
                 break
         else:
             raise ValueError(f"No reachable position for {kind}")
         if kind != "Rift Gate":
             blocked.add(tile)
-        required.add((tile[0], tile[1] + 1))
         fixtures[kind] = tile
         reserved.update((tile, (tile[0], tile[1]+1)))
     return fixtures
@@ -319,16 +318,17 @@ def compact_plan(plan, image):
     spawns = {k: tuple(v) for k, v in plan["spawns"].items() if k not in ("rift", "directory")}
     required = exits | set(spawns.values()) | {tuple(b["outside"]) for b in buildings}
     assert required <= flood(floor, spawns["south"]), (plan["id"], required - flood(floor, spawns["south"]))
-    fixtures = fixtures_on_paving(floor, taken | required, required, spawns["south"])
+    floor = flood(floor, spawns["south"])
+    fixtures = fixtures_on_paving(floor, taken | required, spawns["south"])
     for kind, key in (("Rift Gate", "rift"), ("Town Directory", "directory")):
         x, y = fixtures[kind]
         spawns[key] = x, y + 1
     blocked_fixtures = set(fixtures.values()) - {fixtures["Rift Gate"]}
     floor.difference_update(blocked_fixtures)
-    npcs, occupied = trace_population(plan, floor, buildings, taken | set(fixtures.values()), mapping, spawns, fixtures)
+    npcs, occupied = trace_population(plan, floor, taken | set(fixtures.values()), mapping, spawns)
     safe = flood(floor - occupied, spawns["south"])
     required = exits | set(spawns.values()) | {tuple(b["outside"]) for b in buildings}
-    assert required <= safe, (plan["id"], required - safe)
+    assert required <= safe and safe == floor - occupied, (plan["id"], floor - occupied - safe)
     # A narrow original pixel-art skyline surrounds the rectangle. Exterior cells
     # outside it remain regular tiles and connect to the original mainland mouths.
     x0, y0, w, h = rect

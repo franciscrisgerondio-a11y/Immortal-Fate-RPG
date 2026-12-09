@@ -2,6 +2,13 @@ class_name TianxuExterior
 extends RefCounted
 
 const BUFFER: int = 12
+# Short joins between road stubs left by the expanded exterior footprints.
+const ROAD_JOINS: Array[Rect2i] = [
+	Rect2i(756, 461, 1, 13),
+	Rect2i(118, 466, 1, 23),
+	Rect2i(521, 556, 9, 1),
+	Rect2i(163, 824, 16, 1),
+]
 const OPEN: String = ".gF,:=s~T#l"
 const LIQUID: String = "~s=l"
 
@@ -21,6 +28,10 @@ func _init(source: TianxuMaps) -> void:
 		areas[id] = Rect2i((world.anchors[id] as Vector2i) - size / 2, size)
 	for id: String in world.passes:
 		_place_pass(id)
+	for join: Rect2i in ROAD_JOINS:
+		for y: int in range(join.position.y, join.end.y):
+			for x: int in range(join.position.x, join.end.x):
+				_aprons[Vector2i(x, y)] = ":"
 
 
 func area_at(point: Vector2i) -> String:
@@ -91,17 +102,18 @@ func window(center: Vector2i) -> MapDef:
 	map.connected_exterior = true
 	map.warps.clear()
 	var sampling: Rect2i = bounds.grow(RockRelief.REACH)
+	var important: Dictionary[Vector2i, bool] = {}
 	for y: int in range(sampling.position.y, sampling.end.y):
 		for x: int in range(sampling.position.x, sampling.end.x):
 			var cell := Vector2i(x, y)
 			if _aprons.has(cell):
 				var tile: Vector2i = cell - bounds.position
 				if bounds.has_point(cell):
+					important[tile] = true
 					grid[tile.y][tile.x] = _aprons[cell]
 					map.terrain_underlays.erase(tile)
 				else:
 					map.terrain_fringe[tile] = _aprons[cell]
-	var important: Dictionary[Vector2i, bool] = {}
 	for id: String in nearby:
 		var lot: Rect2i = areas[id]
 		var overlap: Rect2i = sampling.intersection(lot)
@@ -126,9 +138,10 @@ func window(center: Vector2i) -> MapDef:
 				grid[tile.y][tile.x] = char
 				if art != char:
 					map.terrain_underlays[tile] = art
-		_add_area_content(map, part, bounds)
-		_mark_road_tiles(map, part, bounds, important)
+		_mark_road_tiles(map, part, bounds)
 	_remove_apron_props(map, important)
+	for id: String in nearby:
+		_add_area_content(map, area(id), bounds)
 	map.rows = MapBuilder.to_rows(grid)
 	return map
 
@@ -239,7 +252,7 @@ func _copy_positions(from: Array[Dictionary], to: Array[Dictionary], key: String
 			to.append(copy)
 
 
-func _mark_road_tiles(map: MapDef, part: MapDef, view: Rect2i, important: Dictionary[Vector2i, bool]) -> void:
+func _mark_road_tiles(map: MapDef, part: MapDef, view: Rect2i) -> void:
 	for side: String in mouths[part.id]:
 		var exit: Dictionary = mouths[part.id][side]
 		var direction: Vector2i = exit["outward"]
@@ -250,14 +263,13 @@ func _mark_road_tiles(map: MapDef, part: MapDef, view: Rect2i, important: Dictio
 		for lane: int in range(-int(exit["width"]), int(exit["width"]) + 1):
 			for depth: int in range(-4, BUFFER + 1):
 				var point: Vector2i = center + cross * lane + direction * depth - view.position
-				if depth > 0 and _aprons.has(point + view.position):
-					important[point] = true
 				map.exterior_roads[point] = {"target_map": part.id, "direction": -direction, "lip": depth == 0}
 
 
 func _remove_apron_props(map: MapDef, roads: Dictionary[Vector2i, bool]) -> void:
 	map.props = map.props.filter(func(item: Dictionary) -> bool: return not roads.has(item["tile"]))
 	map.npcs = map.npcs.filter(func(item: Dictionary) -> bool: return not roads.has(item["pos"]))
+	map.pickups = map.pickups.filter(func(item: Dictionary) -> bool: return not roads.has(item["pos"]))
 	for tile: Vector2i in map.interactables.keys():
 		if roads.has(tile):
 			map.interactables.erase(tile)
