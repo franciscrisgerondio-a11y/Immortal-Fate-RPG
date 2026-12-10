@@ -231,7 +231,10 @@ func _add_area_content(map: MapDef, part: MapDef, bounds: Rect2i) -> void:
 		if region.intersects(Rect2i(Vector2i.ZERO, bounds.size)):
 			var roof: Rect2 = layer["roof"]
 			roof.position += Vector2(offset)
-			map.exterior_art.append({"path": layer["path"], "bounds": region, "roof": roof})
+			var registered: Dictionary = layer.duplicate()
+			registered["bounds"] = region
+			registered["roof"] = roof
+			map.exterior_art.append(registered)
 	_copy_positions(part.landmarks, map.landmarks, "tile", offset, bounds.size)
 	_copy_positions(part.props, map.props, "tile", offset, bounds.size)
 	_copy_positions(part.npcs, map.npcs, "pos", offset, bounds.size)
