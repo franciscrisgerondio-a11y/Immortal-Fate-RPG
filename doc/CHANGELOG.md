@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Applied the approved close-view art to Galehaven, with registered cottage artwork, shared architectural materials, sharper terrain edges, and seven district gameplay review points.
+
 - Galehaven keeps the hero’s walking cycle across tile boundaries and shows a translucent copy of the current animation frame under occluding scenery. Magnified roof tiles, timber, stone, foliage and water have reference-anchored surface detail. Shared-depth row runs reduce the full city geometry to 52,980 quads.
 
 - Replaced Galehaven’s enlarged block collision with a foot-contact street map, corrected the 54 entrance approaches, and routed walkers under the gate roofs between solid piers. Close views use 4,344 × 3,258 reconstructed color samples. Architecture and foliage use silhouette depth masks.

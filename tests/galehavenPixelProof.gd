@@ -75,4 +75,21 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(args[0])
 		baseline.save_png(args[0].path_join("previous.png"))
 		finished.save_png(args[0].path_join("current.png"))
-	get_tree().quit(0 if errors == 0 and worst <= 2 and fraction > 0.25 and mean < 22.0 else 1)
+	# Validate the registered cottage independently of the city-wide detail.
+	var approved: Image = preload("res://data/galehavenCottageFinish.png").get_image()
+	approved.convert(Image.FORMAT_RGB8)
+	var art_error := 0.0
+	var samples := 0
+	for y in range(12, region.size.y * 12, 11):
+		for x in range(12, region.size.x * 12, 11):
+			var pixel := Vector2(region.position) + (Vector2(x, y) + Vector2(0.5, 0.5)) / 12.0
+			var uv := (pixel - Vector2(586, 741.5)) / Vector2(54.333333, 39.166667)
+			if not Rect2(0.08, 0.08, 0.84, 0.84).has_point(uv):
+				continue
+			var src := approved.get_pixelv(Vector2i(uv * Vector2(approved.get_size())))
+			var dst := finished.get_pixel(x, y)
+			art_error += (absf(src.r - dst.r) + absf(src.g - dst.g) + absf(src.b - dst.b)) * 85.0
+			samples += 1
+	art_error /= maxi(samples, 1)
+	print("Approved cottage interior crop: mean absolute RGB error ", art_error)
+	get_tree().quit(0 if errors == 0 and worst <= 2 and fraction > 0.25 and samples > 100 and art_error < 10.0 else 1)

@@ -114,3 +114,22 @@ bridge, run `godot --fixed-fps 60 res://tests/galehavenWalkthrough.tscn -- /abso
 The route uses real step and click-to-walk handling and checks the largest
 displacement between rendered frames. Fixed-rate capture does not measure
 hardware frame rate.
+
+## Approved close-view art
+
+All exterior MultiMesh batches use the same close-view finish. The coordinate
+lattice is 60 samples per source pixel along each axis. The GPU evaluates
+visible fragments at the player's current zoom. The original city footprint
+and its 256 × 256 navigation grid determine road, entrance and actor scale.
+
+House 2 registers the approved cottage painting over its corresponding
+roof, beams, window and door. Elsewhere the renderer uses its glazed tile,
+timber, plaster and stone swatches, fitting their color variation to local
+lighting and architecture ownership. Painted contours guide sharp edges
+across the entire image. Leaves and ripples use separate surface patterns.
+
+Run `godot res://tests/cityDetailReview.tscn -- /absolute/capture-directory`
+with a display to capture seven gameplay views spanning the northern estate,
+western caves, plaza, eastern gardens, residential market, waterfront and
+southern gate. The pixel proof also compares the registered House 2 crop
+with the approved painting, accounting for texture sampling.

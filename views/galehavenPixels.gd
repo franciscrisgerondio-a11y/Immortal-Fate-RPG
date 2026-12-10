@@ -60,6 +60,7 @@ static func build_batches() -> void:
 	detail_material = ShaderMaterial.new()
 	detail_material.shader = preload("res://views/galehavenDetail.gdshader")
 	detail_material.set_shader_parameter("detail", preload("res://data/galehavenDetail.png"))
+	detail_material.set_shader_parameter("cottage_art", preload("res://data/galehavenCottageFinish.png"))
 	square = QuadMesh.new()
 	square.size = Vector2.ONE
 	for top in range(0, HEIGHT, CHUNK):
@@ -82,6 +83,8 @@ static func build_batches() -> void:
 					var roof := owner > 0 and owner <= 118 and owner % 2 == 0
 					var packed_x := (x >> 8) | (((length - 1) & 15) << 3)
 					var packed_y := (y >> 8) | (((length - 1) >> 4) << 3)
+					if owner > 0 and owner <= 118:
+						packed_y |= 32
 					if roof:
 						packed_x |= 128
 					data.append_array(PackedFloat32Array([
