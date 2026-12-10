@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Replaced the Galehaven backdrop with terrain, buildings, and scenery built from the approved sprites. The old capital painting no longer loads in the game.
+
 - Integrated the 45 rebuilt Galehaven buildings and all 24 approved environment sprites at their fixed design positions across the three overworld layers.
 
 - Added Design Anchors and Gate Walkthrough to Galehaven’s location HUD. Review registered landmark placements on the live map and follow the walkable route beneath the south gate.

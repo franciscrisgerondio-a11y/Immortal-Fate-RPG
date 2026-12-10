@@ -1,11 +1,15 @@
 """Bake the approved Galehaven sprite sheets at their registered design positions."""
 
 import argparse
+import json
+import re
 from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
 
 from PIL import Image, ImageDraw
+
+CANVAS = (1263, 1245)
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "assets/capital_maps"
@@ -30,8 +34,15 @@ ENVIRONMENT = {
     "bank-east": [(528, 1096, 565, 1221)],
     "bank-corner": [(691, 1167, 757, 1230)],
     "bridge-deck": [(581, 1059, 684, 1244)],
-    "blossom-tree": [(85, 14, 142, 84), (475, 199, 533, 264), (861, 376, 906, 435)],
-    "windbreak-tree": [(18, 474, 72, 521), (827, 910, 871, 954)],
+    "blossom-tree": [(85, 14, 142, 84), (475, 199, 533, 264), (861, 376, 906, 435),
+                     (41, 212, 95, 281), (231, 314, 277, 372), (945, 165, 999, 225),
+                     (481, 660, 537, 721), (721, 767, 770, 824), (1001, 841, 1055, 897)],
+    "windbreak-tree": [(18, 474, 72, 521), (827, 910, 871, 954),
+                       (0, 68, 90, 157), (40, 119, 116, 194), (262, 12, 355, 104),
+                       (319, 8, 420, 109), (403, 29, 484, 120), (826, 0, 928, 107),
+                       (907, 25, 1009, 127), (1139, 9, 1251, 127),
+                       (1184, 206, 1263, 301), (0, 687, 45, 756),
+                       (36, 900, 117, 985), (1122, 925, 1210, 1002)],
     "willow": [(255, 851, 304, 913)],
     "lotus-cluster": [(187, 895, 238, 925), (827, 1106, 884, 1152)],
     "moss-rock": [(318, 1101, 369, 1159)],
@@ -94,21 +105,62 @@ def split(sprite, base, above, xy, fraction):
     base.alpha_composite(sprite.crop((0, height, sprite.width, sprite.height)), (xy[0], xy[1] + height))
 
 
+def tiled(texture, size):
+    texture = texture.resize(size, Image.Resampling.LANCZOS)
+    canvas = Image.new("RGBA", CANVAS)
+    for y in range(0, CANVAS[1], texture.height):
+        for x in range(0, CANVAS[0], texture.width):
+            canvas.paste(texture, (x, y))
+    return canvas
+
+
+def build_ground(environment):
+    """Paint the registered road and water geometry with approved terrain tiles."""
+    record = (ROOT / "data/capital_maps/wind_city.tres").read_text()
+    rows = re.findall(r'"([MDF~OB]{64})"', record)
+    art_line = next(line for line in record.splitlines() if line.startswith("metadata_json = "))
+    left, top, width, height = json.loads(json.loads(art_line.partition(" = ")[2]))["art_rect"]
+    assert len(rows) == 64 and left + width <= 64 and top + height <= 64
+
+    ground = tiled(environment["mossy-grass"].crop((114, 96, 280, 258)), (172, 168))
+    paving = tiled(environment["courtyard"], (183, 183))
+    water = tiled(environment["deep-water"], (220, 220))
+    street_mask = Image.new("L", CANVAS)
+    water_mask = Image.new("L", CANVAS)
+    streets, waterways = ImageDraw.Draw(street_mask), ImageDraw.Draw(water_mask)
+
+    # The bridge and the three main paved axes follow the reviewed map.
+    for bounds in ((565, 216, 691, 1244), (330, 170, 373, 945),
+                   (882, 170, 922, 945), (0, 504, 1262, 544), (0, 978, 1262, 1030),
+                   (423, 381, 849, 410), (500, 475, 760, 705)):
+        streets.rectangle(bounds, fill=255)
+    waterways.polygon(((0, 1062), (265, 1071), (553, 1060), (710, 1060),
+                       (1010, 1081), (1262, 1048), (1262, 1244), (0, 1244)), fill=255)
+    for gy in range(height):
+        y1, y2 = (round(gy * CANVAS[1] / height), round((gy + 1) * CANVAS[1] / height) - 1)
+        for gx in range(width):
+            x1, x2 = (round(gx * CANVAS[0] / width), round((gx + 1) * CANVAS[0] / width) - 1)
+            code = rows[top + gy][left + gx]
+            bounds = (x1, y1, x2, y2)
+            if code in "MDOB":
+                streets.rectangle(bounds, fill=255)
+                waterways.rectangle(bounds, fill=0)
+            elif code == "~" and (y1 >= 1040 or (
+                150 <= x1 < 315 and (y1 < 210 or 840 < y1 < 945)
+            ) or (1100 <= x1 < 1190 and 820 < y1 < 890)):
+                waterways.rectangle(bounds, fill=255)
+
+    ground.paste(paving, mask=street_mask)
+    ground.paste(water, mask=water_mask)
+    return ground
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("approved", type=Path, help="Directory containing the five approved building sheets and environment ZIP")
     approved = parser.parse_args().approved
-    source = Image.open(ART / "wind_city.png").convert("RGBA")
-    ground = source.copy()
-    fixtures = Image.new("RGBA", source.size)
-    roofs = Image.new("RGBA", source.size)
-    mask = Image.new("L", source.size)
+    fixtures = Image.new("RGBA", CANVAS)
+    roofs = Image.new("RGBA", CANVAS)
     records = list(source_shapes())
-    for _, (outline, *holes) in records:
-        pen = ImageDraw.Draw(mask)
-        pen.polygon(outline, fill=255)
-        for hole in holes:
-            pen.polygon(hole, fill=0)
 
     with ZipFile(approved / "Galehaven_Environment_and_Placement.zip") as archive:
         names = {Path(name).stem for name in archive.namelist() if name.startswith("environment/")}
@@ -117,12 +169,7 @@ def main():
             name: Image.open(BytesIO(archive.read(f"environment/{name}.png"))).convert("RGBA")
             for name in names
         }
-    paving = environment["courtyard"].resize((125, 125), Image.Resampling.LANCZOS)
-    fill = Image.new("RGBA", source.size)
-    for y in range(0, source.height, paving.height):
-        for x in range(0, source.width, paving.width):
-            fill.paste(paving, (x, y))
-    ground.paste(fill, mask=mask)
+    ground = build_ground(environment)
 
     for name, bounds in ENVIRONMENT.items():
         item = environment[name]

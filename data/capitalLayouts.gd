@@ -19,13 +19,15 @@ static func apply(map: MapDef) -> void:
 	var bounds := Rect2i(int(region[0]), int(region[1]), int(region[2]), int(region[3]))
 	var eaves: Array = plan["gate_roof"]
 	var roof := Rect2(float(eaves[0]), float(eaves[1]), float(eaves[2]), float(eaves[3]))
-	var art := {"path": ART_ROOT + map.id + ".png", "bounds": bounds, "roof": roof}
+	var art := {"bounds": bounds, "roof": roof}
 	if map.id == "wind_city":
 		art["layers"] = [
 			ART_ROOT + "wind_city_ground.png",
 			ART_ROOT + "wind_city_fixtures.png",
 			ART_ROOT + "wind_city_overhead.png",
 		]
+	else:
+		art["path"] = ART_ROOT + map.id + ".png"
 	map.exterior_art.append(art)
 	var terrain: Array[PackedStringArray] = []
 	for y: int in record.rows.size():

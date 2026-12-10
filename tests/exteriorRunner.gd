@@ -152,6 +152,9 @@ func _click_capital_road(game: GameController) -> void:
 
 func _check_galehaven_layers(game: GameController) -> void:
 	var map: MapDef = game._campaign_map("wind_city")
+	_check("Galehaven uses sprite layers without the old capital painting",
+		map.exterior_art.size() == 1 and not map.exterior_art[0].has("path")
+		and map.exterior_art[0]["layers"].size() == 3)
 	var start := Vector2i(32, 53)
 	var target := Vector2i(32, 41)
 	game._load_campaign_map(map.id, start)

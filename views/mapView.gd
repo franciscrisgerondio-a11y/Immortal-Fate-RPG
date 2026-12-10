@@ -203,7 +203,7 @@ func _render_exterior_art() -> void:
 	if _map == null:
 		return
 	for layer: Dictionary in _map.exterior_art:
-		var paths: Array = layer.get("layers", [layer["path"]])
+		var paths: Array = layer["layers"] if layer.has("layers") else [layer["path"]]
 		var rect: Rect2i = layer["bounds"]
 		for i: int in paths.size():
 			var art := Sprite2D.new()
