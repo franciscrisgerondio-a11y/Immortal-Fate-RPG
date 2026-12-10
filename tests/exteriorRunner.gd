@@ -152,7 +152,7 @@ func _click_capital_road(game: GameController) -> void:
 
 func _check_galehaven_layers(game: GameController) -> void:
 	var map: MapDef = game._campaign_map("wind_city")
-	_check("Galehaven uses modular blocks without a painted map", map.exterior_art.is_empty()
+	_check("Galehaven uses code-drawn blocks with 54 registered locations", map.exterior_art.size() == 1 and map.exterior_art[0].has("streets")
 		and map.locations.size() == 54)
 	var start: Vector2i = GalehavenLayout.BRIDGE_START
 	var target: Vector2i = GalehavenLayout.GATE_ARRIVAL
@@ -188,9 +188,13 @@ func _check_galehaven_layers(game: GameController) -> void:
 	_check("Design Anchors draws over the live map", game._galehaven_review.visible)
 	game._galehaven_gate.button_pressed = true
 	var view: MapView = game._map_view
-	_check("modular overhead and feet-sorted layers are present",
-		view._overhead.get_child_count() > 0 and view._props.y_sort_enabled
-		and view._overhead.z_index > game._player_actor.z_index)
+	_check("Galehaven terrain is drawn without map tiles",
+		view.ground_layer.get_cell_source_id(GalehavenLayout.PLAZA) == -1
+		and view._exterior_ground.get_child(0) is GalehavenPixels)
+	_check("code-drawn roofs and feet-sorted structures are present",
+		view._exterior_roofs.get_child_count() == 59 and view._pixel_structures.get_child_count() == 59
+		and view._pixel_structures.y_sort_enabled and view._props.y_sort_enabled
+		and view._exterior_roofs.z_index > game._player_actor.z_index)
 	game._begin_approach(target)
 	for frame: int in 240:
 		if game._player_actor.tile_pos == target and not game._player_actor.is_moving:

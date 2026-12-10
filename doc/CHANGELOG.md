@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Redrew Galehaven from code-defined pixel geometry following the approved city layout and its 54 entrance approaches. [Galehaven layout and verification](galehaven_layout.md)
+
 - Rebuilt Galehaven from modular walls, roof pieces, gates, stairs and door blocks. Connected 54 entrances to the civic plaza and retained all 23 numbered story rooms. [Galehaven layout and verification](galehaven_layout.md)
 
 - Replaced the Galehaven backdrop with terrain, buildings, and scenery built from the approved sprites. The old capital painting no longer loads in the game.

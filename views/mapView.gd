@@ -54,6 +54,8 @@ var _shadows: Node2D
 var _terrain_edges: Node2D
 var _exterior_ground: Node2D
 var _exterior_fixtures: Node2D
+var _pixel_structures: Node2D
+var _pixel_regions: Array[Rect2i] = []
 var _exterior_roofs: Node2D
 var _solid_edges: Node2D
 var _overhead: Node2D
@@ -61,7 +63,6 @@ var _town_walls: Array[Vector2i] = []
 var _water_cells: Array[Vector2i] = []
 var _bridge_cells: Array[Vector2i] = []
 var _rock_steps: PackedByteArray
-var _galehaven_blocks: Dictionary[String, Texture2D] = {}
 var _prop_textures: Dictionary[String, AtlasTexture] = {}
 var _fixture_bounds: Dictionary[Vector2i, Rect2] = {}
 var _map: MapDef
@@ -101,6 +102,10 @@ func _ready() -> void:
 	_props.z_index = WORLD_DEPTH
 	_props.y_sort_enabled = true
 	_props.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_pixel_structures = Node2D.new()
+	_pixel_structures.name = "PixelStructures"
+	_pixel_structures.y_sort_enabled = true
+	_props.add_child(_pixel_structures)
 	get_parent().add_child.call_deferred(_props)
 	_shadows = Node2D.new()
 	_shadows.z_index = 1
@@ -140,8 +145,12 @@ func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
 	if map != null and map.connected_exterior and _map == map:
 		return ground_layer.tile_set != null
 	_map = map
+	_pixel_regions.clear()
+	if map != null:
+		for art: Dictionary in map.exterior_art:
+			if art.has("streets"):
+				_pixel_regions.append(art["bounds"])
 	ground_layer.clear()
-	_render_exterior_art()
 	_surface_layer.clear()
 	_miasma_layer.clear()
 	_town_walls.clear()
@@ -153,6 +162,7 @@ func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
 	queue_redraw()
 	if map == null or ground_layer.tile_set == null:
 		_render_props()
+		_render_exterior_art()
 		return false
 	var town: bool = map.fixed_geography and not map.locations.is_empty()
 	if map.id == TianxuMaps.WORLD_ID or not map.exit_biome.is_empty():
@@ -160,6 +170,8 @@ func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
 	for y: int in range(map.get_height()):
 		for x: int in range(map.get_width()):
 			var tile: Vector2i = Vector2i(x, y)
+			if _uses_pixel_art(tile):
+				continue
 			var code: String = map.terrain_underlays.get(tile, map.rows[y][x])
 			if (town and code == "#") or code == "town_wall":
 				_town_walls.append(tile)
@@ -192,11 +204,20 @@ func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
 				band = MapDef.Elevation.LOW
 			layer.set_cell(tile, choice.x, Vector2i(choice.y, choice.z), band)
 	_render_props()
+	_render_exterior_art()
 	return true
 
 
+
+func _uses_pixel_art(tile: Vector2i) -> bool:
+	for region: Rect2i in _pixel_regions:
+		if region.has_point(tile):
+			return true
+	return false
+
+
 func _render_exterior_art() -> void:
-	var parents: Array[Node2D] = [_exterior_ground, _exterior_fixtures, _exterior_roofs]
+	var parents: Array[Node2D] = [_exterior_ground, _exterior_fixtures, _exterior_roofs, _pixel_structures]
 	for parent: Node2D in parents:
 		for child: Node in parent.get_children():
 			parent.remove_child(child)
@@ -204,6 +225,9 @@ func _render_exterior_art() -> void:
 	if _map == null:
 		return
 	for layer: Dictionary in _map.exterior_art:
+		if layer.has("streets"):
+			GalehavenPixels.mount(layer, _exterior_ground, _pixel_structures, _exterior_roofs)
+			continue
 		var paths: Array = layer["layers"] if layer.has("layers") else [layer["path"]]
 		var rect: Rect2i = layer["bounds"]
 		for i: int in paths.size():
@@ -235,6 +259,8 @@ func _draw_terrain_edges() -> void:
 	for y: int in _map.get_height():
 		for x: int in _map.get_width():
 			var tile := Vector2i(x, y)
+			if _uses_pixel_art(tile):
+				continue
 			var height: int = _rock_height(tile)
 			if height == 0:
 				continue
@@ -544,8 +570,9 @@ func _render_props() -> void:
 		return
 	_fixture_bounds.clear()
 	for child: Node in _props.get_children():
-		_props.remove_child(child)
-		child.queue_free()
+		if child != _pixel_structures:
+			_props.remove_child(child)
+			child.queue_free()
 	for child: Node in _shadows.get_children():
 		_shadows.remove_child(child)
 		child.queue_free()
@@ -555,7 +582,7 @@ func _render_props() -> void:
 	if _map == null:
 		return
 	for layer: Dictionary in _map.exterior_art:
-		if not layer.has("layers"):
+		if layer.has("path") and not layer.has("layers"):
 			_add_painted_gate_roof(layer)
 	for building: Dictionary in _map.landmarks:
 		if building.get("painted", false):
@@ -620,9 +647,6 @@ func _add_prop(
 	id: String, tile: Vector2i, width: float = 0.0, threshold: Vector2 = Vector2.INF,
 	tint: Color = Color.WHITE, clickable: bool = false
 ) -> void:
-	if id.begins_with("gale_"):
-		_add_galehaven_block(id.trim_prefix("gale_"), tile)
-		return
 	var profile: Array = OverworldArt.PROFILES.get(id, [])
 	if not _prop_textures.has(id):
 		var source: Texture2D = AssetRegistry.get_texture(id if id.begins_with("world_") else "sprite_" + id)
@@ -664,24 +688,6 @@ func _add_prop(
 		_add_contact_shadow(prop.position + post, float(profile[3]))
 	elif int(profile[3]) > 0:
 		_add_contact_shadow(prop.position, float(profile[3]) * render_width / float(profile[2]))
-
-
-func _add_galehaven_block(kind: String, tile: Vector2i) -> void:
-	if not _galehaven_blocks.has(kind):
-		var path := "res://assets/galehaven_blocks/%s.png" % kind
-		_galehaven_blocks[kind] = load(path)
-	var sprite := Sprite2D.new()
-	sprite.texture = _galehaven_blocks[kind]
-	sprite.centered = false
-	sprite.offset = Vector2(-8, -sprite.texture.get_height())
-	sprite.position = (Vector2(tile) + Vector2(0.5, 1.0)) * Config.TILE_SIZE
-	if kind in ["roof", "jade_roof", "ridge", "beam", "side_beam"]:
-		sprite.position.y -= 25.0 if kind in ["beam", "side_beam"] else 15.0
-		_overhead.add_child(sprite)
-	else:
-		if kind == "steps":
-			sprite.z_index = -1
-		_props.add_child(sprite)
 
 
 func _split_gate_roof(body: Sprite2D, crop: Rect2i) -> void:

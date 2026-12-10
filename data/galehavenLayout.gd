@@ -2,37 +2,11 @@ class_name GalehavenLayout
 extends RefCounted
 
 const SIZE := Vector2i(64, 64)
-const PLAZA := Vector2i(32, 33)
-const SOUTH_GATE := Rect2i(31, 60, 3, 1)
-const BRIDGE_START := Vector2i(32, 62)
-const GATE_ARRIVAL := Vector2i(32, 56)
+const PLAZA := Vector2i(32, 30)
+const SOUTH_GATE := Rect2i(30, 48, 4, 3)
+const BRIDGE_START := Vector2i(32, 54)
+const GATE_ARRIVAL := Vector2i(32, 44)
 const ROAD := ":"
-const COLUMN_X: Array[int] = [5, 13, 21, 40, 48, 56]
-const DOOR_Y: Array[int] = [9, 16, 23, 29, 38, 45, 52, 57]
-const SITES: Array[Array] = [
-	["Noble Clan Mansion", "Ancestral Hall", "Hall of Laws and Punishments",
-		"Command Tower", "Tribulation Tower", "Noble Clan Estate"],
-	["Secluded Cultivation Caves", "Spirit Gathering Pavilion", "Pillar Hall",
-		"School Hall", "Herb Gardens", "Spiritual Plantation"],
-	["Scripture and Dao Pavilion", "Meditation Hall", "Breakthrough Altar",
-		"Alchemy House", "Pill Pavilion", "Alchemy Hall"],
-	["Sparring Ring", "Enlightenment Stone Forest", "Stele Garden",
-		"Artifact Forging Pavilion", "Array and Formation Hall", "Spirit Beast Sanctuary"],
-	["Grand Auction House", "Myriad Treasures Hall", "Spirit Stone Exchange",
-		"Clinic", "Spirit Vein Well", "Healing Pools"],
-	["General Shop", "Immortal Tavern", "Restaurant",
-		"Talisman Guild", "Spirit Beast Stables", "Flying Boat Docks"],
-	["Spirit Teahouse", "Inn", "Bounty and Mercenary Hall",
-		"House 7", "Dormitory East", "Sky Port"],
-	["Immortal Guesthouse", "Dormitory West", "House 1",
-		"House 2", "House 3", "House 4"],
-]
-const HOMES: Dictionary = {
-	"House 5": Vector2i(24, 38), "House 6": Vector2i(24, 45),
-	"House 8": Vector2i(36, 45), "House 9": Vector2i(36, 52),
-	"Alchemist": Vector2i(24, 52),
-}
-
 
 static func apply(map: MapDef, plan: Dictionary) -> void:
 	var grid := MapBuilder.blank(SIZE, "#")
@@ -44,67 +18,56 @@ static func apply(map: MapDef, plan: Dictionary) -> void:
 	map.spawns["directory"] = PLAZA + Vector2i(-3, 0)
 	map.spawns["rift"] = PLAZA + Vector2i(0, -2)
 
-	street(grid, Vector2i(32, 13), Vector2i(32, 63), 1)
-	street(grid, Vector2i(2, 32), Vector2i(63, 32), 1)
-	street(grid, Vector2i(2, 32), Vector2i(2, 40), 1)
-	street(grid, Vector2i(0, 40), Vector2i(2, 40), 1)
-	for x: int in [27, 37]:
-		street(grid, Vector2i(x, 4), Vector2i(x, 13), 1)
-	street(grid, Vector2i(8, 2), Vector2i(8, 4), 1)
-	street(grid, Vector2i(8, 4), Vector2i(37, 4), 1)
-	street(grid, Vector2i(27, 13), Vector2i(37, 13), 1)
-	MapBuilder.fill_rect(grid, Rect2i(27, 29, 11, 9), "g")
-
-	for y: int in DOOR_Y:
-		var end_x := 37 if y == 9 else 32
-		if y == 9:
-			street(grid, Vector2i(3, y + 2), Vector2i(27, y + 2), 1)
-			street(grid, Vector2i(end_x, y + 2), Vector2i(60, y + 2), 1)
-		else:
-			street(grid, Vector2i(3, y + 2), Vector2i(60, y + 2), 1)
+	for route: Array in GalehavenReference.ROUTES:
+		for i: int in range(1, route[1].size()):
+			line(grid, GalehavenReference.tile(route[1][i - 1]), GalehavenReference.tile(route[1][i]), route[0])
+	# Leave through lanes beside the estate and alchemy door tiles.
+	line(grid, Vector2i(7, 14), Vector2i(8, 14), 0)
+	line(grid, Vector2i(8, 14), Vector2i(8, 17), 0)
+	line(grid, Vector2i(46, 24), Vector2i(47, 26), 0)
+	line(grid, Vector2i(47, 26), Vector2i(47, 31), 0)
+	line(grid, Vector2i(8, 0), Vector2i(8, 5), 1)
+	line(grid, Vector2i(8, 5), Vector2i(32, 5), 1)
+	line(grid, Vector2i(32, 5), Vector2i(32, 12), 1)
+	line(grid, Vector2i(32, 54), Vector2i(32, 63), 1)
+	line(grid, Vector2i(0, 32), Vector2i(3, 32), 1)
+	line(grid, Vector2i(0, 32), Vector2i(0, 40), 0)
+	line(grid, Vector2i(0, 40), Vector2i(2, 40), 0)
+	line(grid, Vector2i(61, 32), Vector2i(63, 32), 1)
 	for key: String in plan["warps"]:
 		var warp: Dictionary = plan["warps"][key].duplicate()
 		var tile := Vector2i(int(key.get_slice(",", 0)), int(key.get_slice(",", 1)))
 		var outward := FixedMapAdapter.point(warp["entry_direction"])
 		warp["entry_direction"] = outward
 		warp["road_lane"] = int(warp["road_lane"])
-		map.warps[key] = warp
+		map.warps[map.pos_key(tile)] = warp
 		for depth: int in range(4):
 			MapBuilder.set_tile(grid, tile - outward * depth, ROAD)
-	for y_index: int in SITES.size():
-		for column: int in COLUMN_X.size():
-			building(map, grid, SITES[y_index][column], Vector2i(COLUMN_X[column], DOOR_Y[y_index]), 5)
-	for title: String in HOMES:
-		building(map, grid, title, HOMES[title], 3)
-	building(map, grid, "City Lord's Mansion", Vector2i(32, 10), 5)
+		if warp["road_lane"] == 0:
+			map.spawns[warp["target_spawn"]] = tile - outward
+	map.spawns["arrival"] = map.spawns["south"]
+	map.spawns["start"] = PLAZA + Vector2i.DOWN * 2
+	for title: String in GalehavenReference.DOORS:
+		var placement: Array = GalehavenReference.DOORS[title]
+		building(map, grid, title, GalehavenReference.tile(placement[0]),
+			GalehavenReference.tile(placement[1]), used)
 
-	for x: int in SIZE.x:
-		for y: int in [0, SIZE.y - 1]:
-			perimeter(map, grid, Vector2i(x, y))
-	for y: int in range(1, SIZE.y - 1):
-		for x: int in [0, SIZE.x - 1]:
-			perimeter(map, grid, Vector2i(x, y))
-	gate(map, grid, Vector2i(32, 60), 1)
-	gate(map, grid, Vector2i(8, 3), 1)
-	side_gate(map, grid, Vector2i(1, 40))
-	side_gate(map, grid, Vector2i(62, 32))
-	for row: int in [14, 27]:
-		for x: int in [31, 32, 33]:
-			map.props.append({"asset": "gale_steps", "tile": Vector2i(x, row)})
-	landscape(map, grid)
+	MapBuilder.fill_rect(grid, Rect2i(29, 28, 7, 6), "g")
 	MapBuilder.set_tile(grid, PLAZA, "R")
 	MapBuilder.set_tile(grid, map.spawns["rift"], ROAD)
 	used[PLAZA] = true
 	for tile: Vector2i in map.spawns.values():
 		used[tile] = true
-	for location: Dictionary in map.locations.values():
+	for room: String in map.locations:
+		var location: Dictionary = map.locations[room]
+		TianxuMaps._door(map, grid, location["door"], room, "arrival")
 		used[location["door"]] = true
 		used[location["outside"]] = true
-	place_service(map, grid, Vector2i(26, 34), "bamboo_signpost", "Town Directory", "read",
+	place_service(map, grid, Vector2i(29, 34), "bamboo_signpost", "Town Directory", "read",
 		"Follow the paved lanes to every district. The rift array is in the civic plaza.")
-	place_service(map, grid, Vector2i(38, 34), "lantern_tower_lit", "Lantern Network", "network",
+	place_service(map, grid, Vector2i(35, 34), "lantern_tower_lit", "Lantern Network", "network",
 		"The lantern connects Tianxu’s settlements.")
-	place_service(map, grid, Vector2i(25, 47), "notice_board", "Notice Board", "notice",
+	place_service(map, grid, Vector2i(23, 43), "notice_board", "Notice Board", "notice",
 		"Local requests are posted here.")
 	for entry: Dictionary in plan["npcs"]:
 		var npc: Dictionary = entry.duplicate()
@@ -117,109 +80,69 @@ static func apply(map: MapDef, plan: Dictionary) -> void:
 		map.npcs.append(npc)
 	map.rows = MapBuilder.to_rows(grid)
 
+	var bounds := GalehavenReference.ART_BOUNDS
+	var sites: Array[Dictionary] = []
+	for room: Dictionary in map.locations.values():
+		var title: String = room["name"]
+		var feet: Vector2i = (room["door"] - bounds.position) * 16 + Vector2i(8, 15)
+		var style := "home"
+		var width := 36
+		if "Tower" in title or title == "Library":
+			style = "tower"
+			width = 34
+		elif "Garden" in title or "Stage" in title or "Pools" in title or "Sparring" in title:
+			style = "open"
+			width = 29
+		elif "Auction" in title or "Restaurant" in title or "Shop" in title or title == "Inn":
+			style = "market"
+			width = 47
+		elif title == "City Lord's Mansion":
+			width = 116
+		elif "Hall" in title or "Estate" in title or "Mansion" in title:
+			width = 59
+		elif title.begins_with("House "):
+			width = 26
+		sites.append({"feet": feet, "style": style, "width": width})
+	for gate: Vector3i in [Vector3i(512, 653, 70), Vector3i(512, 42, 76),
+			Vector3i(512, 235, 86), Vector3i(35, 378, 45), Vector3i(991, 378, 45)]:
+		sites.append({"feet": Vector2i(gate.x, gate.y), "style": "gate", "width": gate.z})
+	map.exterior_art.append({
+		"bounds": Rect2i(Vector2i.ZERO, SIZE), "roof": Rect2(SOUTH_GATE),
+		"art_offset": bounds.position, "streets": map.rows, "sites": sites,
+	})
 
-static func building(map: MapDef, grid: Array[PackedStringArray], title: String, door: Vector2i, width: int) -> void:
-	var index: int = TianxuDistricts.CITY_BUILDINGS.find(title)
+
+static func building(map: MapDef, grid: Array[PackedStringArray], title: String, door: Vector2i,
+		frontage: Vector2i, occupied: Dictionary) -> void:
+	var name_text: String = "Library" if title == "Scripture and Dao Pavilion" else title
+	var index: int = TianxuDistricts.CITY_BUILDINGS.find(name_text)
 	if index < 0:
 		index = TianxuDistricts.CITY_BUILDINGS.size() + map.locations.size()
-	var name_text: String = title
-	if title == "Sparring Ring":
-		title = "Arena of Immortal Ascension"
-	if title == "Scripture and Dao Pavilion":
-		index = TianxuDistricts.CITY_BUILDINGS.find("Library")
-		name_text = "Library"
+	if occupied.has(door):
+		door = FixedMapAdapter.nearest(grid, door, occupied, "#:")
+	occupied[door] = true
+	line(grid, door, frontage, 0)
+	var outside := frontage
+	if outside == door:
+		outside = door + Vector2i.DOWN
+		line(grid, door, outside, 0)
+	occupied[outside] = true
 	var room := "%s@%d" % [map.id, index]
-	var lot := Rect2i(door.x - width / 2, door.y - 3, width, 4)
-	for y: int in range(lot.position.y, lot.end.y):
-		for x: int in range(lot.position.x, lot.end.x):
-			var tile := Vector2i(x, y)
-			var art := "roof" if y < door.y else ("door" if x == door.x else "facade")
-			if y < door.y and title.contains("Tower") and absi(x - door.x) > 1:
-				art = "wall"
-			elif y < door.y and title in ["Arena of Immortal Ascension", "Herb Gardens", "Spiritual Plantation",
-					"Enlightenment Stone Forest", "Stele Garden", "Spirit Beast Sanctuary", "Healing Pools"]:
-				if y > lot.position.y and x in [lot.position.x + 1, lot.end.x - 2]:
-					art = "garden"
-				else:
-					art = "wall"
-			elif y == lot.position.y:
-				art = "ridge"
-			elif y < door.y and (title.contains("Tower") or title.contains("Pavilion")):
-				art = "jade_roof"
-			MapBuilder.set_tile(grid, tile, "#")
-			map.terrain_underlays[tile] = "g"
-			map.props.append({"asset": "gale_" + art, "tile": tile})
-	var outside := door + Vector2i.DOWN
-	street(grid, outside, door + Vector2i.DOWN * 3, 0)
 	map.locations[room] = {"name": name_text, "door": door, "outside": outside}
-	map.landmarks.append({"asset": "", "tile": door, "lot": lot, "width": width, "index": index,
-		"painted": true, "source_name": title})
-	TianxuMaps._door(map, grid, door, room, "arrival")
+	map.landmarks.append({"asset": "", "tile": door, "lot": Rect2i(door, Vector2i.ONE),
+		"width": 1, "index": index, "painted": true, "source_name": title})
 
 
-static func landscape(map: MapDef, grid: Array[PackedStringArray]) -> void:
-	for y: int in range(46, 63):
-		for x: int in range(34, 63):
-			var tile := Vector2i(x, y)
-			if grid[y][x] == "#" and not map.terrain_underlays.has(tile):
-				MapBuilder.set_tile(grid, tile, "~")
-			elif grid[y][x] == ROAD:
-				MapBuilder.set_tile(grid, tile, "=")
-	for y: int in range(60, 63):
-		for x: int in range(8, 56):
-			var tile := Vector2i(x, y)
-			if grid[y][x] == "#" and not map.terrain_underlays.has(tile):
-				MapBuilder.set_tile(grid, tile, "~")
-			elif grid[y][x] == ROAD and x in [31, 32, 33]:
-				MapBuilder.set_tile(grid, tile, "=")
-	for y: int in range(1, SIZE.y - 1):
-		for x: int in range(1, SIZE.x - 1):
-			var tile := Vector2i(x, y)
-			if grid[y][x] == "#" and not map.terrain_underlays.has(tile):
-				map.terrain_underlays[tile] = "F"
-	for y: int in range(2, 60, 2):
-		for x: int in range(2 + (y / 2) % 2, 62, 2):
-			var tile := Vector2i(x, y)
-			if grid[y][x] != "#" or map.terrain_underlays.get(tile, "") != "F":
-				continue
-			map.props.append({"asset": "tree_blossom" if (x + y) % 7 == 0 else "tree_pine",
-				"tile": tile, "width": 30.0})
-	for tile: Vector2i in [Vector2i(28, 30), Vector2i(36, 30), Vector2i(28, 36), Vector2i(36, 36)]:
-		MapBuilder.set_tile(grid, tile, "#")
-		map.terrain_underlays[tile] = "g"
-		map.props.append({"asset": "gale_pier", "tile": tile})
-
-
-static func street(grid: Array[PackedStringArray], a: Vector2i, b: Vector2i, margin: int) -> void:
-	var from := (a.min(b) - Vector2i.ONE * margin).max(Vector2i.ZERO)
-	var to := (a.max(b) + Vector2i.ONE * (margin + 1)).min(SIZE)
-	MapBuilder.fill_rect(grid, Rect2i(from, to - from), ROAD)
-
-
-static func perimeter(map: MapDef, grid: Array[PackedStringArray], tile: Vector2i) -> void:
-	if not map.warps.has(map.pos_key(tile)):
-		MapBuilder.set_tile(grid, tile, "#")
-		map.props.append({"asset": "gale_wall", "tile": tile})
-
-
-static func gate(map: MapDef, grid: Array[PackedStringArray], center: Vector2i, half_width: int) -> void:
-	for side: int in [-1, 1]:
-		var pier := center + Vector2i(side * (half_width + 1), 0)
-		MapBuilder.set_tile(grid, pier, "#")
-		map.terrain_underlays[pier] = "g"
-		map.props.append({"asset": "gale_pier", "tile": pier})
-	for column: int in range(-half_width - 1, half_width + 2):
-		map.props.append({"asset": "gale_beam", "tile": center + Vector2i(column, 0)})
-
-
-static func side_gate(map: MapDef, grid: Array[PackedStringArray], center: Vector2i) -> void:
-	for y: int in range(center.y - 4, center.y + 5):
-		var tile := Vector2i(center.x, y)
-		map.props.append({"asset": "gale_pier" if absi(y - center.y) == 4 else "gale_side_beam",
-			"tile": tile})
-		if absi(y - center.y) == 4:
-			MapBuilder.set_tile(grid, tile, "#")
-			map.terrain_underlays[tile] = "g"
+static func line(grid: Array[PackedStringArray], a: Vector2i, b: Vector2i, margin: int) -> void:
+	var count := maxi(absi(b.x - a.x), absi(b.y - a.y))
+	var previous := a
+	for i: int in range(count + 1):
+		var point := Vector2i(Vector2(a).lerp(Vector2(b), float(i) / maxi(1, count)).round())
+		for center: Vector2i in [point, Vector2i(previous.x, point.y)]:
+			var from := (center - Vector2i.ONE * margin).max(Vector2i.ZERO)
+			var to := (center + Vector2i.ONE * (margin + 1)).min(SIZE)
+			MapBuilder.fill_rect(grid, Rect2i(from, to - from), ROAD)
+		previous = point
 
 
 static func place_service(map: MapDef, grid: Array[PackedStringArray], tile: Vector2i,
