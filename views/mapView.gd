@@ -61,6 +61,7 @@ var _town_walls: Array[Vector2i] = []
 var _water_cells: Array[Vector2i] = []
 var _bridge_cells: Array[Vector2i] = []
 var _rock_steps: PackedByteArray
+var _galehaven_blocks: Dictionary[String, Texture2D] = {}
 var _prop_textures: Dictionary[String, AtlasTexture] = {}
 var _fixture_bounds: Dictionary[Vector2i, Rect2] = {}
 var _map: MapDef
@@ -619,6 +620,9 @@ func _add_prop(
 	id: String, tile: Vector2i, width: float = 0.0, threshold: Vector2 = Vector2.INF,
 	tint: Color = Color.WHITE, clickable: bool = false
 ) -> void:
+	if id.begins_with("gale_"):
+		_add_galehaven_block(id.trim_prefix("gale_"), tile)
+		return
 	var profile: Array = OverworldArt.PROFILES.get(id, [])
 	if not _prop_textures.has(id):
 		var source: Texture2D = AssetRegistry.get_texture(id if id.begins_with("world_") else "sprite_" + id)
@@ -660,6 +664,24 @@ func _add_prop(
 		_add_contact_shadow(prop.position + post, float(profile[3]))
 	elif int(profile[3]) > 0:
 		_add_contact_shadow(prop.position, float(profile[3]) * render_width / float(profile[2]))
+
+
+func _add_galehaven_block(kind: String, tile: Vector2i) -> void:
+	if not _galehaven_blocks.has(kind):
+		var path := "res://assets/galehaven_blocks/%s.png" % kind
+		_galehaven_blocks[kind] = load(path)
+	var sprite := Sprite2D.new()
+	sprite.texture = _galehaven_blocks[kind]
+	sprite.centered = false
+	sprite.offset = Vector2(-8, -sprite.texture.get_height())
+	sprite.position = (Vector2(tile) + Vector2(0.5, 1.0)) * Config.TILE_SIZE
+	if kind in ["roof", "jade_roof", "ridge", "beam", "side_beam"]:
+		sprite.position.y -= 25.0 if kind in ["beam", "side_beam"] else 15.0
+		_overhead.add_child(sprite)
+	else:
+		if kind == "steps":
+			sprite.z_index = -1
+		_props.add_child(sprite)
 
 
 func _split_gate_roof(body: Sprite2D, crop: Rect2i) -> void:

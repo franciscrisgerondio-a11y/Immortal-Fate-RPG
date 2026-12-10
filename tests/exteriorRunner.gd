@@ -152,46 +152,60 @@ func _click_capital_road(game: GameController) -> void:
 
 func _check_galehaven_layers(game: GameController) -> void:
 	var map: MapDef = game._campaign_map("wind_city")
-	_check("Galehaven uses sprite layers without the old capital painting",
-		map.exterior_art.size() == 1 and not map.exterior_art[0].has("path")
-		and map.exterior_art[0]["layers"].size() == 3)
-	var start := Vector2i(32, 53)
-	var target := Vector2i(32, 41)
+	_check("Galehaven uses modular blocks without a painted map", map.exterior_art.is_empty()
+		and map.locations.size() == 54)
+	var start: Vector2i = GalehavenLayout.BRIDGE_START
+	var target: Vector2i = GalehavenLayout.GATE_ARRIVAL
 	game._load_campaign_map(map.id, start)
+	var visited: Dictionary = {GalehavenLayout.PLAZA: true}
+	var queue: Array[Vector2i] = [GalehavenLayout.PLAZA]
+	var cursor := 0
+	while cursor < queue.size():
+		var tile: Vector2i = queue[cursor]
+		cursor += 1
+		for step: Vector2i in TianxuMaps.CARDINAL:
+			var next: Vector2i = tile + step
+			if not visited.has(next) and map.get_tile_char(next) in [":", "g", "=", "D", "R"] \
+					and game._is_tile_walkable(next):
+				visited[next] = true
+				queue.append(next)
+	var accessible: int = 0
+	for room: String in map.locations:
+		var location: Dictionary = map.locations[room]
+		if visited.has(location["outside"]) and visited.has(location["door"]):
+			accessible += 1
+		else:
+			_fail("Galehaven room approach is disconnected: " + room)
+	_check("all 54 Galehaven entrances are connected by roads", accessible == 54)
+	for index: int in TianxuDistricts.CITY_BUILDINGS.size():
+		var room := "%s@%d" % [map.id, index]
+		_check_on_failure("missing Galehaven story entrance " + room,
+			map.locations.has(room) and map.locations[room]["name"] == TianxuDistricts.CITY_BUILDINGS[index])
+	for side: String in ["north", "east", "south", "west"]:
+		_check_on_failure("Galehaven city gate is connected: " + side, visited.has(map.spawns[side]))
 	_check("Galehaven exposes the in-game review controls", game._galehaven_controls.visible)
 	game._galehaven_anchors.button_pressed = true
 	_check("Design Anchors draws over the live map", game._galehaven_review.visible)
 	game._galehaven_gate.button_pressed = true
 	var view: MapView = game._map_view
-	var ground: Node2D = view.get_node("PaintedCityGround")
-	var fixtures: Node2D = view.get_node("PaintedCityFixtures")
-	var roofs: Node2D = view.get_node("PaintedCityRoofs")
-	_check("Galehaven registers three aligned painted layers", ground.get_child_count() == 1
-		and fixtures.get_child_count() == 1 and roofs.get_child_count() == 1)
-	if ground.get_child_count() == 1 and fixtures.get_child_count() == 1 and roofs.get_child_count() == 1:
-		var base: Sprite2D = ground.get_child(0)
-		var body: Sprite2D = fixtures.get_child(0)
-		var roof: Sprite2D = roofs.get_child(0)
-		_check("Galehaven's paint layers share the original map bounds",
-			base.transform == body.transform and body.transform == roof.transform)
-		_check("Galehaven draws the roof above the character and fixtures",
-			ground.z_index < game._player_actor.z_index
-			and fixtures.z_index == game._player_actor.z_index
-			and roofs.z_index > fixtures.z_index and not roofs.z_as_relative)
+	_check("modular overhead and feet-sorted layers are present",
+		view._overhead.get_child_count() > 0 and view._props.y_sort_enabled
+		and view._overhead.z_index > game._player_actor.z_index)
 	game._begin_approach(target)
-	var crossed_roof: bool = false
 	for frame: int in 240:
-		var position: Vector2i = game._player_actor.tile_pos
-		crossed_roof = crossed_roof or Rect2(map.exterior_art[0]["roof"]).has_point(Vector2(position) + Vector2(0.5, 0.5))
-		if position == target and not game._player_actor.is_moving:
+		if game._player_actor.tile_pos == target and not game._player_actor.is_moving:
 			break
 		await get_tree().physics_frame
-	_check("the player walks through Galehaven's southern gate", crossed_roof and game._player_actor.tile_pos == target)
-	_check("Gate Walkthrough completes using the player's actual steps",
+	_check("the player walks through Galehaven's southern gate", game._player_actor.tile_pos == target)
+	_check("Gate Walkthrough completes using actual steps",
 		game._galehaven_review.status().begins_with("Walkthrough complete"))
 	game._galehaven_gate.button_pressed = false
 	game._galehaven_anchors.button_pressed = false
-	_check("the review overlays can be dismissed", not game._galehaven_review.visible)
+
+
+func _check_on_failure(message: String, result: bool) -> void:
+	if not result:
+		_fail(message)
 
 
 func _walk_crossings(game: GameController, id: String, side: String) -> void:

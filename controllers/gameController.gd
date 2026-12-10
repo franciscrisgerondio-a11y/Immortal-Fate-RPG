@@ -930,7 +930,7 @@ func _update_interact_prompt() -> void:
 func _update_debug_overlay() -> void:
 	if _debug_overlay == null or _current_map == null:
 		return
-	var at_galehaven: bool = _current_map.id == "wind_city" and not _current_map.exterior_art.is_empty()
+	var at_galehaven: bool = _current_map.id == "wind_city"
 	if _galehaven_controls.visible != at_galehaven:
 		_galehaven_anchors.set_pressed_no_signal(false)
 		_galehaven_gate.set_pressed_no_signal(false)

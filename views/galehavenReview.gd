@@ -1,26 +1,11 @@
 extends Node2D
 
-const BRIDGE := Vector2i(32, 53)
-const COURT := Vector2i(32, 41)
-const SOURCE_SIZE := Vector2(1263, 1245)
+const BRIDGE := GalehavenLayout.BRIDGE_START
+const COURT := GalehavenLayout.GATE_ARRIVAL
 const LANDMARKS := {
-	"Northwest waterfall": Rect2(168, 0, 92, 195),
-	"Waterfall basin": Rect2(171, 154, 105, 42),
-	"Shrine court": Rect2(171, 312, 57, 61),
-	"Training arena": Rect2(1004, 251, 142, 128),
-	"Upper sect stairs": Rect2(573, 273, 113, 105),
-	"Middle sect stairs": Rect2(574, 395, 111, 44),
-	"Lower civic stairs": Rect2(573, 704, 112, 70),
-	"Wind compass": Rect2(565, 489, 133, 134),
-	"Market lotus pond": Rect2(157, 842, 160, 103),
-	"Market pond willow": Rect2(244, 845, 68, 69),
-	"Workshop lotus pond": Rect2(1082, 814, 117, 69),
-	"South ceremonial gate": Rect2(428, 844, 405, 220),
-	"South bridge deck": Rect2(558, 1001, 155, 244),
-	"West bridge rail": Rect2(554, 1041, 31, 204),
-	"East bridge rail": Rect2(686, 1041, 28, 204),
-	"West river reach": Rect2(76, 1068, 481, 177),
-	"East river reach": Rect2(712, 1068, 456, 177),
+	"Central Teleportation Plaza": Rect2(27, 29, 11, 9),
+	"South Ceremonial Gate": Rect2(GalehavenLayout.SOUTH_GATE),
+	"South Bridge": Rect2(31, 60, 3, 4),
 }
 const GOLD := Color("#ffd788")
 const CYAN := Color("#76f2ee")
@@ -50,11 +35,8 @@ func bind_map(map: MapDef) -> void:
 	hide()
 	if map == null:
 		return
-	var art := Rect2(map.exterior_art[0]["bounds"])
 	for title: String in LANDMARKS:
-		var source: Rect2 = LANDMARKS[title]
-		_anchors[title] = Rect2(art.position + source.position * art.size / SOURCE_SIZE,
-			source.size * art.size / SOURCE_SIZE)
+		_anchors[title] = LANDMARKS[title]
 	for building: Dictionary in map.landmarks:
 		_anchors[building["source_name"]] = Rect2(building["lot"])
 
@@ -76,7 +58,7 @@ func track_tile(tile: Vector2i) -> void:
 		return
 	if _progress == 0 and tile.y >= BRIDGE.y and absi(tile.x - BRIDGE.x) <= 1:
 		_progress = 1
-	elif _progress == 1 and Rect2(_map.exterior_art[0]["roof"]).has_point(Vector2(tile) + Vector2(0.5, 0.5)):
+	elif _progress == 1 and GalehavenLayout.SOUTH_GATE.has_point(tile):
 		_progress = 2
 	elif _progress == 2 and tile.y <= COURT.y and absi(tile.x - COURT.x) <= 1:
 		_progress = 3
