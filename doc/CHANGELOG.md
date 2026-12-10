@@ -3,6 +3,7 @@
 Record player-facing changes and significant implementation updates here, newest first.
 
 ## Unreleased
+- Added reproducible Godot player-frame measurements and documented the road and door scale conflict in the Galehaven reference.
 
 - Replaced the simplified Galehaven geometry with one colored square per supplied reference pixel in the Godot exterior renderer.
 

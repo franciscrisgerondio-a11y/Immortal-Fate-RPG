@@ -36,3 +36,28 @@ Run `godot --path . --rendering-method gl_compatibility res://tests/galehavenPix
 with a display to render the native city without actors or UI. The scene
 writes Galehaven_Native_Godot.png one directory above the project and
 compares every RGB component to the source resource.
+
+## Player scale measurements
+
+Run `godot --headless --path . res://tests/galehavenActorMeasurements.tscn`
+after import to instantiate both playable appearances and print each field
+frame's nontransparent bounds and scaled world size. The first front idle
+frames measure 15.04 × 28.48 (male) and 15.04 × 26.24 (female) world pixels.
+Walking frames reach 16.64 world pixels wide. Movement currently reserves
+one 16 × 16 destination tile and anchors the sprite at the foot contact.
+
+Reference measurements below use the top-left image origin. Painted edges
+are approximate. The southwestern market alley has about 16 clear paving
+pixels between its inner curbs at y=794, x≈374–389. Another alley at y=765
+has about 24 across near x=200–223. The southern bridge has about 40 across
+between its inner rails at y=986. The market door near x=184 has about 14
+pixels of opening (y≈651–664). The western cave opening near x=115 has
+about 20 from crown to threshold (y≈385–404).
+
+Using the front idle male as the yardstick, the 16-pixel lane needs a
+world/source factor of 2.82–4.70. A 14-pixel door needs 2.03. At that
+door scale the lane is 2.16 characters wide. At the minimum road scale
+the door is 1.39 characters tall. The cave opening needs an even smaller
+factor. A larger canvas at the same proportions preserves the discrepancy.
+Select a visual priority before changing the art or finalizing navigation
+and occlusion against it.
