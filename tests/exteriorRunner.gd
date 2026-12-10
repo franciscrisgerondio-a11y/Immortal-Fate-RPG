@@ -155,6 +155,10 @@ func _check_galehaven_layers(game: GameController) -> void:
 	var start := Vector2i(32, 53)
 	var target := Vector2i(32, 41)
 	game._load_campaign_map(map.id, start)
+	_check("Galehaven exposes the in-game review controls", game._galehaven_controls.visible)
+	game._galehaven_anchors.button_pressed = true
+	_check("Design Anchors draws over the live map", game._galehaven_review.visible)
+	game._galehaven_gate.button_pressed = true
 	var view: MapView = game._map_view
 	var ground: Node2D = view.get_node("PaintedCityGround")
 	var fixtures: Node2D = view.get_node("PaintedCityFixtures")
@@ -176,10 +180,15 @@ func _check_galehaven_layers(game: GameController) -> void:
 	for frame: int in 240:
 		var position: Vector2i = game._player_actor.tile_pos
 		crossed_roof = crossed_roof or Rect2(map.exterior_art[0]["roof"]).has_point(Vector2(position) + Vector2(0.5, 0.5))
-		if position == target:
+		if position == target and not game._player_actor.is_moving:
 			break
 		await get_tree().physics_frame
 	_check("the player walks through Galehaven's southern gate", crossed_roof and game._player_actor.tile_pos == target)
+	_check("Gate Walkthrough completes using the player's actual steps",
+		game._galehaven_review.status().begins_with("Walkthrough complete"))
+	game._galehaven_gate.button_pressed = false
+	game._galehaven_anchors.button_pressed = false
+	_check("the review overlays can be dismissed", not game._galehaven_review.visible)
 
 
 func _walk_crossings(game: GameController, id: String, side: String) -> void:

@@ -31,6 +31,11 @@ var _world_viewport: SubViewport
 var _world_root: Node2D = null
 var _map_view: MapView = null
 var _debug_overlay: DebugGridOverlay = null
+var _galehaven_review: Node2D
+var _galehaven_controls: HBoxContainer
+var _galehaven_anchors: Button
+var _galehaven_gate: Button
+var _galehaven_status: Label
 var _location_hud: PanelContainer
 var _location_name: Label
 var _location_details: Label
@@ -125,6 +130,9 @@ func _build_world() -> void:
 	_map_view = MapView.new()
 	_world_root.add_child(_map_view)
 
+	_galehaven_review = preload("res://views/galehavenReview.gd").new()
+	_world_root.add_child(_galehaven_review)
+
 	_debug_overlay = DebugGridOverlay.new()
 	_world_root.add_child(_debug_overlay)
 
@@ -171,6 +179,26 @@ func _build_ui() -> void:
 	_location_details.theme_type_variation = &"TianxuCaption"
 	_location_details.add_theme_font_size_override("font_size", 20)
 	location_lines.add_child(_location_details)
+	_galehaven_controls = HBoxContainer.new()
+	_galehaven_controls.hide()
+	location_lines.add_child(_galehaven_controls)
+	_galehaven_anchors = Button.new()
+	_galehaven_anchors.text = "Design Anchors"
+	_galehaven_anchors.toggle_mode = true
+	_galehaven_anchors.focus_mode = Control.FOCUS_NONE
+	_galehaven_anchors.toggled.connect(_galehaven_review.set_anchors)
+	_galehaven_controls.add_child(_galehaven_anchors)
+	_galehaven_gate = Button.new()
+	_galehaven_gate.text = "Gate Walkthrough"
+	_galehaven_gate.toggle_mode = true
+	_galehaven_gate.focus_mode = Control.FOCUS_NONE
+	_galehaven_gate.toggled.connect(func(enabled: bool) -> void:
+		_galehaven_review.set_walkthrough(enabled, _player_actor.tile_pos))
+	_galehaven_controls.add_child(_galehaven_gate)
+	_galehaven_status = Label.new()
+	_galehaven_status.hide()
+	_galehaven_status.add_theme_font_size_override("font_size", 17)
+	location_lines.add_child(_galehaven_status)
 	_wayfinding.hud_panels.assign([_location_hud, _quest_tracker])
 
 	_interact_prompt = Label.new()
@@ -856,6 +884,7 @@ func _add_map_npc(data: Dictionary) -> NpcActor:
 
 
 func _process(_delta: float) -> void:
+	_process_galehaven_review()
 	if _location_hud != null:
 		_location_hud.visible = _campaign != null and _state == GameState.OVERWORLD
 		_interact_prompt.visible = _location_hud.visible and not _interact_prompt.text.is_empty()
@@ -901,6 +930,13 @@ func _update_interact_prompt() -> void:
 func _update_debug_overlay() -> void:
 	if _debug_overlay == null or _current_map == null:
 		return
+	var at_galehaven: bool = _current_map.id == "wind_city" and not _current_map.exterior_art.is_empty()
+	if _galehaven_controls.visible != at_galehaven:
+		_galehaven_anchors.set_pressed_no_signal(false)
+		_galehaven_gate.set_pressed_no_signal(false)
+		_galehaven_controls.visible = at_galehaven
+	_galehaven_review.bind_map(_current_map if at_galehaven else null)
+	_galehaven_review.track_tile(_player_actor.tile_pos)
 	_map_view.update_pickups(_profile.picked_up_flags)
 	_update_interact_prompt()
 	_refresh_wayfinding()
@@ -944,6 +980,16 @@ func _update_debug_overlay() -> void:
 			season, weather, hours[_profile.time_slot], 3 - _profile.time_slot,
 		]
 
+
+
+func _process_galehaven_review() -> void:
+	if _galehaven_status == null:
+		return
+	var active: bool = _galehaven_controls.visible and _state == GameState.OVERWORLD \
+		and (_galehaven_anchors.button_pressed or _galehaven_gate.button_pressed)
+	_galehaven_status.visible = active
+	if active:
+		_galehaven_status.text = _galehaven_review.status()
 
 
 func _input(event: InputEvent) -> void:

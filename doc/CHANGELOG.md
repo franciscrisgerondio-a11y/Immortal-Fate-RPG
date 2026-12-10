@@ -4,6 +4,10 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Integrated the 45 rebuilt Galehaven buildings and all 24 approved environment sprites at their fixed design positions across the three overworld layers.
+
+- Added Design Anchors and Gate Walkthrough to Galehaven’s location HUD. Review registered landmark placements on the live map and follow the walkable route beneath the south gate.
+
 - Separated Galehaven’s registered capital artwork into ground, architecture at character height, and overhead roofs. The three layers preserve the original image and fixed positions while the southern gate remains walkable.
 
 - Added a dedicated overhead pass for capital and village gate roofs. Terrain draws underneath the character and fixture pass, with walls, rails, and gate posts at character height. Gate walkability still comes from the map tiles.
