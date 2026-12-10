@@ -4,6 +4,10 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Separated Galehaven’s registered capital artwork into ground, architecture at character height, and overhead roofs. The three layers preserve the original image and fixed positions while the southern gate remains walkable.
+
+- Added a dedicated overhead pass for capital and village gate roofs. Terrain draws underneath the character and fixture pass, with walls, rails, and gate posts at character height. Gate walkability still comes from the map tiles.
+
 - Rejoined four disconnected mainland road sections, including the Water Village 3 approach. Capital NPCs and fixtures leave the full street network connected, and clicking an ordinary road or bridge tile walks to it.
 
 - Registered the 12 reviewed capital paintings directly in the streamed exterior. Fixed walking grids follow the visible courts, bridges, stairs, and entrances. All 23 room IDs per capital, resident IDs, and four seven-tile road openings stay attached to their stories and travel routes.

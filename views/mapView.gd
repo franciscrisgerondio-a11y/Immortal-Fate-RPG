@@ -4,6 +4,10 @@ extends Node2D
 const SOURCE_TILE_SIZE: Vector2i = Vector2i(32, 32)
 const SHARED_TILESET: String = "res://data/tianxu_tiles.tres"
 const EDGE_SOURCE: int = 100
+const GROUND_DEPTH: int = -2
+const WORLD_DEPTH: int = 0
+const OVERHEAD_DEPTH: int = 1
+const GATE_ROOF_HEIGHT: int = 21
 # These indices follow the row order of tileset_tianxu.png.
 enum Tile {
 	FIRE_MAGMA = 13, DEEP_WATER = 16, SHALLOW_WATER = 17, PLAZA = 28, WOOD_FLOOR = 29,
@@ -48,7 +52,11 @@ var _miasma_layer: TileMapLayer
 var _props: Node2D
 var _shadows: Node2D
 var _terrain_edges: Node2D
-var _exterior_art: Node2D
+var _exterior_ground: Node2D
+var _exterior_fixtures: Node2D
+var _exterior_roofs: Node2D
+var _solid_edges: Node2D
+var _overhead: Node2D
 var _town_walls: Array[Vector2i] = []
 var _water_cells: Array[Vector2i] = []
 var _bridge_cells: Array[Vector2i] = []
@@ -65,7 +73,7 @@ var _edge_cells: Dictionary
 
 
 func _ready() -> void:
-	z_index = -2
+	z_index = GROUND_DEPTH
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ground_layer = TileMapLayer.new()
 	ground_layer.collision_enabled = false
@@ -88,7 +96,8 @@ func _ready() -> void:
 		layer.tile_set = tileset
 		layer.scale = Vector2.ONE * Config.TILE_SIZE / Vector2(SOURCE_TILE_SIZE)
 	_props = Node2D.new()
-	_props.name = "MapProps"
+	_props.name = "WorldObjects"
+	_props.z_index = WORLD_DEPTH
 	_props.y_sort_enabled = true
 	_props.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	get_parent().add_child.call_deferred(_props)
@@ -98,9 +107,29 @@ func _ready() -> void:
 	_terrain_edges = Node2D.new()
 	_terrain_edges.draw.connect(_draw_terrain_edges)
 	add_child(_terrain_edges)
-	_exterior_art = Node2D.new()
-	_exterior_art.name = "PaintedCityGround"
-	add_child(_exterior_art)
+	_solid_edges = Node2D.new()
+	_solid_edges.name = "WallsAndRails"
+	_solid_edges.z_as_relative = false
+	_solid_edges.z_index = WORLD_DEPTH
+	_solid_edges.draw.connect(_draw_solid_edges)
+	add_child(_solid_edges)
+	_overhead = Node2D.new()
+	_overhead.name = "Overhead"
+	_overhead.z_as_relative = false
+	_overhead.z_index = OVERHEAD_DEPTH
+	add_child(_overhead)
+	_exterior_ground = _make_art_layer("PaintedCityGround", GROUND_DEPTH)
+	_exterior_fixtures = _make_art_layer("PaintedCityFixtures", WORLD_DEPTH)
+	_exterior_roofs = _make_art_layer("PaintedCityRoofs", OVERHEAD_DEPTH)
+
+
+func _make_art_layer(layer_name: String, depth: int) -> Node2D:
+	var layer := Node2D.new()
+	layer.name = layer_name
+	layer.z_as_relative = false
+	layer.z_index = depth
+	add_child(layer)
+	return layer
 
 
 func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
@@ -119,6 +148,7 @@ func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
 	_bridge_cells.clear()
 	_rock_steps.clear()
 	_terrain_edges.queue_redraw()
+	_solid_edges.queue_redraw()
 	queue_redraw()
 	if map == null or ground_layer.tile_set == null:
 		_render_props()
@@ -165,19 +195,23 @@ func render_map(map: MapDef, offset: Vector2i = Vector2i.ZERO) -> bool:
 
 
 func _render_exterior_art() -> void:
-	for child: Node in _exterior_art.get_children():
-		_exterior_art.remove_child(child)
-		child.queue_free()
+	var parents: Array[Node2D] = [_exterior_ground, _exterior_fixtures, _exterior_roofs]
+	for parent: Node2D in parents:
+		for child: Node in parent.get_children():
+			parent.remove_child(child)
+			child.queue_free()
 	if _map == null:
 		return
 	for layer: Dictionary in _map.exterior_art:
-		var art := Sprite2D.new()
+		var paths: Array = layer.get("layers", [layer["path"]])
 		var rect: Rect2i = layer["bounds"]
-		art.texture = load(layer["path"])
-		art.centered = false
-		art.position = Vector2(rect.position * Config.TILE_SIZE)
-		art.scale = Vector2(rect.size * Config.TILE_SIZE) / art.texture.get_size()
-		_exterior_art.add_child(art)
+		for i: int in paths.size():
+			var art := Sprite2D.new()
+			art.texture = load(paths[i])
+			art.centered = false
+			art.position = Vector2(rect.position * Config.TILE_SIZE)
+			art.scale = Vector2(rect.size * Config.TILE_SIZE) / art.texture.get_size()
+			parents[i].add_child(art)
 
 
 func _draw() -> void:
@@ -188,23 +222,8 @@ func _draw() -> void:
 
 
 func _draw_terrain_edges() -> void:
-	const COPING: Color = Color("#c0b095")
-	const OUTLINE: Color = Color("#413830")
 	var edge: float = Config.TILE_SIZE
-	for tile: Vector2i in _town_walls:
-		var base: Vector2 = Vector2(tile) * edge
-		if _map.get_tile_char(tile + Vector2i.UP) != "#":
-			_terrain_edges.draw_rect(Rect2(base, Vector2(edge, 1.0)), OUTLINE)
-			_terrain_edges.draw_rect(Rect2(base + Vector2.DOWN, Vector2(edge, 2.0)), COPING)
-		if _map.get_tile_char(tile + Vector2i.DOWN) != "#":
-			_terrain_edges.draw_rect(Rect2(base + Vector2(0, edge - 3.0), Vector2(edge, 2.0)), COPING)
-			_terrain_edges.draw_rect(Rect2(base + Vector2(0, edge - 1.0), Vector2(edge, 1.0)), OUTLINE)
-		if _map.get_tile_char(tile + Vector2i.LEFT) != "#":
-			_terrain_edges.draw_rect(Rect2(base, Vector2(1.0, edge)), OUTLINE)
-		if _map.get_tile_char(tile + Vector2i.RIGHT) != "#":
-			_terrain_edges.draw_rect(Rect2(base + Vector2(edge - 1.0, 0), Vector2(1.0, edge)), OUTLINE)
 	_draw_water_banks(edge)
-	_draw_bridge_rails(edge)
 	if _rock_steps.is_empty():
 		return
 	var rock_textures: Dictionary = {}
@@ -220,6 +239,24 @@ func _draw_terrain_edges() -> void:
 				continue
 			_draw_rock_face(tile, height, edge, rock_textures)
 
+
+func _draw_solid_edges() -> void:
+	const COPING: Color = Color("#c0b095")
+	const OUTLINE: Color = Color("#413830")
+	var edge: float = Config.TILE_SIZE
+	for tile: Vector2i in _town_walls:
+		var base: Vector2 = Vector2(tile) * edge
+		if _map.get_tile_char(tile + Vector2i.UP) != "#":
+			_solid_edges.draw_rect(Rect2(base, Vector2(edge, 1.0)), OUTLINE)
+			_solid_edges.draw_rect(Rect2(base + Vector2.DOWN, Vector2(edge, 2.0)), COPING)
+		if _map.get_tile_char(tile + Vector2i.DOWN) != "#":
+			_solid_edges.draw_rect(Rect2(base + Vector2(0, edge - 3.0), Vector2(edge, 2.0)), COPING)
+			_solid_edges.draw_rect(Rect2(base + Vector2(0, edge - 1.0), Vector2(edge, 1.0)), OUTLINE)
+		if _map.get_tile_char(tile + Vector2i.LEFT) != "#":
+			_solid_edges.draw_rect(Rect2(base, Vector2(1.0, edge)), OUTLINE)
+		if _map.get_tile_char(tile + Vector2i.RIGHT) != "#":
+			_solid_edges.draw_rect(Rect2(base + Vector2(edge - 1.0, 0), Vector2(1.0, edge)), OUTLINE)
+	_draw_bridge_rails(edge)
 
 func _draw_water_banks(edge: float) -> void:
 	const WET_EDGE := Color(0.52, 0.78, 0.75, 0.42)
@@ -240,10 +277,10 @@ func _draw_bridge_rails(edge: float) -> void:
 		for direction: Vector2i in TianxuMaps.CARDINAL:
 			if _map.get_terrain_char(tile + direction) not in ["~", "s", "l", "W"]:
 				continue
-			_terrain_edges.draw_rect(_edge_strip(base, direction, edge, 3.0), RAIL_SHADE)
+			_solid_edges.draw_rect(_edge_strip(base, direction, edge, 3.0), RAIL_SHADE)
 			var coping: Rect2 = _edge_strip(base, direction, edge, 1.0)
 			coping.position -= Vector2(direction)
-			_terrain_edges.draw_rect(coping, RAIL_TOP)
+			_solid_edges.draw_rect(coping, RAIL_TOP)
 
 
 func _edge_strip(base: Vector2, direction: Vector2i, edge: float, depth: float) -> Rect2:
@@ -511,10 +548,14 @@ func _render_props() -> void:
 	for child: Node in _shadows.get_children():
 		_shadows.remove_child(child)
 		child.queue_free()
+	for child: Node in _overhead.get_children():
+		_overhead.remove_child(child)
+		child.queue_free()
 	if _map == null:
 		return
 	for layer: Dictionary in _map.exterior_art:
-		_add_painted_gate_roof(layer)
+		if not layer.has("layers"):
+			_add_painted_gate_roof(layer)
 	for building: Dictionary in _map.landmarks:
 		if building.get("painted", false):
 			var door: Vector2i = building["tile"]
@@ -571,7 +612,7 @@ func _add_painted_gate_roof(layer: Dictionary) -> void:
 	sprite.scale = Vector2.ONE * Config.TILE_SIZE / source_per_tile
 	sprite.position = Vector2(roof.get_center().x, roof.end.y) * Config.TILE_SIZE
 	sprite.offset = Vector2(-0.5, -1.0) * sprite.region_rect.size
-	_props.add_child(sprite)
+	_overhead.add_child(sprite)
 
 
 func _add_prop(
@@ -613,11 +654,37 @@ func _add_prop(
 		var painted: Rect2 = prop.get_rect()
 		_fixture_bounds[tile] = Rect2(prop.position + painted.position * prop.scale, painted.size * prop.scale)
 	if id == "paifang_frontal":
+		_split_gate_roof(prop, crop)
 		var post: Vector2 = Vector2(render_width * 0.27, 0)
 		_add_contact_shadow(prop.position - post, float(profile[3]))
 		_add_contact_shadow(prop.position + post, float(profile[3]))
 	elif int(profile[3]) > 0:
 		_add_contact_shadow(prop.position, float(profile[3]) * render_width / float(profile[2]))
+
+
+func _split_gate_roof(body: Sprite2D, crop: Rect2i) -> void:
+	var atlas: AtlasTexture = body.texture
+	var roof_texture := AtlasTexture.new()
+	roof_texture.atlas = atlas.atlas
+	roof_texture.filter_clip = true
+	roof_texture.region = Rect2(crop.position, Vector2i(crop.size.x, GATE_ROOF_HEIGHT))
+	var roof := Sprite2D.new()
+	roof.texture = roof_texture
+	roof.centered = false
+	roof.scale = body.scale
+	roof.modulate = body.modulate
+	roof.position = body.position
+	roof.offset = body.get_rect().position
+	_overhead.add_child(roof)
+
+	var lower_texture := AtlasTexture.new()
+	lower_texture.atlas = atlas.atlas
+	lower_texture.filter_clip = true
+	lower_texture.region = Rect2(crop.position + Vector2i(0, GATE_ROOF_HEIGHT),
+		crop.size - Vector2i(0, GATE_ROOF_HEIGHT))
+	body.texture = lower_texture
+	body.centered = false
+	body.offset = roof.offset + Vector2(0, GATE_ROOF_HEIGHT)
 
 
 func _add_contact_shadow(contact: Vector2, width: float) -> void:
