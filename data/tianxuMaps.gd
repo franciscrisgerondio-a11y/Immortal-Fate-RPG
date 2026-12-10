@@ -184,6 +184,12 @@ func restore_mainland_position(tile: Vector2i) -> Vector2i:
 	return tile
 
 
+func exterior_region(school: String) -> Array:
+	if not _region_rows.has(school):
+		_region_rows[school] = _build_region(school)
+	return _region_rows[school]
+
+
 func _build_region(school: String) -> Array[String]:
 	var source_id: String = "region_" + school
 	var terrain: Array[PackedStringArray] = FixedMapAdapter.grid(source_id)
@@ -313,7 +319,7 @@ static func window_origin(center: Vector2i) -> Vector2i:
 	return (chunk_center - Vector2i.ONE).clamp(Vector2i.ZERO, max_corner) * CHUNK_SIZE
 
 
-func walk_window(center: Vector2i) -> MapDef:
+func walk_window(center: Vector2i, expanded_lots: bool = false, reserved_roads: Dictionary = {}) -> MapDef:
 	var map: MapDef = MapDef.new()
 	map.id = WORLD_ID
 	map.display_name = "Tianxu"
@@ -344,7 +350,7 @@ func walk_window(center: Vector2i) -> MapDef:
 				occupied[local - inward * distance] = true
 				_paint_approach_lane(map, grid, view, local - inward * distance)
 			_paint_approach_lane(map, grid, view, local)
-	_spawn_route_content(map, grid)
+	_spawn_route_content(map, grid, expanded_lots, reserved_roads)
 	for person: Dictionary in map.npcs:
 		occupied[person["pos"]] = true
 	for item: Dictionary in map.pickups:
@@ -433,15 +439,16 @@ func _prefetch_chunk(chunk: Vector2i) -> void:
 		_chunk(chunk)
 
 
-func _spawn_route_content(map: MapDef, grid: Array[PackedStringArray]) -> void:
+func _spawn_route_content(map: MapDef, grid: Array[PackedStringArray], expanded_lots: bool, reserved_roads: Dictionary) -> void:
 	var bounds := Rect2i(map.world_origin, Vector2i(96, 96))
 	for id: String in anchors:
 		var anchor: Vector2i = anchors[id]
 		if not bounds.grow(32).has_point(anchor):
 			continue
-		if not _roadside.has(id):
-			_roadside[id] = _roadside_tiles(id, anchor)
-		var extras: Dictionary = _roadside[id]
+		var key_id: String = id + "_connected" if expanded_lots else id
+		if not _roadside.has(key_id):
+			_roadside[key_id] = _roadside_tiles(id, anchor, expanded_lots, reserved_roads)
+		var extras: Dictionary = _roadside[key_id]
 		for key: String in extras:
 			var world_tile: Vector2i = extras[key]
 			if not bounds.has_point(world_tile):
@@ -468,7 +475,7 @@ func _spawn_route_content(map: MapDef, grid: Array[PackedStringArray]) -> void:
 						"count": 2, "message": "Found two spirit herbs in the waystation's supply chest."})
 
 
-func _roadside_tiles(id: String, anchor: Vector2i) -> Dictionary:
+func _roadside_tiles(id: String, anchor: Vector2i, expanded_lots: bool, reserved_roads: Dictionary) -> Dictionary:
 	var school: String = places[id]["school"]
 	var origin: Vector2i = _origin(TianxuWorld.GRID.find(school))
 	if not _region_rows.has(school):
@@ -477,9 +484,17 @@ func _roadside_tiles(id: String, anchor: Vector2i) -> Dictionary:
 	var reserved: Dictionary = {}
 	var center: Vector2i = anchor - origin
 	var reserve_radius: int = _settlement_edge_distance(id) + APPROACH_LENGTH
+	if expanded_lots:
+		reserve_radius = (CITY_SIZE.x if places[id]["city"] else VILLAGE_SIZE.x) / 2
 	for y: int in range(-reserve_radius, reserve_radius + 1):
 		for x: int in range(-reserve_radius, reserve_radius + 1):
 			reserved[center + Vector2i(x, y)] = true
+	if expanded_lots:
+		for y: int in range(-reserve_radius - 16, reserve_radius + 17):
+			for x: int in range(-reserve_radius - 16, reserve_radius + 17):
+				var point: Vector2i = center + Vector2i(x, y)
+				if reserved_roads.has(origin + point):
+					reserved[point] = true
 	for link: Dictionary in _fixed.world_links("region_" + school):
 		var gate: Vector2i = FixedMapAdapter.point(link["tile"])
 		reserved[gate] = true
@@ -531,7 +546,10 @@ func settlement(id: String) -> MapDef:
 	map.display_name = place["name"]
 	map.biome = place["school"]
 	map.fixed_geography = true
-	_fixed.settlement(map, place["city"])
+	if place["city"]:
+		CapitalLayouts.apply(map)
+	else:
+		_fixed.settlement(map, false)
 	return map
 
 

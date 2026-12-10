@@ -87,6 +87,12 @@ Cursor shapes (so the player knows what a click will do):
 
 Click priority: UI first, then the object nearest the cursor, then the tile.
 
+### Connected campaign exteriors
+
+The mainland displays the full town and village layouts around their atlas anchors. Each Border Pass occupies a strip across its two dominions. Its approach roads meet the local paths or bridge decks on both sides. The renderer composes a three-by-three chunk window with a terrain fringe for shores and cliff relief. Road openings keep the same lane across the boundary. Four short mainland road joins connect separated stretches, and roadside fixtures, residents, and pickups stay off those joins and gate approaches. The packed-earth approach tapers outdoors, and paved streets begin deeper inside the settlement. Watchhouses, rooftops and bridge rails are visible before the player crosses.
+
+Settlement IDs and local addresses still describe service doors, quest targets and saved progress. Exterior rendering and camera bounds use the world grid, while houses, story rooms and Rift maps use their own entry rules. Older saves in a Border Pass are converted to its new orientation. Old mainland positions inside the expanded settlement footprint recover onto a nearby connected road. [Exterior composition](../data/tianxuExterior.gd) · [Bridge and terrain art](environment_sprites.md)
+
 ## 4. Movement Rules
 
 * A step takes 16 frames when walking (about 3.75 tiles per second) and 8 frames when running (about 7.5 tiles per second).
@@ -171,7 +177,9 @@ The renderer selects from 21 biome kits with 25 modular cells each, plus shared 
 
 ## 9. Settlement Generation
 
-Settlement streets, building lots, doors and NPC posts follow the corrected plans. Each town has four road openings at its actual edges. Capitals use seven tiles across and villages use five. The adapter joins the openings to the main street network. A matching edge bounds the settlement footprint on the mainland, where country paths connect the approaches to nearby regional roads. An edge crossing keeps the road’s side and lane. Bridge decking continues the road where it crosses a canal. Clinic, inn, hall and house façades block movement along the lower part of the sprite. The rear of the lot retains its authored terrain and can be walked through wherever the ground is clear. Contrasting masonry marks actual perimeter walls. Click the façade to approach its centered step. The existing service and interior IDs keep their addresses, and leaving an interior returns to its doorstep. Other authored buildings can be inspected at the door. Actors and props sort by ground contact. [Map adapter](../data/fixedMapAdapter.gd) · [Art placement profiles](../data/overworldArt.gd)
+Capital streets and buildings use their reviewed paintings on a fixed 64 × 64 movement grid. Paving, stairs, bridges and named door thresholds register to the visible artwork. The source image is drawn with nearest-neighbor sampling. Its roof over the main gate draws above characters while they pass beneath it. Capital NPCs and fixtures leave the full walkable street network connected. Players can click a road or bridge tile within walking range to walk to it. Door placement follows the drawn entrances, and the service ID and return warp are preserved. Village buildings continue to use their authored lots, terrain, and façade profiles.
+
+Each town has four road openings at its actual edges. Capitals use seven tiles across and villages use five. A capital verge connects the painting to the original road mouths. An edge crossing keeps the road’s side and lane. The streamed map and collision grid use the same world transform. [Capital layout](../data/capitalLayouts.gd) · [Map adapter](../data/fixedMapAdapter.gd) · [Art placement profiles](../data/overworldArt.gd)
 
 ### City (64 by 64 tiles)
 

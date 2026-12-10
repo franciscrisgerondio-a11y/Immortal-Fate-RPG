@@ -1,0 +1,191 @@
+extends Node
+
+var _failures: int = 0
+
+
+func _ready() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var geography := TianxuMaps.new(0, TianxuWorld.settlements())
+	var exterior := TianxuExterior.new(geography)
+	var lanes: int = 0
+	var warmed: int = 0
+	for id: String in exterior.areas:
+		var map: MapDef = exterior.area(id)
+		var lot: Rect2i = exterior.areas[id]
+		var first: MapDef = exterior.window(lot.get_center())
+		for side: String in exterior.mouths[id]:
+			var mouth: Dictionary = exterior.mouths[id][side]
+			var direction: Vector2i = mouth["outward"]
+			var shoulder := Vector2i(-direction.y, direction.x)
+			var outer: Vector2i = exterior.outside(id, side)
+			var window: MapDef = exterior.window(outer + direction * 24)
+			var started: int = Time.get_ticks_usec()
+			var normal: MapDef = exterior.window(outer)
+			warmed = maxi(warmed, Time.get_ticks_usec() - started)
+			for lane: int in range(-int(mouth["width"]), int(mouth["width"]) + 1):
+				var road: Vector2i = outer + shoulder * lane
+				var edge: Vector2i = road - direction
+				if exterior.area_at(road) != TianxuMaps.WORLD_ID or exterior.area_at(edge) != id:
+					_fail("Overlapping geography at %s %s lane %d" % [id, side, lane])
+				elif normal.get_tile_char(road - normal.world_origin) not in [":", "="] \
+					or map.get_tile_char(edge - map.world_origin) not in [":", "="]:
+					_fail("Closed road at %s %s lane %d" % [id, side, lane])
+				elif normal.get_tile_char(edge - normal.world_origin) != map.get_tile_char(edge - map.world_origin):
+					_fail("Rendered tile differs from collision data at %s %s lane %d" % [id, side, lane])
+				for offset: int in range(-5, 9):
+					var tile: Vector2i = road + direction * offset
+					var a: String = first.get_terrain_char(tile - first.world_origin)
+					var b: String = window.get_terrain_char(tile - window.world_origin)
+					if first.is_in_bounds(tile - first.world_origin) and window.is_in_bounds(tile - window.world_origin) and a != b:
+						_fail("Stream order changed the approach at %s %s %s" % [id, side, tile])
+				lanes += 1
+	_check("all 48 settlements and 17 passes have walkable matching road edges", lanes == 1158 and _failures == 0)
+	print("Slowest nearby 96 × 96 composition in this traversal: %.2f ms" % (warmed / 1000.0))
+
+	_check_road_network(exterior)
+
+	var game := GameController.new()
+	add_child(game)
+	game._title_screen._new_story_button.pressed.emit()
+	game._title_screen._begin_button.pressed.emit()
+	while not game._story_scene_id.is_empty():
+		game._dialogue_box.advance()
+	await get_tree().process_frame
+	await _walk_crossings(game, "sword_city", "west")
+	await _walk_crossings(game, "water_village3", "west")
+	await _click_capital_road(game)
+	await _walk_crossings(game, "pass_sword_fist", "a")
+	await _walk_crossings(game, "pass_spear_sword", "b")
+	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _check_road_network(exterior: TianxuExterior) -> void:
+	var size: Vector2i = TianxuMaps.WORLD_SIZE
+	var walkable := PackedByteArray()
+	var road := PackedByteArray()
+	var district := PackedByteArray()
+	walkable.resize(size.x * size.y)
+	road.resize(walkable.size())
+	district.resize(walkable.size())
+	var gate_links: Dictionary = {}
+	var area_index: int = 0
+	for id: String in exterior.areas:
+		area_index += 1
+		var rect: Rect2i = exterior.areas[id]
+		for y: int in range(rect.position.y, rect.end.y):
+			for x: int in range(rect.position.x, rect.end.x):
+				district[y * size.x + x] = area_index
+		for side: String in exterior.mouths[id]:
+			var mouth: Dictionary = exterior.mouths[id][side]
+			var outward: Vector2i = mouth["outward"]
+			var shoulder := Vector2i(-outward.y, outward.x)
+			for lane: int in range(-int(mouth["width"]), int(mouth["width"]) + 1):
+				var outside: Vector2i = exterior.outside(id, side, lane)
+				var edge: Vector2i = outside - outward
+				gate_links[edge.y * size.x + edge.x] = outside.y * size.x + outside.x
+
+	# Sample the composed windows, including road fixtures and exact transition mouths.
+	const STRIDE: int = 64
+	for y: int in range(0, size.y, STRIDE):
+		for x: int in range(0, size.x, STRIDE):
+			var block := Rect2i(x, y, STRIDE, STRIDE)
+			var map: MapDef = exterior.window(block.get_center())
+			for gy: int in range(y, block.end.y):
+				for gx: int in range(x, block.end.x):
+					var index: int = gy * size.x + gx
+					var code: String = map.get_tile_char(Vector2i(gx, gy) - map.world_origin)
+					road[index] = int(code in [":", "="])
+					walkable[index] = int(road[index] != 0 or (district[index] != 0 and code in [".", "g", "F", ",", "R"]))
+			for item: Dictionary in map.npcs + map.pickups:
+				var pos: Vector2i = item["pos"] + map.world_origin
+				if block.has_point(pos):
+					var index: int = pos.y * size.x + pos.x
+					walkable[index] = 0
+					road[index] = 0
+
+	var start: Vector2i = exterior.outside("sword_city", "south")
+	var start_index: int = start.y * size.x + start.x
+	var queue := PackedInt32Array([start_index])
+	var cursor: int = 0
+	walkable[start_index] = 2
+	while cursor < queue.size():
+		var index: int = queue[cursor]
+		cursor += 1
+		var x: int = index % size.x
+		for step: int in [-1, 1, -size.x, size.x]:
+			var next: int = index + step
+			if next < 0 or next >= walkable.size() or (step == -1 and x == 0) or (step == 1 and x == size.x - 1):
+				continue
+			if walkable[next] != 1:
+				continue
+			if district[index] != district[next] and gate_links.get(index, -1) != next and gate_links.get(next, -1) != index:
+				continue
+			walkable[next] = 2
+			queue.append(next)
+
+	var isolated: int = 0
+	for index: int in road.size():
+		if road[index] != 0 and walkable[index] != 2:
+			if isolated < 5:
+				print("Unreachable road tile: ", Vector2i(index % size.x, floori(float(index) / size.x)))
+			isolated += 1
+	_check("every unoccupied road tile connects through the mainland and real gate crossings (%d isolated)" % isolated, isolated == 0)
+
+
+func _click_capital_road(game: GameController) -> void:
+	var id: String = "sword_city"
+	var town: MapDef = game._campaign_map(id)
+	var start: Vector2i = town.spawns["south"]
+	var target: Vector2i = start + Vector2i.UP * 2
+	game._load_campaign_map(id, start)
+	game._begin_approach(target)
+	for frame: int in 120:
+		if game._player_actor.tile_pos == target:
+			break
+		await get_tree().physics_frame
+	_check("clicking a plain capital road walks to the chosen tile", game._player_actor.tile_pos == target)
+
+
+func _walk_crossings(game: GameController, id: String, side: String) -> void:
+	var exterior: TianxuExterior = game._exterior
+	var part: MapDef = game._campaign_map(id)
+	var direction: Vector2i = exterior.mouths[id][side]["outward"]
+	var outer: Vector2i = exterior.outside(id, side, 1)
+	var edge: Vector2i = outer - direction
+	var next: Vector2i = edge - direction
+	game._profile.time_slot = 0
+	game._profile.campaign["last_arrival"] = id
+	game._load_world_at(outer)
+	await get_tree().process_frame
+	var scene: MapDef = game._exterior_view
+	var tiles: TileSet = game._map_view.ground_layer.tile_set
+	var before: Vector2 = game._camera.get_screen_center_position() + Vector2(game._current_map.world_origin * Config.TILE_SIZE)
+	game._player_actor.face_direction(-direction, false)
+	await game._handle_move_input(-direction)
+	_check("walk into %s on the same physical tile with the same render" % id, game._current_map == part
+		and game._player_actor.tile_pos + part.world_origin == edge
+		and game._exterior_view == scene and game._map_view.ground_layer.tile_set == tiles)
+	var after: Vector2 = game._camera.get_screen_center_position() + Vector2(game._current_map.world_origin * Config.TILE_SIZE)
+	_check("the camera moves by one tile through %s" % id, after.is_equal_approx(before - Vector2(direction * Config.TILE_SIZE)))
+	await game._handle_move_input(-direction)
+	_check("the approach continues into %s" % id, game._player_actor.tile_pos + part.world_origin == next)
+	game._player_actor.face_direction(direction, false)
+	await game._handle_move_input(direction)
+	await game._handle_move_input(direction)
+	_check("walk back from %s onto the same lane" % id, game._current_map.id == TianxuMaps.WORLD_ID
+		and game._saved_world_tile() == outer and game._exterior_view == scene)
+
+
+func _check(message: String, passed: bool) -> void:
+	if passed:
+		print("PASS: ", message)
+	else:
+		_fail(message)
+
+
+func _fail(message: String) -> void:
+	print("FAIL: ", message)
+	_failures += 1

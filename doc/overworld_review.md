@@ -36,6 +36,12 @@ The continued Route 1 road through Pallet Town and the side exits around Zenonia
 
 The Rift Gate uses image-led selection like Kirby 64’s level screen, with Tianxu’s own map renders and visible indicators for progression locks. [Kirby 64 level selection](https://www.mobygames.com/game/20578/kirby-64-the-crystal-shards/screenshots/n64/172617/)
 
+## Connected campaign exteriors
+
+The campaign places the actual town and pass terrain beside the routes within one camera view. From Starcut’s west road you can see the first residence and smithy. Boulder Ford’s canal and doorways come into view before the crossing. At Spear–Sword, the bridge continues straight from the river into the pass road. [Essentials map connections](https://essentialsdocs.fandom.com/wiki/Connecting_maps) · [FireRed Route 1 map](https://bulbapedia.bulbagarden.net/wiki/File:Kanto_Route_1_FRLG.png)
+
+Walk across each opening and back to compare the road, props and camera through the same sightline. The road shares one autotile surface until it reaches the street inside the town. Nearby road approaches retain the surrounding biome terrain and landmarks. [Campaign exterior layout](world_building.md#connected-campaign-exteriors)
+
 ## Settlement drone review
 
 The original drone views showed repeated street crosses, long building rows and scattered curbside residents. Current maps use authored offsets and service blocks. Starcut's sect court, Springmere's central quay, and Cinderhold's kiln yard give each city a landmark you can navigate by. Villages group market services, a school yard, housing and a named common around a stepped junction.
@@ -62,7 +68,7 @@ The current pack replaces the static props and character sheets and uses the sha
 ## Walkthrough checks
 
 - Start at Starcut. Read the directory, inspect the Rift Gate and fountain, and use the notice board. Check that fixtures rest on their plinth or ground and can be activated at their feet.
-- Follow the directory to the market or school. Click the front of a building to approach its center step, then exit to the same sidewalk. Walk around Starcut's Residence 10 and Residence 11 and check that their rear yards are clear and the façade still blocks movement. The map suite checks that all four roads connect to the town's destinations and verifies NPC spacing across all 48 settlements.
+- Follow the directory to the market or school. Click the front of a building to approach its center step, then exit to the same sidewalk. In the capitals, check the drawn service entrances, court stairs, stone bridge, and the covered passage below the south gate. The player should stay on the visible walks and disappear behind the roof while passing beneath it. The map and exterior suites check NPC spacing in all 48 settlements and verify that every unoccupied road tile connects to the mainland network through valid crossings. Click an ordinary paved tile to check that the player walks to it.
 - Check one capital and one village for distinct school, market, housing and training districts. Talk to a guard on the road shoulder and the host inside a restaurant. Watch for props covering doorsteps or NPCs standing in the center of the street.
 - Follow the pavement through a settlement edge, turn around and reenter. Check the matching side on return. Continue through a Border Pass and check the named road exit and arrival cost.
 - In a home capital, read the building labels, select the Inn in the Town Directory, and follow the pin to its entrance. After the instructor's briefing, enter the Relief Shelter through the Inn's rear door and walk back through it to check the return point. Follow the quest marker from the Inn to Deng and later from the recovered order to Ruan.
