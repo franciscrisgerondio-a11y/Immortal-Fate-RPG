@@ -879,6 +879,7 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	_player_actor.portrait = AssetRegistry.sprite_preview(_player_actor.asset_id)
 	_player_actor.place_at_tile(spawn_tile)
 	_player_actor.refresh_sprite_frames()
+	_player_actor.set_galehaven_visibility(map_id == "wind_city")
 
 	var map_size: Vector2 = Vector2(TianxuMaps.WORLD_SIZE) * Config.TILE_SIZE if exterior \
 		else Vector2(_current_map.get_width(), _current_map.get_height()) * Config.TILE_SIZE

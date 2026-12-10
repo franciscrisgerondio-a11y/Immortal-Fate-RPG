@@ -1,10 +1,11 @@
 # Galehaven layout
 
 Godot reconstructs the submitted 1,448 × 1,086 design from its decoded
-RGB values in `data/galehavenColors.res`. Each source pixel supplies one
-colored unit square. MultiMesh batches group nearby squares for culling.
-The renderer assigns each square to ground, an actor-sorted structure, or
-an overhead section according to a pixel ownership mask. The playable artwork occupies 4,096 × 3,072 world pixels in a 256 × 256
+RGB values in `data/galehavenColors.res`. The native color for each pixel
+also occupies the center of its 3 × 3 area in the detail texture. A pixel
+ownership mask assigns ground, actor-sorted and overhead geometry. The
+renderer combines adjacent pixels on a row when they share an owner and
+chunk. This reduces the full map from 1,572,528 quads to 52,980. The playable artwork occupies 4,096 × 3,072 world pixels in a 256 × 256
 local grid. The mainland approach uses the original 64 × 64 footprint.
 
 [The reference coordinates](../data/galehavenReference.gd) record the traced
@@ -97,3 +98,19 @@ For a graphical movement check run
 The scene records normal movement behind House 2 and through the south,
 north, west and east gate arches. Each numbered JPEG sequence is 15 fps.
 Omit the frame directory to run just the movement check.
+
+
+At normal playing zoom the close renderer adds procedural surface detail at
+12 samples per original pixel along each axis (four times the previous
+3-sample spacing in each direction). Roof ownership and the reference
+palette guide glazed tile ribs and courses, stone joints, wood grain, leaf
+clusters and ripples. At overview scale the original RGB samples are used.
+
+The hero's normal sprite sorts at foot depth. A second pass draws the
+same animation frame at 53% opacity over scenery in Galehaven. A grace
+period of two physics ticks keeps consecutive steps on the walking cycle.
+For an uninterrupted, 60 fps capture from behind House 2 to the south
+bridge, run `godot --fixed-fps 60 res://tests/galehavenWalkthrough.tscn -- /absolute/frame-directory --continuous`.
+The route uses real step and click-to-walk handling and checks the largest
+displacement between rendered frames. Fixed-rate capture does not measure
+hardware frame rate.

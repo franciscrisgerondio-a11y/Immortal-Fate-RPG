@@ -46,4 +46,33 @@ func _ready() -> void:
 	for index in result.size():
 		worst = maxi(worst, absi(result[index] - expected[index]))
 	print("Magnified roof and lane: maximum RGB channel error ", worst)
-	get_tree().quit(0 if errors == 0 and worst <= 2 else 1)
+	# Compare the fine gameplay finish with the previous linear enlargement
+	# using the same roof, doorway and paving coordinates on both sides.
+	region = Rect2i(574, 735, 93, 60)
+	var baseline := detail.get_region(Rect2i(region.position * 3, region.size * 3))
+	baseline.resize(region.size.x * 12, region.size.y * 12, Image.INTERPOLATE_BILINEAR)
+	target.size = region.size * 12
+	stage.scale *= 4.0
+	stage.position = -Vector2(region.position * 12) - Vector2(0, GalehavenReference.ART_BOUNDS.position.y * Config.TILE_SIZE * GalehavenLayout.LOCAL_SCALE) * stage.scale
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var finished := target.get_texture().get_image()
+	finished.convert(Image.FORMAT_RGB8)
+	var old_pixels := baseline.get_data()
+	var new_pixels := finished.get_data()
+	var changed := 0
+	var total_difference := 0
+	for index in new_pixels.size():
+		var difference := absi(new_pixels[index] - old_pixels[index])
+		total_difference += difference
+		if difference > 2:
+			changed += 1
+	var fraction := float(changed) / new_pixels.size()
+	var mean := float(total_difference) / new_pixels.size()
+	print("Fine surface pass: changed channel fraction ", fraction, ", mean absolute difference ", mean)
+	var args := OS.get_cmdline_user_args()
+	if args.size() == 1:
+		DirAccess.make_dir_recursive_absolute(args[0])
+		baseline.save_png(args[0].path_join("previous.png"))
+		finished.save_png(args[0].path_join("current.png"))
+	get_tree().quit(0 if errors == 0 and worst <= 2 and fraction > 0.25 and mean < 22.0 else 1)

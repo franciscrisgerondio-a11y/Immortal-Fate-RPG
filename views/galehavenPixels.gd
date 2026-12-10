@@ -62,32 +62,38 @@ static func build_batches() -> void:
 	detail_material.set_shader_parameter("detail", preload("res://data/galehavenDetail.png"))
 	square = QuadMesh.new()
 	square.size = Vector2.ONE
-	var rgb: PackedByteArray = COLORS.pixels
-	assert(rgb.size() == WIDTH * HEIGHT * 3)
 	for top in range(0, HEIGHT, CHUNK):
 		for left in range(0, WIDTH, CHUNK):
 			var groups := {}
+			var right := mini(WIDTH, left + CHUNK)
 			for y in range(top, mini(HEIGHT, top + CHUNK)):
-				for x in range(left, mini(WIDTH, left + CHUNK)):
-					var index := y * WIDTH + x
-					var owner := owners[index]
+				var x: int = left
+				while x < right:
+					var owner := owners[y * WIDTH + x]
+					var end := x + 1
+					while end < right and owners[y * WIDTH + end] == owner:
+						end += 1
+					var length := end - x
 					if not groups.has(owner):
 						groups[owner] = PackedFloat32Array()
 					var data: PackedFloat32Array = groups[owner]
-					# Godot stores each 2D transform as two padded rows,
-					# followed by color and four source-coordinate bytes.
-					var p := index * 3
+					# Exactly represent a row of adjoining pixels with one
+					# instance. Runs end at every depth or chunk boundary.
+					var roof := owner > 0 and owner <= 118 and owner % 2 == 0
+					var packed_x := (x >> 8) | (((length - 1) & 15) << 3)
+					var packed_y := (y >> 8) | (((length - 1) >> 4) << 3)
+					if roof:
+						packed_x |= 128
 					data.append_array(PackedFloat32Array([
-						1, 0, 0, x - left + 0.5, 0, 1, 0, y - top + 0.5,
-						rgb[p] / 255.0, rgb[p + 1] / 255.0, rgb[p + 2] / 255.0, 1,
-						(x & 255) / 255.0, (y & 255) / 255.0, (x >> 8) / 255.0, (y >> 8) / 255.0]))
+						length, 0, 0, x - left + length * 0.5, 0, 1, 0, y - top + 0.5,
+						(x & 255) / 255.0, (y & 255) / 255.0, packed_x / 255.0, packed_y / 255.0]))
+					x = end
 			for owner: int in groups:
 				var mesh := MultiMesh.new()
 				mesh.transform_format = MultiMesh.TRANSFORM_2D
-				mesh.use_colors = true
 				mesh.use_custom_data = true
 				mesh.mesh = square
-				mesh.instance_count = groups[owner].size() / 16
+				mesh.instance_count = groups[owner].size() / 12
 				mesh.buffer = groups[owner]
 				batches[Vector3i(left, top, owner)] = mesh
 
