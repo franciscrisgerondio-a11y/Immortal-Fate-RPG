@@ -57,6 +57,7 @@ func _run() -> void:
 	await _walk_crossings(game, "sword_city", "west")
 	await _walk_crossings(game, "water_village3", "west")
 	await _click_capital_road(game)
+	await _check_galehaven_layers(game)
 	await _walk_crossings(game, "pass_sword_fist", "a")
 	await _walk_crossings(game, "pass_spear_sword", "b")
 	get_tree().quit(0 if _failures == 0 else 1)
@@ -147,6 +148,38 @@ func _click_capital_road(game: GameController) -> void:
 			break
 		await get_tree().physics_frame
 	_check("clicking a plain capital road walks to the chosen tile", game._player_actor.tile_pos == target)
+
+
+func _check_galehaven_layers(game: GameController) -> void:
+	var map: MapDef = game._campaign_map("wind_city")
+	var start := Vector2i(32, 53)
+	var target := Vector2i(32, 41)
+	game._load_campaign_map(map.id, start)
+	var view: MapView = game._map_view
+	var ground: Node2D = view.get_node("PaintedCityGround")
+	var fixtures: Node2D = view.get_node("PaintedCityFixtures")
+	var roofs: Node2D = view.get_node("PaintedCityRoofs")
+	_check("Galehaven registers three aligned painted layers", ground.get_child_count() == 1
+		and fixtures.get_child_count() == 1 and roofs.get_child_count() == 1)
+	if ground.get_child_count() == 1 and fixtures.get_child_count() == 1 and roofs.get_child_count() == 1:
+		var base: Sprite2D = ground.get_child(0)
+		var body: Sprite2D = fixtures.get_child(0)
+		var roof: Sprite2D = roofs.get_child(0)
+		_check("Galehaven's paint layers share the original map bounds",
+			base.transform == body.transform and body.transform == roof.transform)
+		_check("Galehaven draws the roof above the character and fixtures",
+			ground.z_index < game._player_actor.z_index
+			and fixtures.z_index == game._player_actor.z_index
+			and roofs.z_index > fixtures.z_index and not roofs.z_as_relative)
+	game._begin_approach(target)
+	var crossed_roof: bool = false
+	for frame: int in 240:
+		var position: Vector2i = game._player_actor.tile_pos
+		crossed_roof = crossed_roof or Rect2(map.exterior_art[0]["roof"]).has_point(Vector2(position) + Vector2(0.5, 0.5))
+		if position == target:
+			break
+		await get_tree().physics_frame
+	_check("the player walks through Galehaven's southern gate", crossed_roof and game._player_actor.tile_pos == target)
 
 
 func _walk_crossings(game: GameController, id: String, side: String) -> void:
