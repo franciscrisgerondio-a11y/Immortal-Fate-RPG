@@ -90,14 +90,25 @@ static func apply(map: MapDef, plan: Dictionary) -> void:
 		if "Tower" in title or title == "Library":
 			style = "tower"
 			width = 34
-		elif "Garden" in title or "Stage" in title or "Pools" in title or "Sparring" in title:
+		elif title in ["Secluded Cultivation Caves", "Sparring Ring", "Sky Port", "Flying Boat Docks"]:
+			# Their geometry is drawn by the dedicated district artwork.
+			style = "landmark"
+			width = 38
+		elif "Garden" in title or "Stage" in title or "Pools" in title:
 			style = "open"
 			width = 29
 		elif "Auction" in title or "Restaurant" in title or "Shop" in title or title == "Inn":
 			style = "market"
 			width = 47
 		elif title == "City Lord's Mansion":
-			width = 116
+			style = "mansion"
+			width = 145
+		elif title == "Artifact Forging Pavilion":
+			style = "forge"
+			width = 67
+		elif title == "Clinic":
+			style = "clinic"
+			width = 64
 		elif "Hall" in title or "Estate" in title or "Mansion" in title:
 			width = 59
 		elif title.begins_with("House "):

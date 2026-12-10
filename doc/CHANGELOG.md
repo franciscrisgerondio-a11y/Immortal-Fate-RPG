@@ -4,6 +4,12 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Replaced the simplified Galehaven geometry with one colored square per supplied reference pixel in the Godot exterior renderer.
+
+- Added hand-placed Galehaven waterfront, plaza, cave, arena, and wall details to the in-game pixel renderer.
+
+- Added a native 3840 × 2880 Galehaven geometry blockout for reviewing the traced layout, with image-space pavement connectivity checks.
+
 - Redrew Galehaven from code-defined pixel geometry following the approved city layout and its 54 entrance approaches. [Galehaven layout and verification](galehaven_layout.md)
 
 - Rebuilt Galehaven from modular walls, roof pieces, gates, stairs and door blocks. Connected 54 entrances to the civic plaza and retained all 23 numbered story rooms. [Galehaven layout and verification](galehaven_layout.md)
