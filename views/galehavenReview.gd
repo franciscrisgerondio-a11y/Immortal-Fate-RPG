@@ -1,7 +1,7 @@
 extends Node2D
 
-const BRIDGE := GalehavenLayout.BRIDGE_START
-const COURT := GalehavenLayout.GATE_ARRIVAL
+const BRIDGE := GalehavenLayout.BRIDGE_START * 4 + Vector2i(2, 2)
+const COURT := GalehavenLayout.GATE_ARRIVAL * 4 + Vector2i(2, 2)
 const LANDMARKS := {
 	"Central Teleportation Plaza": Rect2(27, 29, 11, 9),
 	"South Ceremonial Gate": Rect2(GalehavenLayout.SOUTH_GATE),
@@ -36,7 +36,8 @@ func bind_map(map: MapDef) -> void:
 	if map == null:
 		return
 	for title: String in LANDMARKS:
-		_anchors[title] = LANDMARKS[title]
+		var bounds: Rect2 = LANDMARKS[title]
+		_anchors[title] = Rect2(bounds.position * GalehavenLayout.LOCAL_SCALE, bounds.size * GalehavenLayout.LOCAL_SCALE)
 	for building: Dictionary in map.landmarks:
 		_anchors[building["source_name"]] = Rect2(building["lot"])
 
@@ -58,7 +59,7 @@ func track_tile(tile: Vector2i) -> void:
 		return
 	if _progress == 0 and tile.y >= BRIDGE.y and absi(tile.x - BRIDGE.x) <= 1:
 		_progress = 1
-	elif _progress == 1 and GalehavenLayout.SOUTH_GATE.has_point(tile):
+	elif _progress == 1 and GalehavenLayout.SOUTH_GATE.has_point(tile / GalehavenLayout.LOCAL_SCALE):
 		_progress = 2
 	elif _progress == 2 and tile.y <= COURT.y and absi(tile.x - COURT.x) <= 1:
 		_progress = 3

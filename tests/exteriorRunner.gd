@@ -58,6 +58,7 @@ func _run() -> void:
 	await _walk_crossings(game, "water_village3", "west")
 	await _click_capital_road(game)
 	await _check_galehaven_layers(game)
+	await _check_galehaven_crossings(game)
 	await _walk_crossings(game, "pass_sword_fist", "a")
 	await _walk_crossings(game, "pass_spear_sword", "b")
 	get_tree().quit(0 if _failures == 0 else 1)
@@ -154,11 +155,11 @@ func _check_galehaven_layers(game: GameController) -> void:
 	var map: MapDef = game._campaign_map("wind_city")
 	_check("Galehaven uses code-drawn blocks with 54 registered locations", map.exterior_art.size() == 1 and map.exterior_art[0].has("streets")
 		and map.locations.size() == 54)
-	var start: Vector2i = GalehavenLayout.BRIDGE_START
-	var target: Vector2i = GalehavenLayout.GATE_ARRIVAL
+	var start: Vector2i = GalehavenLayout.local_tile(GalehavenLayout.BRIDGE_START)
+	var target: Vector2i = GalehavenLayout.local_tile(GalehavenLayout.GATE_ARRIVAL)
 	game._load_campaign_map(map.id, start)
-	var visited: Dictionary = {GalehavenLayout.PLAZA: true}
-	var queue: Array[Vector2i] = [GalehavenLayout.PLAZA]
+	var visited: Dictionary = {GalehavenLayout.local_tile(GalehavenLayout.PLAZA): true}
+	var queue: Array[Vector2i] = [GalehavenLayout.local_tile(GalehavenLayout.PLAZA)]
 	var cursor := 0
 	while cursor < queue.size():
 		var tile: Vector2i = queue[cursor]
@@ -189,14 +190,14 @@ func _check_galehaven_layers(game: GameController) -> void:
 	game._galehaven_gate.button_pressed = true
 	var view: MapView = game._map_view
 	_check("Galehaven terrain is drawn without map tiles",
-		view.ground_layer.get_cell_source_id(GalehavenLayout.PLAZA) == -1
+		view.ground_layer.get_cell_source_id(GalehavenLayout.local_tile(GalehavenLayout.PLAZA)) == -1
 		and view._exterior_ground.get_child(0) is GalehavenPixels)
 	_check("code-drawn roofs and feet-sorted structures are present",
 		view._exterior_roofs.get_child_count() == 59 and view._pixel_structures.get_child_count() == 59
 		and view._pixel_structures.y_sort_enabled and view._props.y_sort_enabled
 		and view._exterior_roofs.z_index > game._player_actor.z_index)
 	game._begin_approach(target)
-	for frame: int in 240:
+	for frame: int in 1200:
 		if game._player_actor.tile_pos == target and not game._player_actor.is_moving:
 			break
 		await get_tree().physics_frame
@@ -205,6 +206,30 @@ func _check_galehaven_layers(game: GameController) -> void:
 		game._galehaven_review.status().begins_with("Walkthrough complete"))
 	game._galehaven_gate.button_pressed = false
 	game._galehaven_anchors.button_pressed = false
+
+
+func _check_galehaven_crossings(game: GameController) -> void:
+	var city := game._campaign_map("wind_city")
+	for side: String in TianxuMaps.TOWN_GATES:
+		var outward: Vector2i = TianxuMaps.TOWN_GATES[side]
+		var outside := game._exterior.outside(city.id, side, 1)
+		game._profile.campaign["last_arrival"] = city.id
+		game._load_world_at(outside)
+		game._player_actor.face_direction(-outward, false)
+		await game._handle_move_input(-outward)
+		_check("enter enlarged Galehaven from " + side, game._current_map == city)
+		game._player_actor.face_direction(outward, false)
+		for step in GalehavenLayout.LOCAL_SCALE:
+			if game._current_map != city:
+				break
+			await game._handle_move_input(outward)
+		_check("return to the same mainland lane at " + side,
+			game._current_map.id == TianxuMaps.WORLD_ID and game._saved_world_tile() == outside)
+	for room in city.locations:
+		var place: Dictionary = city.locations[room]
+		var door: Vector2i = place["door"]
+		_check_on_failure("missing registered threshold " + room,
+			city.get_tile_char(door) == "D" and city.warps[city.pos_key(door)]["target_map"] == room)
 
 
 func _check_on_failure(message: String, result: bool) -> void:

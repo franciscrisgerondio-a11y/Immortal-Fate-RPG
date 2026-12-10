@@ -160,3 +160,90 @@ static func place_service(map: MapDef, grid: Array[PackedStringArray], tile: Vec
 		asset: String, title: String, action: String, line: String) -> void:
 	MapBuilder.set_tile(grid, tile, ".")
 	TianxuDistricts.fixture(map, grid, tile, asset, title, line, action)
+
+
+# A ten-source-pixel house door occupies 28.29 world pixels at this scale.
+const LOCAL_SCALE := 4
+
+static func local_tile(tile: Vector2i) -> Vector2i:
+	return tile * LOCAL_SCALE + Vector2i(2, 2)
+
+
+static func local_map(proxy: MapDef) -> MapDef:
+	var city := MapDef.new()
+	city.id = proxy.id
+	city.display_name = proxy.display_name
+	city.asset_id = proxy.asset_id
+	city.biome = proxy.biome
+	city.fixed_geography = true
+	var grid := MapBuilder.blank(SIZE * LOCAL_SCALE, "#")
+	for y in SIZE.y:
+		for x in SIZE.x:
+			var point := Vector2i(x, y)
+			var code := proxy.get_tile_char(point)
+			var ground := code if code not in ["D", "O", "R"] else ROAD
+			MapBuilder.fill_rect(grid, Rect2i(point * LOCAL_SCALE, Vector2i.ONE * LOCAL_SCALE), ground)
+			if code in ["O", "R"]:
+				MapBuilder.set_tile(grid, local_tile(point), code)
+	for key in proxy.spawns:
+		city.spawns[key] = local_tile(proxy.spawns[key])
+	for key: String in proxy.warps:
+		var warp: Dictionary = proxy.warps[key]
+		var point := Vector2i(key.get_slice(",", 0).to_int(), key.get_slice(",", 1).to_int())
+		if warp.has("road_lane"):
+			var outward: Vector2i = warp["entry_direction"]
+			for lane in LOCAL_SCALE:
+				var edge := point * LOCAL_SCALE
+				edge += Vector2i(maxi(outward.x, 0), maxi(outward.y, 0)) * (LOCAL_SCALE - 1)
+				edge += Vector2i(absi(outward.y), absi(outward.x)) * lane
+				city.warps[city.pos_key(edge)] = warp
+			continue
+	for room in proxy.locations:
+		var place: Dictionary = proxy.locations[room].duplicate()
+		var title: String = place["name"]
+		if title == "Library":
+			title = "Scripture and Dao Pavilion"
+		var source: Vector2i = GalehavenReference.DOORS[title][0]
+		if title == "House 2":
+			source = Vector2i(626, 780)
+		var threshold := GalehavenReference.ART_BOUNDS.position * LOCAL_SCALE + Vector2i(Vector2(source) / (GalehavenReference.CELL / LOCAL_SCALE))
+		var warp: Dictionary = proxy.warps[proxy.pos_key(place["door"])]
+		var frontage := local_tile(place["outside"])
+		var approach := threshold + Vector2i.DOWN
+		# Connect the new threshold to the existing connected frontage.
+		var cursor := frontage
+		while cursor != approach:
+			MapBuilder.set_tile(grid, cursor, ROAD)
+			if cursor.x != approach.x:
+				cursor.x += signi(approach.x - cursor.x)
+			else:
+				cursor.y += signi(approach.y - cursor.y)
+		MapBuilder.set_tile(grid, approach, ROAD)
+		city.warps[city.pos_key(threshold)] = warp
+		place["door"] = threshold
+		place["outside"] = approach
+		city.locations[room] = place
+	for place: Dictionary in city.locations.values():
+		MapBuilder.set_tile(grid, place["door"], "D")
+	for npc in proxy.npcs:
+		var entry := npc.duplicate()
+		entry["pos"] = local_tile(entry["pos"])
+		city.npcs.append(entry)
+	for prop in proxy.props:
+		var entry := prop.duplicate()
+		entry["tile"] = local_tile(entry["tile"])
+		city.props.append(entry)
+	for tile: Vector2i in proxy.interactables:
+		city.interactables[local_tile(tile)] = proxy.interactables[tile]
+	for landmark in proxy.landmarks:
+		var entry := landmark.duplicate()
+		entry["tile"] = city.locations["%s@%d" % [city.id, entry["index"]]]["door"]
+		entry["lot"] = Rect2i(entry["tile"], Vector2i.ONE)
+		city.landmarks.append(entry)
+	city.rows = MapBuilder.to_rows(grid)
+	var art := proxy.exterior_art[0].duplicate()
+	art["bounds"] = Rect2i(Vector2i.ZERO, SIZE * LOCAL_SCALE)
+	art["art_offset"] *= LOCAL_SCALE
+	art["magnification"] = LOCAL_SCALE
+	city.exterior_art.append(art)
+	return city

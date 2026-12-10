@@ -2,15 +2,15 @@ extends Node
 
 func _ready() -> void:
 	var geography := TianxuMaps.new(0, TianxuWorld.settlements())
-	var city := TianxuExterior.new(geography).area("wind_city")
+	var city := GalehavenLayout.local_map(TianxuExterior.new(geography).area("wind_city"))
 	var target := SubViewport.new()
 	target.size = Vector2i(1448, 1086)
 	target.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(target)
 	var stage := Node2D.new()
 	target.add_child(stage)
-	stage.scale = Vector2.ONE / GalehavenPixels.SCALE
-	stage.position.y = -128 * stage.scale.y
+	stage.scale = Vector2.ONE / (GalehavenPixels.SCALE * GalehavenLayout.LOCAL_SCALE)
+	stage.position.y = -GalehavenReference.ART_BOUNDS.position.y * Config.TILE_SIZE * GalehavenLayout.LOCAL_SCALE * stage.scale.y
 	var layers: Array[Node2D] = []
 	for i in 3:
 		var layer := Node2D.new()

@@ -4,8 +4,8 @@ Godot reconstructs the submitted 1,448 × 1,086 design from its decoded
 RGB values in `data/galehavenColors.res`. Each source pixel supplies one
 colored unit square. MultiMesh batches group nearby squares for culling.
 The renderer assigns each square to ground, an actor-sorted structure, or
-an overhead section using approximate footprint masks. The city fits the
-existing 1,024 × 768 world-space bounds. Gameplay zoom affects sampling.
+an overhead section using approximate footprint masks. The playable artwork occupies 4,096 × 3,072 world pixels in a 256 × 256
+local grid. The mainland approach uses the original 64 × 64 footprint.
 
 [The reference coordinates](../data/galehavenReference.gd) record the traced
 roads and entrance positions. The movement grid quantizes those coordinates
@@ -59,5 +59,14 @@ world/source factor of 2.82–4.70. A 14-pixel door needs 2.03. At that
 door scale the lane is 2.16 characters wide. At the minimum road scale
 the door is 1.39 characters tall. The cave opening needs an even smaller
 factor. A larger canvas at the same proportions preserves the discrepancy.
-Select a visual priority before changing the art or finalizing navigation
-and occlusion against it.
+House 2 provides the ordinary residential doorway used for the playable
+scale. Its dark opening near source x=626 is about 10 pixels tall. At
+4096/1448 world pixels per source pixel this is 28.29 world pixels, or
+0.99 of the male standing height. The sampled 16- and 24-pixel lanes
+span 45.26 and 67.89 world pixels (3.01 and 4.51 standing widths).
+The auction building retains its taller opening. Walk and idle poses vary.
+
+Mainland entry converts the original lane to the larger city grid. Leaving
+maps the selected gate lane back to the mainland. Old in-city saves convert
+once on load. Door and return cells use local coordinates. Building masks
+and much of the road collision still follow the earlier approximate traces.

@@ -15,9 +15,11 @@ var offset: Vector2i
 
 static func mount(layer: Dictionary, ground: Node2D, world: Node2D, overhead: Node2D) -> void:
 	var origin := Vector2((layer["bounds"].position + layer["art_offset"]) * Config.TILE_SIZE)
+	var magnification: int = layer.get("magnification", 1)
 	var floor_node := GalehavenPixels.new()
 	floor_node.streets = layer["streets"]
-	floor_node.offset = layer["art_offset"]
+	floor_node.offset = layer["art_offset"] / magnification
+	floor_node.scale = Vector2.ONE * magnification
 	floor_node.position = origin
 	ground.add_child(floor_node)
 	if batches.is_empty():
@@ -26,7 +28,8 @@ static func mount(layer: Dictionary, ground: Node2D, world: Node2D, overhead: No
 	for site: Dictionary in layer["sites"]:
 		for parent: Node2D in [world, overhead]:
 			var section := Node2D.new()
-			section.position = origin + Vector2(site["feet"])
+			section.position = origin + Vector2(site["feet"]) * magnification
+			section.scale = Vector2.ONE * magnification
 			parent.add_child(section)
 			parents.append(section)
 	for key: Vector3i in batches:
@@ -35,7 +38,7 @@ static func mount(layer: Dictionary, ground: Node2D, world: Node2D, overhead: No
 		var parent := parents[key.z]
 		part.position = Vector2(key.x, key.y) * SCALE
 		if key.z > 0:
-			part.position -= parent.position - origin
+			part.position -= (parent.position - origin) / magnification
 		part.scale = Vector2.ONE * SCALE
 		parent.add_child(part)
 

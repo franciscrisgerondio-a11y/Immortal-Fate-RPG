@@ -3,6 +3,8 @@
 Record player-facing changes and significant implementation updates here, newest first.
 
 ## Unreleased
+
+- Expanded playable Galehaven fourfold along each axis, sized ordinary house doors to the standing hero, and mapped entrances, routes and mainland gates onto the larger grid.
 - Added reproducible Godot player-frame measurements and documented the road and door scale conflict in the Galehaven reference.
 
 - Replaced the simplified Galehaven geometry with one colored square per supplied reference pixel in the Godot exterior renderer.

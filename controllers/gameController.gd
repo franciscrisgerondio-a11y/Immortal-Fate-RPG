@@ -366,6 +366,8 @@ func _restore_campaign_walk() -> void:
 		var saved: Vector2i = _profile.tile_pos
 		if _world_generator.passes.has(walking_map) and not bool(_profile.campaign.get("exterior_coordinates", false)):
 			saved = _exterior.restore_legacy_pass(walking_map, saved)
+		if walking_map == "wind_city" and not _profile.campaign.get("galehaven_local", false):
+			saved = GalehavenLayout.local_tile(saved)
 		var spawn: Vector2i = saved if has_saved_tile and map.is_in_bounds(saved) else arrival
 		_load_campaign_map(walking_map, spawn)
 		if spawn != arrival and not _can_restore_walk_tile(spawn):
@@ -388,6 +390,8 @@ func _campaign_map(id: String) -> MapDef:
 			_maps[id] = _world_generator.interior(id, _campaign_map(id.get_slice("@", 0)))
 		elif _world_generator.passes.has(id):
 			_maps[id] = _exterior.area(id)
+		elif id == "wind_city":
+			_maps[id] = GalehavenLayout.local_map(_exterior.area(id))
 		elif id.begins_with("maw_"):
 			_maps[id] = _world_generator.depth_map(id.get_slice("_", 1).to_int(), id.get_slice("_", 2).to_int())
 		else:
@@ -547,6 +551,8 @@ func _set_map_labels() -> void:
 func _load_campaign_map(id: String, tile: Vector2i) -> void:
 	_campaign_map(id)
 	_cancel_approach()
+	if id == "wind_city":
+		_profile.campaign["galehaven_local"] = true
 	_profile.campaign["walk_map"] = id
 	_profile.campaign["exterior_coordinates"] = true
 	_load_map(id, tile)
@@ -683,10 +689,14 @@ func _visit_campaign_settlement(id: String) -> void:
 
 
 func _is_connected_exterior() -> bool:
-	return _campaign != null and _current_map != null and (_current_map.id == TianxuMaps.WORLD_ID or _exterior.areas.has(_current_map.id))
+	return _campaign != null and _current_map != null and _current_map.id != "wind_city" and (_current_map.id == TianxuMaps.WORLD_ID or _exterior.areas.has(_current_map.id))
 
 
 func _leave_exterior_map(tile: Vector2i, previous: Vector2i) -> bool:
+	if _current_map.id == "wind_city" and not _current_map.is_in_bounds(tile):
+		var exit: Dictionary = _current_map.warps[_current_map.pos_key(previous)]
+		_load_world_at(_exterior.outside("wind_city", exit["target_spawn"], exit["road_lane"]))
+		return true
 	if not _is_connected_exterior():
 		return false
 	var id: String = _current_map.id
@@ -700,6 +710,8 @@ func _leave_exterior_map(tile: Vector2i, previous: Vector2i) -> bool:
 		_load_world_at(world_tile)
 		return true
 	var landing: Vector2i = world_tile - _exterior.areas[destination].position
+	if destination == "wind_city":
+		landing = GalehavenLayout.local_tile(landing)
 	if _campaign_places.has(destination):
 		_town_arrival = "arrival"
 		_town_arrival_lane = landing - (_campaign_map(destination).spawns["arrival"] as Vector2i)
@@ -1145,11 +1157,13 @@ func _begin_approach(tile: Vector2i) -> void:
 	var open: Array[Vector2i] = [start]
 	var cost: Dictionary = {start: 0}
 	var previous: Dictionary = {}
-	for examined: int in range(Config.WORLD_CLICK_SEARCH_LIMIT):
+	var span := GalehavenLayout.LOCAL_SCALE if _current_map.id == "wind_city" else 1
+	var search_limit := Config.WORLD_CLICK_SEARCH_LIMIT * span * span
+	for examined: int in range(search_limit):
 		if open.is_empty():
 			break
 		var best: int = 0
-		var best_score: int = Config.WORLD_CLICK_SEARCH_LIMIT
+		var best_score: int = search_limit
 		for index: int in range(open.size()):
 			var distance: Vector2i = (open[index] - tile).abs()
 			var score: int = int(cost[open[index]]) + distance.x + distance.y - 1
@@ -1165,11 +1179,11 @@ func _begin_approach(tile: Vector2i) -> void:
 				current = previous[current]
 			return
 		var next_cost: int = int(cost[current]) + 1
-		if next_cost > Config.WORLD_CLICK_RANGE:
+		if next_cost > Config.WORLD_CLICK_RANGE * span:
 			continue
 		for direction: Vector2i in TianxuMaps.CARDINAL:
 			var next: Vector2i = current + direction
-			if (next == tile and not walk_to_road) or next_cost >= int(cost.get(next, Config.WORLD_CLICK_SEARCH_LIMIT)):
+			if (next == tile and not walk_to_road) or next_cost >= int(cost.get(next, search_limit)):
 				continue
 			if not _is_tile_walkable(next) or _current_map.warps.has(_current_map.pos_key(next)):
 				continue
@@ -1259,6 +1273,9 @@ func _handle_move_input(dir: Vector2i) -> void:
 
 
 func _can_cross_exterior_edge(target: Vector2i, direction: Vector2i) -> bool:
+	if _current_map.id == "wind_city":
+		var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(target - direction), {})
+		return warp.has("road_lane") and warp["entry_direction"] == direction
 	if not _is_connected_exterior() or _current_map.id == TianxuMaps.WORLD_ID:
 		return false
 	var lip: Vector2i = target - direction
