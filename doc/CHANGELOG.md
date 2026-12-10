@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Replaced Galehaven’s enlarged block collision with a foot-contact street map, corrected the 54 entrance approaches, and routed walkers under the gate roofs between solid piers. Close views use 4,344 × 3,258 reconstructed color samples. Architecture and foliage use silhouette depth masks.
+
 - Expanded playable Galehaven fourfold along each axis, sized ordinary house doors to the standing hero, and mapped entrances, routes and mainland gates onto the larger grid.
 - Added reproducible Godot player-frame measurements and documented the road and door scale conflict in the Galehaven reference.
 

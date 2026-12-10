@@ -8,6 +8,7 @@ const SCALE := 1024.0 / WIDTH
 const CHUNK := 64
 static var batches: Dictionary = {}
 static var square: QuadMesh
+static var detail_material: ShaderMaterial
 
 var streets: PackedStringArray
 var offset: Vector2i
@@ -23,18 +24,27 @@ static func mount(layer: Dictionary, ground: Node2D, world: Node2D, overhead: No
 	floor_node.position = origin
 	ground.add_child(floor_node)
 	if batches.is_empty():
-		build_batches(layer["sites"])
+		build_batches()
 	var parents: Array[Node2D] = [floor_node]
-	for site: Dictionary in layer["sites"]:
+	for site: Dictionary in GalehavenLayout.SITES.data:
 		for parent: Node2D in [world, overhead]:
 			var section := Node2D.new()
-			section.position = origin + Vector2(site["feet"]) * magnification
+			section.position = origin + Vector2(site.x, site.y) * SCALE * magnification
 			section.scale = Vector2.ONE * magnification
 			parent.add_child(section)
 			parents.append(section)
+	# Additional foliage and smaller structures share eight-source-pixel
+	# baseline bands. Each band sorts against the real character feet.
+	for band in 136:
+		var section := Node2D.new()
+		section.position = origin + Vector2(0, band * 8 + 4) * SCALE * magnification
+		section.scale = Vector2.ONE * magnification
+		world.add_child(section)
+		parents.append(section)
 	for key: Vector3i in batches:
 		var part := MultiMeshInstance2D.new()
 		part.multimesh = batches[key]
+		part.material = detail_material
 		var parent := parents[key.z]
 		part.position = Vector2(key.x, key.y) * SCALE
 		if key.z > 0:
@@ -43,28 +53,13 @@ static func mount(layer: Dictionary, ground: Node2D, world: Node2D, overhead: No
 		parent.add_child(part)
 
 
-static func build_batches(sites: Array[Dictionary]) -> void:
-	# Assign each colored square to exactly one depth pass. Walk-through
-	# gateways keep the center of the passage on the floor.
-	var owners := PackedByteArray()
-	owners.resize(WIDTH * HEIGHT)
-	for i in sites.size():
-		var site := sites[i]
-		if site["style"] in ["landmark", "open"]:
-			continue
-		var feet := Vector2i(Vector2(site["feet"]) / SCALE)
-		var half := roundi(site["width"] / (2.0 * SCALE))
-		var height := 85 if site["style"] == "tower" else 48
-		if site["style"] == "gate":
-			height = 60
-		for y in range(maxi(0, feet.y - height), mini(HEIGHT, feet.y)):
-			var start := maxi(0, feet.x - half)
-			var end := mini(WIDTH, feet.x + half)
-			for x in range(start, end):
-				var roof := y < feet.y - 23
-				if site["style"] == "gate" and not roof and absi(x - feet.x) < half / 2:
-					continue
-				owners[y * WIDTH + x] = 1 + 2 * i + int(roof)
+static func build_batches() -> void:
+	var mask: Image = preload("res://data/galehavenDepth.png").get_image()
+	mask.convert(Image.FORMAT_L8)
+	var owners := mask.get_data()
+	detail_material = ShaderMaterial.new()
+	detail_material.shader = preload("res://views/galehavenDetail.gdshader")
+	detail_material.set_shader_parameter("detail", preload("res://data/galehavenDetail.png"))
 	square = QuadMesh.new()
 	square.size = Vector2.ONE
 	var rgb: PackedByteArray = COLORS.pixels
@@ -80,17 +75,19 @@ static func build_batches(sites: Array[Dictionary]) -> void:
 						groups[owner] = PackedFloat32Array()
 					var data: PackedFloat32Array = groups[owner]
 					# Godot stores each 2D transform as two padded rows,
-					# followed by the instance's four color components.
+					# followed by color and four source-coordinate bytes.
 					var p := index * 3
 					data.append_array(PackedFloat32Array([
 						1, 0, 0, x - left + 0.5, 0, 1, 0, y - top + 0.5,
-						rgb[p] / 255.0, rgb[p + 1] / 255.0, rgb[p + 2] / 255.0, 1]))
+						rgb[p] / 255.0, rgb[p + 1] / 255.0, rgb[p + 2] / 255.0, 1,
+						(x & 255) / 255.0, (y & 255) / 255.0, (x >> 8) / 255.0, (y >> 8) / 255.0]))
 			for owner: int in groups:
 				var mesh := MultiMesh.new()
 				mesh.transform_format = MultiMesh.TRANSFORM_2D
 				mesh.use_colors = true
+				mesh.use_custom_data = true
 				mesh.mesh = square
-				mesh.instance_count = groups[owner].size() / 12
+				mesh.instance_count = groups[owner].size() / 16
 				mesh.buffer = groups[owner]
 				batches[Vector3i(left, top, owner)] = mesh
 

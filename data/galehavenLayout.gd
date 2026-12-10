@@ -81,45 +81,9 @@ static func apply(map: MapDef, plan: Dictionary) -> void:
 	map.rows = MapBuilder.to_rows(grid)
 
 	var bounds := GalehavenReference.ART_BOUNDS
-	var sites: Array[Dictionary] = []
-	for room: Dictionary in map.locations.values():
-		var title: String = room["name"]
-		var feet: Vector2i = (room["door"] - bounds.position) * 16 + Vector2i(8, 15)
-		var style := "home"
-		var width := 36
-		if "Tower" in title or title == "Library":
-			style = "tower"
-			width = 34
-		elif title in ["Secluded Cultivation Caves", "Sparring Ring", "Sky Port", "Flying Boat Docks"]:
-			# Their geometry is drawn by the dedicated district artwork.
-			style = "landmark"
-			width = 38
-		elif "Garden" in title or "Stage" in title or "Pools" in title:
-			style = "open"
-			width = 29
-		elif "Auction" in title or "Restaurant" in title or "Shop" in title or title == "Inn":
-			style = "market"
-			width = 47
-		elif title == "City Lord's Mansion":
-			style = "mansion"
-			width = 145
-		elif title == "Artifact Forging Pavilion":
-			style = "forge"
-			width = 67
-		elif title == "Clinic":
-			style = "clinic"
-			width = 64
-		elif "Hall" in title or "Estate" in title or "Mansion" in title:
-			width = 59
-		elif title.begins_with("House "):
-			width = 26
-		sites.append({"feet": feet, "style": style, "width": width})
-	for gate: Vector3i in [Vector3i(512, 653, 70), Vector3i(512, 42, 76),
-			Vector3i(512, 235, 86), Vector3i(35, 378, 45), Vector3i(991, 378, 45)]:
-		sites.append({"feet": Vector2i(gate.x, gate.y), "style": "gate", "width": gate.z})
 	map.exterior_art.append({
 		"bounds": Rect2i(Vector2i.ZERO, SIZE), "roof": Rect2(SOUTH_GATE),
-		"art_offset": bounds.position, "streets": map.rows, "sites": sites,
+		"art_offset": bounds.position, "streets": map.rows,
 	})
 
 
@@ -164,6 +128,15 @@ static func place_service(map: MapDef, grid: Array[PackedStringArray], tile: Vec
 
 # A ten-source-pixel house door occupies 28.29 world pixels at this scale.
 const LOCAL_SCALE := 4
+const WALK = preload("res://data/galehavenWalk.gd")
+const SITES = preload("res://data/galehavenSites.json")
+
+const ART_START := GalehavenReference.ART_BOUNDS.position * LOCAL_SCALE
+
+static func foot_tile(pixel: Vector2) -> Vector2i:
+	return ART_START + Vector2i((pixel * (LOCAL_SCALE / GalehavenReference.CELL) - OverworldArt.CELL_CONTACT).round())
+
+
 
 static func local_tile(tile: Vector2i) -> Vector2i:
 	return tile * LOCAL_SCALE + Vector2i(2, 2)
@@ -185,6 +158,14 @@ static func local_map(proxy: MapDef) -> MapDef:
 			MapBuilder.fill_rect(grid, Rect2i(point * LOCAL_SCALE, Vector2i.ONE * LOCAL_SCALE), ground)
 			if code in ["O", "R"]:
 				MapBuilder.set_tile(grid, local_tile(point), code)
+	for y in WALK.ROWS.size():
+		grid[y + ART_START.y] = WALK.ROWS[y].split("")
+	# Join the four mainland approach strips to the openings in the art.
+	MapBuilder.fill_rect(grid, Rect2i(126, 22, 4, 12), ROAD)
+	MapBuilder.fill_rect(grid, Rect2i(126, 223, 6, 5), ROAD)
+	var records := {}
+	for site: Dictionary in SITES.data:
+		records[site.name] = site
 	for key in proxy.spawns:
 		city.spawns[key] = local_tile(proxy.spawns[key])
 	for key: String in proxy.warps:
@@ -192,6 +173,14 @@ static func local_map(proxy: MapDef) -> MapDef:
 		var point := Vector2i(key.get_slice(",", 0).to_int(), key.get_slice(",", 1).to_int())
 		if warp.has("road_lane"):
 			var outward: Vector2i = warp["entry_direction"]
+			if outward.x != 0:
+				var lip := side_lip(outward, warp["road_lane"])
+				city.warps[city.pos_key(lip)] = warp
+				for depth in range(3):
+					MapBuilder.set_tile(grid, lip - outward * depth, ROAD)
+				if warp["road_lane"] == 0:
+					city.spawns[warp["target_spawn"]] = lip - outward
+				continue
 			for lane in LOCAL_SCALE:
 				var edge := point * LOCAL_SCALE
 				edge += Vector2i(maxi(outward.x, 0), maxi(outward.y, 0)) * (LOCAL_SCALE - 1)
@@ -203,38 +192,46 @@ static func local_map(proxy: MapDef) -> MapDef:
 		var title: String = place["name"]
 		if title == "Library":
 			title = "Scripture and Dao Pavilion"
-		var source: Vector2i = GalehavenReference.DOORS[title][0]
-		if title == "House 2":
-			source = Vector2i(626, 780)
-		var threshold := GalehavenReference.ART_BOUNDS.position * LOCAL_SCALE + Vector2i(Vector2(source) / (GalehavenReference.CELL / LOCAL_SCALE))
+		var record: Dictionary = records[title]
+		var threshold := foot_tile(Vector2(record.x, record.y))
 		var warp: Dictionary = proxy.warps[proxy.pos_key(place["door"])]
-		var frontage := local_tile(place["outside"])
 		var approach := threshold + Vector2i.DOWN
-		# Connect the new threshold to the existing connected frontage.
-		var cursor := frontage
-		while cursor != approach:
-			MapBuilder.set_tile(grid, cursor, ROAD)
-			if cursor.x != approach.x:
-				cursor.x += signi(approach.x - cursor.x)
-			else:
-				cursor.y += signi(approach.y - cursor.y)
-		MapBuilder.set_tile(grid, approach, ROAD)
 		city.warps[city.pos_key(threshold)] = warp
 		place["door"] = threshold
 		place["outside"] = approach
 		city.locations[room] = place
 	for place: Dictionary in city.locations.values():
 		MapBuilder.set_tile(grid, place["door"], "D")
-	for npc in proxy.npcs:
-		var entry := npc.duplicate()
-		entry["pos"] = local_tile(entry["pos"])
-		city.npcs.append(entry)
+	var reserved := {}
+	for place: Dictionary in city.locations.values():
+		reserved[place["door"]] = true
+		reserved[place["outside"]] = true
+	for key in city.spawns:
+		if key in ["north", "south", "east", "west", "arrival"]:
+			continue
+		city.spawns[key] = FixedMapAdapter.nearest(grid, city.spawns[key], reserved, ROAD)
+	var rift: Vector2i = city.spawns["rift"]
+	MapBuilder.set_tile(grid, rift, "R")
+	reserved[rift] = true
+	var number := 0
 	for prop in proxy.props:
 		var entry := prop.duplicate()
-		entry["tile"] = local_tile(entry["tile"])
+		var old: Vector2i = entry["tile"]
+		var pos := _street_side(grid, local_tile(old), reserved)
+		entry["tile"] = pos
 		city.props.append(entry)
-	for tile: Vector2i in proxy.interactables:
-		city.interactables[local_tile(tile)] = proxy.interactables[tile]
+		if proxy.interactables.has(old):
+			city.interactables[pos] = proxy.interactables[old]
+		MapBuilder.set_tile(grid, pos, "O")
+		reserved[pos] = true
+	for npc in proxy.npcs:
+		var entry := npc.duplicate()
+		var district: Dictionary = SITES.data[(number * 13 + 3) % proxy.locations.size()]
+		var pos := _street_side(grid, foot_tile(Vector2(district.x, district.y + 30)), reserved)
+		entry["pos"] = pos
+		reserved[pos] = true
+		city.npcs.append(entry)
+		number += 1
 	for landmark in proxy.landmarks:
 		var entry := landmark.duplicate()
 		entry["tile"] = city.locations["%s@%d" % [city.id, entry["index"]]]["door"]
@@ -247,3 +244,27 @@ static func local_map(proxy: MapDef) -> MapDef:
 	art["magnification"] = LOCAL_SCALE
 	city.exterior_art.append(art)
 	return city
+
+static func _street_side(grid: Array[PackedStringArray], start: Vector2i, reserved: Dictionary) -> Vector2i:
+	# Keep a surrounding ring clear so stationary actors cannot sever a lane.
+	for radius in range(1, 256):
+		for y in range(-radius, radius + 1):
+			for x in range(-radius, radius + 1):
+				if maxi(absi(x), absi(y)) != radius:
+					continue
+				var point := start + Vector2i(x, y)
+				if point.x < 1 or point.y < 1 or point.x >= 255 or point.y >= 255:
+					continue
+				var clear := true
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						var cell := point + Vector2i(dx, dy)
+						if reserved.has(cell) or grid[cell.y][cell.x] != ROAD:
+							clear = false
+				if clear:
+					return point
+	return Vector2i(-1, -1)
+
+static func side_lip(outward: Vector2i, lane: int) -> Vector2i:
+	var center := foot_tile(Vector2(0, 489))
+	return Vector2i(0 if outward.x < 0 else SIZE.x * LOCAL_SCALE - 1, center.y + outward.x * lane)

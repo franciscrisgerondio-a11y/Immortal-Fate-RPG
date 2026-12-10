@@ -711,7 +711,13 @@ func _leave_exterior_map(tile: Vector2i, previous: Vector2i) -> bool:
 		return true
 	var landing: Vector2i = world_tile - _exterior.areas[destination].position
 	if destination == "wind_city":
-		landing = GalehavenLayout.local_tile(landing)
+		var proxy := _exterior.area(destination)
+		var gate: Dictionary = proxy.warps.get(proxy.pos_key(landing), {})
+		var outward: Vector2i = gate.get("entry_direction", Vector2i.ZERO)
+		if outward.x != 0:
+			landing = GalehavenLayout.side_lip(outward, gate["road_lane"]) - outward
+		else:
+			landing = GalehavenLayout.local_tile(landing)
 	if _campaign_places.has(destination):
 		_town_arrival = "arrival"
 		_town_arrival_lane = landing - (_campaign_map(destination).spawns["arrival"] as Vector2i)

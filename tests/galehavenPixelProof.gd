@@ -29,4 +29,21 @@ func _ready() -> void:
 		if pixels[i] != source[i]:
 			errors += 1
 	print("Channel mismatches ", errors)
-	get_tree().quit(0 if errors == 0 else 1)
+	# Sample the actual magnified rendering path through a market roof and alley.
+	var region := Rect2i(556, 733, 120, 64)
+	var detail: Image = preload("res://data/galehavenDetail.png").get_image()
+	detail.convert(Image.FORMAT_RGB8)
+	var expected := detail.get_region(Rect2i(region.position * 3, region.size * 3)).get_data()
+	target.size = region.size * 3
+	stage.scale *= 3.0
+	stage.position = stage.position * 3.0 - Vector2(region.position * 3)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var close_view := target.get_texture().get_image()
+	close_view.convert(Image.FORMAT_RGB8)
+	var result := close_view.get_data()
+	var worst := 0
+	for index in result.size():
+		worst = maxi(worst, absi(result[index] - expected[index]))
+	print("Magnified roof and lane: maximum RGB channel error ", worst)
+	get_tree().quit(0 if errors == 0 and worst <= 2 else 1)

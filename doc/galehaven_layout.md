@@ -4,7 +4,7 @@ Godot reconstructs the submitted 1,448 × 1,086 design from its decoded
 RGB values in `data/galehavenColors.res`. Each source pixel supplies one
 colored unit square. MultiMesh batches group nearby squares for culling.
 The renderer assigns each square to ground, an actor-sorted structure, or
-an overhead section using approximate footprint masks. The playable artwork occupies 4,096 × 3,072 world pixels in a 256 × 256
+an overhead section according to a pixel ownership mask. The playable artwork occupies 4,096 × 3,072 world pixels in a 256 × 256
 local grid. The mainland approach uses the original 64 × 64 footprint.
 
 [The reference coordinates](../data/galehavenReference.gd) record the traced
@@ -68,5 +68,32 @@ The auction building retains its taller opening. Walk and idle poses vary.
 
 Mainland entry converts the original lane to the larger city grid. Leaving
 maps the selected gate lane back to the mainland. Old in-city saves convert
-once on load. Door and return cells use local coordinates. Building masks
-and much of the road collision still follow the earlier approximate traces.
+once on load. Door and return cells use local coordinates.
+The city-local street raster records passable foot-contact cells. Gate
+piers, water, façades and planted islands occupy blocked cells. The
+proxy road layout still handles the mainland approach.
+
+## Gameplay rendering and route checks
+
+The 4,344 × 3,258 close-view color field uses Lanczos reconstruction.
+Each original pixel is retained at the center of its 3 × 3 sample area.
+The shader samples this field on the existing MultiMesh geometry when
+magnified. At native scale the mesh uses the original RGB values. The pixel proof also checks a 360 × 192 magnified market crop against
+the detail field. Road widths, door heights and camera zoom stay at the
+approved gameplay scale.
+
+The ordered records in `data/galehavenSites.json` register entrances and
+gate bases in reference pixels. `data/galehavenDepth.png` records the
+ground, feet-sorted and overhead owner for each reference pixel. IDs
+1–118 select the 59 base/roof pairs. Higher IDs sort smaller structures
+and foliage into eight-source-pixel baseline bands.
+`data/galehavenWalk.gd` stores 192 rows of 256 foot-contact cells. The
+navigation test visits every unoccupied road cell with NPCs present and
+excludes interior thresholds from through routes. It walks into all 54
+locations and returns to their registered frontages.
+
+For a graphical movement check run
+`godot --fixed-fps 15 res://tests/galehavenWalkthrough.tscn -- /absolute/frame-directory`.
+The scene records normal movement behind House 2 and through the south,
+north, west and east gate arches. Each numbered JPEG sequence is 15 fps.
+Omit the frame directory to run just the movement check.
