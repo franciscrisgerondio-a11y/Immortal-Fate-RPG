@@ -88,41 +88,9 @@ vec3 finish_surface(vec2 uv, vec3 base) {
 	return clamp(color + vec3(mix(relief, stone, paving)), vec3(0.0), vec3(1.0));
 }
 
-// Swatch coordinates are in the approved illustration (974 x 707).
-// Mirroring the grain avoids a seam where adjoining pieces meet.
-float swatch_light(vec2 point, vec4 rect, vec2 period) {
-	vec2 mirrored = 1.0 - abs(mod(point / period, 2.0) - 1.0);
-	vec2 sample_uv = (rect.xy + mirrored * rect.zw) / vec2(974.0, 707.0);
-	return dot(texture(cottage_art, sample_uv).rgb, vec3(0.299, 0.587, 0.114));
-}
-
+// Most surface definition is painted into the registered city artwork.
 vec3 city_finish(vec2 pixel, vec3 base, vec3 finished) {
-	vec3 color = finished;
-	// Keep the dominion palette and broad lighting in the underlying painting.
-	if (architecture > 0.5) {
-		float wood = smoothstep(0.06, 0.23, base.r - base.g);
-		float grain = swatch_light(pixel, vec4(178.0, 497.0, 18.0, 85.0), vec2(1.6, 6.5));
-		float plaster = swatch_light(pixel, vec4(273.0, 550.0, 57.0, 63.0), vec2(3.7, 4.1));
-		float pale = smoothstep(0.43, 0.83, base.g) * (1.0 - wood);
-		color += vec3(wood * (grain - 0.38) * 0.42 + pale * (plaster - 0.84) * 0.55);
-	}
-	if (architecture < 0.5) {
-		// Stone, vegetation and water keep their own forms. Transfer fine
-		// surface variation without imposing roof tiles on the landscape.
-		float green = smoothstep(0.035, 0.16, base.g - base.r * 0.88) * smoothstep(0.09, 0.24, base.g - base.b);
-		float water = smoothstep(0.09, 0.28, base.b - base.r) * smoothstep(0.04, 0.19, base.g - base.r);
-		float rock = swatch_light(pixel, vec4(126.0, 670.0, 52.0, 17.0), vec2(3.7, 1.9));
-		float mineral = (rock - 0.58) * 0.27;
-		vec2 leaf_cell = pixel * vec2(0.85, 1.15);
-		leaf_cell.x += 0.53 * mod(floor(leaf_cell.y), 2.0);
-		vec2 blade = fract(leaf_cell) - 0.5;
-		float vein = groove(blade.x + blade.y * 0.45, 0.035);
-		float leaf_shape = 1.0 - smoothstep(0.25, 0.49, length(blade * vec2(1.35, 0.88)));
-		float leaf_relief = 0.09 * leaf_shape * (vein - blade.x) - 0.018;
-		float crest = groove(pixel.y / 1.65 + 0.30 * sin(pixel.x / 2.1 + sin(pixel.y * 0.65)), 0.028);
-		float reflection = 0.125 * crest * smoothstep(0.20, 0.77, seed(floor(pixel / vec2(3.8, 1.7))));
-		color += vec3(mix(mix(mineral, leaf_relief, green), reflection - 0.014, water));
-	}
+	vec3 color = mix(base, finished, 0.28);
 	// Register the approved crop to House 2's doorway and roof. Feather
 	// its perimeter into the adjoining wings of the same building.
 	vec2 uv = (pixel - vec2(586.0, 741.5)) / vec2(54.333333, 39.166667);

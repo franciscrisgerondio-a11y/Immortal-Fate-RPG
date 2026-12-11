@@ -119,10 +119,11 @@ visible fragments at the player's current zoom. The original city footprint
 and its 256 × 256 navigation grid determine road, entrance and actor scale.
 
 House 2 registers the approved cottage painting over its corresponding
-roof, beams, window and door. Elsewhere the renderer uses its
-timber, plaster and stone swatches, fitting their color variation to local
-lighting and architecture ownership. Painted contours guide sharp edges
-across the entire image. Leaves and ripples use separate surface patterns.
+roof, beams, window and door. Across the city, the close-view texture combines 24 overlapping painted
+sections aligned to the reference. The registration tracks local edges,
+and overlap blending avoids straight joins at district boundaries.
+Foliage, blossoms, roof courses, woodwork, steps, masonry and shorelines
+draw their detail from this painting. The shader adds a light surface pass.
 
 Run `godot res://tests/cityDetailReview.tscn -- /absolute/capture-directory`
 with a display to capture seven gameplay views spanning the northern estate,

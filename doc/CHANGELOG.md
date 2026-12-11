@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Repainted Galehaven’s exterior districts in the approved garden style. The city detail texture follows the existing painting, entrance locations, road grid and depth layers.
+
 - Added a localized close-view art study for the stele garden, refining its existing foliage, stairs and path edges.
 
 - Restored the original Galehaven planting and tripled close-view texture density along each axis. Visible chunks reconstruct from the compact city artwork in the background.
