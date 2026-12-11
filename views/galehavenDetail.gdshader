@@ -1,4 +1,5 @@
 shader_type canvas_item;
+uniform sampler2D overview : filter_nearest, repeat_disable;
 uniform sampler2D detail : filter_linear, repeat_disable;
 uniform sampler2D cottage_art : filter_linear_mipmap, repeat_disable;
 varying vec2 source_uv;
@@ -58,16 +59,15 @@ vec3 finish_surface(vec2 uv, vec3 base) {
 	float stone = -0.105 * joint + 0.046 * lip + 0.026 * (seed(floor(slab)) - 0.5) + 0.022 * grain;
 
 	// Glazed tile ribs, course seams, timber fibres and clustered leaves.
-	float roof = smoothstep(-0.018, 0.07, base.g - base.r)
-		* (1.0 - smoothstep(0.10, 0.22, base.g - base.b));
+	// Only dark, cool painted ceramic receives shingle relief.
+	float roof = roof_pass * smoothstep(0.015, 0.11, base.b - base.r)
+		* (1.0 - smoothstep(0.38, 0.62, base.g));
 	// Each shingle has a convex glazed face and a curved lower edge.
 	float course = p.y / 3.2;
 	float rib = p.x / 2.35 + mod(floor(course), 2.0) * 0.13;
 	float across = fract(rib);
 	float arch = sin(3.14159 * across);
 	float join = course - 0.16 * arch;
-	float neutral_glaze = 1.0 - smoothstep(0.055, 0.24, base.r - base.b);
-	roof = max(roof, roof_pass * neutral_glaze);
 	float glaze = 0.082 * (arch - 0.55) + 0.12 * groove(rib - 0.19, 0.055)
 		- 0.15 * groove(rib, 0.048) - 0.16 * groove(join, 0.035)
 		+ 0.085 * groove(join - 0.082, 0.025);
@@ -95,15 +95,7 @@ float swatch_light(vec2 point, vec4 rect, vec2 period) {
 vec3 city_finish(vec2 pixel, vec3 base, vec3 finished) {
 	vec3 color = finished;
 	// Keep the dominion palette and broad lighting in the underlying painting.
-	if (roof_pass > 0.5) {
-		float ceramic = 1.0 - smoothstep(0.08, 0.30, base.r - base.b);
-		// One complete scalloped tile course. Its lower lip is shared by
-		// neighbouring courses; sample the interior of the source swatch.
-		vec2 cell = fract(pixel / vec2(2.65, 3.35));
-		vec2 uv = (vec2(553.0, 145.0) + cell * vec2(43.0, 56.0)) / vec2(974.0, 707.0);
-		vec3 tile = texture(cottage_art, uv).rgb;
-		color = mix(color, clamp(base * 0.80 + (tile - vec3(0.34, 0.36, 0.37)) * 0.9 + 0.07, 0.0, 1.0), ceramic * 0.85);
-	} else if (architecture > 0.5) {
+	if (architecture > 0.5) {
 		float wood = smoothstep(0.06, 0.23, base.r - base.g);
 		float grain = swatch_light(pixel, vec4(178.0, 497.0, 18.0, 85.0), vec2(1.6, 6.5));
 		float plaster = swatch_light(pixel, vec4(273.0, 550.0, 57.0, 63.0), vec2(3.7, 4.1));
@@ -146,6 +138,6 @@ void fragment() {
 		COLOR.rgb = mix(base, city_finish(source_uv * vec2(1448.0, 1086.0), base, finish_surface(source_uv, base)), finish);
 	} else {
 		ivec2 native_pixel = ivec2(clamp(floor(source_uv * vec2(1448.0, 1086.0)), vec2(0.0), vec2(1447.0, 1085.0)));
-		COLOR.rgb = texelFetch(detail, native_pixel * 5 + ivec2(2), 0).rgb;
+		COLOR.rgb = texelFetch(overview, native_pixel, 0).rgb;
 	}
 }

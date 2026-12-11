@@ -31,7 +31,7 @@ func _ready() -> void:
 	print("Channel mismatches ", errors)
 	# Sample the actual magnified rendering path through a market roof and alley.
 	var region := Rect2i(574, 735, 93, 60)
-	var detail: Image = preload("res://data/galehavenDetail.png").get_image()
+	var detail: Image = preload("res://data/galehavenDetail.webp").get_image()
 	detail.convert(Image.FORMAT_RGB8)
 	if detail.get_size() != Vector2i(7240, 5430):
 		push_error("Galehaven detail texture must cover the full city at 5×.")

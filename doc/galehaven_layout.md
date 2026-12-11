@@ -1,8 +1,7 @@
 # Galehaven layout
 
 Godot reconstructs the submitted 1,448 × 1,086 design from its decoded
-RGB values in `data/galehavenColors.res`. The native color for each pixel
-also occupies the center of its 3 × 3 area in the detail texture. A pixel
+RGB values in `data/galehavenColors.res`. A separate native overview texture preserves each original pixel. A pixel
 ownership mask assigns ground, actor-sorted and overhead geometry. The
 renderer combines adjacent pixels on a row when they share an owner and
 chunk. This reduces the full map from 1,572,528 quads to 52,980. The playable artwork occupies 4,096 × 3,072 world pixels in a 256 × 256
@@ -76,12 +75,12 @@ proxy road layout still handles the mainland approach.
 
 ## Gameplay rendering and route checks
 
-The 4,344 × 3,258 close-view color field uses Lanczos reconstruction.
-Each original pixel is retained at the center of its 3 × 3 sample area.
-The shader samples this field on the existing MultiMesh geometry when
-magnified. At native scale the mesh uses the original RGB values. The pixel proof also checks a 360 × 192 magnified market crop against
-the detail field. Road widths, door heights and camera zoom stay at the
-approved gameplay scale.
+The 7,240 × 5,430 close-view WebP uses broadleaf and pine silhouettes,
+blossom trees and individual grass tufts across the planted areas. Galehaven
+uses 3× camera zoom. The close-view overlay samples the approved cottage at
+House 2 and limits ceramic relief to dark, cool painted roofs. The street
+mask includes paved stair landings, road shoulders and short gaps under
+decorative pillars. The native overview still uses the original RGB values.
 
 The ordered records in `data/galehavenSites.json` register entrances and
 gate bases in reference pixels. `data/galehavenDepth.png` records the
@@ -100,12 +99,6 @@ north, west and east gate arches. Each numbered JPEG sequence is 15 fps.
 Omit the frame directory to run just the movement check.
 
 
-At normal playing zoom the close renderer adds procedural surface detail at
-12 samples per original pixel along each axis (four times the previous
-3-sample spacing in each direction). Roof ownership and the reference
-palette guide glazed tile ribs and courses, stone joints, wood grain, leaf
-clusters and ripples. At overview scale the original RGB samples are used.
-
 The hero's normal sprite sorts at foot depth. A second pass draws the
 same animation frame at 53% opacity over scenery in Galehaven. A grace
 period of two physics ticks keeps consecutive steps on the walking cycle.
@@ -117,7 +110,7 @@ hardware frame rate.
 
 ## Approved close-view art
 
-The city texture measures 7,240 × 5,430 (five samples per original pixel on each axis). Its central samples preserve the native overview. Approach paths and greenery use painted regions from the same texture.
+The city texture measures 7,240 × 5,430 (five samples per original pixel on each axis). Approach paths and greenery use painted regions from the same texture.
 
 All exterior MultiMesh batches use the same close-view finish. The coordinate
 lattice is 60 samples per source pixel along each axis. The GPU evaluates
@@ -125,7 +118,7 @@ visible fragments at the player's current zoom. The original city footprint
 and its 256 × 256 navigation grid determine road, entrance and actor scale.
 
 House 2 registers the approved cottage painting over its corresponding
-roof, beams, window and door. Elsewhere the renderer uses its glazed tile,
+roof, beams, window and door. Elsewhere the renderer uses its
 timber, plaster and stone swatches, fitting their color variation to local
 lighting and architecture ownership. Painted contours guide sharp edges
 across the entire image. Leaves and ripples use separate surface patterns.

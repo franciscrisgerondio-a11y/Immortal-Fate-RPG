@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Redrew Galehaven vegetation with tree silhouettes and grass tufts, reduced exterior camera magnification to 3×, compressed the city detail art, and opened additional painted road and stair cells. Restricted ceramic relief to dark, cool roof surfaces.
+
 - Reconstructed the complete Galehaven exterior at 7,240 × 5,430, extended painted surfaces onto the mainland approaches, and enabled surface detail at intermediate zoom levels.
 
 - Applied the approved close-view art to Galehaven, with registered cottage artwork, shared architectural materials, sharper terrain edges, and seven district gameplay review points.

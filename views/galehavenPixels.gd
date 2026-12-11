@@ -59,7 +59,9 @@ static func build_batches() -> void:
 	var owners := mask.get_data()
 	detail_material = ShaderMaterial.new()
 	detail_material.shader = preload("res://views/galehavenDetail.gdshader")
-	detail_material.set_shader_parameter("detail", preload("res://data/galehavenDetail.png"))
+	var native := Image.create_from_data(WIDTH, HEIGHT, false, Image.FORMAT_RGB8, COLORS.pixels)
+	detail_material.set_shader_parameter("overview", ImageTexture.create_from_image(native))
+	detail_material.set_shader_parameter("detail", preload("res://data/galehavenDetail.webp"))
 	detail_material.set_shader_parameter("cottage_art", preload("res://data/galehavenCottageFinish.png"))
 	square = QuadMesh.new()
 	square.size = Vector2.ONE
@@ -112,5 +114,5 @@ func _draw() -> void:
 			var road := streets[y][x] == ":"
 			var source := Vector2(716, 734) if road else Vector2(350, 8)
 			var side := 12 if road else 8
-			draw_texture_rect_region(preload("res://data/galehavenDetail.png"),
+			draw_texture_rect_region(preload("res://data/galehavenDetail.webp"),
 				Rect2(x * 16, local_y * 16, 16, 16), Rect2(source * 5, Vector2.ONE * side * 5))

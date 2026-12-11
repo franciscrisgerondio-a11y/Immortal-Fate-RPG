@@ -765,7 +765,7 @@ func _present_exterior(spawn: Vector2i) -> bool:
 
 func _view_has_sightline(center: Vector2i) -> bool:
 	var full := Rect2i(_exterior_view.world_origin, Vector2i(_exterior_view.get_width(), _exterior_view.get_height()))
-	var visible: Vector2i = Vector2i((Vector2(_world_viewport.size) / (Config.WORLD_CAMERA_ZOOM * Config.TILE_SIZE * 2.0)).ceil())
+	var visible: Vector2i = Vector2i((Vector2(_world_viewport.size) / (_camera.zoom.x * Config.TILE_SIZE * 2.0)).ceil())
 	var sightline := Rect2i(center - visible, visible * 2 + Vector2i.ONE).grow(3)
 	return full.encloses(sightline.intersection(Rect2i(Vector2i.ZERO, TianxuMaps.WORLD_SIZE)))
 
@@ -885,7 +885,7 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 		else Vector2(_current_map.get_width(), _current_map.get_height()) * Config.TILE_SIZE
 	var corner: Vector2i = -_current_map.world_origin * Config.TILE_SIZE if exterior else Vector2i.ZERO
 	_camera.position = (Vector2.ONE * 0.5 - OverworldArt.CELL_CONTACT) * Config.TILE_SIZE
-	_camera.zoom = Vector2.ONE * Config.WORLD_CAMERA_ZOOM
+	_camera.zoom = Vector2.ONE * (3.0 if map_id == "wind_city" else Config.WORLD_CAMERA_ZOOM)
 	_camera.limit_left = corner.x
 	_camera.limit_top = corner.y
 	_camera.limit_right = corner.x + int(map_size.x)

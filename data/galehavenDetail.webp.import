@@ -3,21 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhfi57u3k1dpv"
-path="res://.godot/imported/galehavenDetail.png-1eeb7f04630f84e75d888224d01a2fc9.ctex"
+path="res://.godot/imported/galehavenDetail.webp-05eb8d68d17334a888421e7ce3329e5e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://data/galehavenDetail.png"
-dest_files=["res://.godot/imported/galehavenDetail.png-1eeb7f04630f84e75d888224d01a2fc9.ctex"]
+source_file="res://data/galehavenDetail.webp"
+dest_files=["res://.godot/imported/galehavenDetail.webp-05eb8d68d17334a888421e7ce3329e5e.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -254,6 +254,8 @@ func _check_galehaven_doors(game: GameController) -> void:
 			Vector2(620, 769), Vector2(1200, 850), Vector2(1000, 980)]:
 		_check_on_failure("solid pier, house or water at %s" % pixel,
 			not game._is_tile_walkable(GalehavenLayout.foot_tile(pixel)))
+	for tile in [Vector2i(76, 111), Vector2i(81, 111), Vector2i(39, 159), Vector2i(40, 159)]:
+		_check_on_failure("Stele garden and guesthouse approaches at %s" % tile, visited.has(tile))
 	var isolated := 0
 	for y in city.get_height():
 		for x in city.get_width():
