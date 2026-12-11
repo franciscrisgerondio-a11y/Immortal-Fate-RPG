@@ -142,10 +142,10 @@ void fragment() {
 	vec2 footprint = fwidth(source_uv) * vec2(1448.0, 1086.0);
 	if (max(footprint.x, footprint.y) < 0.98) {
 		vec3 base = texture(detail, source_uv).rgb;
-		float finish = 1.0 - smoothstep(0.17, 0.32, max(footprint.x, footprint.y));
+		float finish = 1.0 - smoothstep(0.34, 0.98, max(footprint.x, footprint.y));
 		COLOR.rgb = mix(base, city_finish(source_uv * vec2(1448.0, 1086.0), base, finish_surface(source_uv, base)), finish);
 	} else {
 		ivec2 native_pixel = ivec2(clamp(floor(source_uv * vec2(1448.0, 1086.0)), vec2(0.0), vec2(1447.0, 1085.0)));
-		COLOR.rgb = texelFetch(detail, native_pixel * 3 + ivec2(1), 0).rgb;
+		COLOR.rgb = texelFetch(detail, native_pixel * 5 + ivec2(2), 0).rgb;
 	}
 }

@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Reconstructed the complete Galehaven exterior at 7,240 × 5,430, extended painted surfaces onto the mainland approaches, and enabled surface detail at intermediate zoom levels.
+
 - Applied the approved close-view art to Galehaven, with registered cottage artwork, shared architectural materials, sharper terrain edges, and seven district gameplay review points.
 
 - Galehaven keeps the hero’s walking cycle across tile boundaries and shows a translucent copy of the current animation frame under occluding scenery. Magnified roof tiles, timber, stone, foliage and water have reference-anchored surface detail. Shared-depth row runs reduce the full city geometry to 52,980 quads.

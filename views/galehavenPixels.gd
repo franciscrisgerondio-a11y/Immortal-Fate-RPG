@@ -108,5 +108,9 @@ func _draw() -> void:
 		if local_y >= 0 and local_y < GalehavenReference.ART_BOUNDS.size.y:
 			continue
 		for x in streets[y].length():
-			var color := Color("#ded0ad") if streets[y][x] == ":" else Color("#627b42")
-			draw_rect(Rect2(x * 16, local_y * 16, 16, 16), color)
+			# Extend the painted stone and greenery across the approach tiles.
+			var road := streets[y][x] == ":"
+			var source := Vector2(716, 734) if road else Vector2(350, 8)
+			var side := 12 if road else 8
+			draw_texture_rect_region(preload("res://data/galehavenDetail.png"),
+				Rect2(x * 16, local_y * 16, 16, 16), Rect2(source * 5, Vector2.ONE * side * 5))

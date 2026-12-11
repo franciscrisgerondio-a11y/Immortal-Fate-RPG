@@ -117,6 +117,8 @@ hardware frame rate.
 
 ## Approved close-view art
 
+The city texture measures 7,240 × 5,430 (five samples per original pixel on each axis). Its central samples preserve the native overview. Approach paths and greenery use painted regions from the same texture.
+
 All exterior MultiMesh batches use the same close-view finish. The coordinate
 lattice is 60 samples per source pixel along each axis. The GPU evaluates
 visible fragments at the player's current zoom. The original city footprint

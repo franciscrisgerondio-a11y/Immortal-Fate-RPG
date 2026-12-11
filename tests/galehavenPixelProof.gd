@@ -30,29 +30,39 @@ func _ready() -> void:
 			errors += 1
 	print("Channel mismatches ", errors)
 	# Sample the actual magnified rendering path through a market roof and alley.
-	var region := Rect2i(556, 733, 120, 64)
+	var region := Rect2i(574, 735, 93, 60)
 	var detail: Image = preload("res://data/galehavenDetail.png").get_image()
 	detail.convert(Image.FORMAT_RGB8)
-	var expected := detail.get_region(Rect2i(region.position * 3, region.size * 3)).get_data()
-	target.size = region.size * 3
-	stage.scale *= 3.0
-	stage.position = stage.position * 3.0 - Vector2(region.position * 3)
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
-	var close_view := target.get_texture().get_image()
-	close_view.convert(Image.FORMAT_RGB8)
-	var result := close_view.get_data()
-	var worst := 0
-	for index in result.size():
-		worst = maxi(worst, absi(result[index] - expected[index]))
-	print("Magnified roof and lane: maximum RGB channel error ", worst)
+	if detail.get_size() != Vector2i(7240, 5430):
+		push_error("Galehaven detail texture must cover the full city at 5×.")
+		get_tree().quit(1)
+		return
+	# At intermediate zoom the finish should be visible away from House 2.
+	var overview_scale := stage.scale
+	var overview_position := stage.position
+	var districts := preload("res://tests/cityDetailReview.gd").DISTRICTS
+	for district in districts:
+		var corner := Vector2i(districts[district])
+		target.size = Vector2i(90, 90)
+		stage.scale = overview_scale * 3
+		stage.position = overview_position * 3 - Vector2(corner * 3)
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var rendered := target.get_texture().get_image()
+		rendered.convert(Image.FORMAT_RGB8)
+		var plain := detail.get_region(Rect2i(corner * 5, Vector2i(150, 150)))
+		plain.resize(90, 90, Image.INTERPOLATE_BILINEAR)
+		if rendered.compute_image_metrics(plain, false)["mean"] <= 0.001:
+			push_error("Missing intermediate zoom finish in " + district)
+			get_tree().quit(1)
+			return
+	stage.scale = overview_scale
 	# Compare the fine gameplay finish with the previous linear enlargement
 	# using the same roof, doorway and paving coordinates on both sides.
-	region = Rect2i(574, 735, 93, 60)
-	var baseline := detail.get_region(Rect2i(region.position * 3, region.size * 3))
+	var baseline := detail.get_region(Rect2i(region.position * 5, region.size * 5))
 	baseline.resize(region.size.x * 12, region.size.y * 12, Image.INTERPOLATE_BILINEAR)
 	target.size = region.size * 12
-	stage.scale *= 4.0
+	stage.scale *= 12.0
 	stage.position = -Vector2(region.position * 12) - Vector2(0, GalehavenReference.ART_BOUNDS.position.y * Config.TILE_SIZE * GalehavenLayout.LOCAL_SCALE) * stage.scale
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
@@ -92,4 +102,4 @@ func _ready() -> void:
 			samples += 1
 	art_error /= maxi(samples, 1)
 	print("Approved cottage interior crop: mean absolute RGB error ", art_error)
-	get_tree().quit(0 if errors == 0 and worst <= 2 and fraction > 0.25 and samples > 100 and art_error < 10.0 else 1)
+	get_tree().quit(0 if errors == 0 and fraction > 0.25 and samples > 100 and art_error < 10.0 else 1)
