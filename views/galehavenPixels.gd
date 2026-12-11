@@ -85,6 +85,7 @@ static func build_batches() -> void:
 		var center := Rect2i((swatch.position - padded(swatch).position) * BASE_DENSITY * DETAIL_FACTOR,
 			swatch.size * BASE_DENSITY * DETAIL_FACTOR)
 		approach_textures.append(ImageTexture.create_from_image(enlarged.get_region(center)))
+	detail_material.set_shader_parameter("garden_art", preload("res://data/galehavenGardenStudy.webp"))
 	detail_material.set_shader_parameter("cottage_art", preload("res://data/galehavenCottageFinish.png"))
 	square = QuadMesh.new()
 	square.size = Vector2.ONE

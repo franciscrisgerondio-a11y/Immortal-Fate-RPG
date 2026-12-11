@@ -1,4 +1,6 @@
 shader_type canvas_item;
+uniform sampler2D garden_art : filter_linear, repeat_disable;
+uniform bool garden_enabled = true;
 uniform sampler2D page : filter_linear, repeat_disable;
 uniform vec4 page_bounds = vec4(0.0);
 uniform sampler2D overview : filter_nearest, repeat_disable;
@@ -128,6 +130,11 @@ vec3 city_finish(vec2 pixel, vec3 base, vec3 finished) {
 		vec2 edge = min(uv, 1.0 - uv) * vec2(54.333333, 39.166667);
 		float blend = smoothstep(0.0, 1.7, min(edge.x, edge.y));
 		color = mix(color, texture(cottage_art, uv).rgb, blend);
+	}
+	vec2 garden_uv = (pixel - vec2(392.0, 407.0)) / vec2(123.0, 82.0);
+	if (garden_enabled && all(greaterThanEqual(garden_uv, vec2(0.0))) && all(lessThan(garden_uv, vec2(1.0)))) {
+		vec4 garden = texture(garden_art, garden_uv);
+		color = mix(color, garden.rgb, garden.a);
 	}
 	return color;
 }

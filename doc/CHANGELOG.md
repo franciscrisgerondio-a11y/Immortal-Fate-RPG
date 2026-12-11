@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added a localized close-view art study for the stele garden, refining its existing foliage, stairs and path edges.
+
 - Restored the original Galehaven planting and tripled close-view texture density along each axis. Visible chunks reconstruct from the compact city artwork in the background.
 
 - Redrew Galehaven vegetation with tree silhouettes and grass tufts, reduced exterior camera magnification to 3×, compressed the city detail art, and opened additional painted road and stair cells. Restricted ceramic relief to dark, cool roof surfaces.

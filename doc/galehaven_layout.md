@@ -129,3 +129,5 @@ with a display to capture seven gameplay views spanning the northern estate,
 western caves, plaza, eastern gardens, residential market, waterfront and
 southern gate. The pixel proof also compares the registered House 2 crop
 with the approved painting, accounting for texture sampling.
+
+The garden preview registers a masked detail painting over reference rectangle (392, 407), size 123 × 82. It blends into the existing planting and paving at the edges.
