@@ -1,4 +1,6 @@
 shader_type canvas_item;
+uniform sampler2D page : filter_linear, repeat_disable;
+uniform vec4 page_bounds = vec4(0.0);
 uniform sampler2D overview : filter_nearest, repeat_disable;
 uniform sampler2D detail : filter_linear, repeat_disable;
 uniform sampler2D cottage_art : filter_linear_mipmap, repeat_disable;
@@ -133,7 +135,10 @@ vec3 city_finish(vec2 pixel, vec3 base, vec3 finished) {
 void fragment() {
 	vec2 footprint = fwidth(source_uv) * vec2(1448.0, 1086.0);
 	if (max(footprint.x, footprint.y) < 0.98) {
-		vec3 base = texture(detail, source_uv).rgb;
+		vec2 pixel = source_uv * vec2(1448.0, 1086.0);
+		vec3 base = page_bounds.z > 0.0
+			? texture(page, (pixel - page_bounds.xy) / max(page_bounds.zw, vec2(1.0))).rgb
+			: texture(detail, source_uv).rgb;
 		float finish = 1.0 - smoothstep(0.34, 0.98, max(footprint.x, footprint.y));
 		COLOR.rgb = mix(base, city_finish(source_uv * vec2(1448.0, 1086.0), base, finish_surface(source_uv, base)), finish);
 	} else {

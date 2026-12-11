@@ -6,9 +6,22 @@ const WIDTH := 1448
 const HEIGHT := 1086
 const SCALE := 1024.0 / WIDTH
 const CHUNK := 64
+const BASE_DENSITY := 5
+const DETAIL_FACTOR := 3
+const SOURCE_TEXTURE := preload("res://data/galehavenDetail.webp")
+
 static var batches: Dictionary = {}
 static var square: QuadMesh
 static var detail_material: ShaderMaterial
+static var source_image: Image
+static var approach_textures: Array[Texture2D] = []
+
+# Each visible chunk shares one high-density texture across all its depth layers.
+var chunk_parts: Dictionary = {}
+var resident: Dictionary = {}
+var pending_task := -1
+var pending_chunk := Vector2i.ZERO
+var pending_image: Image
 
 var streets: PackedStringArray
 var offset: Vector2i
@@ -51,6 +64,10 @@ static func mount(layer: Dictionary, ground: Node2D, world: Node2D, overhead: No
 			part.position -= (parent.position - origin) / magnification
 		part.scale = Vector2.ONE * SCALE
 		parent.add_child(part)
+		var corner := Vector2i(key.x, key.y)
+		if not floor_node.chunk_parts.has(corner):
+			floor_node.chunk_parts[corner] = []
+		floor_node.chunk_parts[corner].append(part)
 
 
 static func build_batches() -> void:
@@ -61,7 +78,13 @@ static func build_batches() -> void:
 	detail_material.shader = preload("res://views/galehavenDetail.gdshader")
 	var native := Image.create_from_data(WIDTH, HEIGHT, false, Image.FORMAT_RGB8, COLORS.pixels)
 	detail_material.set_shader_parameter("overview", ImageTexture.create_from_image(native))
-	detail_material.set_shader_parameter("detail", preload("res://data/galehavenDetail.webp"))
+	detail_material.set_shader_parameter("detail", SOURCE_TEXTURE)
+	source_image = SOURCE_TEXTURE.get_image()
+	for swatch in [Rect2i(350, 8, 8, 8), Rect2i(716, 734, 12, 12)]:
+		var enlarged := reconstruct(swatch)
+		var center := Rect2i((swatch.position - padded(swatch).position) * BASE_DENSITY * DETAIL_FACTOR,
+			swatch.size * BASE_DENSITY * DETAIL_FACTOR)
+		approach_textures.append(ImageTexture.create_from_image(enlarged.get_region(center)))
 	detail_material.set_shader_parameter("cottage_art", preload("res://data/galehavenCottageFinish.png"))
 	square = QuadMesh.new()
 	square.size = Vector2.ONE
@@ -103,6 +126,76 @@ static func build_batches() -> void:
 				batches[Vector3i(left, top, owner)] = mesh
 
 
+# The guard pixels supply the Lanczos filter on both sides of a chunk edge.
+static func padded(area: Rect2i) -> Rect2i:
+	return area.grow(1).intersection(Rect2i(0, 0, WIDTH, HEIGHT))
+
+
+static func reconstruct(area: Rect2i) -> Image:
+	var region := padded(area)
+	var patch := source_image.get_region(Rect2i(region.position * BASE_DENSITY, region.size * BASE_DENSITY))
+	patch.resize(patch.get_width() * DETAIL_FACTOR, patch.get_height() * DETAIL_FACTOR, Image.INTERPOLATE_LANCZOS)
+	return patch
+
+
+static func chunk_area(corner: Vector2i) -> Rect2i:
+	return Rect2i(corner, Vector2i(CHUNK, CHUNK)).intersection(Rect2i(0, 0, WIDTH, HEIGHT))
+
+
+func _prepare_chunk(corner: Vector2i) -> void:
+	pending_image = reconstruct(chunk_area(corner))
+
+
+func _process(_delta: float) -> void:
+	var transform_to_screen := get_global_transform_with_canvas()
+	var inverse := transform_to_screen.affine_inverse()
+	var local_rect := (inverse * get_viewport_rect()).grow(CHUNK * SCALE)
+	var visible_area := Rect2i(Rect2(local_rect.position / SCALE, local_rect.size / SCALE))
+	var center := visible_area.get_center()
+	var close_view := transform_to_screen.x.length() * SCALE > BASE_DENSITY
+	for corner: Vector2i in resident.keys():
+		if not close_view or not visible_area.intersects(chunk_area(corner)):
+			for part: MultiMeshInstance2D in chunk_parts[corner]:
+				part.material = detail_material
+			resident.erase(corner)
+	if pending_task >= 0:
+		if not WorkerThreadPool.is_task_completed(pending_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(pending_task)
+		pending_task = -1
+		var area := chunk_area(pending_chunk)
+		if close_view and visible_area.intersects(area):
+			var material := detail_material.duplicate() as ShaderMaterial
+			var region := padded(area)
+			material.set_shader_parameter("page", ImageTexture.create_from_image(pending_image))
+			material.set_shader_parameter("page_bounds", Vector4(region.position.x, region.position.y, region.size.x, region.size.y))
+			for part: MultiMeshInstance2D in chunk_parts[pending_chunk]:
+				part.material = material
+			resident[pending_chunk] = true
+		pending_image = null
+	if not close_view:
+		return
+	var first := visible_area.position.clampi(0, maxi(WIDTH, HEIGHT)) / CHUNK * CHUNK
+	var best_distance := INF
+	for y in range(first.y, mini(visible_area.end.y, HEIGHT), CHUNK):
+		for x in range(first.x, mini(visible_area.end.x, WIDTH), CHUNK):
+			var corner := Vector2i(x, y)
+			if resident.has(corner):
+				continue
+			var distance := float(center.distance_squared_to(chunk_area(corner).get_center()))
+			if distance < best_distance:
+				best_distance = distance
+				pending_chunk = corner
+	if best_distance < INF:
+		pending_task = WorkerThreadPool.add_task(_prepare_chunk.bind(pending_chunk))
+
+
+func _exit_tree() -> void:
+	if pending_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(pending_task)
+		pending_task = -1
+
+
 func _draw() -> void:
 	# Only the mainland approach strips are outside the authored city.
 	for y in streets.size():
@@ -112,7 +205,4 @@ func _draw() -> void:
 		for x in streets[y].length():
 			# Extend the painted stone and greenery across the approach tiles.
 			var road := streets[y][x] == ":"
-			var source := Vector2(716, 734) if road else Vector2(350, 8)
-			var side := 12 if road else 8
-			draw_texture_rect_region(preload("res://data/galehavenDetail.webp"),
-				Rect2(x * 16, local_y * 16, 16, 16), Rect2(source * 5, Vector2.ONE * side * 5))
+			draw_texture_rect(approach_textures[int(road)], Rect2(x * 16, local_y * 16, 16, 16), false)

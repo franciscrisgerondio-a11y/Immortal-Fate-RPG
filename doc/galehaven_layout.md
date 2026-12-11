@@ -22,7 +22,9 @@ crossing of the south gate.
 
 After importing in Godot, run
 `godot --headless --path . res://tests/exteriorRunner.tscn`.
-The runner checks road connectivity, the path to all 54 entrances, the
+Run `godot --headless res://tests/galehavenDensityProof.tscn` to reconstruct every close-view chunk, check the cumulative texel count, and verify texture installation and release when scrolling.
+
+The exterior runner checks road connectivity, the path to all 54 entrances, the
 story room IDs, the render layers, and an actual south-gate crossing.
 
 ## High-resolution drawing checkpoint
@@ -75,8 +77,7 @@ proxy road layout still handles the mainland approach.
 
 ## Gameplay rendering and route checks
 
-The 7,240 × 5,430 close-view WebP uses broadleaf and pine silhouettes,
-blossom trees and individual grass tufts across the planted areas. Galehaven
+The 7,240 × 5,430 WebP stores the original planting. Above five screen pixels per reference pixel, visible 64-pixel chunks are reconstructed on a worker into a continuous 21,720 × 16,290 sampling grid. Each chunk includes a one-reference-pixel guard for Lanczos filtering. Offscreen textures are released. The mainland approach swatches use the same reconstruction. Galehaven
 uses 3× camera zoom. The close-view overlay samples the approved cottage at
 House 2 and limits ceramic relief to dark, cool painted roofs. The street
 mask includes paved stair landings, road shoulders and short gaps under
