@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Renamed the “Flagged defeats” heading in Table I of the [CSC 171 paper](../Papers/README.md) to “Potentially Avoidable Defeats” in Word and PDF. The counts are unchanged.
+
 - The [CSC 171 comparison](testing.md#phase-3-comparison-runner) now uses one fixed search budget without a decision timer. The offline research trainer ranks only by wins, changes only six evaluation weights and keeps trained checkpoints isolated. The [paper](../Papers/README.md) reports the 384 fixed-budget Blade games. The running baseline retained 2,552 verified Arena games and archived the timed results. Live combat keeps its 150 ms target and ordinary balance training retains its original scoring.
 
 - Updated both page headers and the Word subject to CSC 171 – Introduction to Artificial Intelligence. The [paper and supporting data](../Papers/README.md) now live in `Papers/CSC-171/`.

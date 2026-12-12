@@ -24,7 +24,7 @@ Campaign and validation chose different first actions in **9 of 24 positions**. 
 
 The [paper draft](README.md) uses 384 games from the first 48 development deals, with Blade as the focal school in realms 1–4. In the [original extract](CSC-171/blade-interim.csv), filter to `budget = arena`. The other 384 rows preserve the earlier timed experiment. The paper excludes those rows. No full C or D results are available.
 
-To reproduce Table I, sum `won` and `avoidable` by realm and group. Each cell covers 12 opponents, two seats and two opening assignments. Standard Minimax (B) won 96 of 192 games and random legal play (A) won 50. The difference is 23.96 percentage points. The tactical audit flagged 21 potentially avoidable defeats for B and 14 for A. Neither policy used genetically trained weights.
+To reproduce Table I, sum `won` for **Wins** and `avoidable` for **Potentially Avoidable Defeats** by realm and group. Each cell covers 12 opponents, two seats and two opening assignments. Standard Minimax (B) won 96 of 192 games and random legal play (A) won 50. The difference is 23.96 percentage points. The tactical audit flagged 21 potentially avoidable defeats for B and 14 for A. Neither policy used genetically trained weights.
 
 Pair A and B by realm, opponent, seed, seat and opener. Both won in 33 assignments, both lost in 79, B alone won in 63 and A alone won in 17. An alternative move that survives a recorded reply does not guarantee a win.
 
