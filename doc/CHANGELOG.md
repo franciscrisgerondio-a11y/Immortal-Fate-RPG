@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Completed [Phase 1 of the AI study](testing.md#phase-1-standard-minimax). Saved the original settings, card definitions, nine-realm schedule and a replay check for 54 Standard Minimax games. The check compares every recorded decision and outcome without changing campaign settings or installing trained profiles.
+
 - Added a [combat AI research roadmap](research_roadmap.md) that orders the baseline checks, four-group experiment, training cost analysis, campaign verification and paper writing. It identifies which tools still need to be built.
 
 - Added a [single-file AI walkthrough](ai_workflow.html) covering New Game, encounters, Minimax turns, boss behavior and all four outcomes. It also explains how offline training, Arena opponents and automated test players relate to the campaign.

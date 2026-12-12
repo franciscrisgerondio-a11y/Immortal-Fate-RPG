@@ -31,6 +31,8 @@ Campaign and validation chose different first actions in **9 of 24 positions**. 
 
 The [research roadmap](../doc/research_roadmap.md) turns these recommendations into an ordered study of Standard Minimax and one versus three offline training cycles.
 
+**Phase 1 result.** The [Standard Minimax replay](../doc/testing.md#phase-1-standard-minimax) reproduced 583 decisions across 54 complete matches at a fixed search budget. This establishes a repeatable starting point. Whether training improves performance under the campaign clock remains open.
+
 1. **Test promotion under campaign conditions.** Repeat the same paired deals for the incumbent and finalists under both validation and campaign budgets, including authored bosses. Compare rankings, difficulty, worst matchups, tactical errors and decision time. [Checkers research on training depth](https://www.graham-kendall.com/papers/ak2012a.pdf) motivates the test. The outcome in this game remains open.
 2. **Measure search mistakes.** Use small positions with a forced win, a single surviving defense or a draw-dependent combo. Separate errors in candidate generation, hidden-information handling and scoring.
 3. **Spend extra training time where it matters.** Retest close results on new seeds, keep a stable set of reference opponents across generations and record play styles alongside genome diversity. Reserve fresh matchups for the final decision.

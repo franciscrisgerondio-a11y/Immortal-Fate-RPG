@@ -30,7 +30,7 @@ A hit can skip a phase. Healing never reverses a transition. After boss turns 1,
 
 ## Offline optimization
 
-Follow the [research roadmap](research_roadmap.md) to compare the original settings with one and three training cycles. The trainer below handles one run at a time.
+Follow the [research roadmap](research_roadmap.md) to compare the original settings with one and three training cycles. The [Phase 1 replay](testing.md#phase-1-standard-minimax) preserves the original school-specific settings for Group B. The trainer below handles one run at a time.
 
 The [playtest driver](testing.md#combat-and-training) schedules paired Minimax mirrors, cross-school matchups and separate offline training processes. Use `--cross-pairs 2` to check both opening orders and both shuffle assignments per matchup. Minimax estimates Poison and Bloom using the same per-stack rates as the battle engine. The [school results](testing.md#school-balance) describe equal-stat preset decks at the screening budget.
 

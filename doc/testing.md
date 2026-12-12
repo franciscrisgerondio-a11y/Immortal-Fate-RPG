@@ -4,6 +4,7 @@
 
 | Question | Check | Evidence |
 |---|---|---|
+| Can we reproduce Standard Minimax? | [Phase 1 replay](#phase-1-standard-minimax) | [54 match records](../Papers/phase1/matches.jsonl) |
 | Does extra GA training help? | [Research roadmap](research_roadmap.md) | Four-group study planned |
 | Do the presets compete evenly? | [Swap hands and openers](#combat-and-training) | [School results](#school-balance) |
 | Can the pilot reach the chosen ending? | [Earn a campaign](#campaigns-and-natural-quests) | [Earned routes](#earned-campaign-and-school-requests) |
@@ -97,6 +98,35 @@ Check **Frozen profile tests** in `REPORT.md`. Each training job’s `result.jso
 Open `build/playtests/<run>/REPORT.md` for campaign progress, costly encounters, saved claims, mirror results, school standings, card observations, matchups and offline finalists. `manifest.json` records the catalog, source fingerprint, engine version and exact arguments. `summary.json` supports comparisons. Each job has a result and a separate attempt directory containing its game log, console output and isolated user data. These outputs are ignored by Git.
 
 Repeat the same command with the same run name to run pending jobs. Add `--retry` to repeat failed or incomplete jobs in a fresh profile. Completed jobs are reused only for the same plan, engine and source fingerprint. Use a new name after changes. The report command can read an interrupted plan and shows unfinished jobs as pending. A missing result, failed validation, timeout or incomplete quest route produces a nonzero exit status. A balance finding only changes the exit status with `--strict`. Read the [verification record](#automated-playtest-screen) for measured examples.
+
+## Phase 1 Standard Minimax
+
+On 12 December 2026, the [research baseline](research_roadmap.md#1-record-the-starting-point) used game revision `9cc38c4`, Godot `4.7.2.stable.official.ed1daf0bf`, Python 3.15.2 and one worker on Windows 11 with an AMD Ryzen 7 7730U and 16 GiB RAM. The [balance plan](../Papers/phase1/balance_plan.json) preserves the full revision, source fingerprint, hardware, school order and job arguments. It schedules 360 fights per realm. The 3,240-game schedule was generated only.
+
+**Group B** uses the [built-in rival settings](../ai/profiles.gd) that start a training run without a deployed profile. The [snapshot](../Papers/phase1/settings.jsonl) contains a settings row, 108 early-stage presets with ordered decks, stat shares, computed stats and tactics, then 151 card definitions. The pinned game revision supplies the [battle rules](../rules/battleEngine.gd) and [school effects](../rules/schoolCombat.gd). No champions or archived profiles were present.
+
+The [replay](../Papers/phase1/replay.gd) uses the same 900-action limit and one possible hidden hand as the offline training matches. Both seats use Standard Minimax with their own school settings. The separate balance screen uses generic weights and a 260-action limit. Neither uses the campaign clock.
+
+| Realm | Games | Decisions | Rounds | Opening player wins |
+|---|---:|---:|---:|---:|
+| 1 | 18 | 250 | 117 | 8 |
+| 5 | 18 | 169 | 82 | 8 |
+| 9 | 18 | 164 | 81 | 10 |
+| **Total** | **54** | **583** | **280** | **26** |
+
+Each realm covers Fire, Earth and Sword. One deal per matchup gives 18 distinct deals across the three realms. Each deal uses both openers. Different schools also swap seats. These are development deals for checking repeatability. Keep them out of the final study.
+
+### Reproduce the records
+
+Use the checkout containing the Phase 1 files and unchanged game code. Follow [Start small](#start-small) to configure Godot and import the project. Run the following command twice in separate processes from the project root.
+
+```powershell
+& $env:GODOT --headless --path . --script res://Papers/phase1/replay.gd
+```
+
+Each run writes to `build/phase1/` and compares the settings and [match records](../Papers/phase1/matches.jsonl) against the saved files by SHA-256. Exit code zero means both matched. Each match lists the schools in seat order, deal seed, opening seat, winning seat, round count and final HP. Each decision records the seat, round, plays, completed search depth and work performed. Seats start at zero. Time measurements are excluded. A draw can prompt a new decision within a turn.
+
+**Other checks.** Seven Python tests, 32 combat AI checks and all four smoke jobs passed. The smoke run covered 1,078 prepared checks for 96 school requests, 29 Chapter 1 battles, 156 Realm 1 balance games and a two-generation Thunder rehearsal that kept the current profile. It installed nothing. The opening player won both mirror games for Earth and Wood and neither for Fist. Two games per school are too few to justify tuning.
 
 ## School balance
 

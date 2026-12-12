@@ -1,6 +1,6 @@
 # Combat AI research roadmap
 
-**Start here.** Save a reproducible record of how Standard Minimax plays before training any replacements. Then test whether one round of offline training helps and whether two more rounds justify their cost.
+**Phase 1 complete.** The [Standard Minimax baseline](testing.md#phase-1-standard-minimax) is saved. Next, [set the comparison rules](#2-set-the-rules-for-a-fair-comparison) before training any replacements.
 
 Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offline. A developer reviews any proposed settings before players can encounter them.
 
@@ -17,9 +17,9 @@ One generation is a round of testing competing versions of an enemy. A cycle con
 
 ## 1. Record the starting point
 
-- [ ] Record the Git revision, Godot version, hardware, card rules, starting decks, stats, AI settings and any installed profiles. Save a copy of the original settings for group B.
-- [ ] Plan a baseline across all 12 schools and nine realms. Include identical-school matches to measure the opening advantage and cross-school matches to measure balance.
-- [ ] Run the [existing checks](testing.md#start-small) and a small repeatable Minimax match set. Save the match records and verify that repeating a fixed search budget gives the same decisions and outcomes.
+- [x] Save the [environment and revision](../Papers/phase1/balance_plan.json) and [Group B settings](../Papers/phase1/settings.jsonl), including 151 card definitions and all 108 school and realm presets. No trained profiles were installed.
+- [x] Schedule 864 identical-school and 2,376 cross-school battles across all nine realms. The 3,240 battles are planned for screening. The full schedule has not been played in Phase 1.
+- [x] Run the [existing checks](testing.md#start-small) and reproduce [54 Group B matches](../Papers/phase1/matches.jsonl). All 583 decisions, winners and final health values matched.
 
 From the project root with Godot configured, preview the nine balance jobs without playing any battles.
 
@@ -27,7 +27,7 @@ From the project root with Godot configured, preview the nine balance jobs witho
 python tools/playtest.py balance --cross-pairs 2 --plan --run research-baseline-plan
 ```
 
-**Done when** another person can reproduce the starting matches using the saved settings. The [earlier school results](testing.md#school-balance) and [24-position experiment](../Papers/COMPARISON.md#experiment-with-the-three-search-budgets) provide background. Neither measured the effect of GA training.
+Use the [replay instructions](testing.md#phase-1-standard-minimax) to check the saved results. The [earlier school results](testing.md#school-balance) and [24-position experiment](../Papers/COMPARISON.md#experiment-with-the-three-search-budgets) provide background. Neither measured the effect of GA training.
 
 ## 2. Set the rules for a fair comparison
 

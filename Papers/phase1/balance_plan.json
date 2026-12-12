@@ -1,0 +1,200 @@
+{
+  "game_revision": "9cc38c44156737c5e07523a05cceab5ac8139d7f",
+  "source": "e06176588cad3c94b773749a68b90454537f6bc7d83fee3c04536774cd37d5b6",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "environment": {
+    "os": "Windows 11 x64 build 26300",
+    "cpu": "AMD Ryzen 7 7730U",
+    "logical_processors": 16,
+    "ram_gib": 16,
+    "python": "3.15.2",
+    "workers": 1
+  },
+  "schools": [
+    "blade",
+    "spear",
+    "sword",
+    "fist",
+    "palm",
+    "finger",
+    "fire",
+    "water",
+    "thunder",
+    "wind",
+    "earth",
+    "wood"
+  ],
+  "jobs": {
+    "balance-1": {
+      "kind": "balance",
+      "args": [
+        "--script",
+        "res://tests/playtestBalance.gd",
+        "--",
+        "1",
+        "4",
+        "2",
+        "42000",
+        "260",
+        "0"
+      ],
+      "realm": 1,
+      "mirrors": 4,
+      "cross": 2,
+      "shared_deal": false,
+      "expected": 360
+    },
+    "balance-2": {
+      "kind": "balance",
+      "args": [
+        "--script",
+        "res://tests/playtestBalance.gd",
+        "--",
+        "2",
+        "4",
+        "2",
+        "42000",
+        "260",
+        "0"
+      ],
+      "realm": 2,
+      "mirrors": 4,
+      "cross": 2,
+      "shared_deal": false,
+      "expected": 360
+    },
+    "balance-3": {
+      "kind": "balance",
+      "args": [
+        "--script",
+        "res://tests/playtestBalance.gd",
+        "--",
+        "3",
+        "4",
+        "2",
+        "42000",
+        "260",
+        "0"
+      ],
+      "realm": 3,
+      "mirrors": 4,
+      "cross": 2,
+      "shared_deal": false,
+      "expected": 360
+    },
+    "balance-4": {
+      "kind": "balance",
+      "args": [
+        "--script",
+        "res://tests/playtestBalance.gd",
+        "--",
+        "4",
+        "4",
+        "2",
+        "42000",
+        "260",
+        "0"
+      ],
+      "realm": 4,
+      "mirrors": 4,
+      "cross": 2,
+      "shared_deal": false,
+      "expected": 360
+    },
+    "balance-5": {
+      "kind": "balance",
+      "args": [
+        "--script",
+        "res://tests/playtestBalance.gd",
+        "--",
+        "5",
+        "4",
+        "2",
+        "42000",
+        "260",
+        "0"
+      ],
+      "realm": 5,
+      "mirrors": 4,
+      "cross": 2,
+      "shared_deal": false,
+      "expected": 360
+    },
+    "balance-6": {
+      "kind": "balance",
+      "args": [
+        "--script",
+        "res://tests/playtestBalance.gd",
+        "--",
+        "6",
+        "4",
+        "2",
+        "42000",
+        "260",
+        "0"
+      ],
+      "realm": 6,
+      "mirrors": 4,
+      "cross": 2,
+      "shared_deal": false,
+      "expected": 360
+    },
+    "balance-7": {
+      "kind": "balance",
+      "args": [
+        "--script",
+        "res://tests/playtestBalance.gd",
+        "--",
+        "7",
+        "4",
+        "2",
+        "42000",
+        "260",
+        "0"
+      ],
+      "realm": 7,
+      "mirrors": 4,
+      "cross": 2,
+      "shared_deal": false,
+      "expected": 360
+    },
+    "balance-8": {
+      "kind": "balance",
+      "args": [
+        "--script",
+        "res://tests/playtestBalance.gd",
+        "--",
+        "8",
+        "4",
+        "2",
+        "42000",
+        "260",
+        "0"
+      ],
+      "realm": 8,
+      "mirrors": 4,
+      "cross": 2,
+      "shared_deal": false,
+      "expected": 360
+    },
+    "balance-9": {
+      "kind": "balance",
+      "args": [
+        "--script",
+        "res://tests/playtestBalance.gd",
+        "--",
+        "9",
+        "4",
+        "2",
+        "42000",
+        "260",
+        "0"
+      ],
+      "realm": 9,
+      "mirrors": 4,
+      "cross": 2,
+      "shared_deal": false,
+      "expected": 360
+    }
+  }
+}
