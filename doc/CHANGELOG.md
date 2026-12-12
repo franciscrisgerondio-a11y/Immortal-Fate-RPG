@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Revised the [CSC 133 paper](../Papers/README.md) and [research roadmap](research_roadmap.md#playing-strength-experiment) to focus on whether offline genetic training improves Minimax’s win rate. The paper reports paired baseline results and proposes evolving six weights with decks and stats fixed. The existing difficulty trainer and active study are unchanged.
+
 - Added the [CSC 133 paper draft](../Papers/README.md) in editable Word and two-page PDF formats. Its [interim results](../Papers/SUMMARY.md#csc-133-interim-results) include 768 verified Blade games and separate completed baseline measurements from the planned genetic training comparisons.
 
 - Reduced [Minimax search time](testing.md#minimax-performance-replay) by 23.7% in a 48-decision replay. Search branches share a private read-only card cost table, reuse a random generator and skip unused evaluations, board copies and simulated End Turn messages. Live effects and search budgets are unchanged. The new replay checks moves and search counters across all twelve schools.

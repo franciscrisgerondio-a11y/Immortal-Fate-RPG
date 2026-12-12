@@ -1,5 +1,7 @@
 # Research library for combat AI
 
+**Optimizing Minimax in Immortal Fate Using an Offline Genetic Algorithm** asks whether training six evaluation weights improves timed play with the same cards, statistics and search limits. See the [proposed experiment](../doc/research_roadmap.md#playing-strength-experiment).
+
 **CSC 133 paper draft** · [Editable Word file](CSC-133/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.docx) · [Two-page PDF](CSC-133/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.pdf) · [Interim results and scope](SUMMARY.md#csc-133-interim-results)
 
 [Project documentation](../doc/README.md) · [Current AI](../doc/combat_ai.md) · [School balance](../doc/testing.md#school-balance)

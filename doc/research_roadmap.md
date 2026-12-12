@@ -4,6 +4,17 @@
 
 Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offline. A developer reviews any proposed settings before players can encounter them.
 
+## Playing strength experiment
+
+The [CSC 133 paper](../Papers/README.md) asks whether training helps Minimax win more games under the campaign clock. The [interim baseline](../Papers/SUMMARY.md#csc-133-interim-results) compares A and B only. The current trainer and [v1 protocol](../Papers/phase2/README.md) optimize difficulty. Preserve those records and finish the ongoing baseline. The following changes are proposed for the study before training C or D.
+
+- [ ] Record a separate protocol version, new seed roots and an isolated run folder. Keep A and B as controls. Replay all four groups on the same engine and combat revision for the final comparison.
+- [ ] Implement a research mode that evolves only the six position weights. Freeze decks, statistics, combination priority, search width, sampling rules and budgets. Verify the frozen fields after crossover, mutation, reseeding and checkpoint selection.
+- [ ] Rank candidates by wins on common training deals. After each 30-generation cycle with 12 candidates per generation, compare two finalists and the incumbent on separate matched validation deals. Keep the incumbent on a tie for first. Save C after cycle one and D after cycle three. Reserve unseen deals for the final comparison.
+- [ ] Measure the change in campaign win rate in percentage points for C minus B, D minus C and D minus B. Give each school and realm combination equal weight. Keep bosses separate. Estimate 95% intervals with 10,000 paired bootstrap samples, resampling training repeats and then deals while preserving seats and openers. Report Arena outcomes, tactical errors, latency and training hours alongside the primary result.
+
+The 50% rival and 65% boss targets remain game balance checks. A higher win rate alone cannot authorize deployment.
+
 ## What we will compare
 
 | Group | What plays the matches | What the comparison tells us |
@@ -29,7 +40,7 @@ python tools/playtest.py balance --cross-pairs 2 --plan --run research-baseline-
 
 Use the [replay instructions](testing.md#phase-1-standard-minimax) to check the saved results. The [earlier school results](testing.md#school-balance) and [24-position experiment](../Papers/COMPARISON.md#experiment-with-the-three-search-budgets) provide background. Neither measured the effect of GA training.
 
-## 2. Set the rules for a fair comparison
+## 2. Record the original v1 difficulty comparison
 
 - [x] Reserve separate seed ranges for training, validation, rehearsals, selection and the final study. Record independent repeats and cycle roots in the [v1 protocol](../Papers/phase2/protocol.json).
 - [x] Define common opponents and shuffle seeds, reverse opening turns and swap rival seats. Check that A and B keep the same loadout and record allowed C and D changes.
@@ -51,6 +62,8 @@ The [protocol checks](testing.md#phase-2-comparison-protocol) verify the schedul
 
 ## 4. Try the design on nine cases
 
+- [ ] Verify the [playing strength experiment](#playing-strength-experiment) before using pilot results for the paper. The existing runner uses the v1 difficulty objective.
+
 - [ ] Use Fire, Earth and Sword at realms 1, 5 and 9. First rehearse the workflow with short jobs. Then time a full training cycle before committing to the larger schedule.
 - [ ] Compare A–D on practice deals. Use the [study scheduler](testing.md#run-or-resume-the-development-baseline) with six workers for fixed-budget Arena games. Wait for all six to finish before measuring campaign decisions at the 150 ms target with one worker.
 - [ ] Estimate total runtime and how much results vary across seeds. Use those estimates to set the number of independent repeats and deals for the full study. Record the final plan before starting it.
@@ -61,13 +74,13 @@ The [protocol checks](testing.md#phase-2-comparison-protocol) verify the schedul
 
 - [ ] Cover all 108 school–realm combinations for rivals. Evaluate bosses separately using their actual encounter decks and stats. Keep boss optimization limited to tactics.
 - [ ] Save all selected versions before revealing the shared final results. Evaluate A–D against the same reserved opponents and deals, including unfamiliar matchups. Record each version’s performance under campaign timing.
-- [ ] Run a separate comparison with rival decks and stats held fixed. This shows how much of any improvement comes from Minimax’s decisions rather than a stronger loadout.
+- [ ] Confirm that A–D use identical decks and statistics in the primary comparison. Report any later experiment that evolves the loadout separately.
 
 **Done when** every scheduled match has a result or a documented reason for exclusion. Archive the settings, seeds, raw CSV files, run logs and generated reports together.
 
 ## 6. Decide whether extra training is worthwhile
 
-- [ ] Compare B with C and C with D. Report differences in percentage points and 95% confidence intervals. Keep games from the same deal together and account for independent training runs.
+- [ ] Compare campaign win rates for B with C, C with D and B with D. Report differences in percentage points and 95% confidence intervals. Keep games from the same deal together and account for independent training runs.
 - [ ] Check missed wins, avoidable defeats, Qi use, combinations, battle length, worst matchups and decision times. Report typical and slow decisions alongside training hours per cycle.
 - [ ] Check whether offline rankings hold under campaign timing. Explain any changes by school or realm. Three cycles use more computation, so this comparison measures the value of extra training. It cannot isolate the effect of restarting training.
 

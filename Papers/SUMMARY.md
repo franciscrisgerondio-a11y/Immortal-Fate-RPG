@@ -24,7 +24,11 @@ Campaign and validation chose different first actions in **9 of 24 positions**. 
 
 The [paper draft](README.md) uses the [first 48 complete development deals](CSC-133/blade-interim.csv) from 12 December 2026. Each row was checked against the saved battle history. This is a fixed extract of the ongoing Phase 3 run, with Blade as the subject in realms 1–4. The full [protocol](phase2/README.md) covers additional schools and realms. Groups C and D have no full training results yet.
 
-To reproduce Table I, sum `won` by realm, budget and group. A is random play and B is Standard Minimax. Each cell covers 12 opponents, two seats and two opening assignments. For each realm, calculate the absolute difference between the win percentage and 50%, then average the four differences. The campaign gaps were 20.83 points for A and 2.60 for B. The Arena gap for B was 4.17 points despite a pooled win rate of 50%.
+To reproduce Table I, sum `won` by realm, budget and group. A is random play and B is Standard Minimax. Each cell covers 12 opponents, two seats and two opening assignments. In campaign games B won 101 of 192 and A won 56 of 192, a difference of 23.44 percentage points. In Arena B won 96 and A won 50, a difference of 23.96 points. Neither group used genetic training.
+
+Match A and B by realm, opponent, seed, seat and opener within campaign games. Both won in 35 assignments, both lost in 70, B alone won in 66 and A alone won in 21. Summing `avoidable` gives 18 flagged defeats for B and 12 for A. Surviving the recorded reply does not guarantee a win.
+
+The [proposed experiment](../doc/research_roadmap.md#playing-strength-experiment) measures gains over B from evolving six evaluation weights. The original [v1 protocol](phase2/README.md) measures distance from a difficulty target. For that separate measure, mean absolute gaps from 50% were 20.83 points for A and 2.60 for B in campaign games, and 4.17 for B in Arena.
 
 Pair B across budgets by seed, opponent, realm, seat and opener. Blade won both games in 61 pairs, lost both in 56, won only in campaign in 40 and won only in Arena in 35. Both agents changed budgets. These descriptive results cannot establish a training benefit or predict human difficulty. The [performance replay](../doc/testing.md#minimax-performance-replay) and the earlier search probe used separate workloads.
 
