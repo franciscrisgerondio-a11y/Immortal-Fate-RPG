@@ -5,7 +5,7 @@
 | Question | Check | Evidence |
 |---|---|---|
 | Can we reproduce Standard Minimax? | [Phase 1 replay](#phase-1-standard-minimax) | [54 match records](../Papers/phase1/matches.jsonl) |
-| Does extra GA training help? | [Research roadmap](research_roadmap.md) | Four-group study planned |
+| Are the comparison rules ready? | [Phase 2 checks](#phase-2-comparison-protocol) | [Study protocol](../Papers/phase2/README.md) |
 | Do the presets compete evenly? | [Swap hands and openers](#combat-and-training) | [School results](#school-balance) |
 | Can the pilot reach the chosen ending? | [Earn a campaign](#campaigns-and-natural-quests) | [Earned routes](#earned-campaign-and-school-requests) |
 | Does the quest logic count the right events? | [Prepared request cases](../tests/testSchoolRequests.gd) | 1,078 checks across 96 requests |
@@ -101,6 +101,8 @@ Repeat the same command with the same run name to run pending jobs. Add `--retry
 
 ## Phase 1 Standard Minimax
 
+Read the [Phase 1 report](../Papers/phase1/README.md) for the study question, match design and limits of the evidence.
+
 On 12 December 2026, the [research baseline](research_roadmap.md#1-record-the-starting-point) used game revision `9cc38c4`, Godot `4.7.2.stable.official.ed1daf0bf`, Python 3.15.2 and one worker on Windows 11 with an AMD Ryzen 7 7730U and 16 GiB RAM. The [balance plan](../Papers/phase1/balance_plan.json) preserves the full revision, source fingerprint, hardware, school order and job arguments. It schedules 360 fights per realm. The 3,240-game schedule was generated only.
 
 **Group B** uses the [built-in rival settings](../ai/profiles.gd) that start a training run without a deployed profile. The [snapshot](../Papers/phase1/settings.jsonl) contains a settings row, 108 early-stage presets with ordered decks, stat shares, computed stats and tactics, then 151 card definitions. The pinned game revision supplies the [battle rules](../rules/battleEngine.gd) and [school effects](../rules/schoolCombat.gd). No champions or archived profiles were present.
@@ -127,6 +129,21 @@ Use the checkout containing the Phase 1 files and unchanged game code. Follow [S
 Each run writes to `build/phase1/` and compares the settings and [match records](../Papers/phase1/matches.jsonl) against the saved files by SHA-256. Exit code zero means both matched. Each match lists the schools in seat order, deal seed, opening seat, winning seat, round count and final HP. Each decision records the seat, round, plays, completed search depth and work performed. Seats start at zero. Time measurements are excluded. A draw can prompt a new decision within a turn.
 
 **Other checks.** Seven Python tests, 32 combat AI checks and all four smoke jobs passed. The smoke run covered 1,078 prepared checks for 96 school requests, 29 Chapter 1 battles, 156 Realm 1 balance games and a two-generation Thunder rehearsal that kept the current profile. It installed nothing. The opening player won both mirror games for Earth and Wood and neither for Fist. Two games per school are too few to justify tuning.
+
+## Phase 2 comparison protocol
+
+The [study plan](../Papers/phase2/README.md) defines matched assignments, allowed changes, selection criteria and handling of failed comparisons. From the imported project root with Godot configured as in [Start small](#start-small), run the following checks.
+
+```powershell
+python tools/study_protocol.py
+python tools/study_protocol.py --preview rehearsal
+python tests/test_study_protocol.py
+& $env:GODOT --headless --path . --script res://Papers/phase2/check.gd
+```
+
+The planner prints the protocol fingerprint, cycle roots and game counts. A preview writes one assignment per line under `build/phase2/`. Choose `development`, `rehearsal` or `selection`. The nine-case rehearsal produces 3,456 assignments. The final block has counts only. None of these commands runs training, plays a battle or installs a profile.
+
+The seven Python checks cover the v1 fingerprint, matched deals, reserved study block, invalid schedules, profile changes, target gaps and validation thresholds. The Godot check verified the configured search budgets, 18 boss cases, 72 mixed decks and 1,513,728 distinct trainer seed values across every school, realm and role, including rehearsal roots. The [Phase 3 runner](research_roadmap.md#3-build-the-missing-experiment-tools-and-finish-the-baseline) remains to be implemented.
 
 ## School balance
 

@@ -6,6 +6,10 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Implemented [Phase 2](../Papers/phase2/README.md) with a versioned study plan, matched assignments, a separate final seed range and checks for profile changes, target difficulty, tactical mistakes and decision time. The [verification commands](testing.md#phase-2-comparison-protocol) exercise the plan without training or affecting gameplay.
+
+- Added the [Phase 1 research report](../Papers/phase1/README.md) with the match design, search depths, opening-player results and limits of the repeatability check.
+
 - Completed [Phase 1 of the AI study](testing.md#phase-1-standard-minimax). Saved the original settings, card definitions, nine-realm schedule and a replay check for 54 Standard Minimax games. The check compares every recorded decision and outcome without changing campaign settings or installing trained profiles.
 
 - Added a [combat AI research roadmap](research_roadmap.md) that orders the baseline checks, four-group experiment, training cost analysis, campaign verification and paper writing. It identifies which tools still need to be built.

@@ -4,7 +4,7 @@
 
 The search probe describes revision `79df295`. Later school tuning changed combat values. The newer match simulations measure wins across decks, while the probe compares individual decisions on fixed boards. See the [current offline seed protocol](../doc/combat_ai.md#experiment-seeds) for separate training, validation and test deals.
 
-[Findings](SUMMARY.md) · [Comparison with the game](COMPARISON.md) · [Catalog as CSV](catalog.csv) · [Combat AI guide](../doc/combat_ai.md) · [Phase 1 replay](../doc/testing.md#phase-1-standard-minimax)
+[Findings](SUMMARY.md) · [Comparison with the game](COMPARISON.md) · [Catalog as CSV](catalog.csv) · [Combat AI guide](../doc/combat_ai.md) · [Phase 1 report](phase1/README.md) · [Phase 2 protocol](phase2/README.md)
 
 Collected on 12 December 2026. The library covers **77 works**. Of these, **50** have a local PDF and **27** have a reference link only. Each note identifies a connection to the game or an experiment worth trying.
 

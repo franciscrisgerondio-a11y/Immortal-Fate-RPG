@@ -1,6 +1,6 @@
 # Combat AI research roadmap
 
-**Phase 1 complete.** The [Standard Minimax baseline](testing.md#phase-1-standard-minimax) is saved. Next, [set the comparison rules](#2-set-the-rules-for-a-fair-comparison) before training any replacements.
+**Phases 1 and 2 complete.** Read the [baseline report](../Papers/phase1/README.md) and [comparison protocol](../Papers/phase2/README.md). Next, [connect the protocol to the match runner](#3-build-the-missing-experiment-tools-and-finish-the-baseline).
 
 Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offline. A developer reviews any proposed settings before players can encounter them.
 
@@ -31,12 +31,12 @@ Use the [replay instructions](testing.md#phase-1-standard-minimax) to check the 
 
 ## 2. Set the rules for a fair comparison
 
-- [ ] Choose several starting seeds in advance. A seed is a number that lets us repeat a training run or deal. Reserve separate deals for training, validation, pilot rehearsals and the final study.
-- [ ] Give all groups the same opponents and corresponding shuffle seeds. Alternate who starts and swap seating assignments where the rules allow. Keep decks and stats identical for A and B. Record every change allowed for C and D.
-- [ ] Define the primary measure as the gap between the observed win rate and the intended difficulty against simulated opponents. Targets are 50% for rivals and 65% for bosses. Report the two roles separately.
-- [ ] Decide how much improvement would justify extra training, which tactical mistakes would block a release and how much decision time is acceptable. Record these criteria before comparing results.
+- [x] Reserve separate seed ranges for training, validation, rehearsals, selection and the final study. Record independent repeats and cycle roots in the [v1 protocol](../Papers/phase2/protocol.json).
+- [x] Define common opponents and shuffle seeds, reverse opening turns and swap rival seats. Check that A and B keep the same loadout and record allowed C and D changes.
+- [x] Measure the absolute gap from the intended win rate against simulated opponents. Score rivals against 50% and bosses against 65% separately.
+- [x] Set the minimum gain at three percentage points, define paired uncertainty estimates, block tactical regressions and cap the campaign's 95th percentile decision time at 200 ms.
 
-**Done when** the study plan specifies the match schedule, measurements, treatment of failed matches and rules for choosing a profile. Keep the final study deals untouched until step 5.
+The [protocol checks](testing.md#phase-2-comparison-protocol) verify the schedule and thresholds. Keep the final study deals untouched until step 5.
 
 ## 3. Build the missing experiment tools and finish the baseline
 

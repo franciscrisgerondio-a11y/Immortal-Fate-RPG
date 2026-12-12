@@ -61,6 +61,8 @@ Pilots use their own three ranges. They play two deals per opponent in each stag
 
 Use the same engine, code, inputs, archive and root to reproduce a result. Reusing a root after reviewing its final results is a replay. For a new evaluation after tuning, choose a fresh root in advance and retain the earlier report. Distinct seeds can still produce the same cards by chance.
 
+The [four-group study](../Papers/phase2/README.md) reserves separate blocks 7–10 for development, rehearsal, selection and the final comparison. Its [planner](../tools/study_protocol.py) leaves the shared final block closed. The study's three-point improvement and 200 ms timing criteria apply to the separate campaign selection panel. The existing single-run trainer still uses its own validation checks.
+
 ### Reports and deployment
 
 Each run creates a separate directory under `build/combat_training/`. The JSON report includes the root, `seed_version`, `training[].seeds`, `validation_seeds` and `test.seeds`. The zero-based `selected` index identifies an elite, with `-1` for the incumbent. See `test.selected` for the locked result. A separate `test.incumbent` appears when an elite qualified. Each evaluation records opponent order, pair results, rounds, resource use, search work and p50/p95/max decision times in microseconds. The time figures cover the candidate's Minimax decisions. The gate ignores timings. **Compare AIs** presents a shorter summary in the Arena.

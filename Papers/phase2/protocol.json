@@ -1,0 +1,44 @@
+{
+  "version": "combat-study-v1",
+  "baseline_sha256": "4bcb41f79695d4c5c58fdc24bf7e71a3f788fd4c9b4b36e4eab64b3aa42ab5d3",
+  "schools": ["blade", "spear", "sword", "fist", "palm", "finger", "fire", "water", "thunder", "wind", "earth", "wood"],
+  "realms": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "pilot_schools": ["fire", "earth", "sword"],
+  "pilot_realms": [1, 5, 9],
+  "boss_cases": {
+    "echo_1": 2, "echo_2": 3, "echo_3": 4, "echo_4": 5,
+    "echo_5": 6, "echo_6": 7, "echo_7": 8, "echo_8_sword": 9,
+    "lord_1": 1, "lord_2": 2, "lord_3": 3, "lord_4": 4,
+    "lord_5": 5, "lord_6": 6, "lord_7": 7, "lord_8": 8,
+    "ravak_1": 9, "ravak_2": 9
+  },
+  "groups": {
+    "A": {"agent": "random", "cycles": 0},
+    "B": {"agent": "minimax", "cycles": 0},
+    "C": {"agent": "minimax", "cycles": 1},
+    "D": {"agent": "minimax", "cycles": 3}
+  },
+  "allowed_changes": {
+    "rival": ["weights", "combo", "width", "deck", "shares"],
+    "boss": ["weights", "combo", "width"]
+  },
+  "training": {"generations": 30, "population": 12, "archived_opponents": 0, "seed_version": "combat-v1"},
+  "study_roots": [103001, 103003, 103007],
+  "stages": {
+    "development": {"block": 7, "root": 101001, "groups": ["A", "B"], "deals_per_opponent": 1},
+    "rehearsal": {"block": 8, "root": 102001, "groups": ["A", "B", "C", "D"], "deals_per_opponent": 1},
+    "selection": {"block": 9, "groups": ["A", "B", "C", "D"], "deals_per_opponent": 4},
+    "final": {"block": 10, "groups": ["A", "B", "C", "D"], "deals_per_opponent": 4}
+  },
+  "budgets": {
+    "arena": {"actions": 16000},
+    "campaign": {"actions": 20000, "target_ms": 150, "workers": 1}
+  },
+  "targets_pct": {"rival": 50, "boss": 65},
+  "minimum_gain_pp": 3,
+  "campaign_p95_limit_ms": 200,
+  "no_increase": ["missed", "avoidable", "short", "wrath"],
+  "confidence_pct": 95,
+  "bootstrap_repeats": 10000,
+  "retry_limit": 1
+}
