@@ -4,6 +4,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Renamed the default branch from `Trial-Branch-Testing-Purposes-Only` to `main`.
+
 - Merged `seamless-town-route` into `Trial-Branch-Testing-Purposes-Only` to consolidate town routes, village illustrations and Galehaven artwork on one branch.
 
 - Replaced the village sprite composites with original north-up illustrations of the buildings, grounds, walls, vegetation and static fixtures.
