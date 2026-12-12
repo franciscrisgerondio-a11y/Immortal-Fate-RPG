@@ -60,7 +60,9 @@ func _draw() -> void:
 		return
 
 	var ts: float = float(Config.TILE_SIZE)
-	var half_view: Vector2i = Vector2i((get_viewport_rect().size / (ts * 2.0 * Config.WORLD_CAMERA_ZOOM)).ceil())
+	var camera := get_viewport().get_camera_2d()
+	var zoom := camera.zoom.x if camera else Config.WORLD_CAMERA_ZOOM
+	var half_view: Vector2i = Vector2i((get_viewport_rect().size / (ts * 2.0 * zoom)).ceil())
 	var margin: Vector2i = half_view * 2 + Vector2i(3, 3)
 	var first: Vector2i = (_player_tile - margin).clamp(Vector2i.ZERO, Vector2i(_map_def.get_width(), _map_def.get_height()))
 	var last: Vector2i = (_player_tile + margin).clamp(Vector2i.ZERO, Vector2i(_map_def.get_width(), _map_def.get_height()))

@@ -4,6 +4,53 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Merged `seamless-town-route` into `Trial-Branch-Testing-Purposes-Only` to consolidate town routes, village illustrations and Galehaven artwork on one branch.
+
+- Replaced the village sprite composites with original north-up illustrations of the buildings, grounds, walls, vegetation and static fixtures.
+
+- Composited each village’s buildings into registered map artwork, replacing individually rendered building sprites.
+
+- Expanded the Driftwood concept’s paved lanes, painted grass, river shallows and earthen routes across all 36 villages and the connected mainland. Added a painted overhead house façade that uses the existing doorstep registration.
+
+- Added a Driftwood exterior art preview, with painted village paving, grass banks and the trail toward Galehaven registered to the connected mainland.
+
+- Refined the existing artwork for the eleven other capital exteriors at three times their original texture dimensions, with local detail enhancement and matching filtered gate roof crops.
+
+- Repainted Galehaven’s exterior districts in the approved garden style. The city detail texture follows the existing painting, entrance locations, road grid and depth layers.
+
+- Added a localized close-view art study for the stele garden, refining its existing foliage, stairs and path edges.
+
+- Restored the original Galehaven planting and tripled close-view texture density along each axis. Visible chunks reconstruct from the compact city artwork in the background.
+
+- Redrew Galehaven vegetation with tree silhouettes and grass tufts, reduced exterior camera magnification to 3×, compressed the city detail art, and opened additional painted road and stair cells. Restricted ceramic relief to dark, cool roof surfaces.
+
+- Reconstructed the complete Galehaven exterior at 7,240 × 5,430, extended painted surfaces onto the mainland approaches, and enabled surface detail at intermediate zoom levels.
+
+- Applied the approved close-view art to Galehaven, with registered cottage artwork, shared architectural materials, sharper terrain edges, and seven district gameplay review points.
+
+- Galehaven keeps the hero’s walking cycle across tile boundaries and shows a translucent copy of the current animation frame under occluding scenery. Magnified roof tiles, timber, stone, foliage and water have reference-anchored surface detail. Shared-depth row runs reduce the full city geometry to 52,980 quads.
+
+- Replaced Galehaven’s enlarged block collision with a foot-contact street map, corrected the 54 entrance approaches, and routed walkers under the gate roofs between solid piers. Close views use 4,344 × 3,258 reconstructed color samples. Architecture and foliage use silhouette depth masks.
+
+- Expanded playable Galehaven fourfold along each axis, sized ordinary house doors to the standing hero, and mapped entrances, routes and mainland gates onto the larger grid.
+- Added reproducible Godot player-frame measurements and documented the road and door scale conflict in the Galehaven reference.
+
+- Replaced the simplified Galehaven geometry with one colored square per supplied reference pixel in the Godot exterior renderer.
+
+- Added hand-placed Galehaven waterfront, plaza, cave, arena, and wall details to the in-game pixel renderer.
+
+- Added a native 3840 × 2880 Galehaven geometry blockout for reviewing the traced layout, with image-space pavement connectivity checks.
+
+- Redrew Galehaven from code-defined pixel geometry following the approved city layout and its 54 entrance approaches. [Galehaven layout and verification](galehaven_layout.md)
+
+- Rebuilt Galehaven from modular walls, roof pieces, gates, stairs and door blocks. Connected 54 entrances to the civic plaza and retained all 23 numbered story rooms. [Galehaven layout and verification](galehaven_layout.md)
+
+- Replaced the Galehaven backdrop with terrain, buildings, and scenery built from the approved sprites. The old capital painting no longer loads in the game.
+
+- Integrated the 45 rebuilt Galehaven buildings and all 24 approved environment sprites at their fixed design positions across the three overworld layers.
+
+- Added Design Anchors and Gate Walkthrough to Galehaven’s location HUD. Review registered landmark placements on the live map and follow the walkable route beneath the south gate.
+
 - Separated Galehaven’s registered capital artwork into ground, architecture at character height, and overhead roofs. The three layers preserve the original image and fixed positions while the southern gate remains walkable.
 
 - Added a dedicated overhead pass for capital and village gate roofs. Terrain draws underneath the character and fixture pass, with walls, rails, and gate posts at character height. Gate walkability still comes from the map tiles.

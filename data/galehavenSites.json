@@ -1,0 +1,474 @@
+[
+ {
+  "name": "Noble Clan Mansion",
+  "x": 200,
+  "y": 135,
+  "left": 134,
+  "right": 222,
+  "top": 91
+ },
+ {
+  "name": "Ancestral Hall",
+  "x": 182,
+  "y": 197,
+  "left": 125,
+  "right": 233,
+  "top": 140
+ },
+ {
+  "name": "Hall of Laws and Punishments",
+  "x": 595,
+  "y": 262,
+  "left": 543,
+  "right": 650,
+  "top": 192
+ },
+ {
+  "name": "Command Tower",
+  "x": 965,
+  "y": 170,
+  "left": 933,
+  "right": 998,
+  "top": 38
+ },
+ {
+  "name": "Tribulation Tower",
+  "x": 484,
+  "y": 171,
+  "left": 448,
+  "right": 519,
+  "top": 39
+ },
+ {
+  "name": "Noble Clan Estate",
+  "x": 1251,
+  "y": 134,
+  "left": 1203,
+  "right": 1319,
+  "top": 81
+ },
+ {
+  "name": "City Lord's Mansion",
+  "x": 724,
+  "y": 162,
+  "left": 603,
+  "right": 842,
+  "top": 88
+ },
+ {
+  "name": "Secluded Cultivation Caves",
+  "x": 128,
+  "y": 326,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "Spirit Gathering Pavilion",
+  "x": 215,
+  "y": 459,
+  "left": 189,
+  "right": 251,
+  "top": 413
+ },
+ {
+  "name": "Pillar Hall",
+  "x": 339,
+  "y": 207,
+  "left": 307,
+  "right": 375,
+  "top": 153
+ },
+ {
+  "name": "School Hall",
+  "x": 855,
+  "y": 259,
+  "left": 799,
+  "right": 913,
+  "top": 190
+ },
+ {
+  "name": "Herb Gardens",
+  "x": 1136,
+  "y": 377,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "Spiritual Plantation",
+  "x": 1300,
+  "y": 377,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "Scripture and Dao Pavilion",
+  "x": 442,
+  "y": 409,
+  "left": 402,
+  "right": 481,
+  "top": 255
+ },
+ {
+  "name": "Meditation Hall",
+  "x": 537,
+  "y": 350,
+  "left": 470,
+  "right": 600,
+  "top": 305
+ },
+ {
+  "name": "Breakthrough Altar",
+  "x": 571,
+  "y": 433,
+  "left": 542,
+  "right": 602,
+  "top": 379
+ },
+ {
+  "name": "Alchemy House",
+  "x": 924,
+  "y": 398,
+  "left": 890,
+  "right": 962,
+  "top": 340
+ },
+ {
+  "name": "Pill Pavilion",
+  "x": 1045,
+  "y": 324,
+  "left": 1017,
+  "right": 1073,
+  "top": 285
+ },
+ {
+  "name": "Alchemy Hall",
+  "x": 1060,
+  "y": 386,
+  "left": 1037,
+  "right": 1088,
+  "top": 345
+ },
+ {
+  "name": "Sparring Ring",
+  "x": 322,
+  "y": 490,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "Enlightenment Stone Forest",
+  "x": 469,
+  "y": 506,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "Stele Garden",
+  "x": 507,
+  "y": 512,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "Artifact Forging Pavilion",
+  "x": 1098,
+  "y": 492,
+  "left": 1042,
+  "right": 1144,
+  "top": 400
+ },
+ {
+  "name": "Array and Formation Hall",
+  "x": 1018,
+  "y": 475,
+  "left": 987,
+  "right": 1051,
+  "top": 410
+ },
+ {
+  "name": "Spirit Beast Sanctuary",
+  "x": 1251,
+  "y": 506,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "Grand Auction House",
+  "x": 182,
+  "y": 665,
+  "left": 102,
+  "right": 252,
+  "top": 577
+ },
+ {
+  "name": "Myriad Treasures Hall",
+  "x": 352,
+  "y": 674,
+  "left": 298,
+  "right": 408,
+  "top": 595
+ },
+ {
+  "name": "Spirit Stone Exchange",
+  "x": 480,
+  "y": 674,
+  "left": 428,
+  "right": 535,
+  "top": 605
+ },
+ {
+  "name": "Clinic",
+  "x": 1011,
+  "y": 710,
+  "left": 956,
+  "right": 1070,
+  "top": 652
+ },
+ {
+  "name": "Spirit Vein Well",
+  "x": 990,
+  "y": 844,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "Healing Pools",
+  "x": 1010,
+  "y": 905,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "General Shop",
+  "x": 111,
+  "y": 758,
+  "left": 83,
+  "right": 143,
+  "top": 720
+ },
+ {
+  "name": "Immortal Tavern",
+  "x": 154,
+  "y": 893,
+  "left": 114,
+  "right": 198,
+  "top": 829
+ },
+ {
+  "name": "Restaurant",
+  "x": 300,
+  "y": 889,
+  "left": 259,
+  "right": 346,
+  "top": 824
+ },
+ {
+  "name": "Talisman Guild",
+  "x": 950,
+  "y": 512,
+  "left": 917,
+  "right": 980,
+  "top": 462
+ },
+ {
+  "name": "Spirit Beast Stables",
+  "x": 1313,
+  "y": 471,
+  "left": 1264,
+  "right": 1369,
+  "top": 412
+ },
+ {
+  "name": "Flying Boat Docks",
+  "x": 1241,
+  "y": 764,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "Spirit Teahouse",
+  "x": 383,
+  "y": 894,
+  "left": 350,
+  "right": 413,
+  "top": 837
+ },
+ {
+  "name": "Inn",
+  "x": 423,
+  "y": 792,
+  "left": 399,
+  "right": 460,
+  "top": 755
+ },
+ {
+  "name": "Bounty and Mercenary Hall",
+  "x": 501,
+  "y": 879,
+  "left": 444,
+  "right": 554,
+  "top": 821
+ },
+ {
+  "name": "House 7",
+  "x": 825,
+  "y": 731,
+  "left": 787,
+  "right": 863,
+  "top": 694
+ },
+ {
+  "name": "Dormitory East",
+  "x": 1074,
+  "y": 641,
+  "left": 1018,
+  "right": 1131,
+  "top": 587
+ },
+ {
+  "name": "Sky Port",
+  "x": 1253,
+  "y": 799,
+  "left": 0,
+  "right": 0,
+  "top": 0
+ },
+ {
+  "name": "Immortal Guesthouse",
+  "x": 258,
+  "y": 760,
+  "left": 229,
+  "right": 284,
+  "top": 715
+ },
+ {
+  "name": "Dormitory West",
+  "x": 419,
+  "y": 626,
+  "left": 388,
+  "right": 451,
+  "top": 586
+ },
+ {
+  "name": "House 1",
+  "x": 622,
+  "y": 731,
+  "left": 585,
+  "right": 654,
+  "top": 690
+ },
+ {
+  "name": "House 2",
+  "x": 626,
+  "y": 780,
+  "left": 574,
+  "right": 660,
+  "top": 740
+ },
+ {
+  "name": "House 3",
+  "x": 624,
+  "y": 846,
+  "left": 578,
+  "right": 658,
+  "top": 796
+ },
+ {
+  "name": "House 4",
+  "x": 823,
+  "y": 843,
+  "left": 785,
+  "right": 862,
+  "top": 800
+ },
+ {
+  "name": "House 5",
+  "x": 300,
+  "y": 790,
+  "left": 276,
+  "right": 320,
+  "top": 757
+ },
+ {
+  "name": "House 6",
+  "x": 485,
+  "y": 790,
+  "left": 456,
+  "right": 511,
+  "top": 741
+ },
+ {
+  "name": "House 8",
+  "x": 828,
+  "y": 783,
+  "left": 780,
+  "right": 870,
+  "top": 745
+ },
+ {
+  "name": "House 9",
+  "x": 930,
+  "y": 663,
+  "left": 881,
+  "right": 980,
+  "top": 598
+ },
+ {
+  "name": "Alchemist",
+  "x": 1230,
+  "y": 427,
+  "left": 1208,
+  "right": 1260,
+  "top": 385
+ },
+ {
+  "name": "South Gate",
+  "x": 724,
+  "y": 969,
+  "left": 615,
+  "right": 832,
+  "top": 878
+ },
+ {
+  "name": "North Gate",
+  "x": 724,
+  "y": 81,
+  "left": 637,
+  "right": 811,
+  "top": 0
+ },
+ {
+  "name": "Palace Gate",
+  "x": 724,
+  "y": 366,
+  "left": 640,
+  "right": 810,
+  "top": 279
+ },
+ {
+  "name": "West Gate",
+  "x": 54,
+  "y": 571,
+  "left": 0,
+  "right": 110,
+  "top": 483
+ },
+ {
+  "name": "East Gate",
+  "x": 1394,
+  "y": 571,
+  "left": 1340,
+  "right": 1448,
+  "top": 482
+ }
+]

@@ -90,6 +90,14 @@ func settlement(map: MapDef, city: bool) -> void:
 	map.spawns["arrival"] = map.spawns["south"]
 	_add_settlement_content(map, terrain, plan, used, city)
 	map.rows = MapBuilder.to_rows(terrain)
+	if not city:
+		# The three-tile margin blends the village into its surroundings.
+		map.exterior_art.append({
+			"bounds": Rect2i(Vector2i.ZERO, extent).grow(3),
+			"layers": ["res://assets/village_art/" + map.id + "_illustration.webp"],
+			"illustrated_village": true,
+			"linear_filter": true,
+		})
 
 
 static func _building(map: MapDef, terrain: Array[PackedStringArray], placement: Dictionary, index: int, service: String) -> Vector2i:
@@ -107,6 +115,7 @@ static func _building(map: MapDef, terrain: Array[PackedStringArray], placement:
 	map.landmarks.append({
 		"asset": art, "tile": address, "lot": body, "width": lot.size.x, "index": index,
 		"threshold": Vector2(0.5, 1.0), "source_name": placement["name"],
+		"painted": map.id.contains("_village"),
 	})
 	if index >= 0:
 		var id: String = "%s@%d" % [map.id, index]

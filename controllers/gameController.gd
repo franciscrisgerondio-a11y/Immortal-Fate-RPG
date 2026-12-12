@@ -31,6 +31,11 @@ var _world_viewport: SubViewport
 var _world_root: Node2D = null
 var _map_view: MapView = null
 var _debug_overlay: DebugGridOverlay = null
+var _galehaven_review: Node2D
+var _galehaven_controls: HBoxContainer
+var _galehaven_anchors: Button
+var _galehaven_gate: Button
+var _galehaven_status: Label
 var _location_hud: PanelContainer
 var _location_name: Label
 var _location_details: Label
@@ -125,6 +130,9 @@ func _build_world() -> void:
 	_map_view = MapView.new()
 	_world_root.add_child(_map_view)
 
+	_galehaven_review = preload("res://views/galehavenReview.gd").new()
+	_world_root.add_child(_galehaven_review)
+
 	_debug_overlay = DebugGridOverlay.new()
 	_world_root.add_child(_debug_overlay)
 
@@ -171,6 +179,26 @@ func _build_ui() -> void:
 	_location_details.theme_type_variation = &"TianxuCaption"
 	_location_details.add_theme_font_size_override("font_size", 20)
 	location_lines.add_child(_location_details)
+	_galehaven_controls = HBoxContainer.new()
+	_galehaven_controls.hide()
+	location_lines.add_child(_galehaven_controls)
+	_galehaven_anchors = Button.new()
+	_galehaven_anchors.text = "Design Anchors"
+	_galehaven_anchors.toggle_mode = true
+	_galehaven_anchors.focus_mode = Control.FOCUS_NONE
+	_galehaven_anchors.toggled.connect(_galehaven_review.set_anchors)
+	_galehaven_controls.add_child(_galehaven_anchors)
+	_galehaven_gate = Button.new()
+	_galehaven_gate.text = "Gate Walkthrough"
+	_galehaven_gate.toggle_mode = true
+	_galehaven_gate.focus_mode = Control.FOCUS_NONE
+	_galehaven_gate.toggled.connect(func(enabled: bool) -> void:
+		_galehaven_review.set_walkthrough(enabled, _player_actor.tile_pos))
+	_galehaven_controls.add_child(_galehaven_gate)
+	_galehaven_status = Label.new()
+	_galehaven_status.hide()
+	_galehaven_status.add_theme_font_size_override("font_size", 17)
+	location_lines.add_child(_galehaven_status)
 	_wayfinding.hud_panels.assign([_location_hud, _quest_tracker])
 
 	_interact_prompt = Label.new()
@@ -338,6 +366,8 @@ func _restore_campaign_walk() -> void:
 		var saved: Vector2i = _profile.tile_pos
 		if _world_generator.passes.has(walking_map) and not bool(_profile.campaign.get("exterior_coordinates", false)):
 			saved = _exterior.restore_legacy_pass(walking_map, saved)
+		if walking_map == "wind_city" and not _profile.campaign.get("galehaven_local", false):
+			saved = GalehavenLayout.local_tile(saved)
 		var spawn: Vector2i = saved if has_saved_tile and map.is_in_bounds(saved) else arrival
 		_load_campaign_map(walking_map, spawn)
 		if spawn != arrival and not _can_restore_walk_tile(spawn):
@@ -360,6 +390,8 @@ func _campaign_map(id: String) -> MapDef:
 			_maps[id] = _world_generator.interior(id, _campaign_map(id.get_slice("@", 0)))
 		elif _world_generator.passes.has(id):
 			_maps[id] = _exterior.area(id)
+		elif id == "wind_city":
+			_maps[id] = GalehavenLayout.local_map(_exterior.area(id))
 		elif id.begins_with("maw_"):
 			_maps[id] = _world_generator.depth_map(id.get_slice("_", 1).to_int(), id.get_slice("_", 2).to_int())
 		else:
@@ -519,6 +551,8 @@ func _set_map_labels() -> void:
 func _load_campaign_map(id: String, tile: Vector2i) -> void:
 	_campaign_map(id)
 	_cancel_approach()
+	if id == "wind_city":
+		_profile.campaign["galehaven_local"] = true
 	_profile.campaign["walk_map"] = id
 	_profile.campaign["exterior_coordinates"] = true
 	_load_map(id, tile)
@@ -655,10 +689,14 @@ func _visit_campaign_settlement(id: String) -> void:
 
 
 func _is_connected_exterior() -> bool:
-	return _campaign != null and _current_map != null and (_current_map.id == TianxuMaps.WORLD_ID or _exterior.areas.has(_current_map.id))
+	return _campaign != null and _current_map != null and _current_map.id != "wind_city" and (_current_map.id == TianxuMaps.WORLD_ID or _exterior.areas.has(_current_map.id))
 
 
 func _leave_exterior_map(tile: Vector2i, previous: Vector2i) -> bool:
+	if _current_map.id == "wind_city" and not _current_map.is_in_bounds(tile):
+		var exit: Dictionary = _current_map.warps[_current_map.pos_key(previous)]
+		_load_world_at(_exterior.outside("wind_city", exit["target_spawn"], exit["road_lane"]))
+		return true
 	if not _is_connected_exterior():
 		return false
 	var id: String = _current_map.id
@@ -672,6 +710,14 @@ func _leave_exterior_map(tile: Vector2i, previous: Vector2i) -> bool:
 		_load_world_at(world_tile)
 		return true
 	var landing: Vector2i = world_tile - _exterior.areas[destination].position
+	if destination == "wind_city":
+		var proxy := _exterior.area(destination)
+		var gate: Dictionary = proxy.warps.get(proxy.pos_key(landing), {})
+		var outward: Vector2i = gate.get("entry_direction", Vector2i.ZERO)
+		if outward.x != 0:
+			landing = GalehavenLayout.side_lip(outward, gate["road_lane"]) - outward
+		else:
+			landing = GalehavenLayout.local_tile(landing)
 	if _campaign_places.has(destination):
 		_town_arrival = "arrival"
 		_town_arrival_lane = landing - (_campaign_map(destination).spawns["arrival"] as Vector2i)
@@ -719,7 +765,7 @@ func _present_exterior(spawn: Vector2i) -> bool:
 
 func _view_has_sightline(center: Vector2i) -> bool:
 	var full := Rect2i(_exterior_view.world_origin, Vector2i(_exterior_view.get_width(), _exterior_view.get_height()))
-	var visible: Vector2i = Vector2i((Vector2(_world_viewport.size) / (Config.WORLD_CAMERA_ZOOM * Config.TILE_SIZE * 2.0)).ceil())
+	var visible: Vector2i = Vector2i((Vector2(_world_viewport.size) / (_camera.zoom.x * Config.TILE_SIZE * 2.0)).ceil())
 	var sightline := Rect2i(center - visible, visible * 2 + Vector2i.ONE).grow(3)
 	return full.encloses(sightline.intersection(Rect2i(Vector2i.ZERO, TianxuMaps.WORLD_SIZE)))
 
@@ -833,12 +879,13 @@ func _load_map(map_id: String, spawn_tile: Vector2i) -> void:
 	_player_actor.portrait = AssetRegistry.sprite_preview(_player_actor.asset_id)
 	_player_actor.place_at_tile(spawn_tile)
 	_player_actor.refresh_sprite_frames()
+	_player_actor.set_galehaven_visibility(map_id == "wind_city")
 
 	var map_size: Vector2 = Vector2(TianxuMaps.WORLD_SIZE) * Config.TILE_SIZE if exterior \
 		else Vector2(_current_map.get_width(), _current_map.get_height()) * Config.TILE_SIZE
 	var corner: Vector2i = -_current_map.world_origin * Config.TILE_SIZE if exterior else Vector2i.ZERO
 	_camera.position = (Vector2.ONE * 0.5 - OverworldArt.CELL_CONTACT) * Config.TILE_SIZE
-	_camera.zoom = Vector2.ONE * Config.WORLD_CAMERA_ZOOM
+	_camera.zoom = Vector2.ONE * (3.0 if map_id == "wind_city" else Config.WORLD_CAMERA_ZOOM)
 	_camera.limit_left = corner.x
 	_camera.limit_top = corner.y
 	_camera.limit_right = corner.x + int(map_size.x)
@@ -856,6 +903,7 @@ func _add_map_npc(data: Dictionary) -> NpcActor:
 
 
 func _process(_delta: float) -> void:
+	_process_galehaven_review()
 	if _location_hud != null:
 		_location_hud.visible = _campaign != null and _state == GameState.OVERWORLD
 		_interact_prompt.visible = _location_hud.visible and not _interact_prompt.text.is_empty()
@@ -901,6 +949,13 @@ func _update_interact_prompt() -> void:
 func _update_debug_overlay() -> void:
 	if _debug_overlay == null or _current_map == null:
 		return
+	var at_galehaven: bool = _current_map.id == "wind_city"
+	if _galehaven_controls.visible != at_galehaven:
+		_galehaven_anchors.set_pressed_no_signal(false)
+		_galehaven_gate.set_pressed_no_signal(false)
+		_galehaven_controls.visible = at_galehaven
+	_galehaven_review.bind_map(_current_map if at_galehaven else null)
+	_galehaven_review.track_tile(_player_actor.tile_pos)
 	_map_view.update_pickups(_profile.picked_up_flags)
 	_update_interact_prompt()
 	_refresh_wayfinding()
@@ -944,6 +999,16 @@ func _update_debug_overlay() -> void:
 			season, weather, hours[_profile.time_slot], 3 - _profile.time_slot,
 		]
 
+
+
+func _process_galehaven_review() -> void:
+	if _galehaven_status == null:
+		return
+	var active: bool = _galehaven_controls.visible and _state == GameState.OVERWORLD \
+		and (_galehaven_anchors.button_pressed or _galehaven_gate.button_pressed)
+	_galehaven_status.visible = active
+	if active:
+		_galehaven_status.text = _galehaven_review.status()
 
 
 func _input(event: InputEvent) -> void:
@@ -1099,11 +1164,13 @@ func _begin_approach(tile: Vector2i) -> void:
 	var open: Array[Vector2i] = [start]
 	var cost: Dictionary = {start: 0}
 	var previous: Dictionary = {}
-	for examined: int in range(Config.WORLD_CLICK_SEARCH_LIMIT):
+	var span := GalehavenLayout.LOCAL_SCALE if _current_map.id == "wind_city" else 1
+	var search_limit := Config.WORLD_CLICK_SEARCH_LIMIT * span * span
+	for examined: int in range(search_limit):
 		if open.is_empty():
 			break
 		var best: int = 0
-		var best_score: int = Config.WORLD_CLICK_SEARCH_LIMIT
+		var best_score: int = search_limit
 		for index: int in range(open.size()):
 			var distance: Vector2i = (open[index] - tile).abs()
 			var score: int = int(cost[open[index]]) + distance.x + distance.y - 1
@@ -1119,11 +1186,11 @@ func _begin_approach(tile: Vector2i) -> void:
 				current = previous[current]
 			return
 		var next_cost: int = int(cost[current]) + 1
-		if next_cost > Config.WORLD_CLICK_RANGE:
+		if next_cost > Config.WORLD_CLICK_RANGE * span:
 			continue
 		for direction: Vector2i in TianxuMaps.CARDINAL:
 			var next: Vector2i = current + direction
-			if (next == tile and not walk_to_road) or next_cost >= int(cost.get(next, Config.WORLD_CLICK_SEARCH_LIMIT)):
+			if (next == tile and not walk_to_road) or next_cost >= int(cost.get(next, search_limit)):
 				continue
 			if not _is_tile_walkable(next) or _current_map.warps.has(_current_map.pos_key(next)):
 				continue
@@ -1213,6 +1280,9 @@ func _handle_move_input(dir: Vector2i) -> void:
 
 
 func _can_cross_exterior_edge(target: Vector2i, direction: Vector2i) -> bool:
+	if _current_map.id == "wind_city":
+		var warp: Dictionary = _current_map.warps.get(_current_map.pos_key(target - direction), {})
+		return warp.has("road_lane") and warp["entry_direction"] == direction
 	if not _is_connected_exterior() or _current_map.id == TianxuMaps.WORLD_ID:
 		return false
 	var lip: Vector2i = target - direction

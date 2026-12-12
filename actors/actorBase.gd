@@ -108,8 +108,12 @@ func step_to_tile(target_tile: Vector2i, duration_sec: float) -> void:
 	_move_tween.tween_property(self, "position", target_px, duration_sec)
 	await _move_tween.finished
 	is_moving = false
-	_update_animation(false)
+	_finish_step_animation()
 	step_finished.emit(tile_pos)
+
+
+func _finish_step_animation() -> void:
+	_update_animation(false)
 
 
 func _update_animation(moving: bool) -> void:
