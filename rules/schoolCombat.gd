@@ -61,12 +61,17 @@ static func start_turn(actor: Dictionary) -> int:
 	return maxi(3, Config.MAX_CARDS_PER_TURN - play_penalty)
 
 
-static func tick_damage(actor: Dictionary, foe: Dictionary, budget: int) -> int:
+static func tick_damage(actor: Dictionary, foe: Dictionary, budget: int, report: Dictionary = {}) -> int:
 	var burn: int = stacks(actor, "burn")
 	var poison: int = stacks(actor, "poison")
 	var burn_damage: int = mini(budget, roundi(burn * int(foe["atk"]) * 0.045))
 	var poison_damage: int = mini(budget - burn_damage, roundi(poison * int(actor["max_hp"]) * 0.0075))
 	var blocked: int = mini(poison_damage, int(actor["shield"]))
+	if burn_damage > 0 or poison_damage > 0:
+		report["burn"] = mini(int(actor["hp"]), burn_damage)
+		report["burn_shielded"] = report["burn"] if int(actor["shield"]) > 0 else 0
+		report["poison"] = mini(int(actor["hp"]) - int(report["burn"]), poison_damage - blocked)
+		report["blocked"] = blocked
 	actor["shield"] = int(actor["shield"]) - blocked
 	var damage: int = burn_damage + poison_damage - blocked
 	actor["hp"] = maxi(0, int(actor["hp"]) - damage)
@@ -94,6 +99,7 @@ static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef, re
 	var bonus_power: float = enemy_stacks * card.enemy_stack_bonus + own_stacks * card.self_stack_bonus
 	if card.hp_cost > 0.0:
 		actor["hp"] = maxi(1, int(actor["hp"]) - roundi(int(actor["max_hp"]) * card.hp_cost))
+		report["hp_after_cost"] = actor["hp"]
 	var budget: int = floori(int(target["max_hp"]) * Config.PER_CARD_HP_CAP_RATIO)
 	var dealt: int = 0
 	var landed_hits: int = 0
@@ -110,10 +116,16 @@ static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef, re
 				spend(target, enemy_key, enemy_stacks)
 			if card.consume_self:
 				spend(actor, own_key, own_stacks)
+				report["spent_stance"] = own_stacks
+			var old_shield: int = actor["shield"]
 			power += bonus_power + _convert_shield(actor, target, card)
+			if old_shield > int(actor["shield"]):
+				report["converted"] = old_shield - int(actor["shield"])
 		var amount: int = mini(budget, hit_damage(actor, target, power, card, first_contact))
 		var bypass: int = roundi(amount * (0.50 if card.slot_code == "D1" else 0.25)) if school == "palm" else 0
 		var blocked: int = mini(amount - bypass, int(target["shield"]))
+		if int(target["shield"]) > 0:
+			report["shielded"] = int(report.get("shielded", 0)) + mini(amount, int(target["hp"]) + blocked)
 		target["shield"] = int(target["shield"]) - blocked
 		target["hp"] = maxi(0, int(target["hp"]) - (amount - blocked))
 		dealt += amount
@@ -121,7 +133,9 @@ static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef, re
 		total_blocked += blocked
 		budget -= amount
 	if school == "blade":
+		var before: int = actor["hp"]
 		actor["hp"] = mini(int(actor["max_hp"]), int(actor["hp"]) + roundi(dealt * (0.20 if card.slot_code == "D1" else 0.10)))
+		report["lifesteal"] = int(actor["hp"]) - before
 	if school == "fist":
 		actor["shield"] = int(actor["shield"]) + roundi(dealt * 0.08)
 	if school == "sword" and landed_hits >= 2 and not bool(actor["school_passive_used"]):
@@ -180,7 +194,7 @@ static func apply_dao(actor: Dictionary, school: String) -> void:
 		add(actor, str(rule[2]), 1, int(rule[3]))
 
 
-static func apply_card(actor: Dictionary, target: Dictionary, card: CardDef, connected: bool) -> int:
+static func apply_card(actor: Dictionary, target: Dictionary, card: CardDef, connected: bool, report: Dictionary = {}) -> int:
 	var school: String = card.school_id
 	var rule: Array = RULES.get(school, [])
 	var gained_marks: int = 0
@@ -209,7 +223,10 @@ static func apply_card(actor: Dictionary, target: Dictionary, card: CardDef, con
 			target["qi"] = maxi(0, int(target["qi"]) - drain)
 	if school == "thunder" and card.slot_code == "S5":
 		clear(actor, "shock")
-	_heal(actor, card.heal_fraction)
+	if card.heal_fraction > 0.0:
+		var before: int = actor["hp"]
+		_heal(actor, card.heal_fraction)
+		report["card_heal"] = int(actor["hp"]) - before
 	_gain_qi(actor, card.qi_gain)
 	var remaining: int = card.cleanse
 	for key: String in ["bleed", "burn", "poison", "frost", "rend", "fracture", "shock", "seal", "buffet", "sluggish", "gash", "injury"]:
@@ -218,6 +235,8 @@ static func apply_card(actor: Dictionary, target: Dictionary, card: CardDef, con
 		remaining -= removed
 		if remaining == 0:
 			break
+	if card.cleanse > 0:
+		report["cleansed"] = card.cleanse - remaining
 	return gained_marks
 
 

@@ -76,7 +76,7 @@ The narrative takes broad structural inspiration from late-2010s cultivation fic
 
 ## Remaining work and verification
 
-All nine chapters now have playable locations, investigations and saved consequences. [Chapter implementation](chapters.md) lists the route, and [story consistency checks](narrative_verification.md#story-consistency) describe the automated coverage. The [integration roadmap](story_integration_roadmap.md) preserves the original milestones. Reviewing pacing and difficulty in unassisted campaigns remains open.
+All nine chapters have playable locations, investigations and saved consequences. [Chapter implementation](chapters.md) lists the route. The [earned campaign and school request checks](narrative_verification.md#earned-campaign-and-school-requests) cover live campaign battles on a Thunder Vanguard route and the reward conditions for all 96 requests. Human pacing and difficulty across other builds still need playtesting. The [integration roadmap](story_integration_roadmap.md) preserves the original milestones.
 
 The [game logic audit](game_logic_audit.md) records findings from this branch, with proposed fixes, a review of all 96 school quests, and acceptance checks for each system.
 

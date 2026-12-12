@@ -1,5 +1,57 @@
 # The Ninth Oath: verification record
 
+## Earned campaign and school requests
+
+Godot 4.7.2 on Windows ran these tests in disposable user-data directories. The campaign starts a Thunder Vanguard with New Story. The pilot walks roads, interacts with contacts, buys pills, meditates, earns loot, upgrades owned cards, takes breakthrough rolls and retries lost fights. It chooses player actions with its own search and sends them through the battle controller. The campaign’s Minimax agents choose enemy actions. The engine decides every fight. Fast playback skips animation delays and retains the battle events used by quests.
+
+The runner checks each chapter before advancing. After the ending it reloads the save and checks all 45 objectives, all nine boss records, the revelation and the selected ending. A failed attempt can cost time or require a visit to the Meditation Hall. Encounter rolls, card draws and timed opponent searches can change the totals.
+
+| Route | Elapsed days | Battles | Defeats | Save check |
+|---|---:|---:|---:|---|
+| Bind, uninterrupted from New Story | 3,489 | 271 | 33 | Passed |
+| Obey, uninterrupted from New Story | 3,292 | 236 | 15 | Passed |
+| Defy, resumed during development from earned chapter saves | 3,198 | 236 | 24 | Passed both Ravak phases and saved Defy |
+| Bind, replay from the same earned Chapter 9 save | 3,198 | 235 | 24 | Passed |
+| Obey, replay from the same earned Chapter 9 save | 3,198 | 235 | 24 | Passed |
+
+Totals include the fights that produced each checkpoint. Replays of Defy, Bind and Obey shared the Defy run’s first eight chapters. Defy also passed with the normal battle animation code enabled, including both Ravak phases. An independent check of the saves found all 45 objectives, nine mission victories, nine boss victories and no legacy grants. The uninterrupted logs recorded zero enemy HP for all 238 Bind victories and 221 Obey victories.
+
+The Defy pilot needed six attempts to win all three mandatory Fangspine trials after the [expedition adjustment](mechanics.md#6-the-hollow-maw-zones-and-depths). Two earlier upgraded builds each lost 40 consecutive Ironhide attempts at the ordinary Lord’s strength. The [chapter suite](chapters.md#verification) passed 694 checks, including separate assertions for trial and normal Lord scaling.
+
+The [school suite](../tests/testSchoolRequests.gd) passed **1,075 checks across all 96 requests**. Each request has a deck that passes the deck rules without its reward card, a qualifying case and a rejection case. The 93 combat requests reject qualifying evidence on a loss. The other three exercise travel and delivery rules. The suite accepts requests, runs the production counters through the exact totals, exercises delivery and trial gates, claims the rewards and checks that unlocks survive serialization and cannot be claimed again.
+
+Focused engine tests verify stack costs, blocked hits, actual healing, debuff removal, Qi drains, surcharges, bonus draws and damage sources. These tests use prepared battle states and event histories. They verify the reward conditions separately from the campaign and do not measure how long a player takes to acquire every card naturally.
+
+### Reproduce in PowerShell
+
+Start in the imported project root. Each invocation below creates a fresh profile. The function restores the shell’s normal data directories even if a run fails. A full campaign can take several minutes.
+
+```powershell
+function Invoke-TianxuCheck([string]$Scene, [string]$Oath) {
+    $previous = $env:APPDATA
+    $previousLocal = $env:LOCALAPPDATA
+    try {
+        $dir = Join-Path $PWD ('.godot/test-profiles/' + [guid]::NewGuid())
+        $env:APPDATA = (New-Item -ItemType Directory -Force -Path $dir).FullName
+        $env:LOCALAPPDATA = $env:APPDATA
+        $options = @('--headless', '--fixed-fps', '60', '--path', '.', "res://tests/$Scene.tscn")
+        if ($Oath) { $options += @('--', "--$Oath") }
+        Write-Output "Test profile $dir"
+        & godot @options
+        if ($LASTEXITCODE -ne 0) { throw "Failed $Scene $Oath" }
+    } finally {
+        $env:APPDATA = $previous
+        $env:LOCALAPPDATA = $previousLocal
+    }
+}
+Invoke-TianxuCheck testSchoolRequests
+Invoke-TianxuCheck earnedCampaign defy
+Invoke-TianxuCheck earnedCampaign bind
+Invoke-TianxuCheck earnedCampaign obey
+```
+
+Use `--animated` after the argument separator to keep normal battle presentation. The campaign writes `user://earned_chapter.json` at the Late-stage bottleneck before starting each chapter’s story route. To retry from there, use the same disposable profile with `--resume` and the desired oath. The runner refuses to overwrite an existing save unless given `--replace-test-save`. Use that option only in the disposable directory. The twelve-school route below still uses controlled outcomes for branch coverage. Human playtesting remains useful for pacing, difficulty across different builds and readability at different resolutions.
+
 ## Story consistency
 
 Tested on Windows with Godot 4.7.2 in isolated user-data directories. The integration runners create and overwrite save fixtures. Use a separate test profile when reproducing these runs. Earlier results below refer to their original revisions.
@@ -12,7 +64,7 @@ Tested on Windows with Godot 4.7.2 in isolated user-data directories. The integr
 | Maps and exteriors | Both suites passed, including 90 exterior checks | Galehaven’s walking grid, 54 doors, 23 original service addresses, four approaches and mainland placement, plus the other settlements and passes |
 | Dialogue export | 52 scenes, 503 turns | The [manuscript](dialogue_script.md) matches the playable source. Scenes contain 7–14 turns and the longest line has 148 characters before substitution. |
 
-The campaign readiness, general smoke, combat, AI, card preview, deck, Wrath and pacing suites also passed. The world runner supplies cultivation requirements and controls battle results. It measures progression through the game’s controllers. Unassisted difficulty, reading quality at every resolution and the exact combat conditions of all 96 optional requests remain outside this run. Existing saves retain previous Depth 10 clears because they do not identify which creature the player defeated.
+The campaign readiness, general smoke, combat, AI, card preview, deck, Wrath and pacing suites also passed. The world runner supplies cultivation requirements and controls battle results. It measures progression through the game’s controllers. See the [separate campaign and request checks](#earned-campaign-and-school-requests) for earned progression and combat conditions. Existing saves retain previous Depth 10 clears because they do not identify which creature the player defeated.
 
 For reproduction, follow [chapter verification](chapters.md#verification) and [Galehaven verification](galehaven_layout.md#verification). Run the finale with each of `--blade`, `--spear`, `--sword`, `--fist`, `--palm`, `--finger`, `--fire`, `--water`, `--thunder`, `--wind`, `--earth` and `--wood`. On the normal route, confirm that an uninspected tower keeps the east passage closed. The Great Breach has its own emergency entry rule described in [the final quest](chapters.md#final-quest-and-revelation).
 

@@ -110,6 +110,8 @@ static func create_initial_state(
 	Tactics.initialize(p_combatant, false)
 	Tactics.initialize(e_combatant, enemy.is_boss)
 	state.combatants = [p_combatant, e_combatant]
+	if enemy.armored:
+		SchoolCombat.add(e_combatant, "stone_skin", 5, 5, 1)
 	var defender: Dictionary = state.combatants[1 - opening_side]
 	defender["shield"] += roundi(int(defender["max_hp"]) * Config.SECOND_PLAYER_OPENING_SHIELD)
 	return state
@@ -184,9 +186,13 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 			Config.EVENT_ANIM_SHORT_MS
 		))
 
+	var hp_before_regen: int = actor["hp"]
 	if actor["spirit"] == "Living Spirit":
 		actor["hp"] = mini(int(actor["max_hp"]), int(actor["hp"]) + roundi(int(actor["max_hp"]) * 0.02))
+	var seals := SchoolCombat.stacks(actor, "seal")
 	actor["play_limit"] = SchoolCombat.start_turn(actor)
+	events[0].details = {"drained": new_qi - int(actor["qi"]), "seal_spent": seals - SchoolCombat.stacks(actor, "seal"),
+		"healed": int(actor["hp"]) - hp_before_regen}
 	var dot_cap: int = floori(int(actor["max_hp"]) * 0.10)
 	var bleed: int = SchoolCombat.stacks(actor, "bleed")
 	if bleed > 0:
@@ -213,10 +219,12 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 			return events
 
 	var hp_before_dot: int = int(actor["hp"])
-	var school_dot: int = SchoolCombat.tick_damage(actor, other, dot_cap)
-	if school_dot > 0:
+	var tick := {}
+	var school_dot: int = SchoolCombat.tick_damage(actor, other, dot_cap, tick)
+	if school_dot > 0 or tick.get("blocked", 0) > 0:
 		events.append(BattleEvent.new("status_tick", 1 - side, side, "", school_dot, "%s takes %d status damage." % [actor["name"], school_dot]))
-		events.back().details = {"hp_damage": hp_before_dot - int(actor["hp"])}
+		tick["hp_damage"] = hp_before_dot - int(actor["hp"])
+		events.back().details = tick
 		if int(actor["hp"]) <= 0:
 			_mark_victory(state, 1 - side, events)
 			return events
@@ -355,12 +363,26 @@ static func play_card(
 	))
 
 	var ready_combo := Tactics.primed(actor, target, card_def)
+	var played: BattleEvent = events.back()
+	played.details["surcharge"] = maxi(0, paid_qi - card_def.qi_cost)
 	var connected := false
 	if card_def.school_effects:
 		var details: Dictionary = {}
 		var target_hp: int = int(target["hp"])
+		var target_qi: int = target["qi"]
+		var own_hp: int = actor["hp"]
 		var dealt: int = SchoolCombat.damage_card(actor, target, card_def, details)
-		var gained_marks: int = SchoolCombat.apply_card(actor, target, card_def, dealt > 0)
+		var seals := SchoolCombat.stacks(target, "seal")
+		var gained_marks: int = SchoolCombat.apply_card(actor, target, card_def, dealt > 0, details)
+		if card_def.school_id == "finger":
+			played.details["seal_spent"] = maxi(0, seals - SchoolCombat.stacks(target, "seal"))
+		played.details["marks"] = gained_marks
+		played.details["drained"] = target_qi - int(target["qi"])
+		played.details["healed"] = int(actor["hp"]) - int(details.get("hp_after_cost", own_hp))
+		for key: String in ["hp_after_cost", "cleansed", "card_heal"]:
+			if details.has(key):
+				played.details[key] = details[key]
+				details.erase(key)
 		if dealt > 0:
 			connected = true
 			var message: String = "%s takes %d damage before Shield." % [target["name"], dealt]
@@ -400,6 +422,8 @@ static func play_card(
 				Config.EVENT_ANIM_MEDIUM_MS
 			))
 			events.back().details = {"hits": 1, "blocked": absorbed, "hp_damage": target_hp - int(target["hp"])}
+			if absorbed > 0:
+				events.back().details["shielded"] = absorbed + target_hp - int(target["hp"])
 			if int(target["hp"]) <= 0:
 				break
 
@@ -468,6 +492,7 @@ static func play_card(
 				"%s draws a card." % str(actor["name"]),
 				Config.EVENT_ANIM_SHORT_MS
 			))
+			events.back().details["extra"] = true
 
 	return events
 
@@ -545,6 +570,8 @@ static func play_basic_strike(state: BattleState, side: int) -> Array[BattleEven
 		Config.EVENT_ANIM_MEDIUM_MS
 	))
 	events.back().details = {"blocked": blocked, "hp_damage": target_hp - int(target["hp"])}
+	if blocked > 0:
+		events.back().details["shielded"] = blocked + target_hp - int(target["hp"])
 
 	if int(target["hp"]) <= 0:
 		_mark_victory(state, side, events)

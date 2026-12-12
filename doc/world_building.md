@@ -297,6 +297,7 @@ Clans: 12 clans match the 12 schools. Each has a base creature.
 
 Species:
 * Each clan has one species per zone, which is 108 in total. The name is the zone prefix plus the creature. Prefixes: Ashgrass, Hollowroot, Glasshide, Cinder, Drowned, Fangspine, Whisper, Voidtooth, Throne.
+* Voidtooth’s Earth and Fist beasts also carry the Armored prefix. They share the local Depth Lord’s opening Stone Skin. The [Hollow Maw rules](mechanics.md) describe the Spear challenges and the distinct Fangspine material trials.
 * The size class grows with the zone: small (16 by 16) for Zones 1 to 3, middle (32 by 32) for Zones 4 to 6, large (48 by 48) for Zones 7 to 9.
 * Art is made with 12 base sprites in 3 sizes, recolored per zone (9 palettes), plus small overlays such as horns and flames.
 

@@ -77,8 +77,13 @@ static func _configure(card: CardDef, slot: String) -> void:
 			card.self_stack_bonus = 0.25
 		"s4":
 			card.hit_count = 5
-			card.consume_enemy = 4
+			# These are the first independent finishers available to earn S1.
+			card.consume_enemy = {"sword": 5, "fire": 6}.get(card.school_id, 4)
 			card.enemy_stack_bonus = 0.18
+			# A visiting student can earn Razor Storm before Hurricane Release.
+			if card.school_id == "wind":
+				card.consume_self = true
+				card.self_stack_bonus = 0.15
 		"d1", "d2":
 			card.exhaust = true
 			card.enemy_stack_bonus = 0.18 if slot == "d1" else 0.22

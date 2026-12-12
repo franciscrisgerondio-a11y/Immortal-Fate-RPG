@@ -143,88 +143,142 @@ static func progress(
 	var depth: int = int(encounter.get("depth", 0))
 	var cards: int = 0
 	var minimum_hp: int = int(own["max_hp"])
-	var damage: int = 0
-	var turn_damage: int = 0
-	var max_turn_damage: int = 0
-	var incoming_hits: int = 0
-	var peak_enemy_dr: float = 0.0
-	var shielded_damage: int = 0
-	var previous_foe_shield: int = 0
-	var basic: bool = false
-	var shield_card: bool = false
-	var only_school: bool = true
-	var first_three_hurt: bool = false
-	var actions: int = 0
-	var best_actions: int = 0
-	var hits: int = 0
-	var best_hits: int = 0
-	var draw_count: int = 0
-	var debuff: String = SchoolCombat.enemy_status(school)
-	var stance: String = SchoolCombat.self_status(school)
-	var peak_debuff: int = 0
-	var peak_stance: int = 0
-	var peak_consumed: int = 0
-	var previous_stacks: int = 0
-	var healing: int = 0
-	var absorbed: int = 0
-	var freezes: int = 0
-	var was_frozen: bool = false
+	var damage := 0
+	var turn_damage := 0
+	var max_turn_damage := 0
+	var incoming_hits := 0
+	var peak_enemy_dr := 0.0
+	var shielded_damage := 0
+	var basic := false
+	var shield_card := false
+	var only_school := true
+	var first_three_hurt := false
+	var actions := 0
+	var best_actions := 0
+	var hits := 0
+	var multi_turns := 0
+	var palm_turns := 0
+	var draw_count := 0
+	var debuff := SchoolCombat.enemy_status(school)
+	var stance := SchoolCombat.self_status(school)
+	var peak_debuff := 0
+	var peak_stance := 0
+	var peak_consumed := 0
+	var consumed := 0
+	var releases := 0
+	var applications := 0
+	var healing := 0
+	var lifesteal := 0
+	var heal_cards := 0
+	var cleansed := 0
+	var absorbed := 0
+	var converted := 0
+	var freezes := 0
+	var was_frozen := false
+	var drained := 0
+	var turn_drain := 0
+	var max_drain := 0
+	var peak_qi := -1
+	var surcharges := 0
+	var burn := 0
+	var poison := 0
+	var low_rounds := 0
+	var enemy_turn_ended := false
 	var max_hp: int = own["max_hp"]
-	var previous_hp: int = max_hp
+	var previous_hp := max_hp
+	var restored := 0
 	for event: BattleEvent in events:
+		var info := event.details
 		if event.type == "campaign_snapshot":
-			var info: Dictionary = event.details
 			var hp: int = info["hp"]
 			minimum_hp = mini(minimum_hp, hp)
 			if hp < previous_hp and int(info["round"]) <= 3:
 				first_three_hurt = true
-			healing += maxi(0, hp - previous_hp)
+			healing += maxi(restored, hp - previous_hp)
+			restored = 0
 			previous_hp = hp
-			previous_foe_shield = int(info["enemy_shield"])
+			if enemy_turn_ended and hp > 0 and hp * 10 < max_hp * 3:
+				low_rounds += 1
+			enemy_turn_ended = false
+			peak_qi = maxi(peak_qi, int(info.get("enemy_qi", -1)))
 			var targets: Dictionary = info["enemy_statuses"]
-			var defense: float = float(foe["def"])
-			var reduction: float = defense / (defense + 10.0 * float(foe["base_b"])) + int(targets.get("stone_skin", 0)) * 0.08
-			peak_enemy_dr = maxf(peak_enemy_dr, reduction)
-			var own_statuses: Dictionary = info["statuses"]
-			var stacks: int = int(targets.get(debuff, 0))
-			peak_debuff = maxi(peak_debuff, stacks)
-			peak_consumed = maxi(peak_consumed, previous_stacks - stacks)
-			previous_stacks = stacks
-			peak_stance = maxi(peak_stance, int(own_statuses.get(stance, 0)))
-			var frozen: bool = int(targets.get("freeze", 0)) > 0
+			var reduction := DamagePipeline.defense_reduction(foe["def"], foe["base_b"])
+			reduction = minf(Config.DR_CAP, reduction + int(targets.get("stone_skin", 0)) * 0.06)
+			peak_enemy_dr = maxf(peak_enemy_dr, reduction - int(targets.get("rend", 0)) * 0.03)
+			peak_debuff = maxi(peak_debuff, int(targets.get(debuff, 0)))
+			peak_stance = maxi(peak_stance, int(info["statuses"].get(stance, 0)))
+			var frozen := int(targets.get("freeze", 0)) > 0
 			freezes += int(frozen and not was_frozen)
 			was_frozen = frozen
 			continue
-		if event.type == "turn_started" and event.actor_side == 0:
-			actions = 0
-			hits = 0
-			turn_damage = 0
+		if event.type == "turn_started":
+			turn_drain = 0
+			if event.actor_side == 0:
+				actions = 0
+				hits = 0
+				turn_damage = 0
+			else:
+				drained += int(info.get("drained", 0))
+				if school == "finger":
+					consumed += int(info.get("seal_spent", 0))
 		if event.actor_side != 0:
-			if event.type == "damage" and event.target_side == 0:
-				absorbed += int(event.details.get("blocked", 0))
-				incoming_hits += int(event.details.get("hits", 1))
+			if event.type == "turn_ended":
+				enemy_turn_ended = true
+			if event.type == "card_played":
+				surcharges += int(int(info.get("surcharge", 0)) > 0)
+			if event.target_side == 0:
+				absorbed += int(info.get("blocked", 0))
+				if event.type == "damage":
+					incoming_hits += int(info.get("hits", 1))
 			continue
+		restored += int(info.get("healed", 0))
 		basic = basic or event.card_id == "basic_strike"
 		match event.type:
 			"card_played":
 				var card: CardDef = CardDatabase.get_card(event.card_id)
-				if card != null:
-					if card.school_id == school:
-						cards += 1
-						actions += 1
-						best_actions = maxi(best_actions, actions)
-					elif card.school_id != "universal":
-						only_school = false
-					shield_card = shield_card or card.shield_power > 0.0
+				if card == null:
+					continue
+				minimum_hp = mini(minimum_hp, int(info.get("hp_after_cost", max_hp)))
+				heal_cards += int(info.get("card_heal", 0))
+				cleansed += int(info.get("cleansed", 0))
+				drained += int(info.get("drained", 0))
+				turn_drain += int(info.get("drained", 0))
+				max_drain = maxi(max_drain, turn_drain)
+				if card.school_id == school:
+					cards += 1
+					actions += 1
+					best_actions = maxi(best_actions, actions)
+					palm_turns += int(actions == 5)
+					var marks := int(info.get("marks", 0))
+					applications += int(marks > 0) if school == "earth" else marks
+					if school == "finger":
+						consumed += int(info.get("seal_spent", 0))
+				else:
+					only_school = false
+				shield_card = shield_card or card.shield_power > 0.0
 			"damage":
-				damage += event.amount
-				turn_damage += event.amount
+				var amount := int(info.get("hp_damage", event.amount))
+				damage += amount
+				turn_damage += amount
 				max_turn_damage = maxi(max_turn_damage, turn_damage)
-				if previous_foe_shield > 0:
-					shielded_damage += event.amount
-				hits += int(event.details.get("hits", 1))
-				best_hits = maxi(best_hits, hits)
-			"card_drawn": draw_count += 1
+				shielded_damage += int(info.get("shielded", 0))
+				lifesteal += int(info.get("lifesteal", 0))
+				converted += int(info.get("converted", 0))
+				var landed := int(info.get("hits", 1))
+				multi_turns += int(hits < 6 and hits + landed >= 6)
+				hits += landed
+				if event.card_id.begins_with(school + "_"):
+					var detonated := int(info.get("detonated", 0))
+					peak_consumed = maxi(peak_consumed, detonated)
+					consumed += detonated
+					var required: int = {"sword": 6, "palm": 5, "wind": 3}.get(school, 99)
+					releases += int(int(info.get("spent_stance", 0)) >= required)
+			"status_tick", "bleed_tick":
+				damage += int(info.get("hp_damage", 0))
+				burn += int(info.get("burn_shielded", 0))
+				poison += int(info.get("poison", 0))
+			"card_drawn": draw_count += int(info.get("extra", false))
+	healing += restored
 	var low_ratio: float = float(minimum_hp) / maxi(1, max_hp)
 	var end_shield: float = float(own["shield"]) / maxi(1, max_hp)
 	var rounds: int = state.round_number
@@ -235,32 +289,33 @@ static func progress(
 	var own_ending_stance: int = SchoolCombat.stacks(own, stance)
 	match id:
 		"blade_s3": return int(zone == 3 and cards >= 4)
-		"blade_s1": return int(healing >= max_hp * 0.30)
+		"blade_s1": return int(lifesteal * 10 >= max_hp * 3)
 		"blade_s2": return int(low_ratio < 0.25)
-		"blade_s4": return int(best_hits >= 6)
+		"blade_s4": return multi_turns
 		"blade_d1": return int(zone == 5 and lord and not shield_card)
 		"blade_s5": return int(zone == 5 and cards > 0)
 		"blade_s6": return int(own_ending_stance >= 4)
 		"blade_d2": return int(zone in [7, 8] and cards > 0)
-		"spear_s3", "spear_s1": return int(peak_debuff >= 3)
+		"spear_s3": return int(SchoolCombat.stacks(foe, "rend") >= 3)
+		"spear_s1": return int(peak_debuff >= 3)
 		"spear_s2": return int(own_ending_stance >= 4)
 		"spear_s4": return int(not basic)
-		"spear_d1": return int(zone == 5 and lord and only_school and not basic)
+		"spear_d1": return int(zone == 5 and lord and cards > 0 and only_school and not basic)
 		"spear_s5": return int(tide and profile.map_id == "spear_village2")
 		"spear_s6": return int(lord and peak_enemy_dr > 0.40)
-		"spear_d2": return int(zone == 8 and cards > 0)
+		"spear_d2": return int(zone == 8 and enemy != null and enemy.armored)
 		"sword_s3": return int(own_ending_stance >= 3)
 		"sword_s1": return int(peak_consumed >= 5)
-		"sword_s2": return int(peak_stance >= 6 and own_ending_stance == 0)
-		"sword_s4": return int(zone == 4 and only_school and not basic)
+		"sword_s2": return releases
+		"sword_s4": return int(zone == 4 and cards > 0 and only_school and not basic)
 		"sword_d1": return int(manual_duel)
 		"sword_s5": return int(zone == 7 and depth == 5)
 		"sword_s6": return int(rounds >= 3 and not first_three_hurt)
 		"sword_d2": return int(manual_duel and profile.deck.size() == 12 and profile.deck.all(
 			func(card_id: String) -> bool: return card_id.begins_with("sword_")))
 		"fist_s3": return int(end_shield > 0.20)
-		"fist_s1": return int(peak_debuff >= 6)
-		"fist_s2": return int(absorbed >= max_hp and shield_card)
+		"fist_s1": return int(applications >= 6)
+		"fist_s2": return int(absorbed >= max_hp)
 		"fist_s4": return int(zone == 4 and lord and rounds < 8)
 		"fist_d1":
 			if not manual_duel:
@@ -270,13 +325,13 @@ static func progress(
 			return int(quests["titan_waves"] == TITAN_WAVES)
 		"fist_d2": return int(manual_duel)
 		"fist_s5": return int(zone == 6)
-		"fist_s6": return int(cards > 0 and end_shield == 0.0 and shield_card)
+		"fist_s6": return int(converted > 0)
 		"palm_s3": return int(own_ending_stance >= 3)
-		"palm_s1": return int(shielded_damage >= 500 and cards > 0)
-		"palm_s2": return int(peak_stance >= 5 and own_ending_stance == 0)
-		"palm_s4": return int(best_actions >= 5)
+		"palm_s1": return int(shielded_damage >= 500)
+		"palm_s2": return releases
+		"palm_s4": return palm_turns
 		"palm_d1": return int(manual_duel)
-		"palm_s5": return int(healing >= max_hp * 0.30)
+		"palm_s5": return int(heal_cards * 10 >= max_hp * 3)
 		"palm_s6":
 			if zone != 6 or depth not in range(1, 11):
 				return 0
@@ -285,59 +340,59 @@ static func progress(
 				return 0
 			pages[str(depth)] = true
 			return 1
-		"palm_d2": return int(peak_consumed >= 6)
-		"finger_s3": return int(peak_debuff >= 6)
-		"finger_s1": return int(peak_debuff >= 6)
-		"finger_s2": return int(peak_consumed >= 6)
+		"palm_d2": return int(applications >= 6 and consumed >= 6)
+		"finger_s3": return int(drained >= 6)
+		"finger_s1": return int(max_drain >= 3)
+		"finger_s2": return int(applications >= 6 and consumed >= 6)
 		"finger_s4": return int(rounds < 7)
 		"finger_d1": return int(manual_duel)
 		"finger_s5": return 0
-		"finger_s6": return int(zone == 6 and lord and peak_debuff >= 6)
-		"finger_d2": return int(int(foe["qi"]) <= 3 and peak_debuff > 0)
-		"fire_s3": return int(peak_debuff >= 4)
+		"finger_s6": return int(zone == 6 and lord and drained >= 10)
+		"finger_d2": return int(peak_qi >= 0 and peak_qi <= 3)
+		"fire_s3": return int(SchoolCombat.stacks(foe, "burn") >= 4)
 		"fire_s1": return int(peak_consumed >= 6)
-		"fire_s2": return int(peak_stance >= 5)
+		"fire_s2": return int(own_ending_stance >= 5)
 		"fire_s4": return int(zone == 4 and cards > 0)
 		"fire_d1": return int(zone == 4 and depth >= 4)
-		"fire_s5": return int(rounds >= 5 and low_ratio < 0.30)
-		"fire_s6": return int(peak_debuff >= 4 and damage >= 800)
+		"fire_s5": return int(low_rounds >= 5)
+		"fire_s6": return int(burn >= 800)
 		"fire_d2": return int(zone == 8 and lord and rounds <= 10)
-		"water_s3": return int(peak_debuff >= 3)
+		"water_s3": return int(applications >= 3)
 		"water_s1": return int(freezes >= 1)
 		"water_s2": return int(peak_stance >= 5)
 		"water_s4": return int(rounds >= 3 and not first_three_hurt)
 		"water_d1": return 0
-		"water_s5": return int(cards >= 5 and shield_card)
+		"water_s5": return int(cleansed >= 5)
 		"water_s6": return int(freezes >= 2)
 		"water_d2": return int(manual_duel)
-		"thunder_s3": return int(peak_consumed >= 3)
-		"thunder_s1": return int(peak_stance >= 5)
+		"thunder_s3": return int(consumed >= 3)
+		"thunder_s1": return int(own_ending_stance >= 5)
 		"thunder_s2": return int(max_turn_damage >= float(foe["max_hp"]) * 0.40)
 		"thunder_s4": return int(best_actions >= 4)
 		"thunder_d1": return int(manual_duel and healing == 0)
 		"thunder_s5": return int(zone == 6)
 		"thunder_s6": return int(rounds >= 12)
 		"thunder_d2": return int(manual_duel)
-		"wind_s3": return int(draw_count >= rounds * 5 + 2)
-		"wind_s1": return int(peak_debuff >= 2 and rounds >= 3)
-		"wind_s2": return int(peak_stance >= 3 and own_ending_stance == 0)
+		"wind_s3": return int(draw_count >= 2)
+		"wind_s1": return int(surcharges >= 3)
+		"wind_s2": return releases
 		"wind_s4": return 0
 		"wind_d1": return int(zone == 5 and lord and rounds <= 6)
 		"wind_s5": return int(zone == 6 and depth >= 4)
 		"wind_s6": return int(rounds <= 4)
 		"wind_d2": return int(zone == 8 and lord and incoming_hits <= 3)
-		"earth_s3": return int(peak_stance >= 3)
+		"earth_s3": return int(own_ending_stance >= 3)
 		"earth_s1": return int(low_ratio > 0.80)
-		"earth_s2": return int(peak_debuff >= 3)
+		"earth_s2": return int(applications >= 3)
 		"earth_s4": return int(tide and profile.map_id == "earth_village3")
 		"earth_d1": return int(zone == 6 and depth >= 4)
 		"earth_s5": return int(end_shield > 0.30)
 		"earth_s6": return int(zone == 7 and depth == 3)
 		"earth_d2": return int(manual_duel)
-		"wood_s3": return int(peak_debuff >= 4)
+		"wood_s3": return int(SchoolCombat.stacks(foe, "poison") >= 4)
 		"wood_s1": return int(peak_stance >= 5)
 		"wood_s2": return int(healing >= max_hp * 0.25)
-		"wood_s4": return int(peak_debuff >= 5 and cards > 0)
+		"wood_s4": return int(poison * 2 > damage)
 		"wood_d1":
 			if zone <= 0:
 				return 0

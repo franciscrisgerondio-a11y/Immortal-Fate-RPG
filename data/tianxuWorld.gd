@@ -140,8 +140,13 @@ static func _scene_text(id: String, profile: PlayerProfile) -> Array[String]:
 	return paragraphs
 
 
+static func _armored(zone: int, school: String, lord := false) -> bool:
+	return zone == 7 and (lord or school in ["earth", "fist"])
+
+
 static func beast_name(zone: int, clan: int) -> String:
-	return "%s %s" % [BEAST_PREFIXES[zone], DOMINIONS[GRID[clan]][7]]
+	var prefix := "Armored " if _armored(zone, GRID[clan]) else ""
+	return "%s%s %s" % [prefix, BEAST_PREFIXES[zone], DOMINIONS[GRID[clan]][7]]
 
 
 static func hunt_enemy(zone: int, depth: int, roll: int, roaming: bool = false) -> EnemyGenome:
@@ -157,6 +162,7 @@ static func hunt_enemy(zone: int, depth: int, roll: int, roaming: bool = false) 
 	enemy.id = "maw_%d_%d_%s" % [zone + 1, depth, school]
 	enemy.evolved = true
 	enemy.is_boss = depth == 10 and not roaming
+	enemy.armored = _armored(zone, school, enemy.is_boss)
 	enemy.asset_id = BEAST_ART[clan]
 	if enemy.is_boss:
 		enemy.asset_id = DEPTH_LORD_ART[zone]

@@ -431,6 +431,14 @@ func _test_story_consistency() -> void:
 func _test_school_trials() -> void:
 	var player := _player(5)
 	var campaign := CampaignHarness.new(player)
+	campaign._hunt(5, 10, "quest_hunt", 0)
+	var trial: EnemyGenome = campaign._encounter["enemy"]
+	_expect(trial.realm == 5 and trial.stage == 1 and trial.is_boss and trial.starting_shield_fraction == 0.10,
+		"the mandatory Ironhide trial uses expedition scaling and keeps its shield")
+	campaign._hunt(5, 10, "hunt", 0)
+	var ordinary: EnemyGenome = campaign._encounter["enemy"]
+	_expect(ordinary.realm == 5 and ordinary.stage == 2 and ordinary.is_boss and ordinary.starting_shield_fraction == 0.0,
+		"ordinary Fangspine still has a Late-stage Depth Lord")
 	var board := BattleState.new()
 	board.combatants = [{"max_hp": 100, "shield": 0, "statuses": {"intent": {"count": 3}}},
 		{"max_hp": 100, "qi": 0, "statuses": {}, "def": 10, "base_b": 10}]

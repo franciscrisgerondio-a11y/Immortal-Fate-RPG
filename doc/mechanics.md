@@ -29,7 +29,7 @@ This section records the current playtest rules where they supersede the origina
 - HP damage shows a red slash at the affected fighter and a floating red number for the HP actually lost after Shield. A multi-hit card shows the total HP lost across its hits. Fully absorbed hits use the guard reaction.
 - Hover a status icon for its description and, where applicable, its stack count and remaining turns.
 - Dawn Edge applies Bleed and builds Intent, Twin Gleam applies two Bleed, and Poised Stance counters while building Shield and Intent. The same timed stacks appear in the HUD and feed Quick Reaping, Phantom Blade Rain, Orbiting Swords and Intent Release. A Sword card that lands at least two hits generates one Intent once per turn. Bleed deals 3.5% of the attacker’s ATK per stack at the afflicted turn start and loses one stack. Intent adds 6% damage per stack to Sword arts and Basic Strike.
-- Detonators keep their base attack and add damage for each stack spent on the first landed hit. A fully evaded attack leaves both fighters' stacks and conversion Shield intact. Hits absorbed by Shield still apply their marks. Shield Burst has base damage and spends only enough Shield to reach its conversion cap. Heavy arts and Divine cards gain damage from up to four existing enemy stacks. Divine cards become available on turn three or four, then Exhaust after use. Total damage per card is capped at 40% of the target’s max HP.
+- Detonators keep their base attack and add damage for each stack spent on the first landed hit. A fully evaded attack leaves both fighters' stacks and conversion Shield intact. Hits absorbed by Shield still apply their marks. Shield Burst has base damage and spends only enough Shield to reach its conversion cap. Heavy arts and Divine cards normally gain damage from up to four existing enemy stacks. Orbiting Swords can spend five Bleed and Meteor Shower can spend six Burn. Razor Storm also spends Tailwind for 15% ATK per stack. Divine cards become available on turn three or four, then Exhaust after use. Total damage per card is capped at 40% of the target’s max HP.
 - Thunder hits gain 10% damage per Shock and preserve it for Thunder detonators. Other hits, including Basic Strike, discharge Shock for 12% per stack. Frost reduces damage by 4% per stack and remains available when the target Freezes. Finger's Seal spends three stacks to drain one Qi at turn start, while Void Burst Strike and Void Sundering Finger provide stronger Qi disruption after setup.
 - Gash increases Blade damage by 2% per stack, and Internal Injury increases Palm damage by 6% per stack. Burn increases Fire damage by 3.5% per stack and ticks for 4.5% of the attacker’s ATK per stack. Poison deals 0.75% max HP per stack, and Bloom heals 0.5% max HP per stack. Fist converts 8% of its damage to Shield. Earth retains 68% of Shield at turn start, and Stone Skin adds six percentage points of damage reduction per stack within the usual cap.
 
@@ -112,6 +112,8 @@ Zone sizes in area units: Zone 1 is 20, Zone 2 is 25, Zone 3 is 30, Zone 4 is 35
 
 Zone names: 1 Ashgrass Fringe, 2 Hollowroot Marsh, 3 Glasshide Badlands, 4 Cinder Furnace, 5 Drowned Sky Lake, 6 Fangspine Ridge, 7 Whisper Archive, 8 Voidtooth Rift, 9 Ravak's Throne Maw.
 
+Voidtooth’s Earth and Fist beasts carry the Armored prefix. They and the Voidtooth Depth Lord open with five Stone Skin stacks for one turn. This creates a window above 40% damage reduction for Siege Breaker. Heaven Piercer counts only armored opponents in this zone.
+
 The Rift Gate shows regional map cards in three or four columns. Each region name sits below a preview of its first depth. Locked cards are darkened and show a padlock and the unlock requirement. Select an available region, choose a depth, and use Enter Map or Quick Hunt.
 * Zone n unlocks when the player reaches Realm n.
 * Depth 1 of an unlocked zone is open. Depth d unlocks after clearing depth d minus 1 three times.
@@ -169,6 +171,8 @@ The existing path costs remain: Mortal Foundation needs its pill; Earthly adds t
 
 Some material expeditions reach a zone above ordinary exploration access through the settlement Quests panel. The preparation panel names the material source or city alchemist and shows missing items for each disabled path. It also directs the player to the home Pillar Hall, Authentication Desk, Void Anchor Station, or home Breakthrough Altar when required. The dedicated story expedition and the repeatable material expeditions track separate objectives.
 
+In Chapter 5, the Quests panel sends the player to three Depth 10 Fangspine trials at Spirit Severing Mid, the same stage used by other material expeditions in their respective realms. Ironhide starts with 10% extra Shield, Rushing Spirit starts with two extra Qi, and Fangspine Duel has neither bonus. Each win grants a trial token. Quick Hunt and exploration still face the ordinary Late-stage Lord.
+
 See [the chapter implementation contract](chapters.md) for validation, scene completion and save recovery, and [the full story](story.md) for every main quest and dialogue scene.
 
 ## 9. Breakthrough Prompt and Ascension Map
@@ -196,7 +200,7 @@ The Main Quest log shows the numbered chapter, five-quest checklist, current obj
 
 ## 10. Card Unlock Quests
 
-A card becomes usable when two conditions are met: the realm requirement from the notes, and its unlock quest.
+A school technique normally requires the listed realm and a claimed unlock quest. When the equipped deck grows to twelve cards, the home school can supply reserve techniques to fill missing slots. Those cards are immediately usable and already marked unlocked at the School Hall.
 
 Realm requirements from the notes: A1, A2, A3 and Motion at Realm 1. S3 at Realm 3. S1, S2 and S4 at Realm 4. D1 at Realm 5. S5 and S6 at Realm 7. D2 at Realm 8.
 
@@ -205,6 +209,10 @@ Each school has eight quests (S3, S1, S2, S4, D1, S5, S6, D2). Accept a request 
 Other schools: the player may take quests from any dominion if their Reputation there is at least the minimum (home school is open to all). Minimum Reputation: S3 needs 1, S1 S2 S4 need 2, D1 needs 3, S5 S6 need 4, D2 needs 5. A1, A2, A3 and Motion of another school need one Visitor Trial (1 quest, Reputation 1, from Realm 2).
 
 ### School trials and deliveries
+
+The campaign awards combat progress on victories outside realm-boss and final fights. Each counter stops at its claim target. A school-only victory requires at least one card from that school and excludes universal cards, other schools and Basic Strike. Ending stances and marks use the victory state. Requirements to reach a value can use an earlier peak. A release or detonation requires stacks spent on a landed hit. Two qualifying releases can count in one victory. For Heat Haze, each enemy turn the player survives below 30% HP counts once. The three-round protection requests require reaching round three.
+
+The battle log distinguishes lifesteal, explicit Heal effects and other recovery. It counts actual HP restored, Shield absorbed or converted, damage while Shield was present, bonus draws, paid surcharges, Qi lost and debuffs removed. Burn against Shield counts its ticks. Briar Storm requires Poison to cause more than half the player’s HP damage to the foe. Fracture and Frost use stacks applied. Avalanche needs three separate Sluggish applications. Seal consumption includes the automatic three-stack drain, movement and detonations. Each counts only the Qi actually removed toward drain requests.
 
 The School Hall opens the named duel, guardian or echo. A challenge uses the school’s technique and instructor artwork. Moonglass hosts Tang Mingxia’s Sword Spirit. The later Sword Echo checks all twelve equipped cards, including cards that never entered the hand.
 

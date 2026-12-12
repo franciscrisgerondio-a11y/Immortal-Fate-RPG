@@ -944,8 +944,12 @@ func _hunt(zone: int, depth: int, kind: String, roll: int = -1, beast_name: Stri
 		evolved.id = enemy.id
 		evolved.display_name = enemy.display_name
 		evolved.asset_id = enemy.asset_id
+		evolved.armored = enemy.armored
 		enemy = evolved
 	elif kind == "quest_hunt" and zone == 5:
+		# Like the other material expeditions, these trials face the next realm
+		# at Mid stage. The normal Fangspine Depth Lord remains Late.
+		enemy.stage = 1
 		var trial: int = mini(2, profile.get_item_count("spirit_trial"))
 		var titles: Array[String] = ["Ironhide Trial", "Rushing Spirit Trial", "Fangspine Duel"]
 		enemy.display_name = titles[trial]
@@ -1912,4 +1916,4 @@ func _record_card_quests(state: BattleState, events: Array[BattleEvent]) -> void
 			if id == "thunder_d1" and _encounter.get("manual") == id and gain == 0:
 				quests[id] = 0
 				_message += " Healing broke the Judge Peak streak."
-			quests[id] = int(quests[id]) + gain
+			quests[id] = mini(int(TianxuQuests.OBJECTIVES[id][1]), int(quests[id]) + gain)
