@@ -23,7 +23,8 @@ func clone() -> BattleState:
 	copy.basic_strike_used_this_turn = basic_strike_used_this_turn
 	copy.battle_over = battle_over
 	copy.winner_side = winner_side
-	copy.card_costs = card_costs.duplicate()
+	# Minimax freezes its private cost table once. Live clones stay independent.
+	copy.card_costs = card_costs if card_costs.is_read_only() else card_costs.duplicate()
 	var cloned_combatants: Array[Dictionary] = []
 	for c: Dictionary in combatants:
 		cloned_combatants.append(c.duplicate(true))

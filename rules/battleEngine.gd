@@ -581,7 +581,9 @@ static func play_basic_strike(state: BattleState, side: int) -> Array[BattleEven
 	return events
 
 
-static func end_turn(state: BattleState, side: int, rng: RandomNumberGenerator) -> Array[BattleEvent]:
+static func end_turn(
+	state: BattleState, side: int, rng: RandomNumberGenerator, emit_events: bool = true
+) -> Array[BattleEvent]:
 	var events: Array[BattleEvent] = []
 	if state.battle_over or state.active_side != side:
 		return events
@@ -592,19 +594,20 @@ static func end_turn(state: BattleState, side: int, rng: RandomNumberGenerator) 
 	if state.round_number == 1 and actor["spirit"] == "Clear Spirit":
 		new_qi = mini(int(actor["max_qi"]), new_qi + 1)
 	actor["qi"] = new_qi
-	events.append(BattleEvent.new(
-		"turn_recovery",
-		side,
-		side,
-		"",
-		new_qi - old_qi,
-		"%s recovers %d Qi." % [str(actor["name"]), new_qi - old_qi],
-		Config.EVENT_ANIM_MEDIUM_MS
-	))
+	if emit_events:
+		events.append(BattleEvent.new(
+			"turn_recovery",
+			side,
+			side,
+			"",
+			new_qi - old_qi,
+			"%s recovers %d Qi." % [str(actor["name"]), new_qi - old_qi],
+			Config.EVENT_ANIM_MEDIUM_MS
+		))
 
 	for i: int in range(Config.END_TURN_DRAW_GAIN):
 		var drawn_id: String = _draw_one_card(actor, rng)
-		if not drawn_id.is_empty():
+		if emit_events and not drawn_id.is_empty():
 			events.append(BattleEvent.new(
 				"card_drawn",
 				side,
@@ -615,15 +618,16 @@ static func end_turn(state: BattleState, side: int, rng: RandomNumberGenerator) 
 				Config.EVENT_ANIM_SHORT_MS
 			))
 
-	events.append(BattleEvent.new(
-		"turn_ended",
-		side,
-		side,
-		"",
-		state.turn_number,
-		"%s ends their turn." % str(actor["name"]),
-		Config.EVENT_ANIM_SHORT_MS
-	))
+	if emit_events:
+		events.append(BattleEvent.new(
+			"turn_ended",
+			side,
+			side,
+			"",
+			state.turn_number,
+			"%s ends their turn." % str(actor["name"]),
+			Config.EVENT_ANIM_SHORT_MS
+		))
 
 	var recovery := Config.END_TURN_QI_GAIN + int(state.round_number == 1 and actor["spirit"] == "Clear Spirit")
 	Tactics.end_turn(actor, old_qi, recovery)

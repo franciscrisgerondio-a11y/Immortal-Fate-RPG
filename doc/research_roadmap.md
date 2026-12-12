@@ -40,6 +40,7 @@ The [protocol checks](testing.md#phase-2-comparison-protocol) verify the schedul
 
 ## 3. Build the missing experiment tools and finish the baseline
 
+- [x] Verify the [Minimax optimization](testing.md#minimax-performance-replay) against the original moves and search counters. Keep the current development baseline on its original combat code so its timed results remain comparable. Use one common revision for all groups within each subsequent comparison.
 - [x] Extend the [playtest driver](../tools/playtest.py) to run A–D against common opponents, export one CSV row per battle and check histories, matched deals and seed reuse.
 - [ ] Complete all 1,296 development deals. Require 20,736 A/B rows in the [audited baseline](testing.md#run-or-resume-the-development-baseline), covering both budgets.
 - [x] Pass the validation winner to the next cycle without installing it. Preserve each checkpoint and record when the incumbent stays.

@@ -16,6 +16,7 @@ func _init() -> void:
 	_boss()
 	_safety()
 	_offline()
+	_simulated_end_turn()
 	quit(int(failed))
 
 
@@ -31,6 +32,29 @@ func duel(boss: bool = false) -> BattleState:
 	var board := BattleEngine.create_initial_state(player, Profiles.baseline("sword", 0, boss), cards, rng)
 	BattleEngine.start_turn(board, 0, rng)
 	return board
+
+
+func _simulated_end_turn() -> void:
+	var board := duel()
+	var actor: Dictionary = board.combatants[0]
+	actor.hand.clear()
+	actor.discard_pile.append_array(actor.draw_pile)
+	actor.draw_pile.clear()
+	SchoolCombat.add(actor, "evade", 1, 1, 1)
+	var branch := board.clone()
+	check(not is_same(board.card_costs, branch.card_costs), "live cost tables are independent")
+	branch.card_costs.make_read_only()
+	var child := branch.clone()
+	check(is_same(branch.card_costs, child.card_costs) and not board.card_costs.is_read_only(),
+		"only the private frozen cost table is shared")
+	var simulated_rng := RandomNumberGenerator.new()
+	simulated_rng.state = rng.state
+	var events := BattleEngine.end_turn(board, 0, rng)
+	var quiet := BattleEngine.end_turn(child, 0, simulated_rng, false)
+	check(Agent.drew_card(events) and quiet.is_empty() and child.combatants == board.combatants
+		and child.active_side == board.active_side and child.turn_number == board.turn_number
+		and rng.state == simulated_rng.state and branch.combatants[0].hand.is_empty(),
+		"simulated end turn preserves reshuffle, draw, effects and RNG without emitting events")
 
 
 func _patterns() -> void:

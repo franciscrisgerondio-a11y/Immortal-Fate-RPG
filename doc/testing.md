@@ -100,6 +100,24 @@ Open `build/playtests/<run>/REPORT.md` for campaign progress, costly encounters,
 
 Repeat the same command with the same run name to run pending jobs. Add `--retry` to repeat failed or incomplete jobs in a fresh profile. Completed jobs are reused only for the same plan, engine and source fingerprint. Use a new name after changes. The report command can read an interrupted plan and shows unfinished jobs as pending. A missing result, failed validation, timeout or incomplete quest route produces a nonzero exit status. A balance finding only changes the exit status with `--strict`. Read the [verification record](#automated-playtest-screen) for measured examples.
 
+## Minimax performance replay
+
+Run the [fixed-budget replay](../tests/minimaxReplay.gd) with Godot 4.7.2 on an idle machine. It covers all twelve schools in both seats, including low-health bosses, at 260 and 16,000 actions. It measures time inside `chooseTurn` and checks the chosen actions, search metrics and plan counts against a SHA-256 digest recorded at `3789ff7`. It also checks that the live combatants, card costs and random stream stay unchanged.
+
+```powershell
+& $env:GODOT --headless --path . --script res://tests/minimaxReplay.gd
+& $env:GODOT --headless --path . --script res://tests/testCombatAI.gd
+```
+
+On 12 December 2026 the runs alternated in original, optimized, optimized, original order on the Ryzen 7 7730U. All four returned identical traces for 48 decisions and 249,950 simulated actions per run.
+
+| Version | First run | Second run | Mean decision time for all 48 |
+|---|---:|---:|---:|
+| Original | 30.876 s | 30.190 s | 30.533 s |
+| Optimized | 23.564 s | 23.049 s | 23.307 s |
+
+This sample took 23.7% less time. The [Phase 1 replay](#phase-1-standard-minimax) also reproduced all 54 games and 583 decisions at the 900-action training budget. Full training and campaign throughput need separate measurements. The campaign still targets 150 ms or 20,000 actions. A faster search can finish another pass within that time. Compare timed groups on the same revision.
+
 ## Phase 1 Standard Minimax
 
 Read the [Phase 1 report](../Papers/phase1/README.md) for the study question, match design and limits of the evidence.
@@ -174,6 +192,8 @@ python -u tools/playtest.py study --study-stage development --run phase3-develop
 ```
 
 Each matched deal contains 16 games across both groups, both seats, both openers and the Arena and campaign budgets. Each group faces the same Standard Minimax opponent. There is no training during development. Run names are folders under `build/playtests/`. Repeat the command with the same name and unchanged inputs to resume. For a smaller separate run add `--schools sword --realms 1` and choose another name.
+
+**Local baseline in progress.** The existing `phase3-development` run uses the original Minimax code from `3789ff7`. Its matching source snapshot and local launcher are in `build/minimax/` on the study machine. Keep that folder until the run finishes. If the worker has stopped, use `python -u build/minimax/resume.py` with `$env:GODOT` set. The launcher checks the same manifest and uses the original results folder. For a new run on the optimized code, choose a separate run name.
 
 Development, rehearsal and selection default to six Arena workers. The scheduler queues up to four deals per worker (24 by default). Each free worker takes the next eight-game Arena batch at the fixed 16,000-action limit. Once all Arena processes exit, one process at a time runs the campaign batches at 150 ms or 20,000 actions. Keep the machine free of other intensive work during timed trials. Use `--workers` to adjust Arena concurrency only. The engineering check and offline training remain serial.
 

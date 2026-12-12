@@ -26,6 +26,7 @@ var _prediction: String
 var _cache: Dictionary = {}
 var _limit: int
 var _root_actor: Dictionary
+var _action_rng := RandomNumberGenerator.new()
 
 
 func _init(
@@ -66,6 +67,7 @@ func chooseTurn(state: BattleState, _rng: RandomNumberGenerator) -> Array[Dictio
 	var sample_rng := RandomNumberGenerator.new()
 	sample_rng.seed = seed_value
 	var sampled := state.clone()
+	sampled.card_costs.make_read_only()
 	_shuffle_hidden(sampled.combatants[side]["draw_pile"], sample_rng)
 	_sample_opponent(sampled.combatants[1 - side], sample_rng)
 	var rng_state := sample_rng.state
@@ -181,7 +183,8 @@ func _search(board: BattleState, rng_state: int, depth: int, alpha: float, beta:
 		if next.battle_over or depth == 1 or _out_of_time():
 			score = _score(next, _root_side)
 		else:
-			score = _search(next.clone(), int(reply["rng_state"]), depth - 1, alpha, beta)
+			# Each reply owns a distinct child board and is visited only once.
+			score = _search(next, int(reply["rng_state"]), depth - 1, alpha, beta)
 		if maximizing:
 			value = maxf(value, score)
 			alpha = maxf(alpha, value)
@@ -254,7 +257,7 @@ func _turns(
 	var initial_moves: Array[Dictionary] = []
 	var open: Array[Dictionary] = [{
 		"state": state, "moves": initial_moves, "known_count": 0, "kind": "save",
-		"rng_state": rng_state, "score": _score(state, side), "setup": 0.0
+		"rng_state": rng_state, "setup": 0.0
 	}]
 	var finished: Array[Dictionary] = []
 	for depth: int in range(Config.MAX_CARDS_PER_TURN + 2):
@@ -272,10 +275,11 @@ func _turns(
 			for index: int in range(-1, hand.size()):
 				if _out_of_time():
 					break
-				var move := {"type": "basic_strike"}
+				var move: Dictionary
 				if index < 0:
 					if not BattleEngine.can_basic_strike(board, side):
 						continue
+					move = {"type": "basic_strike"}
 				else:
 					var id: String = hand[index]
 					if seen.has(id) or not BattleEngine.can_play_card(board, side, index, _cards):
@@ -340,9 +344,14 @@ func _apply(line: Dictionary, side: int, move: Dictionary) -> Dictionary:
 	_nodes += 1
 	var original: BattleState = line["state"]
 	var state := original.clone()
-	var rng := RandomNumberGenerator.new()
-	rng.state = line["rng_state"]
-	var events := BattleEngine.apply_agent_action(state, side, move, _cards, rng)
+	# Restore each branch's stream before applying its action.
+	_action_rng.state = line["rng_state"]
+	var events: Array[BattleEvent]
+	if move["type"] == "end_turn":
+		# End-turn draws need no replanning. Skip only the presentation events.
+		BattleEngine.end_turn(state, side, _action_rng, false)
+	else:
+		events = BattleEngine.apply_agent_action(state, side, move, _cards, _action_rng)
 	var moves: Array[Dictionary] = line["moves"].duplicate()
 	moves.append(move)
 	var known_count: int = line["known_count"]
@@ -365,7 +374,7 @@ func _apply(line: Dictionary, side: int, move: Dictionary) -> Dictionary:
 		if side != _root_side and kind == _prediction:
 			score += 0.035
 	return {"state": state, "moves": moves, "known_count": known_count, "kind": kind,
-		"setup": setup, "rng_state": rng.state, "score": score}
+		"setup": setup, "rng_state": _action_rng.state, "score": score}
 
 
 func _score(state: BattleState, side: int) -> float:
@@ -378,15 +387,17 @@ func _score(state: BattleState, side: int) -> float:
 	var guard := float(me["shield"]) / int(me["max_hp"])
 	var shield := guard - float(foe["shield"]) / int(foe["max_hp"])
 	var status := Tactics.status_value(me, foe) - Tactics.status_value(foe, me)
-	var qi := _usable_qi(me) - _usable_qi(foe)
+	var my_qi := _usable_qi(me)
+	var foe_qi := _usable_qi(foe)
+	var qi := my_qi - foe_qi
 	var objective := 0.0
 	if side == _root_side:
 		var combos := int(me["observed"]["combos"]) - int(_root_actor["observed"]["combos"])
 		objective += 0.026 * combo_priority * combos
 		match _prediction:
 			"attack": objective += 0.3 * guard + 0.04 * SchoolCombat.stacks(me, "evade")
-			"guard": objective += 0.3 * status + 0.05 * _usable_qi(me)
-			"saving", "setup": objective -= 0.14 * _usable_qi(foe) + 0.18 * opposing_health
+			"guard": objective += 0.3 * status + 0.05 * my_qi
+			"saving", "setup": objective -= 0.14 * foe_qi + 0.18 * opposing_health
 		if _root_actor["surge"] == "releasing":
 			objective += 0.10 * int(me["last_heavy_turn"] == _root_actor["observed"]["turns"])
 		elif _root_actor["surge"] == "broken":
