@@ -1,5 +1,7 @@
 """Unit checks plus an optional real two-run replay with --godot PATH."""
 import csv
+import itertools
+import threading
 from pathlib import Path
 import sys
 import tempfile
@@ -25,6 +27,64 @@ class StudyTests(unittest.TestCase):
         self.plan = dict(study="check", protocol=study.read(protocol.PROTOCOL), expected=32, pilot=True)
         self.batch = next(study.deals(self.plan))
         self.results = list(map(fake_record, self.batch))
+
+    def development(self, count):
+        self.plan.update(study="development", subjects=["blade"], realms=[1],
+                         source="test", expected=192, pilot=False)
+        return list(itertools.islice(study.deals(self.plan), count))
+
+    def test_queue_barrier_checkpoints_and_csv_order(self):
+        batches = self.development(12)
+        barrier = threading.Barrier(6, timeout=10)
+        arena_done = set()
+        campaign = []
+        workers = set()
+
+        def simulate(exe, folder, args, timeout):
+            rows = study.read(Path(args[-1]))["assignments"]
+            budget = rows[0]["budget"]
+            self.assertTrue(all(r["budget"] == budget for r in rows))
+            if budget == "arena":
+                workers.add(threading.get_ident())
+                barrier.wait()
+                arena_done.add(rows[0]["seed"])
+            else:
+                self.assertEqual(len(arena_done), 12)
+                self.assertIs(threading.current_thread(), threading.main_thread())
+                campaign.append(rows[0]["seed"])
+            return list(map(fake_record, rows))
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(playtest, "source_hash", return_value="test"):
+            root = Path(temp)
+            with patch.object(study, "invoke", side_effect=simulate):
+                self.assertEqual(study.collect(root, self.plan, "godot", 10, 6), 0)
+            self.assertEqual(len(workers), 6)
+            self.assertEqual(campaign, [b[0]["seed"] for b in batches])
+            before = (root / "battles.csv").read_bytes()
+            with patch.object(study, "invoke") as call:
+                self.assertEqual(study.collect(root, self.plan, "godot", 10, 6), 0)
+                call.assert_not_called()
+            self.assertEqual(before, (root / "battles.csv").read_bytes())
+
+    def test_resume_between_budgets_and_retry_full_deal_on_failure(self):
+        batch = self.development(1)[0]
+        arena = [fake_record(r) for r in batch if r["budget"] == "arena"]
+        with tempfile.TemporaryDirectory() as temp, patch.object(playtest, "source_hash", return_value="test"):
+            folder = Path(temp)
+            item = (folder, batch, {})
+            with patch.object(study, "invoke", return_value=arena):
+                self.assertEqual(study.run_part(item, "arena", None, 1), arena)
+            full = list(map(fake_record, batch))
+            with patch.object(study, "invoke", side_effect=[ValueError("timeout"), full]) as call:
+                self.assertEqual(list(study.play_wave([item], None, 1, 6, self.plan)), [(batch, full)])
+            self.assertEqual(call.call_count, 2)
+            self.assertEqual(study.read(folder / "failure-1.json")["budget"], "campaign")
+            self.assertEqual(study.read(folder / "result.json")["attempt"], 2)
+
+    def test_worker_defaults(self):
+        self.assertEqual(playtest.arguments(["study", "--study-stage", "development"]).workers, 6)
+        self.assertEqual(playtest.arguments(["study", "--study-stage", "check"]).workers, 1)
+        self.assertEqual(playtest.arguments(["balance"]).workers, 1)
 
     def test_limits_and_counts(self):
         p = self.plan["protocol"]

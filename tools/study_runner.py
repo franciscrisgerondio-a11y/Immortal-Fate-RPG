@@ -8,6 +8,7 @@ import platform
 import subprocess
 import time
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import playtest
 import study_protocol as protocol
@@ -168,13 +169,19 @@ def audit_csv(root, plan):
             raise ValueError("Unexpected CSV length")
 
 
-def play_deal(folder, batch, profiles, exe, timeout, limit):
+def request_file(folder, batch, profiles):
     folder.mkdir(exist_ok=True, parents=True)
     job = folder / "request.json"
     request = {"assignments": batch, "profiles": profiles}
     if job.exists() and read(job) != request:
         raise ValueError("Deal inputs changed")
-    playtest.save(job, request)
+    if not job.exists():
+        playtest.save(job, request)
+    return job
+
+
+def play_deal(folder, batch, profiles, exe, timeout, limit):
+    job = request_file(folder, batch, profiles)
     for i in range(limit + 1):
         attempt = folder / f"attempt-{i + 1}"
         if attempt.exists():
@@ -192,6 +199,97 @@ def play_deal(folder, batch, profiles, exe, timeout, limit):
         playtest.save(folder / "result.json", {"attempt": i + 1, "rows": rows})
         return rows
     raise ValueError(f"Deal {folder.name} incomplete after {limit + 1} attempts")
+
+
+def run_part(item, budget, exe, timeout):
+    """Keep each half of the first attempt in its own isolated profile."""
+    folder, batch, profiles = item
+    attempt = folder / "attempt-1"
+    failure = folder / "failure-1.json"
+    if failure.exists():
+        return None
+    subset = [r for r in batch if r["budget"] == budget]
+    checkpoint = attempt / f"{budget}.json"
+    try:
+        if checkpoint.exists():
+            rows = read(checkpoint)
+            verify(subset, rows)
+        else:
+            part = attempt / budget
+            job = request_file(part, subset, profiles)
+            rows = invoke(exe, part / "process", ["--script", "res://tools/studyMatch.gd", "--", str(job)], timeout)
+            verify(subset, rows)
+            playtest.save(checkpoint, rows)
+        return rows
+    except (KeyError, TypeError, IndexError, ValueError, OSError) as error:
+        playtest.save(failure, {"budget": budget, "reason": str(error)})
+        print(f"Rejected {folder.name} {budget}: {error}", flush=True)
+        return None
+
+
+def play_wave(items, exe, timeout, workers, plan, progress=print):
+    """Finish all fixed-work searches before starting any timed decision."""
+    arena = {}
+    for folder, batch, profiles in items:
+        request_file(folder, batch, profiles)
+    progress(f"Arena 0/{len(items)} deals processed with up to {workers} workers")
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(run_part, item, "arena", exe, timeout): item[0] for item in items}
+        for future in as_completed(futures):
+            folder = futures[future]
+            arena[folder] = future.result()
+            progress(f"Arena {len(arena)}/{len(items)} deals processed, last deal {folder.name}")
+    for index, (folder, batch, profiles) in enumerate(items, 1):
+        if playtest.source_hash() != plan["source"]:
+            raise ValueError("Source changed during the run")
+        progress(f"Campaign timing with one worker, deal {index}/{len(items)}")
+        fixed = arena[folder]
+        timed = run_part((folder, batch, profiles), "campaign", exe, timeout) if fixed is not None else None
+        if timed is None:
+            # A failure invalidates both halves. The single allowed retry plays
+            # the entire matched deal, just as in the original serial runner.
+            rows = play_deal(folder, batch, profiles, exe, timeout, plan["protocol"]["retry_limit"])
+        else:
+            rows = fixed + timed
+            verify(batch, rows)
+            playtest.save(folder / "result.json", {"attempt": 1, "rows": rows})
+        yield batch, rows
+
+
+def completed_deals(root, plan, exe, timeout, workers, progress=print):
+    """Stream in protocol order, skipping completed deals on every restart."""
+    original = baselines()
+    previous = None
+    pending = []
+    for batch in deals(plan):
+        row = batch[0]
+        folder = root / "deals" / str(row["seed"])
+        result = folder / "result.json"
+        name = f"{row['root']}-{row['subject']}-{row['realm']}"
+        if pending and (result.exists() or (name != previous and plan["study"] != "development")):
+            yield from play_wave(pending, exe, timeout, workers, plan, progress)
+            pending = []
+        if result.exists():
+            yield batch, read(result)["rows"]
+            continue
+        if exe is None:
+            continue
+        if not pending and playtest.source_hash() != plan["source"]:
+            raise ValueError("Source changed during the run")
+        if name != previous:
+            path = root / "lineages" / name
+            profiles = lineage(path, row, plan, exe, timeout, original.get((row["subject"], row["realm"])))
+            previous = name
+        if plan["study"] == "check":
+            yield batch, play_deal(folder, batch, profiles, exe, timeout, plan["protocol"]["retry_limit"])
+            continue
+        pending.append((folder, batch, profiles))
+        # Several deals per worker keep faster processes busy as others finish.
+        if len(pending) >= workers * 4:
+            yield from play_wave(pending, exe, timeout, workers, plan, progress)
+            pending = []
+    if pending:
+        yield from play_wave(pending, exe, timeout, workers, plan, progress)
 
 
 def percentile(times, rank):
@@ -216,6 +314,15 @@ class Report:
         self.times = defaultdict(list)
         self.panels = defaultdict(Counter)
         self.panel_times = defaultdict(list)
+        self.lines = []
+
+    def progress(self, message):
+        print(message, flush=True)
+        if not self.lines:
+            self.write()
+        # Keep the last published table without sorting every timing sample again.
+        lines = self.lines[:2] + [message, ""] + self.lines[2:]
+        (self.root / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
 
     def add(self, writer, batch, rows):
         verify(batch, rows)
@@ -251,6 +358,7 @@ class Report:
                          f"| {sum(gaps)/len(gaps):.2f} | {s['rounds']/s['games']:.2f} | {s['missed']} "
                          f"| {s['avoidable']} | {percentile(self.times[key], 95)/1000:.2f} |")
         lines += ["", "[Battle CSV](battles.csv) · [Run settings](manifest.json)", ""]
+        self.lines = lines
         (self.root / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
         if complete and self.plan["study"] == "selection":
             checks = []
@@ -272,30 +380,12 @@ class Report:
         return complete
 
 
-def collect(root, plan, exe=None, timeout=None):
+def collect(root, plan, exe=None, timeout=None, workers=1):
     report = Report(root, plan)
-    original = baselines()
-    previous = None
     with (root / "battles.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         try:
-            for batch in deals(plan):
-                row = batch[0]
-                folder = root / "deals" / str(row["seed"])
-                result = folder / "result.json"
-                if not result.exists() and exe is None:
-                    continue
-                name = f"{row['root']}-{row['subject']}-{row['realm']}"
-                if exe and not result.exists() and playtest.source_hash() != plan["source"]:
-                    raise ValueError("Source changed during the run")
-                if exe and name != previous:
-                    path = root / "lineages" / name
-                    profiles = lineage(path, row, plan, exe, timeout, original.get((row["subject"], row["realm"])))
-                    previous = name
-                if result.exists():
-                    rows = read(result)["rows"]
-                else:
-                    rows = play_deal(folder, batch, profiles, exe, timeout, plan["protocol"]["retry_limit"])
+            for batch, rows in completed_deals(root, plan, exe, timeout, workers, report.progress):
                 report.add(writer, batch, rows)
                 if exe:
                     file.flush()
@@ -346,4 +436,8 @@ def run(root, exe, version, args):
         revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=playtest.ROOT, capture_output=True, text=True)
         playtest.save(path, dict(plan, revision=revision.stdout.strip()))
     print(f"{plan['expected']} {stage} games in {root}", flush=True)
-    return 0 if args.plan else collect(root, plan, exe, args.timeout)
+    if args.plan:
+        return 0
+    if stage != "check":
+        print(f"Using up to {args.workers} Arena workers, then one campaign worker", flush=True)
+    return collect(root, plan, exe, args.timeout, args.workers)

@@ -41,15 +41,15 @@ def arguments(argv=None):
     p.add_argument("--seed", type=int, default=42000, help="Root for balance deals and separate offline GA seed groups")
     p.add_argument("--full-training", action="store_true", help="Use the full offline GA and held-out panel")
     p.add_argument("--boss", action="store_true", help="Train boss tactics instead of regular builds")
-    p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--workers", type=int, help="Study Arena workers (default 6), other suites default to 1")
     p.add_argument("--timeout", type=int, default=7200, help="Seconds per child process")
     p.add_argument("--retry", action="store_true", help="Retry previously failed or incomplete jobs")
     p.add_argument("--strict", action="store_true", help="Also fail on a mirror outside the target band")
     a = p.parse_args(argv)
     if (a.suite == "study") != bool(a.study_stage):
         p.error("Choose both study and --study-stage")
-    if a.suite == "study" and a.workers != 1:
-        p.error("The study uses a single worker for campaign timing")
+    if a.workers is None:
+        a.workers = 6 if a.suite == "study" and a.study_stage != "check" else 1
     if min(a.attempts, a.mirror_pairs, a.cross_pairs, a.nodes, a.workers, a.timeout) <= 0:
         p.error("Budgets must be positive")
     if not -(1 << 63) <= a.seed < (1 << 63):

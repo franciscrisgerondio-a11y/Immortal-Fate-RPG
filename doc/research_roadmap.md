@@ -51,7 +51,7 @@ The [protocol checks](testing.md#phase-2-comparison-protocol) verify the schedul
 ## 4. Try the design on nine cases
 
 - [ ] Use Fire, Earth and Sword at realms 1, 5 and 9. First rehearse the workflow with short jobs. Then time a full training cycle before committing to the larger schedule.
-- [ ] Compare A–D on practice deals. Repeat the Minimax comparisons under both the fixed Arena budget and the campaign’s 150 ms decision target. Use one worker for timing measurements.
+- [ ] Compare A–D on practice deals. Use the [study scheduler](testing.md#run-or-resume-the-development-baseline) with six workers for fixed-budget Arena games. Wait for all six to finish before measuring campaign decisions at the 150 ms target with one worker.
 - [ ] Estimate total runtime and how much results vary across seeds. Use those estimates to set the number of independent repeats and deals for the full study. Record the final plan before starting it.
 
 **Done when** all nine cases produce complete, comparable reports and the cost of the full study is known. The existing short [training pilot](testing.md#combat-and-training) checks the software and cannot approve a profile.

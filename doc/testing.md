@@ -148,7 +148,7 @@ The seven Python checks cover the v1 fingerprint, matched deals, reserved study 
 
 ## Phase 3 comparison runner
 
-The [study driver](../tools/study_runner.py) follows the [Phase 2 protocol](../Papers/phase2/README.md). Run from the imported project root with `$env:GODOT` configured. The study suite runs separately from `all`. Use one worker. The first two commands test the runner. The remaining commands preview the research schedules without playing them.
+The [study driver](../tools/study_runner.py) follows the [Phase 2 protocol](../Papers/phase2/README.md). Run from the imported project root with `$env:GODOT` configured. The study suite runs separately from `all`. The first two commands test the runner. The remaining commands preview the research schedules without playing them.
 
 ```powershell
 python tests/test_study_runner.py
@@ -170,14 +170,18 @@ The engineering check uses block 11 for matches and one generation of three cand
 ### Run or resume the development baseline
 
 ```powershell
-python -u tools/playtest.py study --study-stage development --run phase3-development
+python -u tools/playtest.py study --study-stage development --run phase3-development --workers 6
 ```
 
 Each matched deal contains 16 games across both groups, both seats, both openers and the Arena and campaign budgets. Each group faces the same Standard Minimax opponent. There is no training during development. Run names are folders under `build/playtests/`. Repeat the command with the same name and unchanged inputs to resume. For a smaller separate run add `--schools sword --realms 1` and choose another name.
 
-Read `REPORT.md` for progress. `manifest.json` records the protocol, revision, fingerprint, machine and scope. Each row of `battles.csv` links to a deal history in `deals/<seed>/result.json`. Find the matching budget, group, seat and opener in that file. Check the winning seat against the final HP, the round count against the last turn and the timing columns against the subject's decisions. The round-20 backstop resolves by health fraction with ties going to the second player.
+Development, rehearsal and selection default to six Arena workers. The scheduler queues up to four deals per worker (24 by default). Each free worker takes the next eight-game Arena batch at the fixed 16,000-action limit. Once all Arena processes exit, one process at a time runs the campaign batches at 150 ms or 20,000 actions. Keep the machine free of other intensive work during timed trials. Use `--workers` to adjust Arena concurrency only. The engineering check and offline training remain serial.
 
-The runner retries a failed deal once with the same assignments. Each attempt has separate process logs. A second failure blocks the comparison. Completed deals are reused on resume. To rebuild the tables from saved histories after the worker stops, run `python tools/playtest.py report --run phase3-development`. Missing deals yield a partial report and nonzero exit status.
+Read `REPORT.md` for the current batch and verified totals. `manifest.json` records the protocol, revision, fingerprint, machine and scope. Each row of `battles.csv` links to a deal history in `deals/<seed>/result.json`. Find the matching budget, group, seat and opener in that file. Check the winning seat against the final HP, the round count against the last turn and the timing columns against the subject's decisions. The round-20 backstop resolves by health fraction with ties going to the second player. Use the isolated campaign measurements for latency comparisons. Parallel Arena timings include CPU contention.
+
+Each deal saves verified batches in `attempt-1/arena.json` and `attempt-1/campaign.json`. Resume rechecks these checkpoints and reuses completed deals. Only complete deals enter the CSV in protocol order. A failed batch triggers one serial retry of the entire deal with the same assignments. Each attempt has separate process logs. A second failure blocks the comparison. To rebuild the tables from saved histories after the worker stops, run `python tools/playtest.py report --run phase3-development`. Missing deals yield a partial report and nonzero exit status.
+
+On 12 December 2026 the first six development deals took about 362 seconds in the original serial run. A separate replay took 112 seconds for 48 parallel Arena games and 71 seconds for 48 serial campaign games, including loading the Arena checkpoints. All Arena histories matched after excluding decision times. Campaign choices can vary with timing. These 96 replay games are excluded from the baseline. This small sample measures throughput on one machine.
 
 ### Checkpoints and training
 
