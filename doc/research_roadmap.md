@@ -6,7 +6,7 @@ Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offli
 
 ## Playing strength experiment
 
-The [CSC 133 paper](../Papers/README.md) asks whether training helps Minimax win more games under the campaign clock. The [interim baseline](../Papers/SUMMARY.md#csc-133-interim-results) compares A and B only. The current trainer and [v1 protocol](../Papers/phase2/README.md) optimize difficulty. Preserve those records and finish the ongoing baseline. The following changes are proposed for the study before training C or D.
+The [CSC 171 paper](../Papers/README.md) asks whether training helps Minimax win more games under the campaign clock. The [interim baseline](../Papers/SUMMARY.md#csc-171-interim-results) compares A and B only. The current trainer and [v1 protocol](../Papers/phase2/README.md) optimize difficulty. Preserve those records and finish the ongoing baseline. The following changes are proposed for the study before training C or D.
 
 - [ ] Record a separate protocol version, new seed roots and an isolated run folder. Keep A and B as controls. Replay all four groups on the same engine and combat revision for the final comparison.
 - [ ] Implement a research mode that evolves only the six position weights. Freeze decks, statistics, combination priority, search width, sampling rules and budgets. Verify the frozen fields after crossover, mutation, reseeding and checkpoint selection.

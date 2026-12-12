@@ -20,9 +20,9 @@ The training, campaign and validation configurations of Minimax received the sam
 
 Campaign and validation chose different first actions in **9 of 24 positions**. Training and campaign differed in 3. A profile can therefore be evaluated using a decision process that behaves differently from the one players face. The test measured choices on baseline rivals. It cannot establish which policy wins more often or whether champion rankings change. [Method, limits and reproduction](COMPARISON.md#experiment-with-the-three-search-budgets)
 
-## CSC 133 interim results
+## CSC 171 interim results
 
-The [paper draft](README.md) uses the [first 48 complete development deals](CSC-133/blade-interim.csv) from 12 December 2026. Each row was checked against the saved battle history. This is a fixed extract of the ongoing Phase 3 run, with Blade as the subject in realms 1–4. The full [protocol](phase2/README.md) covers additional schools and realms. Groups C and D have no full training results yet.
+The [paper draft](README.md) uses the [first 48 complete development deals](CSC-171/blade-interim.csv) from 12 December 2026. Each row was checked against the saved battle history. This is a fixed extract of the ongoing Phase 3 run, with Blade as the subject in realms 1–4. The full [protocol](phase2/README.md) covers additional schools and realms. Groups C and D have no full training results yet.
 
 To reproduce Table I, sum `won` by realm, budget and group. A is random play and B is Standard Minimax. Each cell covers 12 opponents, two seats and two opening assignments. In campaign games B won 101 of 192 and A won 56 of 192, a difference of 23.44 percentage points. In Arena B won 96 and A won 50, a difference of 23.96 points. Neither group used genetic training.
 
