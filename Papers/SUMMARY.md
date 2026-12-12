@@ -20,6 +20,14 @@ The training, campaign and validation configurations of Minimax received the sam
 
 Campaign and validation chose different first actions in **9 of 24 positions**. Training and campaign differed in 3. A profile can therefore be evaluated using a decision process that behaves differently from the one players face. The test measured choices on baseline rivals. It cannot establish which policy wins more often or whether champion rankings change. [Method, limits and reproduction](COMPARISON.md#experiment-with-the-three-search-budgets)
 
+## CSC 133 interim results
+
+The [paper draft](README.md) uses the [first 48 complete development deals](CSC-133/blade-interim.csv) from 12 December 2026. Each row was checked against the saved battle history. This is a fixed extract of the ongoing Phase 3 run, with Blade as the subject in realms 1–4. The full [protocol](phase2/README.md) covers additional schools and realms. Groups C and D have no full training results yet.
+
+To reproduce Table I, sum `won` by realm, budget and group. A is random play and B is Standard Minimax. Each cell covers 12 opponents, two seats and two opening assignments. For each realm, calculate the absolute difference between the win percentage and 50%, then average the four differences. The campaign gaps were 20.83 points for A and 2.60 for B. The Arena gap for B was 4.17 points despite a pooled win rate of 50%.
+
+Pair B across budgets by seed, opponent, realm, seat and opener. Blade won both games in 61 pairs, lost both in 56, won only in campaign in 40 and won only in Arena in 35. Both agents changed budgets. These descriptive results cannot establish a training benefit or predict human difficulty. The [performance replay](../doc/testing.md#minimax-performance-replay) and the earlier search probe used separate workloads.
+
 ## What the research suggests
 
 - **Keep the compact evaluator.** [Miernik and Kowalski](https://arxiv.org/abs/2105.01115) found linear weights reliable under limited computation in a collectible card game. The game's six weights provide a practical baseline. Test the separate contributions of deck changes, combo priority and beam width before adding more parameters.

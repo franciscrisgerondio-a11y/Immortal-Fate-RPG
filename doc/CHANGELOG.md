@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added the [CSC 133 paper draft](../Papers/README.md) in editable Word and two-page PDF formats. Its [interim results](../Papers/SUMMARY.md#csc-133-interim-results) include 768 verified Blade games and separate completed baseline measurements from the planned genetic training comparisons.
+
 - Reduced [Minimax search time](testing.md#minimax-performance-replay) by 23.7% in a 48-decision replay. Search branches share a private read-only card cost table, reuse a random generator and skip unused evaluations, board copies and simulated End Turn messages. Live effects and search budgets are unchanged. The new replay checks moves and search counters across all twelve schools.
 
 - The [study scheduler](testing.md#run-or-resume-the-development-baseline) now assigns fixed-budget Arena deals to six workers by default, then isolates campaign timing on one worker. It saves verified batches, shows progress in the live report and keeps complete comparisons in protocol order. Tests cover concurrency, resume and whole-deal retries. The first 48 Arena replays reproduced every move and outcome.
