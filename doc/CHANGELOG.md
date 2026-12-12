@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Retitled the [CSC 133 paper](../Papers/README.md) *Performance Evaluation of Genetically Optimized Minimax in a Turn-Based Card Battle Game* in the Word draft and PDF. The study compares standard Minimax with settings selected after one and three offline training cycles.
+
 - Revised the [CSC 133 paper](../Papers/README.md) and [research roadmap](research_roadmap.md#playing-strength-experiment) to focus on whether offline genetic training improves Minimax’s win rate. The paper reports paired baseline results and proposes evolving six weights with decks and stats fixed. The existing difficulty trainer and active study are unchanged.
 
 - Added the [CSC 133 paper draft](../Papers/README.md) in editable Word and two-page PDF formats. Its [interim results](../Papers/SUMMARY.md#csc-133-interim-results) include 768 verified Blade games and separate completed baseline measurements from the planned genetic training comparisons.
