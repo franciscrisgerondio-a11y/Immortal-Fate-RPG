@@ -41,7 +41,7 @@ def arguments(argv=None):
     p.add_argument("--seed", type=int, default=42000, help="Root for balance deals and separate offline GA seed groups")
     p.add_argument("--full-training", action="store_true", help="Use the full offline GA and held-out panel")
     p.add_argument("--boss", action="store_true", help="Train boss tactics instead of regular builds")
-    p.add_argument("--workers", type=int, help="Study Arena workers (default 6), other suites default to 1")
+    p.add_argument("--workers", type=int, help="Concurrent jobs (14 rehearsal/selection, 6 development, otherwise 1)")
     p.add_argument("--timeout", type=int, default=7200, help="Seconds per child process")
     p.add_argument("--retry", action="store_true", help="Retry previously failed or incomplete jobs")
     p.add_argument("--strict", action="store_true", help="Also fail on a mirror outside the target band")
@@ -49,7 +49,7 @@ def arguments(argv=None):
     if (a.suite == "study") != bool(a.study_stage):
         p.error("Choose both study and --study-stage")
     if a.workers is None:
-        a.workers = 6 if a.suite == "study" and a.study_stage != "check" else 1
+        a.workers = {"development": 6, "rehearsal": 14, "selection": 14}.get(a.study_stage, 1)
     if min(a.attempts, a.mirror_pairs, a.cross_pairs, a.nodes, a.workers, a.timeout) <= 0:
         p.error("Budgets must be positive")
     if not -(1 << 63) <= a.seed < (1 << 63):
@@ -190,6 +190,14 @@ def validate_training(job, ga):
         if (ga["training_nodes"], ga["validation_nodes"]) != ((80, 80) if check else (900, 16000)):
             return "wrong research search budget"
     options = ga["options"]
+    medium = job.get("medium")
+    if medium:
+        if (pilot or any(int(options[k]) != medium[v] for k, v in
+                         (("population", "population"), ("generations", "generations"), ("pairs", "opponents")))
+                or len(ga["opponents"]) != len(medium["validation_schools"]) + 1
+                or [o.split("/")[1] for o in ga["opponents"]] != medium["validation_schools"] + [job["school"]]
+                or any(len(g["opponents"]) != medium["opponents"] for g in ga["training"])):
+            return "wrong medium training configuration"
     if (ga.get("seed_version") != "combat-v1" or options["seed"] != str(job["seed"])
             or options["school"] != job["school"] or int(options["realm"]) != job["realm"]
             or options["boss"] != str(job["boss"]).lower() or options["pilot"] != str(pilot).lower()):
@@ -197,7 +205,10 @@ def validate_training(job, ga):
     seen = set()
 
     def check_group(stage, seeds, opponents, results):
-        count = len(opponents) * (2 if pilot or stage == 1 else 4)
+        repeats = 2 if pilot or stage == 1 else 4
+        if medium:
+            repeats = medium["training_deals" if stage == 1 else "validation_deals"]
+        count = len(opponents) * repeats
         block = stage + (3 if pilot else 0)
         if not count or len(seeds) != count:
             return False

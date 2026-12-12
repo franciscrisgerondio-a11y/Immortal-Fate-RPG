@@ -8,8 +8,8 @@ import os
 import platform
 import subprocess
 import time
-from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections import Counter, defaultdict, deque
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, as_completed, wait
 
 import playtest
 import study_protocol as protocol
@@ -90,6 +90,7 @@ def lineage(folder, row, plan, exe, timeout, original, *, first_cycle_only=False
     previous = original
     check = plan["study"] == "check"
     pilot = plan["pilot"]
+    medium = p["training"] if protocol.medium(p) and not pilot else None
     boss = row["role"] == "boss"
     used = set()
     profiles = {"A": original, "B": original}
@@ -103,6 +104,8 @@ def lineage(folder, row, plan, exe, timeout, original, *, first_cycle_only=False
         request = dict(subject=row["subject"], previous=previous or {}, check=check)
         if protocol.strength(p):
             request["objective"] = "win_rate"
+        if medium:
+            request.update(validation_schools=medium["validation_schools"], validation_deals=medium["validation_deals"])
         if result.exists():
             data = read(result)
         else:
@@ -116,6 +119,9 @@ def lineage(folder, row, plan, exe, timeout, original, *, first_cycle_only=False
                     f"--realm={row['realm']}", f"--seed={seed}", f"--boss={str(boss).lower()}"]
             if pilot:
                 args += ["--pilot=true", "--population=3", "--pairs=1", f"--generations={1 if check else 2}"]
+            elif medium:
+                args += [f"--population={medium['population']}", f"--pairs={medium['opponents']}",
+                         f"--generations={medium['generations']}"]
             start = time.monotonic()
             records = invoke(exe, cycle / str(time.time_ns()), args, timeout)
             if plan.get("source") and playtest.source_hash() != plan["source"]:
@@ -128,7 +134,7 @@ def lineage(folder, row, plan, exe, timeout, original, *, first_cycle_only=False
             previous = report["initial"]
             profiles.update(A=previous, B=previous)
         job = dict(pilot=pilot, seed=seed, school=previous["school"], realm=row["realm"], boss=boss,
-                   strength=protocol.strength(p), check=check)
+                   strength=protocol.strength(p), check=check, medium=medium)
         check_cycle(job, report, previous, used)
         if job["strength"]:
             if data["seconds"] < 0 or not math.isfinite(data["seconds"]):
@@ -295,8 +301,130 @@ def play_wave(items, exe, timeout, workers, plan, progress=print):
         yield batch, rows
 
 
+def locked_evaluation(root, plan, exe, timeout, workers, progress):
+    """Freeze every Phase 5 profile before starting any held-out comparisons."""
+    original = baselines()
+    lock = root / "locked-profiles.json"
+    if not lock.exists() and (root / "deals").exists():
+        raise ValueError("Evaluation data without a profile lock")
+
+    def key(row):
+        return f"{row['root']}-{row['subject']}-{row['realm']}"
+
+    cases = {key(batch[0]): batch[0] for batch in deals(plan)}
+    frozen = {}
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        pending = {}
+        for name, row in cases.items():
+            path = root / "lineages" / name
+            if lock.exists() and any(not (path / f"cycle-{i}" / "checkpoint.json").exists() for i in (1, 2, 3)):
+                raise ValueError("Missing checkpoint after profile lock")
+            base = original[row["subject"], row["realm"]]
+            pending[pool.submit(lineage, path, row, plan, exe, timeout, base)] = name
+        for job in as_completed(pending):
+            frozen[pending[job]] = job.result()
+            progress(f"{len(frozen)}/{len(cases)} cases trained and validated with up to {workers} workers")
+    if playtest.source_hash() != plan["source"]:
+        raise ValueError("Source changed before profile lock")
+    if lock.exists():
+        if read(lock) != frozen:
+            raise ValueError("Locked profiles differ from checkpoints")
+    else:
+        playtest.save(lock, frozen)
+    progress("Profiles locked. Starting held-out evaluation.")
+    wave = []
+    for batch in deals(plan):
+        row = batch[0]
+        folder = root / "deals" / str(row["seed"])
+        profiles = frozen[key(row)]
+        if (folder / "result.json").exists():
+            if wave:
+                yield from play_wave(wave, exe, timeout, workers, plan, progress)
+                wave = []
+            if read(folder / "request.json") != dict(assignments=batch, profiles=profiles):
+                raise ValueError("Saved evaluation used different inputs")
+            yield batch, read(folder / "result.json")["rows"]
+        else:
+            wave.append((folder, batch, profiles))
+            if len(wave) == workers * 4:
+                yield from play_wave(wave, exe, timeout, workers, plan, progress)
+                wave = []
+    if wave:
+        yield from play_wave(wave, exe, timeout, workers, plan, progress)
+
+
+def parallel_study(root, plan, exe, timeout, workers, progress):
+    """Train independent cases and compare ready profiles under one process limit."""
+    original = baselines()
+
+    def key(batch):
+        row = batch[0]
+        return f"{row['root']}-{row['subject']}-{row['realm']}"
+
+    def compare(folder, batch, profiles):
+        wait_if_paused()
+        play_deal(folder, batch, profiles, exe, timeout, plan["protocol"]["retry_limit"])
+
+    cases = itertools.groupby(deals(plan), key)
+    ready = deque()
+    ordered = deque()
+    running = {}
+    trained = completed = 0
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        while True:
+            while len(running) < workers:
+                if ready:
+                    item, profiles = ready.popleft()
+                    running[pool.submit(compare, *item, profiles)] = (item, None)
+                    continue
+                case = next(cases, None)
+                if case is None:
+                    break
+                name, batches = case
+                missing = []
+                for batch in batches:
+                    folder = root / "deals" / str(batch[0]["seed"])
+                    item = (folder, batch)
+                    ordered.append(item)
+                    if not (folder / "result.json").exists():
+                        missing.append(item)
+                if missing:
+                    row = missing[0][1][0]
+                    base = original.get((row["subject"], row["realm"]))
+                    job = pool.submit(lineage, root / "lineages" / name, row, plan, exe, timeout, base)
+                    running[job] = (name, missing)
+            # Only the coordinator writes the CSV. Release out-of-order results to disk.
+            while ordered and (ordered[0][0] / "result.json").exists():
+                folder, batch = ordered.popleft()
+                yield batch, read(folder / "result.json")["rows"]
+            if not running:
+                if ordered:
+                    raise ValueError("Missing comparison checkpoint")
+                break
+            done, _ = wait(running, return_when=FIRST_COMPLETED)
+            for job in done:
+                key_or_item, missing = running.pop(job)
+                profiles = job.result()
+                if missing is None:
+                    completed += 1
+                else:
+                    trained += 1
+                    ready.extend((item, profiles) for item in missing)
+                    print(f"{key_or_item} ready for comparison", flush=True)
+            progress(f"{trained} training cases ready, {completed} deals completed this run "
+                     f"with up to {workers} shared workers")
+    if playtest.source_hash() != plan["source"]:
+        raise ValueError("Source changed during the study")
+
+
 def completed_deals(root, plan, exe, timeout, workers, progress=print):
     """Stream in protocol order, skipping completed deals on every restart."""
+    if exe and protocol.medium(plan["protocol"]) and plan["study"] == "selection":
+        yield from locked_evaluation(root, plan, exe, timeout, workers, progress)
+        return
+    if exe and workers > 1 and protocol.strength(plan["protocol"]) and plan["study"] != "development":
+        yield from parallel_study(root, plan, exe, timeout, workers, progress)
+        return
     original = baselines()
     previous = None
     pending = []
@@ -421,7 +549,8 @@ class Report:
                     for cycle in (1, 2, 3):
                         seconds[int(cycle > 1)] += read(path / f"cycle-{cycle}" / "checkpoint.json")["seconds"]
                 lines.append(f"| {role} | {gain:.2f} | {seconds[0]:.2f} | {seconds[1]:.2f} |")
-            lines += ["", "Elapsed seconds include trainer startup, validation and checkpoint testing."]
+            lines += ["", "Cycle seconds sum individual jobs including startup, validation and checkpoint testing. "
+                      "Jobs can overlap in wall-clock time."]
         lines += ["", "[Battle CSV](battles.csv) · [Run settings](manifest.json)", ""]
         self.lines = lines
         (self.root / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
@@ -471,9 +600,10 @@ def rebuild(root, plan):
 
 
 def run(root, exe, version, args):
-    p = read(protocol.STRENGTH)
-    protocol.validate(p)
     stage = args.study_stage
+    source = protocol.STRENGTH if stage == "development" else protocol.MEDIUM
+    p = read(source)
+    protocol.validate(p)
     if args.nodes != 260 or args.seed != 42000 or args.boss or args.shared_deal:
         raise ValueError("Study settings come from the protocol. Select a boss by encounter ID with --schools.")
     if stage == "check" and (args.full_training or args.schools or args.realms):
@@ -482,12 +612,13 @@ def run(root, exe, version, args):
         raise ValueError("Selection requires --full-training")
     if stage == "development" and args.full_training:
         raise ValueError("Development uses only A and B")
-    subjects = p["schools"] + (list(p["boss_cases"]) if stage == "selection" else [])
-    plan = dict(study=stage, protocol=p, protocol_sha256=hashlib.sha256(protocol.STRENGTH.read_bytes()).hexdigest(),
+    subjects = p["pilot_schools"] if stage in ("rehearsal", "selection") else p["schools"]
+    realms = p["pilot_realms"] if stage in ("rehearsal", "selection") else p["realms"]
+    plan = dict(study=stage, protocol=p, protocol_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                 source=playtest.source_hash(), engine=version, system=platform.platform(), cpu=platform.processor(),
                 pilot=stage != "development" and not args.full_training,
                 subjects=playtest.select(args.schools, subjects),
-                realms=list(map(int, playtest.select(args.realms, list(map(str, p["realms"]))))))
+                realms=list(map(int, playtest.select(args.realms, list(map(str, realms))))))
     plan["expected"] = sum(len(batch) for batch in deals(plan))
     if not plan["expected"]:
         raise ValueError("No subjects match this stage")
@@ -504,5 +635,5 @@ def run(root, exe, version, args):
     if args.plan:
         return 0
     if stage != "check":
-        print(f"Using up to {args.workers} Arena workers, fixed budgets only", flush=True)
+        print(f"Using up to {args.workers} workers shared by training and Arena deals, fixed budgets only", flush=True)
     return collect(root, plan, exe, args.timeout, args.workers)

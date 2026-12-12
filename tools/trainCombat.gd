@@ -48,10 +48,19 @@ func _train(options: Dictionary, realm: int) -> int:
 	rng.seed = int(options.seed)
 	var incumbent: EnemyGenome
 	var engineering_check := false
+	var validation_schools: Array[String] = []
+	var validation_deals := 0
 	if options.study != "":
 		var request: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(options.study))
 		trainer.win_rate_only = request.get("objective", "") == "win_rate"
-		engineering_check = request.check and pilot
+		if request.has("validation_schools"):
+			if not trainer.win_rate_only or pilot:
+				return 1
+			validation_schools.assign(request.validation_schools)
+			validation_deals = int(request.validation_deals)
+			if validation_schools.is_empty() or validation_deals < 1 or validation_deals > Tournament.FULL_DEALS:
+				return 1
+		engineering_check = request.check and (pilot or not validation_schools.is_empty())
 		incumbent = Study.original(request.subject, realm + 1)
 		if not request.previous.is_empty():
 			incumbent = Study.restore(request.subject, realm + 1, request.previous, cards)
@@ -81,10 +90,18 @@ func _train(options: Dictionary, realm: int) -> int:
 		push_error("Invalid seed genome or incomplete training match.")
 		return 1
 	var panel := trainer.make_panel(realm, 0, 1 if pilot else SchoolCards.NAMES.size())
+	if not validation_schools.is_empty():
+		panel.clear()
+		for validation_school: String in validation_schools:
+			if validation_school not in SchoolCards.NAMES:
+				return 1
+			panel.append(Profiles.baseline(validation_school, realm))
 	panel.append(incumbent)
 	var tournament := Tournament.new(cards, trainer.win_rate_only)
 	var validation := Tournament.seeds(int(options.seed), incumbent, Tournament.Split.VALIDATION, pilot, panel.size())
-	var budget := trainer.training_nodes if pilot else Config.ARENA_AI_NODE_CAP
+	if validation_deals > 0:
+		validation.resize(panel.size() * validation_deals)
+	var budget := trainer.training_nodes if pilot or engineering_check else Config.ARENA_AI_NODE_CAP
 	if trainer.win_rate_only and not engineering_check:
 		budget = 16000
 	var baseline := tournament.evaluate(incumbent, panel, validation, budget)
@@ -110,6 +127,8 @@ func _train(options: Dictionary, realm: int) -> int:
 		if options.study != "":
 			report.checkpoint = Study.inputs(frozen)
 		var test := Tournament.seeds(int(options.seed), incumbent, Tournament.Split.TEST, pilot, panel.size())
+		if validation_deals > 0:
+			test.resize(panel.size() * validation_deals)
 		var measured := tournament.evaluate(frozen, panel, test, budget)
 		report.test = {"seeds": test, "nodes": budget, "selected": measured,
 			"mode": "rehearsal" if pilot else "final"}

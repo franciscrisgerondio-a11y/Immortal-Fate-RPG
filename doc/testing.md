@@ -166,15 +166,15 @@ The seven Python checks cover the v1 fingerprint, matched deals, reserved study 
 
 ## Phase 3 comparison runner
 
-The [study driver](../tools/study_runner.py) uses the [fixed-budget strength protocol](../Papers/phase2/strength.json). Run from the imported project root with `$env:GODOT` configured. The study suite runs separately from `all`. The first two commands test it. The previews generate plans without training or playing any matches.
+The [study driver](../tools/study_runner.py) uses the [fixed-budget strength protocol](../Papers/phase2/medium.json). Run from the imported project root with `$env:GODOT` configured. The study suite runs separately from `all`. The first two commands test it. The previews generate plans without training or playing any matches.
 
 ```powershell
 python tests/test_study_runner.py
 python tests/test_study_runner.py --godot $env:GODOT
 python tools/study_protocol.py --strength
 python tools/playtest.py study --study-stage development --run strength-development-plan --plan
-python tools/playtest.py study --study-stage rehearsal --run strength-rehearsal-plan --plan
-python tools/playtest.py study --study-stage selection --full-training --run strength-selection-plan --plan
+python tools/playtest.py study --study-stage rehearsal --run medium-rehearsal-plan --plan
+python tools/playtest.py study --study-stage selection --full-training --run medium-selection-plan --plan
 ```
 
 | Stage | Purpose | Comparison games |
@@ -182,9 +182,9 @@ python tools/playtest.py study --study-stage selection --full-training --run str
 | `check` | Test two independent Fire versus Earth sequences and both opening and seat assignments | 32 |
 | `development` | Random A and Standard Minimax B against the same twelve schools at nine realms | 10,368 |
 | `rehearsal` | A–D on the nine pilot cases, using short training by default | 1,728 |
-| `selection` | Full cycles and matched comparisons across three independent repeats, including the 18 boss cases | 269,568 |
+| `selection` | Train nine cases three times each, lock their profiles and compare A–D against all twelve schools. Exclude bosses. | 10,368 |
 
-The engineering check uses block 11 for matches and one generation of three candidates per cycle at an 80-action limit. It is deliberately small enough to replay. The Godot integration test runs it twice, checks the first-cycle copy against the third, exercises retaining an incumbent and compares every recorded play and winner across runs. Timing may differ. Exclude these games from research results.
+The engineering check uses block 11 for matches and one generation of three candidates per cycle at an 80-action limit. It is deliberately small enough to replay. The Godot integration test runs it once serially and once with a 14-worker limit, checks the first-cycle copy against the third, exercises retaining an incumbent and compares every recorded play and winner across runs. Timing may differ. Exclude these games from research results. A separate check at root 204003 exercises all 720 training games in one medium cycle at the 80-action engineering limit.
 
 ### Run or resume the development baseline
 
@@ -208,9 +208,11 @@ The runner saves each complete deal atomically and reuses it on resume. An incom
 
 For C and D, `lineages/<root>-<subject>-<realm>/cycle-1` through `cycle-3` store inputs, settings, changes, elapsed seconds and reports in `checkpoint.json`. Only the six evaluation weights may change. Rank by win percentage. On separate matched validation deals, the incumbent wins a tie. Retain cycle one as C and cycle three as D. Research outputs never install a profile.
 
-Rehearsal uses two generations of three candidates per cycle by default. Full cycles use 30 generations of 12 candidates. Choose `--full-training` and set `--timeout` high enough for each cycle. Selection requires full training. Reports show differences against B, the D minus C gain and elapsed cycle time. Final assignments remain closed pending the Phase 5 lock.
+Rehearsal uses two generations of three candidates per cycle by default. For Phase 5 use `--study-stage selection --full-training` and a timeout long enough for each ten-generation cycle. Each cycle tests six candidates per generation against three rotating opponents, two deals and both openers. This yields 720 training games per cycle. Validation uses three school presets (Fire, Earth and Sword) plus the incumbent, with two deals each and both openers. The incumbent and two finalists each play 16 validation games. A separate checkpoint test covers the selected profile and, if replaced, the incumbent. Only the matched validation games determine which profile advances.
 
 ### Automatic phase handoff
+
+The handoff and standalone rehearsal and selection commands use **up to 14 simultaneous Godot processes**. Standalone commands accept a different limit with `--workers`. Each independent combination of training root, subject and realm can start on a free worker. Its cycles run in sequence. During rehearsal, completed cases release comparison jobs to the same pool. During selection, all training finishes first. The coordinator writes the CSV in schedule order. Its count can trail completed checkpoints. Phase 3 keeps six workers.
 
 With the fixed Phase 3 baseline running or complete, use the [local runner](../tools/study_handoff.py) once from the repository root. Set `$env:GODOT` to the same Godot executable used for the baseline. Add `--plan` to check the manifests without running battles.
 
@@ -219,9 +221,9 @@ python -u tools/study_handoff.py --godot $env:GODOT
 ```
 
 1. The runner checks `build/playtests/phase3-fixed/REPORT.md` every 30 seconds for audited completion. It independently checks all 10,368 CSV rows against saved battles. If the baseline stops early, resume it with the baseline command above. The handoff does not launch a second baseline.
-2. Phase 4 uses `phase4-rehearsal` under `build/playtests/`. It runs nine cases, audits 1,728 comparison games and verifies all 27 pilot checkpoints. The pilot measures the mean absolute difference in win percentage between two shuffles against the same opponent with both openers. This diagnostic covers deal variation only. A separate Earth realm 5 cycle measures the cost of 12 candidates over 30 generations without feeding its weights into selection.
-3. The runner records the protocol, shuffle diagnostic and rough hours in `study-handoff/phase5-plan.json`. It estimates training from one full cycle and comparison time from the pilot’s recorded decisions divided among six workers. Other matchups, scheduling and sleep can change elapsed time. The automatic schedule keeps the three roots and four deals per opponent fixed.
-4. Phase 5 uses `phase5-selection`. It starts full offline training and 269,568 comparison games with up to six comparison workers. The 24-hour timeout is per Godot process. The runner stops after selection. The shared final deals remain locked and no profiles are installed.
+2. Phase 4 uses `phase4-rehearsal` under `build/playtests/`. It starts with nine independent training jobs, audits 1,728 comparison games and verifies all 27 pilot checkpoints. The pilot measures the mean absolute difference in win percentage between two shuffles against the same opponent with both openers. This diagnostic covers deal variation only. A separate Earth realm 5 cycle measures the cost of six candidates over ten generations on a single worker without feeding its weights into selection.
+3. The runner records the protocol, worker limit, shuffle diagnostic and rough hours in `study-handoff/phase5-plan.json`. It divides estimated training work and pilot decision time by 14 to estimate elapsed time under ideal scaling. Contention, uneven jobs, scheduling and sleep can increase elapsed time. The automatic schedule keeps the three roots and two deals per opponent fixed.
+4. Phase 5 uses `phase5-selection`. The scheduler runs 27 independent training sequences, totaling 58,320 training battles. Verify `locked-profiles.json` before interpreting the 10,368 evaluation games in `battles.csv`. The runner compares the lock with the checkpoints on resume and rejects mismatches. Evaluation uses block 9. The earlier block 10 schedule stays unused. The 24-hour timeout is per Godot process. The runner stops after the CSV audit and installs no profiles.
 
 The handoff runs locally while the laptop is awake. A second handoff on the same machine cannot acquire the runner lock. Avoid separate manual runs using the same output names. Check `study-handoff/runner.json` for the process ID and each stage’s `REPORT.md` for audited progress. To pause before the next training cycle or comparison batch, create an empty `build/playtests/study-handoff/PAUSE` file. Remove it to continue. This marker does not pause Phase 3. After a restart or a failed audit, check the logs and resume with the same command once the cause is resolved. Keep the source and settings unchanged so that matching checkpoints can be reused.
 

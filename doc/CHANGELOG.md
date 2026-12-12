@@ -6,6 +6,10 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- [Phases 4 and 5](testing.md#automatic-phase-handoff) now share up to 14 workers across independent GA training runs and fixed-budget comparison deals. Each run keeps its three cycles in sequence, writes isolated checkpoints and exports results in schedule order. The Phase 3 baseline keeps six workers.
+
+- Switched the [CSC 171 study](../Papers/README.md) to the [medium plan](../Papers/phase2/medium.json). Fire, Earth and Sword train at three realms over three repeats. Phase 5 runs 58,320 training battles plus validation and checkpoint tests, freezes every profile, then evaluates all four groups over 10,368 games. The two-page paper and research notes use the new scope.
+
 - Added a [local study handoff](testing.md#automatic-phase-handoff) that waits for the Phase 3 audit, checks the nine pilot cases, times one separate full cycle and starts Phase 5 training and selection. It preserves checkpoints, supports pausing and keeps the final test deals locked.
 
 - Added “Theoretical Framework and Parameter Justification” to the [CSC 171 paper](../Papers/README.md) in Word and PDF. Four local studies from 2018–2023 support the methods. The [research notes](../Papers/SUMMARY.md#theoretical-framework-and-parameter-justification) trace all six starting weights for each school and explain the experiment’s search and training limits.

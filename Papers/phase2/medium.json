@@ -1,0 +1,131 @@
+{
+  "version": "combat-strength-v3",
+  "baseline_sha256": "4bcb41f79695d4c5c58fdc24bf7e71a3f788fd4c9b4b36e4eab64b3aa42ab5d3",
+  "schools": [
+    "blade",
+    "spear",
+    "sword",
+    "fist",
+    "palm",
+    "finger",
+    "fire",
+    "water",
+    "thunder",
+    "wind",
+    "earth",
+    "wood"
+  ],
+  "realms": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "pilot_schools": [
+    "fire",
+    "earth",
+    "sword"
+  ],
+  "pilot_realms": [
+    1,
+    5,
+    9
+  ],
+  "boss_cases": {},
+  "groups": {
+    "A": {
+      "agent": "random",
+      "cycles": 0
+    },
+    "B": {
+      "agent": "minimax",
+      "cycles": 0
+    },
+    "C": {
+      "agent": "minimax",
+      "cycles": 1
+    },
+    "D": {
+      "agent": "minimax",
+      "cycles": 3
+    }
+  },
+  "allowed_changes": {
+    "rival": [
+      "weights"
+    ],
+    "boss": [
+      "weights"
+    ]
+  },
+  "training": {
+    "objective": "win_rate",
+    "actions": 900,
+    "validation_actions": 16000,
+    "generations": 10,
+    "population": 6,
+    "archived_opponents": 0,
+    "seed_version": "combat-v1",
+    "opponents": 3,
+    "training_deals": 2,
+    "validation_schools": [
+      "fire",
+      "earth",
+      "sword"
+    ],
+    "validation_deals": 2
+  },
+  "study_roots": [
+    203001,
+    203003,
+    203007
+  ],
+  "stages": {
+    "development": {
+      "block": 7,
+      "root": 101001,
+      "groups": [
+        "A",
+        "B"
+      ],
+      "deals_per_opponent": 1
+    },
+    "rehearsal": {
+      "block": 8,
+      "root": 202001,
+      "groups": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "deals_per_opponent": 1
+    },
+    "selection": {
+      "block": 9,
+      "groups": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "deals_per_opponent": 2
+    }
+  },
+  "budgets": {
+    "arena": {
+      "actions": 16000,
+      "max_depth": 4,
+      "samples": 4,
+      "beam_width": 12
+    }
+  },
+  "confidence_pct": 95,
+  "bootstrap_repeats": 10000,
+  "retry_limit": 1
+}

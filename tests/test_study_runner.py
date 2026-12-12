@@ -84,7 +84,54 @@ class StudyTests(unittest.TestCase):
     def test_worker_defaults(self):
         self.assertEqual(playtest.arguments(["study", "--study-stage", "development"]).workers, 6)
         self.assertEqual(playtest.arguments(["study", "--study-stage", "check"]).workers, 1)
+        for stage in ("rehearsal", "selection"):
+            self.assertEqual(playtest.arguments(["study", "--study-stage", stage]).workers, 14)
         self.assertEqual(playtest.arguments(["balance"]).workers, 1)
+
+    def test_parallel_training_and_deals_share_fourteen_workers(self):
+        p = study.read(protocol.STRENGTH)
+        plan = dict(study="selection", subjects=p["schools"], realms=[1, 2],
+                    protocol=p, source="test", pilot=False)
+        # Keep two deals per case. Force 14 simultaneous training jobs and a mixed wave.
+        batches = [b for b in itertools.islice(study.deals(plan), 15 * 48) if b[0]["seed"] % 128 < 2
+                   and b[0]["opponent"] == "blade"]
+        self.assertEqual(len(batches), 30)
+        threads = set()
+        trained = set()
+        barrier = threading.Barrier(14, timeout=15)
+        comparing = threading.Event()
+        first = batches[0][0]["seed"]
+
+        def train(path, row, *args):
+            threads.add(threading.get_ident())
+            if row["seed"] != batches[-2][0]["seed"]:
+                barrier.wait()
+            if row["seed"] == first:
+                self.assertTrue(comparing.wait(15))
+            trained.add(path.name)
+            return {"key": path.name}
+
+        def simulate(exe, folder, args, timeout):
+            threads.add(threading.get_ident())
+            comparing.set()
+            request = study.read(Path(args[-1]))
+            row = request["assignments"][0]
+            name = f"{row['root']}-{row['subject']}-{row['realm']}"
+            self.assertIn(name, trained)
+            self.assertEqual(request["profiles"]["key"], name)
+            return list(map(fake_record, request["assignments"]))
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(playtest, "source_hash", return_value="test"), \
+                patch.object(study, "deals", return_value=batches), patch.object(study, "lineage", side_effect=train) as ga, \
+                patch.object(study, "invoke", side_effect=simulate) as matches:
+            def run():
+                return list(study.completed_deals(Path(temp), plan, "godot", 10, 14, lambda msg: None))
+            results = run()
+            self.assertEqual([batch for batch, _ in results], batches)
+            self.assertEqual(len(threads), 14)
+            self.assertEqual(run(), results)
+            self.assertEqual(ga.call_count, 15)
+            self.assertEqual(matches.call_count, 30)
 
     def test_fixed_schedule_only_plays_arena(self):
         self.development(1)
@@ -121,6 +168,57 @@ class StudyTests(unittest.TestCase):
                     protocol.profile_changes(p, role, "C", base, dict(base, **{name: value}))
             changes = protocol.profile_changes(p, role, "D", base, dict(base, weights=[1] * 6))
             self.assertEqual(set(changes), {"weights"})
+
+    def test_medium_scope_and_lock_before_evaluation(self):
+        p = study.read(protocol.MEDIUM)
+        summary = protocol.summary(p)
+        self.assertEqual(summary["training_games"], 58320)
+        self.assertEqual(summary["planned_games"]["selection"], {"rival": 10368})
+        plan = dict(study="selection", subjects=p["pilot_schools"], realms=p["pilot_realms"],
+                    protocol=p, source="test", pilot=False)
+        all_batches = list(study.deals(plan))
+        self.assertEqual(len(all_batches), 648)
+        self.assertEqual(len({b[0]["seed"] for b in all_batches}), 648)
+        self.assertEqual({b[0]["opponent"] for b in all_batches}, set(p["schools"]))
+        batches = all_batches[::24]
+        self.assertEqual(len(batches), 27)
+        trained = set()
+
+        def train(path, row, plan, exe, timeout, base):
+            for i in (1, 2, 3):
+                cycle = path / f"cycle-{i}"
+                cycle.mkdir(parents=True, exist_ok=True)
+                playtest.save(cycle / "checkpoint.json", {"seconds": 1})
+            trained.add(path.name)
+            return dict.fromkeys("ABCD", base)
+
+        def simulate(exe, folder, args, timeout):
+            self.assertEqual(len(trained), 27)
+            self.assertEqual(set(study.read(root / "locked-profiles.json")), trained)
+            return list(map(fake_record, study.read(Path(args[-1]))["assignments"]))
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(playtest, "source_hash", return_value="test"), \
+                patch.object(study, "deals", return_value=batches), patch.object(study, "lineage", side_effect=train), \
+                patch.object(study, "invoke", side_effect=simulate) as matches:
+            root = Path(temp)
+            def run():
+                return list(study.completed_deals(root, plan, "godot", 10, 14, lambda msg: None))
+            results = run()
+            self.assertEqual([b for b, _ in results], batches)
+            self.assertEqual(run(), results)
+            self.assertEqual(matches.call_count, 27)
+            playtest.save(root / "locked-profiles.json", {})
+            with self.assertRaisesRegex(ValueError, "Locked profiles"):
+                run()
+            self.assertEqual(matches.call_count, 27)
+
+    def test_medium_rejects_changed_experiment(self):
+        p = study.read(protocol.MEDIUM)
+        for wrong in (dict(population=12), dict(opponents=8), dict(generations=30), dict(validation_deals=4)):
+            with self.assertRaises(ValueError):
+                protocol.validate(dict(p, training=dict(p["training"], **wrong)))
+        with self.assertRaises(ValueError):
+            protocol.validate(dict(p, boss_cases={"echo_1": 2}))
 
     def test_limits_and_counts(self):
         p = self.plan["protocol"]
@@ -233,17 +331,32 @@ def evidence(root):
 
 def replay(godot):
     runs = []
-    for _ in range(2):
+    for workers in (1, 14):
         name = "study-check-" + uuid4().hex[:10]
-        if playtest.main(["study", "--study-stage", "check", "--run", name, "--godot", godot]):
+        if playtest.main(["study", "--study-stage", "check", "--run", name, "--godot", godot,
+                          "--workers", str(workers)]):
             raise RuntimeError("Study check failed")
         runs.append(evidence(playtest.OUTPUT / name))
     assert runs[0] == runs[1]
     print("PASS two independent runs match on all checkpoints, moves and outcomes")
 
 
+def medium_check(godot):
+    # Exercise a complete v3 cycle only at the engineering budget, outside study roots.
+    plan = dict(study="check", protocol=study.read(protocol.MEDIUM), pilot=False)
+    row = dict(stage="check", role="rival", root=204003, subject="earth", realm=5)
+    path = playtest.OUTPUT / ("medium-check-" + uuid4().hex[:10])
+    study.lineage(path, row, plan, godot.replace("_console.exe", ".exe"), 1800,
+                  study.baselines()["earth", 5], first_cycle_only=True)
+    data = study.read(path / "cycle-1" / "checkpoint.json")["report"]
+    assert sum(g["best"]["games"] for g in data["training"]) * int(data["options"]["population"]) == 720
+    assert data["incumbent"]["games"] == data["test"]["selected"]["games"] == 16
+    print("PASS medium cycle with 720 training games and a four-opponent holdout at 80 actions")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--godot"]:
         replay(sys.argv[2])
+        medium_check(sys.argv[2])
     else:
         unittest.main()

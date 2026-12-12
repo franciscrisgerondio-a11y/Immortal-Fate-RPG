@@ -13,14 +13,15 @@ class HandoffTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.p = chain.study.read(chain.protocol.STRENGTH)
+        self.p = chain.study.read(chain.protocol.MEDIUM)
         self.base = self.root / "phase3-fixed"
         self.pilot = self.root / chain.PILOT
         self.selection = self.root / chain.SELECTION
         for path, stage, count in [(self.base, "development", 10368), (self.pilot, "rehearsal", 1728),
-                                   (self.selection, "selection", 269568)]:
+                                   (self.selection, "selection", 10368)]:
             path.mkdir()
-            chain.playtest.save(path / "manifest.json", dict(study=stage, expected=count, protocol=self.p,
+            p = chain.study.read(chain.protocol.STRENGTH) if stage == "development" else self.p
+            chain.playtest.save(path / "manifest.json", dict(study=stage, expected=count, protocol=p,
                                 pilot=stage == "rehearsal", engine="test"))
         self.events = []
 
@@ -29,6 +30,7 @@ class HandoffTests(unittest.TestCase):
             f"{count:,} of {count:,} games verified. Complete. Every CSV row matched its saved history.")
 
     def launch(self, args):
+        self.assertEqual(args[args.index("--workers") + 1], "14")
         stage = args[args.index("--study-stage") + 1]
         if "--plan" not in args:
             self.events.append(stage)
@@ -59,7 +61,11 @@ class HandoffTests(unittest.TestCase):
                 ), patch.object(chain, "pilot_spread", return_value=15), patch.object(chain, "time_cycle", timing):
             self.run_queue()
         self.assertEqual(self.events, ["audit-development", "rehearsal", "audit-rehearsal", "timing", "selection"])
-        self.assertEqual(chain.study.read(self.root / "phase5-plan.json")["full_cycles"], 1134)
+        schedule = chain.study.read(self.root / "phase5-plan.json")
+        self.assertEqual(schedule["full_cycles"], 81)
+        self.assertEqual(schedule["training_games"], 58320)
+        self.assertEqual(schedule["workers"], 14)
+        self.assertAlmostEqual(schedule["estimated_training_hours"] * 14, schedule["training_worker_hours"])
 
     def test_reject_partial_and_failed_audit(self):
         (self.base / "REPORT.md").write_text("10,368 of 10,368 games verified. Partial results. Selection blocked.")
@@ -87,6 +93,8 @@ class HandoffTests(unittest.TestCase):
             chain.study.lineage(self.root, row, dict(plan, pilot=False), "test", 60, baseline, first_cycle_only=True)
         self.assertEqual(engine.call_count, 1)
         self.assertNotIn("--pilot=true", engine.call_args.args[2])
+        for setting in ("--generations=10", "--population=6", "--pairs=3"):
+            self.assertIn(setting, engine.call_args.args[2])
         self.assertIn("--seed=2020011", engine.call_args.args[2])
         self.assertFalse((self.root / "cycle-2").exists())
 

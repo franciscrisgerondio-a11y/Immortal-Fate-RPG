@@ -38,6 +38,8 @@ Research runs ignore installed profiles and the archive. The [study scheduler](t
 
 The study evolves only six evaluation weights. Fitness is 100 × wins / games for a complete tournament. The incumbent survives a tie on fresh validation deals. Tactical mistakes and elapsed time are recorded separately. Research checkpoints cannot be installed by the trainer. The ordinary game balance trainer still scores target difficulty and tactical quality.
 
+The medium study trains six candidates for ten generations per cycle against three rotating schools. Two deals and both opening assignments give 12 games per candidate. Validation compares the incumbent and two finalists against the Fire, Earth and Sword presets plus the incumbent. A separate checkpoint test uses new shuffles. Both panels use two deals per opponent. The default game trainer below keeps its own configuration.
+
 The [playtest driver](testing.md#combat-and-training) schedules paired Minimax mirrors, cross-school matchups and separate offline training processes. Use `--cross-pairs 2` to check both opening orders and both shuffle assignments per matchup. Minimax estimates Poison and Bloom using the same per-stack rates as the battle engine. The [school results](testing.md#school-balance) describe equal-stat preset decks at the screening budget.
 
 The driver passes `--isolated=true` to the trainer to store validation data, finalist deck lists, tactics and any approved resource in the test profile. The normal standalone trainer still uses `build/combat_training/`. Neither path deploys a candidate. The quest pilot adjusts only its own test evaluation to favor objectives such as keeping a stance or accumulating Shield.
@@ -67,7 +69,7 @@ Pilots use their own three ranges. They play two deals per opponent in each stag
 
 Use the same engine, code, inputs, archive and root to reproduce a result. Reusing a root after reviewing its final results is a replay. For a new evaluation after tuning, choose a fresh root in advance and retain the earlier report. Distinct seeds can still produce the same cards by chance.
 
-The [research schedule](../Papers/phase2/strength.json) keeps development root 101001 in block 7, uses rehearsal root 202001 in block 8 and reserves roots 203001, 203003 and 203007 in blocks 9 and 10 for the comparison and final stages. Engineering tests use 204001 and 204002 in block 11. The [planner](../tools/study_protocol.py) keeps final assignments closed. The original [v1 thresholds](../Papers/phase2/README.md) apply only to the historical difficulty design.
+The [medium schedule](../Papers/phase2/medium.json) preserves development root 101001 in block 7 and uses rehearsal root 202001 in block 8. Phase 5 uses three independent roots (203001, 203003 and 203007). The runner locks all profiles before the common evaluation on block 9. Block 10 stays unused. The serial and parallel replay checks use roots 204001 and 204002 in block 11. A separate short-budget training check uses root 204003. See the [previous full schedule](../Papers/phase2/strength.json) and [historical v1 experiment](../Papers/phase2/README.md).
 
 ### Reports and deployment
 

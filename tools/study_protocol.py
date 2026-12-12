@@ -9,12 +9,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "Papers/phase2/protocol.json"
 STRENGTH = ROOT / "Papers/phase2/strength.json"
+MEDIUM = ROOT / "Papers/phase2/medium.json"
 BASELINE = ROOT / "Papers/phase1/settings.jsonl"
 BLOCK = 1 << 40  # ai/tournament.gd owns blocks 1 through 6.
 
 
+def medium(p):
+    return p["version"] == "combat-strength-v3"
+
+
 def strength(p):
-    return p["version"] == "combat-strength-v2"
+    return p["version"] == "combat-strength-v2" or medium(p)
 
 
 def cycle_roots(root):
@@ -23,7 +28,7 @@ def cycle_roots(root):
 
 
 def cases(p, stage):
-    pilot = stage == "rehearsal"
+    pilot = stage == "rehearsal" or (medium(p) and stage == "selection")
     schools = p["pilot_schools"] if pilot else p["schools"]
     realms = p["pilot_realms"] if pilot else p["realms"]
     for school, realm in itertools.product(schools, realms):
@@ -58,13 +63,14 @@ def validate(p):
         raise ValueError("Unknown pilot case")
     if any(realm not in p["realms"] for realm in p["boss_cases"].values()):
         raise ValueError("Unknown boss realm")
-    if set(p["stages"]) != {"development", "rehearsal", "selection", "final"}:
+    stages = ("development", "rehearsal", "selection") if medium(p) else ("development", "rehearsal", "selection", "final")
+    if set(p["stages"]) != set(stages):
         raise ValueError("Invalid stage reservations")
     all_roots = roots(p, "development") + roots(p, "rehearsal") + p["study_roots"]
     if (len(p["study_roots"]) < 3 or len(set(all_roots)) != len(all_roots)
             or any(type(r) is not int or not 0 < r < 2**18 for r in all_roots)):
         raise ValueError("Use distinct bounded roots for development, rehearsal and study repeats")
-    for block, stage in enumerate(("development", "rehearsal", "selection", "final"), 7):
+    for block, stage in enumerate(stages, 7):
         spec = p["stages"][stage]
         groups = ["A", "B"] if stage == "development" else ["A", "B", "C", "D"]
         if spec["block"] != block or spec["groups"] != groups:
@@ -75,10 +81,20 @@ def validate(p):
                 or not 1 <= len(panel) <= 1024 or 2 * len(p["schools"]) > 32):
             raise ValueError(f"Invalid or overlapping deal slots for {stage}")
     if strength(p):
+        settings = dict(objective="win_rate", actions=900, validation_actions=16000,
+                        generations=30, population=12, archived_opponents=0, seed_version="combat-v1")
+        if medium(p):
+            original = json.loads(STRENGTH.read_text(encoding="utf-8"))
+            if (p["boss_cases"] or p["groups"] != original["groups"] or p["pilot_schools"] != ["fire", "earth", "sword"]
+                    or p["pilot_realms"] != [1, 5, 9] or p["study_roots"] != [203001, 203003, 203007]
+                    or p["stages"]["selection"]["deals_per_opponent"] != 2
+                    or any(p["stages"][s] != original["stages"][s] for s in ("development", "rehearsal"))):
+                raise ValueError("Unexpected medium study cases or deals")
+            settings.update(generations=10, population=6, opponents=3, training_deals=2,
+                            validation_schools=["fire", "earth", "sword"], validation_deals=2)
         if (p["budgets"] != {"arena": {"actions": 16000, "max_depth": 4, "samples": 4, "beam_width": 12}}
                 or p["allowed_changes"] != {"rival": ["weights"], "boss": ["weights"]}
-                or p["training"] != dict(objective="win_rate", actions=900, validation_actions=16000,
-                                         generations=30, population=12, archived_opponents=0, seed_version="combat-v1")):
+                or p["training"] != settings):
             raise ValueError("Invalid fixed-budget research settings")
     elif p["version"] != "combat-study-v1":
         raise ValueError("Unknown study version")
@@ -166,9 +182,15 @@ def summary(p):
             games = n * (4 if role == "rival" else 2) * len(spec["groups"]) * len(p["budgets"])
             totals[role] = totals.get(role, 0) + games * len(roots(p, stage))
         counts[stage] = totals
-    return {"version": p["version"], "planned_games": counts,
+    result = {"version": p["version"], "planned_games": counts,
             "training_roots_by_repeat": {str(r): cycle_roots(r) for r in p["study_roots"]},
             "final_deals_reserved": True}
+    if medium(p):
+        t = p["training"]
+        cycles = len(list(cases(p, "selection"))) * len(p["study_roots"]) * p["groups"]["D"]["cycles"]
+        result["training_games"] = (cycles * t["generations"] * t["population"] *
+                                    t["opponents"] * t["training_deals"] * 2)
+    return result
 
 
 if __name__ == "__main__":
@@ -178,7 +200,7 @@ if __name__ == "__main__":
     parser.add_argument("--strength", action="store_true", help="Preview the fixed-budget win-rate study")
     parser.add_argument("--preview", choices=("development", "rehearsal", "selection"))
     args = parser.parse_args()
-    source = STRENGTH if args.strength else PROTOCOL
+    source = MEDIUM if args.strength else PROTOCOL
     protocol = json.loads(source.read_text(encoding="utf-8"))
     plan = summary(protocol)
     plan["protocol_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()

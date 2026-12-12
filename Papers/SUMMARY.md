@@ -50,7 +50,9 @@ The [school presets](../ai/profiles.gd) and [Phase 1 snapshot](phase1/settings.j
 | Finger, Water, Wind | 1.00 | 0.60 | 0.55 | 0.90 | 1.10 | 1.10 |
 | Sword, Palm, Thunder | 1.00 | 0.50 | 0.30 | 0.50 | 1.20 | 1.00 |
 
-These are hand-selected starting points. The [study protocol](phase2/strength.json) retains the [trainer’s](../ai/geneticAlgorithm.gd) 12 candidates, 30 generations and 900 actions per decision to limit training cost. It uses the [Arena](../data/config.gd) cap of 16,000 actions for validation and comparison so the stopping rule is independent of machine speed. Comparing generations 30 and 90 within the same run measures what two additional cycles contribute. The cited papers support the methods. The particular features, weights, thresholds and budgets are design choices whose optimality remains untested.
+These are hand-selected starting points. The [medium protocol](phase2/medium.json) limits cost by training Fire, Earth and Sword at realms 1, 5 and 9. Three repeats give 27 independent training runs. Each starts from the school preset and keeps the selections at generations 10 and 30. The study keeps the 900-action training budget and the 16,000-action cap for validation and comparison. The cited papers support the methods. The features, starting values and budgets are experimental choices.
+
+Each of 81 cycles tests six candidates over ten generations against three rotating schools, two shuffles and both openers. That yields **58,320 training battles**. Each cycle adds 48 validation battles against Fire, Earth, Sword and the incumbent, plus 16 or 32 separate checkpoint tests. After all 27 profile sets are locked, each group faces all 12 schools on two unseen deals, with both seats and both opening assignments. These **10,368 evaluation games** are separate from the equally sized Phase 3 baseline. Report effects only for these nine cases. Bosses and human players are outside the experiment.
 
 ### Historical comparison with the campaign clock
 
@@ -67,7 +69,7 @@ Pair B across budgets by seed, opponent, realm, seat and opener. Blade won both 
 
 The [research roadmap](../doc/research_roadmap.md) turns these recommendations into an ordered study of Standard Minimax and one versus three offline training cycles.
 
-**Phase 1 result.** The [Standard Minimax replay](phase1/README.md) reproduced 583 decisions across 54 complete matches. The [original protocol](phase2/README.md) recorded the difficulty study. The [revised protocol](phase2/strength.json) compares playing strength using one fixed budget.
+**Phase 1 result.** The [Standard Minimax replay](phase1/README.md) reproduced 583 decisions across 54 complete matches. The [original protocol](phase2/README.md) recorded the difficulty study. The [revised protocol](phase2/medium.json) compares playing strength using one fixed budget.
 
 **Phase 3 verification.** Short engineering runs exercise retention and replacement, checkpoint isolation and replay. They provide no estimate of the benefit of full training.
 

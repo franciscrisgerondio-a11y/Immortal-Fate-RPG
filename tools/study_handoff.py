@@ -15,7 +15,7 @@ import study_runner as study
 PILOT = "phase4-rehearsal"
 SELECTION = "phase5-selection"
 TIMEOUT = 86400
-WORKERS = 6
+WORKERS = 14
 
 
 def log(message):
@@ -33,7 +33,7 @@ def single_instance(folder):
         else:
             import fcntl
             fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        playtest.save(folder / "runner.json", {"pid": os.getpid()})
+        playtest.save(folder / "runner.json", {"pid": os.getpid(), "workers": WORKERS})
         yield
 
 
@@ -99,7 +99,7 @@ def time_cycle(folder, plan, engine):
                   study.baselines()["earth", 5], first_cycle_only=True)
     checkpoint = study.read(path / "cycle-1" / "checkpoint.json")
     options = checkpoint["report"]["options"]
-    if [int(options[k]) for k in ("population", "generations", "pairs")] != [12, 30, 8]:
+    if [int(options[k]) for k in ("population", "generations", "pairs")] != [6, 10, 3]:
         raise ValueError("Timing run used unexpected training settings")
     return checkpoint["seconds"]
 
@@ -111,22 +111,24 @@ def record_plan(folder, p, seconds, spread, pilot):
     work = sum(sum(sum(t["times_us"]) for t in r["history"]["turns"])
                for file in (pilot / "deals").glob("*/result.json") for r in study.read(file)["rows"])
     per_game = work / 1e6 / WORKERS / sum(counts["rehearsal"].values())
-    estimate = dict(protocol=p, full_cycles=cycles, earth_5_cycle_seconds=seconds,
+    estimate = dict(protocol=p, workers=WORKERS, full_cycles=cycles, earth_5_cycle_seconds=seconds,
+                    training_games=protocol.summary(p)["training_games"],
                     pilot_mean_absolute_shuffle_gap_pp=spread, planned_games=counts,
-                    estimated_training_hours=seconds * cycles / 3600,
-                    estimated_comparison_hours={stage: per_game * sum(counts[stage].values()) / 3600
-                                                for stage in ("selection", "final")})
+                    training_worker_hours=seconds * cycles / 3600,
+                    estimated_training_hours=seconds * cycles / 3600 / WORKERS,
+                    estimated_comparison_hours={"selection": per_game * sum(counts["selection"].values()) / 3600})
     playtest.save(folder / "phase5-plan.json", estimate)
-    log(f"Projected training hours from one Earth cycle: {seconds * cycles / 3600:.1f}. "
+    log(f"Ideal training hours across {WORKERS} workers: {estimate['estimated_training_hours']:.1f}. "
         f"Pilot mean absolute shuffle gap: {spread:.1f} pp. Retaining the fixed protocol.")
 
 
 def run(folder, engine, plan_only=False):
-    p = study.read(protocol.STRENGTH)
+    p = study.read(protocol.MEDIUM)
+    base_protocol = study.read(protocol.STRENGTH)
     protocol.validate(p)
     base = playtest.OUTPUT / "phase3-fixed"
     baseline = study.read(base / "manifest.json")
-    if baseline["protocol"] != p or baseline["study"] != "development" or baseline["expected"] != 10368:
+    if baseline["protocol"] != base_protocol or baseline["study"] != "development" or baseline["expected"] != 10368:
         raise ValueError("Unexpected Phase 3 manifest")
     pilot = run_stage("rehearsal", PILOT, engine, True)
     selection = run_stage("selection", SELECTION, engine, True)
@@ -134,10 +136,11 @@ def run(folder, engine, plan_only=False):
         raise ValueError("Godot version differs from Phase 3")
     if plan_only:
         return
-    log("Waiting for Phase 3 completion and CSV audit.")
+    log(f"Waiting for Phase 3 completion and CSV audit. Phases 4 and 5 will use up to {WORKERS} workers. "
+        f"Phase 5 training battles: {protocol.summary(p)['training_games']:,}.")
     while not complete(base, 10368):
         time.sleep(30)
-    audit(base, "development", p)
+    audit(base, "development", base_protocol)
     study.wait_if_paused()
     log("Phase 4: running nine pilot cases.")
     if not complete(pilot, 1728):
@@ -148,9 +151,9 @@ def run(folder, engine, plan_only=False):
     seconds = time_cycle(folder, plan, engine)
     record_plan(folder, p, seconds, spread, pilot)
     study.wait_if_paused()
-    log("Phase 5: starting full training and selection.")
+    log("Phase 5: starting medium training, profile lock and held-out comparisons.")
     run_stage("selection", SELECTION, engine)
-    log("Selection audited. Final deals remain locked. No profiles installed.")
+    log("Phase 5 evaluation audited. No profiles installed.")
 
 
 if __name__ == "__main__":

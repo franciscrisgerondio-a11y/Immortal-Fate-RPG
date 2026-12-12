@@ -2,7 +2,7 @@
 
 **Protocol v1 · 12 December 2026**
 
-**Historical protocol.** The current [playing strength experiment](../../doc/research_roadmap.md#playing-strength-experiment) uses [fixed budgets](strength.json) and ranks candidates by win percentage. The following v1 design records the original difficulty study. Its thresholds and timed matches are outside the CSC 171 comparison.
+**Historical protocol.** The [current study](../../doc/research_roadmap.md#playing-strength-experiment) uses the [medium schedule](medium.json). The [earlier full plan](strength.json) preserves the Phase 3 development settings. The following v1 design records the original difficulty study. Its thresholds and timed matches are outside the CSC 171 comparison.
 
 [Phase 1 evidence](../phase1/README.md) · [Roadmap](../../doc/research_roadmap.md) · [Machine-readable rules](protocol.json) · [Schedule and checks](../../tools/study_protocol.py)
 
