@@ -210,6 +210,18 @@ For C and D, `lineages/<root>-<subject>-<realm>/cycle-1` through `cycle-3` store
 
 Rehearsal uses two generations of three candidates per cycle by default. For Phase 5 use `--study-stage selection --full-training` and a timeout long enough for each ten-generation cycle. Each cycle tests six candidates per generation against three rotating opponents, two deals and both openers. This yields 720 training games per cycle. Validation uses three school presets (Fire, Earth and Sword) plus the incumbent, with two deals each and both openers. The incumbent and two finalists each play 16 validation games. A separate checkpoint test covers the selected profile and, if replaced, the incumbent. Only the matched validation games determine which profile advances.
 
+### Training recovery
+
+During the rehearsal, timing run and Phase 5, the scheduler gives an interrupted Godot trainer one automatic retry in its existing worker slot. A crash, process timeout, missing output or truncated JSON triggers a fresh process with the same input, seed, opponent schedule and budgets. Each attempt has its own console and Godot logs. The scheduler checks the source and `recovery.json` against the requested job before and after training.
+
+The [study tournament](../tools/studyTournament.gd) writes each completed evaluation to a temporary file and renames it into `cycle-N/evaluations/`. On retry, the GA reconstructs the candidate sequence from its original seed. A SHA-256 digest ties each saved result to its position, candidate, ordered opponents, deals and action budget. The worker repeats only evaluations without a completed file. During Phase 5, an interrupted candidate evaluation covers 12 training games, or 16 games for one validation or checkpoint test. Previous cycles retain their `checkpoint.json` files.
+
+Check the handoff log for `Training interrupted` and `restored`. Each cycle records handled failures in `failure-*.json` with the error, attempt directory and elapsed seconds. The cycle checkpoint records those filenames, the number of restored evaluations under `report.restored` and combined worker time. Retries do not add duplicate wins or games to the reported results.
+
+Changed inputs, damaged saved evaluations and failed audits stop advancement. If the retry also fails, inspect the attempt logs and resolve the cause before resuming the handoff. A reboot or an exit of the Python scheduler requires relaunching the handoff. The runner reuses matching checkpoints on restart.
+
+Run `python -m unittest discover -s tests -p 'test_*.py'` to exercise the retry limit, timeouts, launch failures and input changes. The Godot integration test above also terminates one disposable child after two saved evaluations, compares the recovered report with an uninterrupted control, verifies completed-cycle reuse and rejects a truncated copy.
+
 ### Automatic phase handoff
 
 The handoff and standalone rehearsal and selection commands use **up to 14 simultaneous Godot processes**. Standalone commands accept a different limit with `--workers`. Each independent combination of training root, subject and realm can start on a free worker. Its cycles run in sequence. During rehearsal, completed cases release comparison jobs to the same pool. During selection, all training finishes first. The coordinator writes the CSV in schedule order. Its count can trail completed checkpoints. Phase 3 keeps six workers.

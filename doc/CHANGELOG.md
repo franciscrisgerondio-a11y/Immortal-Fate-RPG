@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added [automatic recovery](testing.md#training-recovery) for Phase 4 and 5 GA workers, including the timing run. A crashed or timed-out worker gets one retry in the same slot. The retry restores completed evaluations, repeats unfinished work with the same seeds and preserves failed logs and elapsed time. Changed inputs or damaged checkpoints block advancement.
+
 - [Phases 4 and 5](testing.md#automatic-phase-handoff) now share up to 14 workers across independent GA training runs and fixed-budget comparison deals. Each run keeps its three cycles in sequence, writes isolated checkpoints and exports results in schedule order. The Phase 3 baseline keeps six workers.
 
 - Switched the [CSC 171 study](../Papers/README.md) to the [medium plan](../Papers/phase2/medium.json). Fire, Earth and Sword train at three realms over three repeats. Phase 5 runs 58,320 training battles plus validation and checkpoint tests, freezes every profile, then evaluates all four groups over 10,368 games. The two-page paper and research notes use the new scope.

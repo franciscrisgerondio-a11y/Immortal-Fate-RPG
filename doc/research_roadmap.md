@@ -57,6 +57,7 @@ The [protocol checks](testing.md#phase-2-comparison-protocol) verify the schedul
 - [x] Extend the [playtest driver](../tools/playtest.py) to run A–D against common opponents, export one CSV row per battle and check histories, matched deals and seed reuse.
 - [ ] Complete all 1,296 development deals. Require 10,368 verified A/B games at the 16,000-action cap with no decision timer, up to four turns of search, four sampled hands and a root beam of 12.
 - [x] Pass the validation winner to the next cycle without installing it. Preserve each checkpoint and record when the incumbent stays.
+- [x] [Recover interrupted training](testing.md#training-recovery) within the worker limit. Reuse verified evaluations in the original order, count completed games once and include failed attempts in recorded training time.
 - [x] Verify independent repeats from B with fresh cycle seeds. Preserve C after cycle 1 and continue to D after cycle 3.
 - [x] Keep the shared study test separate from the [trainer’s per-run tests](combat_ai.md#experiment-seeds). Test that per-cycle test scores cannot change the next starting profile.
 

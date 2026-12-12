@@ -23,11 +23,13 @@ var history: Array[Dictionary] = []
 var champions: Array[EnemyGenome] = []
 
 
-func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenerator) -> Array[EnemyGenome]:
+func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenerator,
+		tournament: Tournament = null) -> Array[EnemyGenome]:
 	if seed_genomes.is_empty() or population_size < 3 or generations < 1 or pairs < 1:
 		return []
 	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
-	var tournament := Tournament.new(cards, win_rate_only)
+	if tournament == null:
+		tournament = Tournament.new(cards, win_rate_only)
 	var first := seed_genomes[0]
 	var root := rng.seed
 	var population: Array[EnemyGenome] = []

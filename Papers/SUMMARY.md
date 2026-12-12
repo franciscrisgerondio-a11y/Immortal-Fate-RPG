@@ -54,6 +54,8 @@ These are hand-selected starting points. The [medium protocol](phase2/medium.jso
 
 Each of 81 cycles tests six candidates over ten generations against three rotating schools, two shuffles and both openers. That yields **58,320 training battles**. Each cycle adds 48 validation battles against Fire, Earth, Sword and the incumbent, plus 16 or 32 separate checkpoint tests. After all 27 profile sets are locked, each group faces all 12 schools on two unseen deals, with both seats and both opening assignments. These **10,368 evaluation games** are separate from the equally sized Phase 3 baseline. Report effects only for these nine cases. Bosses and human players are outside the experiment.
 
+[Interrupted training](../doc/testing.md#training-recovery) reuses completed evaluations and repeats unfinished work on the same deals. Count each scheduled game once. Include the elapsed time of failed worker attempts in the training cost and report any recoveries from the cycle logs.
+
 ### Historical comparison with the campaign clock
 
 Pair B across budgets by seed, opponent, realm, seat and opener. Blade won both games in 61 pairs, lost both in 56, won only in campaign in 40 and won only in Arena in 35. Both agents changed budgets. These descriptive results cannot establish a training benefit or predict human difficulty. The [performance replay](../doc/testing.md#minimax-performance-replay) and the earlier search probe used separate workloads.

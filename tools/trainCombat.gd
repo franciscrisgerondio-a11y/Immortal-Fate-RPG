@@ -2,6 +2,7 @@ extends SceneTree
 
 const Profiles = preload("res://ai/profiles.gd")
 const Tournament = preload("res://ai/tournament.gd")
+const StudyTournament = preload("res://tools/studyTournament.gd")
 const Study = preload("res://tools/studyProfiles.gd")
 const OUTPUT := "res://build/combat_training/"
 
@@ -85,7 +86,13 @@ func _train(options: Dictionary, realm: int) -> int:
 				var previous := load(archive + file) as EnemyGenome
 				if Profiles.valid(previous, cards) and previous.realm == realm:
 					trainer.champions.append(previous)
-	var elites := trainer.evolve_population([incumbent], rng)
+	var tournament := Tournament.new(cards, trainer.win_rate_only)
+	if trainer.win_rate_only:
+		var folder: String = options.study.get_base_dir().path_join("evaluations")
+		if DirAccess.make_dir_recursive_absolute(folder) != OK:
+			return 1
+		tournament = StudyTournament.new(cards, folder)
+	var elites := trainer.evolve_population([incumbent], rng, tournament)
 	if elites.is_empty():
 		push_error("Invalid seed genome or incomplete training match.")
 		return 1
@@ -97,7 +104,6 @@ func _train(options: Dictionary, realm: int) -> int:
 				return 1
 			panel.append(Profiles.baseline(validation_school, realm))
 	panel.append(incumbent)
-	var tournament := Tournament.new(cards, trainer.win_rate_only)
 	var validation := Tournament.seeds(int(options.seed), incumbent, Tournament.Split.VALIDATION, pilot, panel.size())
 	if validation_deals > 0:
 		validation.resize(panel.size() * validation_deals)
@@ -145,6 +151,9 @@ func _train(options: Dictionary, realm: int) -> int:
 		if ResourceSaver.save(elites[report.selected], path + name) != OK:
 			return 1
 		report.approved = true
+	if tournament is StudyTournament:
+		report.evaluations = tournament.evaluated
+		report.restored = tournament.restored
 	var log := FileAccess.open(path + "report.json", FileAccess.WRITE)
 	if log == null:
 		return 1

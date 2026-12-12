@@ -55,10 +55,20 @@ def deals(plan):
             yield batch
 
 
+class WorkerInterrupted(ValueError):
+    """The child process failed to return a complete response."""
+
+
 def invoke(exe, folder, args, timeout):
     code, records, errors = playtest.execute(exe, folder, args, timeout)
-    if code or errors:
-        raise ValueError(errors[0] if errors else f"Godot exit {code}")
+    # Crashes may also leave diagnostics in the log. Keep explicit script
+    # failures (normal exit or exit 1) separate from OS signals and timeouts.
+    if code and code != 1:
+        raise WorkerInterrupted(f"Godot exit {code}")
+    if errors:
+        raise ValueError(errors[0])
+    if code:
+        raise WorkerInterrupted(f"Godot exit {code}")
     return records
 
 
@@ -82,6 +92,55 @@ def check_cycle(job, report, previous, used):
         if used.intersection(seeds):
             raise ValueError("Trainer deal reused across cycles")
         used.update(seeds)
+
+
+def train_cycle(cycle, request, args, plan, exe, timeout):
+    """Retry a failed worker in its original slot, with the exact same cycle inputs."""
+    cycle.mkdir(exist_ok=True, parents=True)
+    job = cycle / "input.json"
+    contract = cycle / "recovery.json"
+    identity = dict(source=plan.get("source"), engine=plan.get("engine"), args=args,
+                    protocol=plan["protocol"], request=request)
+    for path, expected in ((job, request), (contract, identity)):
+        if not path.exists() and not (cycle / "evaluations").exists():
+            playtest.save(path, expected)
+    failures = sorted(cycle.glob("failure-*.json"))
+    seconds = sum(read(f)["seconds"] for f in failures)
+    limit = plan["protocol"]["retry_limit"]
+    for attempt in range(limit + 1):
+        wait_if_paused()
+        if plan.get("source") and playtest.source_hash() != plan["source"]:
+            raise ValueError("Source changed before training")
+        if read(job) != request or read(contract) != identity:
+            raise ValueError(f"Training inputs changed in {cycle}")
+        folder = cycle / str(time.time_ns())
+        start = time.monotonic()
+        try:
+            records = invoke(exe, folder, args, timeout)
+            if not records:
+                raise WorkerInterrupted("Missing trainer output")
+        except (WorkerInterrupted, json.JSONDecodeError, OSError, subprocess.TimeoutExpired) as error:
+            elapsed = time.monotonic() - start
+            seconds += elapsed
+            failure = cycle / f"failure-{folder.name}.json"
+            playtest.save(failure, dict(reason=str(error), logs=folder.name, seconds=elapsed))
+            failures.append(failure)
+            print(f"Training interrupted in {cycle}: {error}. See {failure.name}", flush=True)
+            if attempt == limit:
+                raise RuntimeError(f"Training retries exhausted in {cycle}. Checkpoints preserved.") from error
+            print(f"Retrying {cycle.name} ({attempt + 1}/{limit}) with the same seed.", flush=True)
+            continue
+        seconds += time.monotonic() - start
+        if plan.get("source") and playtest.source_hash() != plan["source"]:
+            raise ValueError("Source changed during training")
+        if read(job) != request or read(contract) != identity:
+            raise ValueError(f"Training inputs changed in {cycle}")
+        if len(records) != 1 or records[0]["type"] != "training":
+            raise ValueError("Invalid isolated trainer output")
+        report = records[0]["report"]
+        if report.get("restored"):
+            print(f"{cycle}: restored {report['restored']} completed evaluations", flush=True)
+        return dict(seconds=seconds, report=report, failures=[f.name for f in failures])
 
 
 def lineage(folder, row, plan, exe, timeout, original, *, first_cycle_only=False):
@@ -109,11 +168,6 @@ def lineage(folder, row, plan, exe, timeout, original, *, first_cycle_only=False
         if result.exists():
             data = read(result)
         else:
-            wait_if_paused()
-            if plan.get("source") and playtest.source_hash() != plan["source"]:
-                raise ValueError("Source changed before training")
-            cycle.mkdir(exist_ok=True, parents=True)
-            playtest.save(cycle / "input.json", request)
             args = ["--script", "res://tools/trainCombat.gd", "--", "--isolated=true",
                     f"--study={cycle / 'input.json'}", f"--school={'sword' if boss else row['subject']}",
                     f"--realm={row['realm']}", f"--seed={seed}", f"--boss={str(boss).lower()}"]
@@ -122,13 +176,7 @@ def lineage(folder, row, plan, exe, timeout, original, *, first_cycle_only=False
             elif medium:
                 args += [f"--population={medium['population']}", f"--pairs={medium['opponents']}",
                          f"--generations={medium['generations']}"]
-            start = time.monotonic()
-            records = invoke(exe, cycle / str(time.time_ns()), args, timeout)
-            if plan.get("source") and playtest.source_hash() != plan["source"]:
-                raise ValueError("Source changed during training")
-            if len(records) != 1 or records[0]["type"] != "training":
-                raise ValueError("Missing isolated trainer output")
-            data = dict(seconds=time.monotonic() - start, report=records[0]["report"])
+            data = train_cycle(cycle, request, args, plan, exe, timeout)
         report = data["report"]
         if i == 1 and boss:
             previous = report["initial"]

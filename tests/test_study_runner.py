@@ -1,7 +1,9 @@
 """Unit checks plus an optional real two-run replay with --godot PATH."""
 import csv
 import itertools
+import subprocess
 import threading
+import time
 from pathlib import Path
 import sys
 import tempfile
@@ -87,6 +89,45 @@ class StudyTests(unittest.TestCase):
         for stage in ("rehearsal", "selection"):
             self.assertEqual(playtest.arguments(["study", "--study-stage", stage]).workers, 14)
         self.assertEqual(playtest.arguments(["balance"]).workers, 1)
+
+    def test_interrupted_trainer_reuses_seed_input_and_separate_logs(self):
+        plan = dict(protocol=study.read(protocol.MEDIUM))
+        request, args = {"subject": "earth"}, ["--seed=123"]
+        success = (0, [dict(type="training", report={"restored": 2})], [])
+        for failure in [(-11, [], []), (3221225477, [], ["ERROR: crash"]),
+                        ("timeout", [], []), (0, [], []), OSError("launch failed")]:
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as temp, patch.object(
+                    playtest, "execute", side_effect=[failure, success]) as execute:
+                cycle = Path(temp)
+                data = study.train_cycle(cycle, request, args, plan, "tester", 7)
+                self.assertEqual(execute.call_count, 2)
+                first, second = (call.args for call in execute.call_args_list)
+                self.assertNotEqual(first[1], second[1])
+                self.assertEqual(first[2:], second[2:])
+                self.assertEqual(study.read(cycle / "input.json"), request)
+                self.assertEqual(data["report"]["restored"], 2)
+                self.assertEqual(len(data["failures"]), 1)
+                failure_data = study.read(cycle / data["failures"][0])
+                self.assertEqual(first[1].name, failure_data["logs"])
+                self.assertGreaterEqual(data["seconds"], failure_data["seconds"])
+
+    def test_training_retries_stop_on_limit_or_changed_inputs(self):
+        plan = dict(protocol=study.read(protocol.MEDIUM))
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+                playtest, "execute", return_value=("timeout", [], [])) as execute:
+            cycle = Path(temp)
+            with self.assertRaisesRegex(RuntimeError, "retries exhausted"):
+                study.train_cycle(cycle, {}, ["--seed=1"], plan, "tester", 7)
+            self.assertEqual(execute.call_count, 2)
+            self.assertFalse((cycle / "checkpoint.json").exists())
+            with self.assertRaisesRegex(ValueError, "inputs changed"):
+                study.train_cycle(cycle, {}, ["--seed=2"], plan, "tester", 7)
+            self.assertEqual(execute.call_count, 2)
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+                playtest, "execute", return_value=(1, [], ["ERROR: invalid checkpoint"])) as execute:
+            with self.assertRaisesRegex(ValueError, "invalid checkpoint"):
+                study.train_cycle(Path(temp), {}, [], plan, "tester", 7)
+            execute.assert_called_once()
 
     def test_parallel_training_and_deals_share_fourteen_workers(self):
         p = study.read(protocol.STRENGTH)
@@ -341,6 +382,71 @@ def replay(godot):
     print("PASS two independent runs match on all checkpoints, moves and outcomes")
 
 
+def recovery_check(godot):
+    """Interrupt only our disposable Godot child and compare with a clean control."""
+    plan = dict(study="check", protocol=study.read(protocol.MEDIUM), pilot=True)
+    row = next(study.deals(plan))[0]
+    exe = godot.replace("_console.exe", ".exe")
+    root = playtest.OUTPUT / ("recovery-check-" + uuid4().hex[:10])
+    cycle = root / "interrupted" / "cycle-1"
+    original_run = subprocess.run
+
+    def interrupt(command, **kwargs):
+        if (cycle / "evaluations" / "002.bin").exists():
+            return original_run(command, **kwargs)
+        deadline = time.monotonic() + kwargs.pop("timeout")
+        with subprocess.Popen(command, **kwargs) as child:
+            while child.poll() is None and time.monotonic() < deadline:
+                if (cycle / "evaluations" / "002.bin").exists():
+                    child.kill()
+                    return subprocess.CompletedProcess(command, child.wait())
+                time.sleep(0.02)
+            if child.poll() is None:
+                child.kill()
+            raise RuntimeError("Could not inject the isolated training interruption")
+
+    def run(name):
+        return study.lineage(root / name, row, plan, exe, 180, study.baselines()["fire", 1],
+                             first_cycle_only=True)
+
+    with patch.object(subprocess, "run", side_effect=interrupt):
+        resumed = run("interrupted")
+    assert resumed == run("control")
+    saved = study.read(cycle / "checkpoint.json")
+    assert len(saved["failures"]) == 1 and saved["report"]["restored"] >= 2
+    control = study.read(root / "control" / "cycle-1" / "checkpoint.json")["report"]
+    for report in [saved["report"], control]:
+        report["options"].pop("study")
+        report.pop("restored")
+        results = [g["best"] for g in report["training"]] + report["elites"] + [report["incumbent"]]
+        results += [report["test"][k] for k in ("incumbent", "selected") if k in report["test"]]
+        for stats in results:
+            for key in ("p50_us", "p95_us", "p100_us"):
+                stats.pop(key)
+    assert saved["report"] == control
+    with patch.object(study, "invoke") as invoke:
+        assert run("interrupted") == resumed
+        invoke.assert_not_called()
+    # Alter only a disposable copy. Never touch either verified checkpoint.
+    bad = root / "corrupt" / "cycle-1"
+    invoke = study.invoke
+
+    def corrupt(*args):
+        (bad / "evaluations").mkdir()
+        (bad / "evaluations" / "001.bin").write_bytes((cycle / "evaluations" / "001.bin").read_bytes()[:-1])
+        return invoke(*args)
+
+    try:
+        with patch.object(study, "invoke", side_effect=corrupt):
+            run("corrupt")
+    except ValueError as error:
+        assert "Invalid or unwritable training recovery checkpoint" in str(error)
+    else:
+        raise AssertionError("Corrupt training evaluation was accepted")
+    assert not (bad / "checkpoint.json").exists()
+    print("PASS recovered trainer matched control and rejected a corrupt evaluation")
+
+
 def medium_check(godot):
     # Exercise a complete v3 cycle only at the engineering budget, outside study roots.
     plan = dict(study="check", protocol=study.read(protocol.MEDIUM), pilot=False)
@@ -356,6 +462,7 @@ def medium_check(godot):
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--godot"]:
+        recovery_check(sys.argv[2])
         replay(sys.argv[2])
         medium_check(sys.argv[2])
     else:

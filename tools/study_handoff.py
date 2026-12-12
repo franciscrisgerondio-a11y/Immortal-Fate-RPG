@@ -137,7 +137,8 @@ def run(folder, engine, plan_only=False):
     if plan_only:
         return
     log(f"Waiting for Phase 3 completion and CSV audit. Phases 4 and 5 will use up to {WORKERS} workers. "
-        f"Phase 5 training battles: {protocol.summary(p)['training_games']:,}.")
+        f"Phase 5 training battles: {protocol.summary(p)['training_games']:,}. "
+        f"Training recovery enabled with {p['retry_limit']} automatic retry per cycle.")
     while not complete(base, 10368):
         time.sleep(30)
     audit(base, "development", base_protocol)
