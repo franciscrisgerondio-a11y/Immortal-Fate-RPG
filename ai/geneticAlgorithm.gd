@@ -9,69 +9,112 @@ const TOURNAMENT_SIZE: int = 3
 const MATCH_PAIRS: int = 8
 
 
-func preview_rival(realm: int, player_school: String, rng: RandomNumberGenerator) -> EnemyGenome:
-	var schools: Array = SchoolCards.NAMES.keys()
-	var school: String = schools[rng.randi_range(0, schools.size() - 1)]
-	if school == player_school and rng.randf() < 0.30:
-		school = schools[(schools.find(school) + 1) % schools.size()]
-	var enemy: EnemyGenome = _archetype(school, realm)
-	_mutate(enemy, rng)
-	return enemy
-
-
-func campaign_genome(school: String, realm: int, rng: RandomNumberGenerator) -> EnemyGenome:
-	var enemy: EnemyGenome = _archetype(school, realm)
-	_mutate(enemy, rng)
-	return enemy
+const Profiles = preload("res://ai/profiles.gd")
+const Tournament = preload("res://ai/tournament.gd")
+var generations := OFFLINE_GENERATIONS
+var population_size := POPULATION
+var training_nodes := 900
+var pairs := MATCH_PAIRS
+var reseeds := 0
+var history: Array[Dictionary] = []
+var champions: Array[EnemyGenome] = []
 
 
 func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenerator) -> Array[EnemyGenome]:
-	if seed_genomes.is_empty():
+	if seed_genomes.is_empty() or population_size < 3 or generations < 1 or pairs < 1:
 		return []
 	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
-	var first: EnemyGenome = seed_genomes[0]
-	var panel: Array[EnemyGenome] = []
-	for school: String in SchoolCards.NAMES:
-		panel.append(_archetype(school, first.realm))
-		if panel.size() == MATCH_PAIRS:
-			break
+	var tournament := Tournament.new(cards)
+	var first := seed_genomes[0]
 	var population: Array[EnemyGenome] = []
+	history.clear()
+	reseeds = 0
 	for genome: EnemyGenome in seed_genomes:
-		if genome.realm == first.realm:
-			population.append(_repair(genome.duplicate(true) as EnemyGenome, cards))
-	while population.size() < POPULATION:
-		population.append(preview_rival(first.realm, "", rng))
-	for generation: int in range(OFFLINE_GENERATIONS):
+		if genome.main_school != first.main_school or genome.realm != first.realm or genome.is_boss != first.is_boss or not Profiles.valid(genome, cards):
+			return []
+		if population.size() < population_size:
+			population.append(genome.duplicate(true) as EnemyGenome)
+	var stagnant := 0
+	var best := -INF
+	for generation: int in range(generations):
+		var seen: Dictionary = {}
+		var unique: Array[EnemyGenome] = []
+		for member: EnemyGenome in population:
+			var signature := fingerprint(member)
+			if not seen.has(signature):
+				seen[signature] = true
+				unique.append(member)
+		reseeds += population.size() - unique.size()
+		population = unique
+		var refresh := stagnant >= 3
+		if refresh:
+			population.resize(1)
+			reseeds += population_size - 1
+			stagnant = 0
+		while population.size() < population_size:
+			var fresh := Profiles.baseline(first.main_school, first.realm, first.is_boss)
+			_mutate(fresh, cards, rng)
+			var signature := fingerprint(fresh)
+			if not seen.has(signature):
+				seen[signature] = true
+				population.append(fresh)
 		var ranked: Array[Dictionary] = []
-		var shared_seed: int = rng.randi()
+		var panel := make_panel(first.realm, generation, pairs)
+		var shared_seed := rng.randi()
 		for genome: EnemyGenome in population:
-			ranked.append({"genome": genome, "score": _fitness(genome, panel, cards, shared_seed)})
-		ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["score"]) > float(b["score"]))
-		if generation == OFFLINE_GENERATIONS - 1:
-			var result: Array[EnemyGenome] = []
-			for index: int in range(ELITES):
-				result.append(ranked[index]["genome"])
-			return result
+			var stats := tournament.evaluate(genome, panel, shared_seed, training_nodes)
+			if stats.aborted > 0:
+				return []
+			ranked.append({"genome": genome, "score": stats.score, "stats": stats})
+		ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.score) > float(b.score))
+		history.append({"generation": generation + 1, "seed": shared_seed, "unique": population.size(),
+			"reseeds": reseeds, "best": ranked[0].stats})
+		stagnant = 0 if float(ranked[0].score) > best else stagnant + 1
+		best = maxf(best, ranked[0].score)
 		population.clear()
 		for index: int in range(ELITES):
-			population.append(ranked[index]["genome"])
-		while population.size() < POPULATION:
-			var parent: EnemyGenome = _tournament(ranked, rng)
-			var partner: EnemyGenome = _tournament(ranked, rng)
-			var child: EnemyGenome = parent.duplicate(true) as EnemyGenome
-			var cut: int = rng.randi_range(0, child.deck.size() - 1)
-			for index: int in range(cut, child.deck.size()):
-				child.deck[index] = partner.deck[index]
+			population.append(ranked[index].genome)
+		if generation == generations - 1:
+			return population
+		while population.size() < population_size:
+			var parent := _tournament(ranked, rng)
+			var partner := _tournament(ranked, rng)
+			var child := parent.duplicate(true) as EnemyGenome
+			if not child.is_boss:
+				var cut := rng.randi_range(0, child.deck.size() - 1)
+				for index: int in range(cut, child.deck.size()):
+					child.deck[index] = partner.deck[index]
+				if not Profiles.valid(child, cards):
+					child.deck = parent.deck.duplicate()
 			for index: int in range(child.tactics.size()):
 				if rng.randf() < 0.5:
 					child.tactics[index] = partner.tactics[index]
-			child.share_a = lerpf(parent.share_a, partner.share_a, rng.randf_range(-0.25, 1.25))
-			child.share_b = lerpf(parent.share_b, partner.share_b, rng.randf_range(-0.25, 1.25))
-			child.share_c = lerpf(parent.share_c, partner.share_c, rng.randf_range(-0.25, 1.25))
-			child.share_d = lerpf(parent.share_d, partner.share_d, rng.randf_range(-0.25, 1.25))
-			_mutate(child, rng)
-			population.append(_repair(child, cards))
+			child.combo_priority = lerpf(parent.combo_priority, partner.combo_priority, 0.5)
+			_mutate(child, cards, rng)
+			population.append(child)
 	return []
+
+
+func make_panel(realm: int, offset: int, count: int) -> Array[EnemyGenome]:
+	var result: Array[EnemyGenome] = []
+	var schools := SchoolCards.NAMES.keys()
+	for i: int in range(count):
+		result.append(Profiles.baseline(schools[(offset + i) % schools.size()], realm))
+	for opponent: EnemyGenome in champions:
+		if opponent.realm == realm:
+			result.append(opponent)
+	return result
+
+
+# Quantize nearby weights and ignore deck order so superficial variants
+# cannot occupy the entire population.
+static func fingerprint(genome: EnemyGenome) -> String:
+	var cards := genome.deck.duplicate()
+	cards.sort()
+	var genes: Array[int] = [genome.beam_width]
+	for value: float in genome.tactics + [genome.combo_priority, genome.share_a, genome.share_b, genome.share_c, genome.share_d]:
+		genes.append(roundi(value * 10.0))
+	return str([cards, genes])
 
 
 func _tournament(ranked: Array[Dictionary], rng: RandomNumberGenerator) -> EnemyGenome:
@@ -81,125 +124,31 @@ func _tournament(ranked: Array[Dictionary], rng: RandomNumberGenerator) -> Enemy
 	return ranked[index]["genome"]
 
 
-func _archetype(school: String, realm: int) -> EnemyGenome:
-	var enemy: EnemyGenome = EnemyGenome.new()
-	enemy.id = "evolved_" + school
-	enemy.display_name = school.capitalize() + " Sect Challenger"
-	enemy.main_school = school
-	enemy.schools = [school]
-	enemy.realm = realm
-	enemy.deck = RealmPreview.make_deck(school, realm)
-	enemy.evolved = true
-	return enemy
-
-
-func _repair(genome: EnemyGenome, cards: Dictionary) -> EnemyGenome:
-	var result: Dictionary = DeckRules.validate(genome.deck, genome.realm, cards)
-	var main_count: int = 0
-	for id: String in genome.deck:
-		if id.begins_with(genome.main_school + "_"):
-			main_count += 1
-	var needed: int = floori(Config.deck_size(genome.realm) / 2.0)
-	if not bool(result["ok"]) or main_count < needed:
-		genome.deck = RealmPreview.make_deck(genome.main_school, genome.realm)
-	return genome
-
-
-func _mutate(genome: EnemyGenome, rng: RandomNumberGenerator) -> void:
-	var shares: Array[float] = [genome.share_a, genome.share_b, genome.share_c, genome.share_d]
-	var raw: Array[float] = []
-	for value: float in shares:
-		raw.append(value + rng.randf_range(-0.03, 0.03))
-	var lower: float = -1.0
-	var upper: float = 1.0
-	for pass_index: int in range(32):
-		var offset: float = (lower + upper) * 0.5
-		var total: float = 0.0
-		for index: int in range(raw.size()):
-			shares[index] = clampf(raw[index] + offset, 0.15, 0.40)
-			total += shares[index]
-		if total < 1.0:
-			lower = offset
-		else:
-			upper = offset
-	genome.share_a = shares[0]
-	genome.share_b = shares[1]
-	genome.share_c = shares[2]
-	genome.share_d = shares[3]
+func _mutate(genome: EnemyGenome, cards: Dictionary, rng: RandomNumberGenerator) -> void:
 	for index: int in range(genome.tactics.size()):
-		genome.tactics[index] = clampf(genome.tactics[index] + rng.randfn(0.0, 0.10), 0.10, 2.0)
-	if not genome.deck.is_empty() and rng.randf() < 0.08:
-		var first: int = rng.randi_range(0, genome.deck.size() - 1)
-		var second: int = rng.randi_range(0, genome.deck.size() - 1)
-		var id: String = genome.deck[first]
-		genome.deck[first] = genome.deck[second]
-		genome.deck[second] = id
-
-
-func _fitness(genome: EnemyGenome, panel: Array[EnemyGenome], cards: Dictionary, seed_value: int) -> float:
-	var wins: int = 0
-	var rounds: int = 0
-	var wrath: int = 0
-	var too_short: bool = false
-	for index: int in range(panel.size()):
-		for side: int in range(2):
-			var first: EnemyGenome = genome if side == 0 else panel[index]
-			var second: EnemyGenome = panel[index] if side == 0 else genome
-			var board: BattleState = _spar(first, second, cards, seed_value + index)
-			wins += int(board.winner_side == side)
-			rounds += board.round_number
-			wrath += int(board.round_number >= Config.WRATH_START_ROUND)
-			too_short = too_short or board.round_number <= 1
-	var games: float = panel.size() * 2.0
-	var target: float = 0.65 if genome.is_boss else 0.50
-	var average: float = rounds / games
-	var poor_length: float = maxf(0.0, maxf(6.0 - average, average - 12.0))
-	var distinct: Dictionary = {}
-	for id: String in genome.deck:
-		distinct[id] = true
-	return (
-		100.0 - 200.0 * maxf(0.0, absf(wins / games - target) - 0.05)
-		+ 15.0 * distinct.size() / genome.deck.size() + 10.0 * maxf(0.0, 1.0 - poor_length / 6.0)
-		- (20.0 if too_short or wrath / games > 0.15 else 0.0)
-	)
-
-
-func _spar(first: EnemyGenome, second: EnemyGenome, cards: Dictionary, seed_value: int) -> BattleState:
-	var profile: PlayerProfile = PlayerProfile.new()
-	profile.realm = first.realm
-	profile.deck = first.deck
-	profile.main_school = first.main_school
-	profile.hp = profile.get_max_hp()
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var board: BattleState = BattleEngine.create_initial_state(profile, second, cards, rng)
-	var fighter: Dictionary = board.combatants[0]
-	var budget: float = float(fighter["base_b"])
-	fighter["max_hp"] = DamagePipeline.compute_hp(budget, first.share_a)
-	fighter["hp"] = fighter["max_hp"]
-	fighter["atk"] = DamagePipeline.compute_atk(budget, first.share_b)
-	fighter["def"] = DamagePipeline.compute_def(budget, first.share_c)
-	fighter["qi_regen"] = DamagePipeline.compute_qi_regen(first.share_d)
-	for turn: int in range(Config.AI_MAX_TURN_SAFETY):
-		if board.battle_over:
+		genome.tactics[index] = clampf(genome.tactics[index] + rng.randfn(0.0, 0.14), 0.1, 2.0)
+	genome.combo_priority = clampf(genome.combo_priority + rng.randfn(0.0, 0.2), 0.3, 2.0)
+	genome.beam_width = clampi(genome.beam_width + rng.randi_range(-2, 2), 4, Config.AI_BEAM_WIDTH)
+	# Boss deployments preserve authored stats and decks.
+	if genome.is_boss:
+		return
+	var keys := ["share_a", "share_b", "share_c", "share_d"]
+	var source: String = keys.pop_at(rng.randi_range(0, 3))
+	var target: String = keys[rng.randi_range(0, 2)]
+	var delta := minf(rng.randf_range(0.01, 0.05), minf(float(genome.get(source)) - 0.15, 0.40 - float(genome.get(target))))
+	genome.set(source, float(genome.get(source)) - delta)
+	genome.set(target, float(genome.get(target)) + delta)
+	for attempt: int in range(12):
+		var index := rng.randi_range(0, genome.deck.size() - 1)
+		var original := genome.deck[index]
+		var school := genome.main_school
+		if rng.randf() < 0.3:
+			school = SchoolCards.NAMES.keys()[rng.randi_range(0, SchoolCards.NAMES.size() - 1)]
+		var slot := rng.randi_range(0, SchoolCards.SLOTS.size() - 1)
+		genome.deck[index] = school + "_" + SchoolCards.SLOTS[slot]
+		if genome.deck[index] != original and Profiles.valid(genome, cards):
 			break
-		var side: int = board.active_side
-		BattleEngine.start_turn(board, side, rng)
-		for play: int in range(Config.MAX_CARDS_PER_TURN):
-			var hand: Array = board.combatants[side]["hand"]
-			var playable: int = -1
-			for index: int in range(hand.size()):
-				if BattleEngine.can_play_card(board, side, index, cards):
-					playable = index
-					break
-			if playable < 0:
-				break
-			BattleEngine.play_card(board, side, playable, cards, rng)
-		if BattleEngine.can_basic_strike(board, side):
-			BattleEngine.play_basic_strike(board, side)
-		if not board.battle_over:
-			BattleEngine.end_turn(board, side, rng)
-	return board
+		genome.deck[index] = original
 
 
 func create_default_genome() -> EnemyGenome:

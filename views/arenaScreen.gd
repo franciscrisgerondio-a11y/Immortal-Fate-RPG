@@ -237,6 +237,7 @@ func _compare_agents() -> void:
 	var cards: Dictionary = CardDatabase.get_all_cards()
 	var comparison_deck: Array[String] = _arena_deck(0, school, realm)
 	var minimax: MinimaxAgent = MinimaxAgent.new(cards, [], Config.AI_SAMPLES, true)
+	minimax.record_decisions = true
 	var random: RandomAgent = RandomAgent.new(cards)
 	var wins: int = 0
 	var completed: int = 0
@@ -282,6 +283,17 @@ func _compare_agents() -> void:
 		float(totals[0]) / maxi(1, decisions[0]) / 1000.0,
 		float(totals[1]) / maxi(1, decisions[1]) / 1000.0,
 	]
+	var elapsed: Array[int] = []
+	var avoided := 0
+	var nodes := 0
+	for entry: Dictionary in minimax.decisions:
+		elapsed.append(entry.elapsed_us)
+		avoided += int(entry.avoided)
+		nodes += int(entry.nodes)
+	if not elapsed.is_empty():
+		elapsed.sort()
+		_feedback.text += "\nMinimax · %d states · %.1f ms p95 · %d risky plans avoided" % [
+			nodes, elapsed[ceili(0.95 * elapsed.size()) - 1] / 1000.0, avoided]
 	_comparing = false
 
 

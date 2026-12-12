@@ -1,6 +1,8 @@
 class_name GameController
 extends Node
 
+const Profiles = preload("res://ai/profiles.gd")
+
 enum GameState {
 	TITLE,
 	OVERWORLD,
@@ -1370,7 +1372,7 @@ func _on_player_step_finished(tile: Vector2i) -> void:
 			_update_debug_overlay()
 			var enemy_id: String = _pick_weighted_encounter(_current_map.encounter_table)
 			if _rng.randf() < 0.25:
-				var rival: EnemyGenome = GeneticAlgorithm.new().preview_rival(_profile.realm, _profile.main_school, _rng)
+				var rival: EnemyGenome = Profiles.random_rival(_profile.realm, _profile.main_school, _rng, CardDatabase.get_all_cards())
 				_enemies[rival.id] = rival
 				enemy_id = rival.id
 			if not enemy_id.is_empty():
@@ -1470,13 +1472,11 @@ func _start_world_duel(npc: NpcActor) -> void:
 	var school: String = _current_map.biome
 	if _current_map.id == TianxuMaps.WORLD_ID:
 		school = TianxuMaps.dominion_at(_current_map.world_origin + npc.tile_pos)
-	var seed_text: String = "%s/%s/%d" % [_world_generator.seed_value, npc.npc_id, int(_profile.campaign.get("duelist_rematches", {}).get(npc.npc_id, 0))]
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = seed_text.hash()
 	var ranks: Array[int] = [-2, -2, -2, -1, 1]
 	var level: int = clampi(_profile.get_stage_index() + ranks[posmod(npc.npc_id.hash(), ranks.size())], 1, 27) - 1
 	var realm: int = floori(level / 3.0)
-	var enemy: EnemyGenome = GeneticAlgorithm.new().campaign_genome(school, realm, rng)
+	var seed_text := "%s/%s/%d" % [_world_generator.seed_value, npc.npc_id, int(_profile.campaign.get("duelist_rematches", {}).get(npc.npc_id, 0))]
+	var enemy: EnemyGenome = Profiles.rival(school, realm, CardDatabase.get_all_cards(), seed_text.hash())
 	enemy.stage = level % 3
 	enemy.display_name = npc.npc_name
 	enemy.asset_id = "mentor"

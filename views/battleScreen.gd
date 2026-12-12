@@ -16,6 +16,7 @@ const ACTION_TOP_INSET: int = 30
 const FIGHTER_STATUS_GAP: float = 14.0
 const FIGHTER_BUTTON_GAP: float = 10.0
 
+var _enemy_intent: Label
 var _enemy_name_label: Label = null
 var _enemy_hp_bar: ProgressBar = null
 var _enemy_hp_label: Label = null
@@ -200,6 +201,12 @@ func _ready() -> void:
 	var e_qi: Dictionary = _make_bar_row(enemy_panel, "qi")
 	_enemy_qi_bar = e_qi["bar"]
 	_enemy_qi_label = e_qi["label"]
+	_enemy_intent = Label.new()
+	_enemy_intent.add_theme_color_override("font_color", Color("#f3ca87"))
+	_enemy_intent.add_theme_font_size_override("font_size", 17)
+	_enemy_intent.clip_text = true
+	_enemy_intent.mouse_filter = Control.MOUSE_FILTER_PASS
+	enemy_panel.add_child(_enemy_intent)
 
 	var stage_space: Control = root_vbox.add_spacer(false)
 	stage_space.custom_minimum_size.y = 140.0
@@ -729,6 +736,9 @@ func render_state(state: BattleState, input_enabled: bool) -> void:
 	_render_statuses(_player_statuses, p, state.round_number)
 
 	_enemy_name_label.text = str(e["name"])
+	_enemy_intent.visible = not state.battle_over and e.get("show_intent", true)
+	_enemy_intent.text = "Intent  " + BattleEngine.Tactics.intent(e)
+	_enemy_intent.tooltip_text = _enemy_intent.text + "\nA tactical priority. A winning move or immediate danger can override it."
 	_enemy_hp_bar.max_value = int(e["max_hp"])
 	_enemy_hp_bar.value = int(e["hp"])
 	_enemy_hp_label.text = "HP: %d/%d" % [int(e["hp"]), int(e["max_hp"])]

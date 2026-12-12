@@ -1,0 +1,180 @@
+extends RefCounted
+
+# Offline only. The candidate always occupies the enemy seat. Swapping the
+# opener keeps both deck shuffles and fighter identities stable across a pair.
+var cards: Dictionary
+
+
+func _init(database: Dictionary) -> void:
+	cards = database
+
+
+func evaluate(candidate: EnemyGenome, panel: Array[EnemyGenome], seed_value: int, nodes: int) -> Dictionary:
+	var totals := {"games": 0, "wins": 0, "first_wins": 0, "rounds": 0, "wrath": 0, "short": 0,
+		"spent": 0, "overflow": 0, "finishers": 0, "combos": 0, "nodes": 0, "decisions": 0,
+		"avoided": 0, "risk": 0, "lethal": 0, "missed": 0, "avoidable": 0, "shallow": 0}
+	var times: Array[int] = []
+	var openings: Dictionary = {}
+	var matchups: Array[int] = []
+	for i: int in range(panel.size()):
+		var before := int(totals.wins)
+		for opener: int in range(2):
+			var state := _spar(candidate, panel[i], seed_value + i, opener, nodes, totals, times, openings)
+			if not state.battle_over:
+				continue
+			totals.games += 1
+			totals.wins += int(state.winner_side == 1)
+			totals.first_wins += int(state.winner_side == opener)
+			totals.rounds += state.round_number
+			totals.wrath += int(state.round_number >= Config.WRATH_START_ROUND)
+			totals.short += int(state.round_number <= 1)
+			var history: Dictionary = state.combatants[1]["observed"]
+			for key: String in ["spent", "overflow", "finishers", "combos"]:
+				totals[key] += history[key]
+		matchups.append(int(totals.wins) - before)
+	totals.matchups = matchups
+	totals.openings = openings.size()
+	totals.aborted = panel.size() * 2 - int(totals.games)
+	times.sort()
+	for percentile: int in [50, 95, 100]:
+		totals["p%d_us" % percentile] = 0 if times.is_empty() else times[ceili(percentile * times.size() / 100.0) - 1]
+	totals.score = fitness(totals, candidate.is_boss)
+	return totals
+
+
+func _spar(candidate: EnemyGenome, opponent: EnemyGenome, seed_value: int, opener: int,
+		nodes: int, totals: Dictionary, times: Array[int], openings: Dictionary) -> BattleState:
+	var profile := PlayerProfile.new()
+	profile.realm = opponent.realm
+	profile.stage = opponent.stage
+	profile.deck = opponent.deck
+	profile.main_school = opponent.main_school
+	profile.hp = profile.get_max_hp()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var board := BattleEngine.create_initial_state(profile, candidate, cards, rng, opener)
+	var fighter: Dictionary = board.combatants[0]
+	var budget := float(fighter["base_b"])
+	fighter["max_hp"] = DamagePipeline.compute_hp(budget, opponent.share_a)
+	fighter["hp"] = fighter["max_hp"]
+	fighter["shield"] = roundi(int(fighter["hp"]) * Config.SECOND_PLAYER_OPENING_SHIELD) if opener == 1 else 0
+	fighter["atk"] = DamagePipeline.compute_atk(budget, opponent.share_b)
+	fighter["def"] = DamagePipeline.compute_def(budget, opponent.share_c)
+	fighter["qi_regen"] = DamagePipeline.compute_qi_regen(opponent.share_d)
+	BattleEngine.Tactics.initialize(fighter, opponent.is_boss)
+	var agents: Array[MinimaxAgent] = []
+	for genome: EnemyGenome in [opponent, candidate]:
+		var samples := Config.AI_BOSS_SAMPLES if genome.is_boss else Config.AI_SAMPLES
+		var agent := MinimaxAgent.new(cards, genome.tactics, samples if nodes >= Config.ARENA_AI_NODE_CAP else 1, true)
+		agent.configure(genome)
+		agent.node_limit = nodes
+		agent.record_decisions = true
+		agents.append(agent)
+	var previous: BattleState
+	var previous_rng: int
+	for turn: int in range(Config.AI_MAX_TURN_SAFETY):
+		var side := board.active_side
+		BattleEngine.start_turn(board, side, rng)
+		if board.battle_over:
+			break
+		if side == 1:
+			previous = board.clone()
+			previous_rng = rng.state
+		var events := agents[side].play_turn(board, cards, rng)
+		if side == 1 and not board.battle_over:
+			totals.missed += int(has_short_win(previous, 2))
+		elif side == 0 and previous != null and board.battle_over and board.winner_side == 0:
+			totals.avoidable += int(could_survive(previous, previous_rng, events))
+		if side == 1 and turn < 2:
+			var sequence := PackedStringArray()
+			for event: BattleEvent in events:
+				if event.type == "card_played" or event.card_id == "basic_strike":
+					sequence.append(event.card_id)
+			openings["/".join(sequence)] = true
+		if board.battle_over:
+			break
+	for record: Dictionary in agents[1].decisions:
+		times.append(record.elapsed_us)
+		totals.decisions += 1
+		totals.shallow += int(record.depth == 1 and not record.lethal)
+		for key: String in ["nodes", "avoided", "risk", "lethal"]:
+			totals[key] += record[key]
+	return board
+
+
+# Independent checks run only after moves have resolved. Neither check feeds
+# the live policy. Never extend a winning line through an unknown draw.
+func has_short_win(board: BattleState, remaining: int) -> bool:
+	var side := board.active_side
+	var hand: Array = board.combatants[side]["hand"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 0
+	for index: int in range(-1, hand.size()):
+		var next := board.clone()
+		var events := BattleEngine.play_basic_strike(next, side) if index < 0 else BattleEngine.play_card(next, side, index, cards, rng)
+		if events.is_empty():
+			continue
+		if next.battle_over:
+			if next.winner_side == side:
+				return true
+		elif remaining > 1 and not Agent.drew_card(events) and has_short_win(next, remaining - 1):
+			return true
+	return false
+
+
+# Counterfactual: could passing or playing one card before passing survive
+# the exact recorded response? An unavailable response is not proof of safety.
+func could_survive(board: BattleState, rng_state: int, reply: Array[BattleEvent]) -> bool:
+	var hand: Array = board.combatants[1]["hand"]
+	for index: int in range(-1, hand.size()):
+		var next := board.clone()
+		var rng := RandomNumberGenerator.new()
+		rng.state = rng_state
+		if index >= 0 and BattleEngine.play_card(next, 1, index, cards, rng).is_empty():
+			continue
+		BattleEngine.end_turn(next, 1, rng)
+		BattleEngine.start_turn(next, 0, rng)
+		var legal := true
+		for event: BattleEvent in reply:
+			if next.battle_over:
+				break
+			if event.type == "card_played":
+				var response: Array = next.combatants[0]["hand"]
+				var slot := response.find(event.card_id)
+				if slot < 0 or BattleEngine.play_card(next, 0, slot, cards, rng).is_empty():
+					legal = false
+					break
+			elif event.card_id == "basic_strike" and BattleEngine.play_basic_strike(next, 0).is_empty():
+				legal = false
+				break
+		if legal and not next.battle_over:
+			return true
+	return false
+
+
+static func fitness(result: Dictionary, boss: bool) -> float:
+	if result.games == 0 or result.aborted > 0:
+		return -1000.0
+	var games := float(result.games)
+	var target := 0.65 if boss else 0.5
+	var average := float(result.rounds) / games
+	var pace := absf(average - clampf(average, 6, 12))
+	var efficiency := float(result.spent) / maxi(1, result.spent + result.overflow)
+	var combos := float(result.combos) / maxi(1, result.finishers)
+	return (100.0 - 200.0 * absf(float(result.wins) / games - target)
+		- 2.0 * pace - 20.0 * float(result.short + result.wrath) / games
+		+ 4.0 * efficiency + 4.0 * combos + 4.0 * float(result.openings) / games
+		- 5.0 * float(result.avoidable + result.missed) / games)
+
+
+static func improves(candidate: Dictionary, incumbent: Dictionary, boss: bool) -> bool:
+	if candidate.aborted or incumbent.aborted or candidate.games <= 0 or candidate.games != incumbent.games:
+		return false
+	var target := 0.65 if boss else 0.5
+	var games := float(candidate.games)
+	if absf(float(candidate.wins) / games - target) > absf(float(incumbent.wins) / games - target) + 0.00001:
+		return false
+	for key: String in ["short", "wrath", "missed", "avoidable"]:
+		if candidate[key] > incumbent[key]:
+			return false
+	return candidate.score > incumbent.score + 0.00001

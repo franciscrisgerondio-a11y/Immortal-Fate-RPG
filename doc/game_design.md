@@ -67,12 +67,12 @@ The narrative takes broad structural inspiration from late-2010s cultivation fic
 - Each school has starter attacks that apply its enemy stack. Detonators add to their base damage on a landed hit, and Divine arts earn a bonus from existing marks. Default Arena and realm-preview decks bring in finishers at their unlock tiers and keep stack builders in the deck. [Current battle mechanics](mechanics.md)
 - The second fighter gains Shield equal to 12.5% of max HP before the opening attack and gets +1 Qi at the start of their first turn. Encounter-specific Shield adds to the opening bonus.
 - Heaven’s Wrath starts in round 12 and applies true damage at each fighter’s own turn start. Round 20 is the backstop, and an exact HP-percentage tie favors the fighter who went second.
-- Minimax samples the acting fighter’s undrawn cards and the opponent’s hidden hand and pile independently of the live battle RNG. It searches the current turn, one reply and one follow-up within its budget. Minimax and Random replan when a real mid-turn draw changes the hand. Both use the same End Turn recovery as the player.
+- [Minimax](combat_ai.md) models visible actions, samples hidden cards independently of live RNG and compares diverse school combinations against replies. It deepens from one turn to three and can check a fourth in critical positions. Boss phase and interruptible intent guide its evaluation. Both Minimax and the Arena Random baseline replan after a real mid-turn draw.
 - Enable **Two-game set** in the Arena to play both opening orders with the same decks and deal seed. A player can win 2–0 or draw 1–1. Compare AIs also alternates the opener for each seed.
 - Battles use location-specific backgrounds, all 144 school card illustrations, and 28 status icons with live counts and hover descriptions. Card faces place the illustration above the name and display live rules, Qi, cooldown, and realm values in the corresponding SVG frame. Basic Strike and End Turn flank the card fan. All cards use one scale, and the outer corners can extend below the viewport. The hand lowers during skill animations and enemy turns, with click-to-inspect during the enemy turn.
 - Story, Arena, Boss Duels, and legacy encounters place fighters on the painted foreground beside the card fan. Narrow platforms pull fighters inward. Contact shadows and skill effects follow the fighters when the scene or window changes. Heroes use school-specific combat poses, and all 144 school arts, Basic Strike and Qi Shield use their own effect sheets. The battle HUD uses the pack's HP, Shield and Qi meters and turn indicators.
 - Skill cards use a charge, release and impact sequence. Sideways art travels across the arena, with waves and rolling boulders following the fighters’ foot level. Angled slashes rise toward their opponent, and angled drops descend from the caster’s side. Pillars grow from the ground and straight drops start overhead. Both kinds of grounded effects mark their landing spot during the charge. Seals and arrays form in place. A damaging stance can animate around the caster and show a contact flash on the defender. Either fighter’s card animation tucks the hand. The stage draws skill effects and their accents at about 2.5× their former size at the standard viewport. Upper tiers gather more energy, dim the arena behind the fighters and release larger rings and bursts. Automated Arena spectating uses its accelerated playback.
-- Campaign battles use configured enemies and genomes derived from the Genetic Algorithm. Offline evolution exists in code. A pretrained hall of fame and full balance validation remain open.
+- [Offline evolution](combat_ai.md#offline-optimization) runs paired Minimax matches. Runtime profiles use reviewed champions when available and fall back to configured bosses or school presets. Full population training and campaign-wide balance validation remain open.
 
 ## Remaining work and verification
 
@@ -89,6 +89,7 @@ From the project root, import the assets and run the regression suites.
 ```powershell
 godot --headless --editor --path . --import
 godot --headless --path . --script res://tests/run_tests.gd
+godot --headless --path . --script res://tests/testCombatAI.gd
 godot --headless --path . --script res://tests/testPreview.gd
 godot --headless --path . --script res://tests/testMaps.gd
 godot --headless --path . res://tests/testChapters.tscn
@@ -106,7 +107,9 @@ In a settlement, open **Town**, choose the Meditation Hall from the map or list,
 
 Start a new story with two different schools and check that the matching mentors speak beside the hero. Advance to the final narration or dismiss the conversation and confirm that the guest actor leaves. The story smoke runner checks the opening participant placement and motion metadata. It exercises Avalanche, Tidal Surge and Stone Stance and verifies the visible effect’s horizontal registration on both fighter sides.
 
-Use the same policy on both sides to check opening balance. This command runs 60 seed pairs per school in Realms 1, 4, and 7. Omit `--realms` to cover all nine realms, use `--school=sword` to focus on one school, and choose `--policy=search` for one-turn search or `--policy=minimax` for fixed-budget three-turn search. The report also counts distinct opening sequences and full action sequences that repeat for the same fighter later in a duel.
+Use the same policy on both sides to check opening balance. This command runs 60 seed pairs per school in Realms 1, 4, and 7. Omit `--realms` to cover all nine realms, use `--school=sword` to focus on one school, and choose `--policy=search` for one-turn search or `--policy=minimax` for fixed-budget Minimax with up to four turns of lookahead. The report also counts distinct opening sequences and full action sequences that repeat for the same fighter later in a duel.
+
+The [combat AI checks](combat_ai.md#verification) cover public observations, school combinations, boss interruption, tactical safety, population diversity and held-out regression tests. **Compare AIs** also reports Minimax simulation count, p95 decision time and risky alternatives avoided.
 
 ```powershell
 godot --headless --path . --script res://tests/seatBalance.gd -- --policy=random --pairs=60 --realms=1,4,7

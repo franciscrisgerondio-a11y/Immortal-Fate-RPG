@@ -301,9 +301,9 @@ Species:
 * Art is made with 12 base sprites in 3 sizes, recolored per zone (9 palettes), plus small overlays such as horns and flames.
 
 Stats and deck:
-* Each beast is a genome from the Genetic Algorithm pool for its zone and clan (40 offline genomes per pool). Its main school is the clan's school.
+* Regular Maw encounters use a reviewed offline profile for the chosen school and zone when available. Otherwise the encounter seed selects a fixed tactical preset. Depth Lords retain their authored decks and stats. [Combat profiles](combat_ai.md#reports-and-deployment)
 * Its stage index comes from the depth rule in mechanics.md section 6. Stats scale with B(k).
-* AI weights come from the genome. Beasts lean aggressive, so weight w1 is drawn from the upper half of its range.
+* Minimax reads tactical weights from the selected profile. The campaign never trains or mutates a genome.
 
 Spawn rules:
 * Count per depth map: walkable tiles divided by 150, with a minimum of 8 and a maximum of 60.
@@ -433,9 +433,9 @@ Sight:
 * A duelist with sight range 3 to 5 tiles faces a direction. If the player steps into the line, an exclamation mark appears for 0.5 seconds and the duelist walks over. After a click to advance the dialogue, the battle starts. Duelists who face a wall or sit down can also be started by a left click.
 
 Genome and level:
-* A duelist uses a genome from the GA pool for the realm of the player at the time of the first meeting. Stage index equals the player's stage plus an offset: Disciple minus 2, Senior minus 1, Master plus 1 (never below stage 1 or above stage 27).
+* A route duelist uses a profile for the local school and the adjusted realm. The NPC's identity determines a stage offset of -2, -1 or +1, clamped to stages 1 through 27. The world seed, NPC and rematch count select a fallback style when no champion is bundled.
 * The duelist stays at that stage until the rematch.
-* Rematch: after 7 days they offer a rematch with an updated stage, a new genome from the pool and better rewards.
+* Rematches use the current adjusted stage and school profile. A rematch can change the fallback style.
 
 Rules:
 * Each duelist battle costs 1 slot.

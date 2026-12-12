@@ -1,6 +1,8 @@
 class_name BattleController
 extends Node
 
+const Profiles = preload("res://ai/profiles.gd")
+
 signal battle_completed(won: bool, summary: String, is_tribulation: bool, flag_id: String)
 signal campaign_completed(won: bool, state: BattleState, events: Array[BattleEvent])
 
@@ -43,7 +45,6 @@ func setup(
 	_realms = p_realms
 	_rng = p_rng
 	_base_cards = CardDatabase.get_all_cards()
-	_enemy_agent = RandomAgent.new(_base_cards)
 
 	_screen.card_play_requested.connect(_on_card_play_requested)
 	_screen.basic_strike_requested.connect(_on_basic_strike_requested)
@@ -71,7 +72,14 @@ func start_battle(
 	_is_tribulation = is_tribulation
 	_busy = true
 	_battle_cards = _base_cards.duplicate()
-	_enemy_agent = MinimaxAgent.new(_base_cards, enemy.tactics, Config.AI_BOSS_SAMPLES if enemy.is_boss else Config.AI_SAMPLES)
+	# Authored boss stats, decks and encounter identity always take precedence.
+	var strategy := enemy
+	if enemy.is_boss:
+		var champion := Profiles.champion(enemy.main_school, enemy.realm, true, _base_cards)
+		if champion != null:
+			strategy = champion
+	_enemy_agent = MinimaxAgent.new(_base_cards, strategy.tactics, Config.AI_BOSS_SAMPLES if enemy.is_boss else Config.AI_SAMPLES)
+	(_enemy_agent as MinimaxAgent).configure(strategy)
 	if _arena and not _fixed_boss_duel:
 		_enemy_agent = _make_arena_agent(_second_name)
 		if _first_name != "You":
@@ -83,6 +91,7 @@ func start_battle(
 		var errors: Array[String] = deck_result["errors"]
 		push_warning("Deck validation: " + "; ".join(errors))
 	_state = BattleEngine.create_initial_state(_profile, enemy, _battle_cards, _rng, opening_side)
+	_state.combatants[1]["show_intent"] = _enemy_agent is MinimaxAgent
 	if _profile.is_campaign():
 		_state.combatants[0]["name"] = _profile.given_name
 	if _arena and not _fixed_boss_duel:

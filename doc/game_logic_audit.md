@@ -322,6 +322,8 @@ Combat stages still use color-block combatants. The overworld shares a small set
 
 ## 7. AI, Arena, balance, and release verification
 
+**Follow-up.** A01 through A03 below describe the audited revision. The [current implementation and verification](combat_ai.md) cover independent sampling, complete-pass ranking, the public model, adaptive search, offline Minimax fitness, champion validation and Arena diagnostics. Full balance certification remains open.
+
 ### A01 · Search sees hidden future draws and budget cutoffs mix shallow and deep rankings — P1 · Source
 
 Minimax creates its initial root beam on the live full state, including the exact acting deck order and RNG. Only when evaluating replies does it shuffle the opposing hand plus draw pile. The limit is time and/or nodes, but expensive child batches and explanation replay sit around budget checks. If the first sample is incomplete the evaluated prefix can outrank plans that never received an equivalent reply search. Evaluation counts a few debuffs and largely ignores options and positive school-specific stacks. There is no explicit transposition table or difficulty policy per act beyond samples. [Minimax front end](../ai/minimaxAgent.gd#L30) · [Opponent sampling and budget](../ai/minimaxAgent.gd#L113) · [Evaluator](../ai/minimaxAgent.gd#L203)

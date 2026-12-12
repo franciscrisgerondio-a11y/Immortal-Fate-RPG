@@ -1,6 +1,8 @@
 class_name TianxuCampaign
 extends Control
 
+const Profiles = preload("res://ai/profiles.gd")
+
 signal closed()
 signal reload_requested()
 signal walk_requested()
@@ -932,7 +934,7 @@ func _hunt(zone: int, depth: int, kind: String, roll: int = -1, beast_name: Stri
 		if "_beast_" in beast_id:
 			enemy.asset_id = TianxuWorld.BEAST_ART[(zone * 3 + depth + roll) % TianxuWorld.BEAST_ART.size()]
 	if depth < 10:
-		var evolved: EnemyGenome = GeneticAlgorithm.new().campaign_genome(enemy.main_school, zone, _rng)
+		var evolved: EnemyGenome = Profiles.rival(enemy.main_school, zone, CardDatabase.get_all_cards(), _rng.randi())
 		evolved.stage = enemy.stage
 		evolved.id = enemy.id
 		evolved.display_name = enemy.display_name

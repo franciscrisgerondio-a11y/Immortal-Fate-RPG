@@ -1,6 +1,6 @@
 # The Ninth Oath: Mechanics Spec
 
-This file defines the world, progression and quest layer to implement. All combat rules, the 144 cards, the power budget, Minimax and the Genetic Algorithm come from the Corrected Edition design notes and are not repeated here. Where this file overlaps the notes, the notes win on combat and this file wins on world, quests and time. Numbers are starting values for playtest. Items marked Decision were chosen by me and can be changed.
+This file defines world, progression and quest rules. The [current combat AI](combat_ai.md) and the playtest rules below supersede the [original design notes](original_design_notes.md) where they overlap. Other combat and power-budget rules follow the notes. Numbers are starting values for playtest.
 
 ## 1. Core Loop
 
@@ -19,6 +19,7 @@ This section records the current playtest rules where they supersede the origina
 - In an Arena two-game set, the fighters keep their decks and seed and each opens one game. A 1–1 set is a draw. In an individual duel that reaches the round-20 backstop, the higher remaining HP percentage wins. An exact tie goes to the fighter who opened second.
 - The exhibition deck editor lists all player cards unlocked at the selected realm. Decks can mix schools and use 8 cards at Realm 1, 10 at Realms 2–3, or 12 at Realm 4 and above. The editor checks the usual copy, defense, Qi-cost, and synergy requirements before enabling **Use Deck**.
 - AI Arena uses one match realm for both fighters and keeps separate edits per fighter, main school, and realm during the Arena session. **Compare AIs** uses the first fighter’s deck for both agents. The combat tutorial uses its scripted decks.
+- Enemy Intent shows Minimax's tactical priority. Bosses shift to Press at 65% HP and Last stand at 30%. After boss turns 1, 4, 7 and so on, a heavy-art warning can appear. Deal the indicated HP damage before the next boss turn to change its priority to defense. A winning move can still override that preference. [Phase rules and search limits](combat_ai.md#boss-phases-and-interruption)
 - In Boss Duels, select a boss and use **Edit Deck** before starting. Trial’s **Match Boss** option uses the boss’s realm and stage. Selecting a specific realm starts the player at that realm’s Early stage. Campaign Rematches use the saved character’s realm and main school and start with a valid saved deck or the realm preset. Edits apply to exhibition battles during the Boss Duels session.
 - End Turn replaces the battle Meditate action. Both fighters recover 2 Qi up to their maximum and draw one card if the hand has fewer than seven cards and a draw is available. Clear Spirit grants an extra Qi in round one. Overworld cultivation meditation still spends an action slot and grants XP.
 - Click a playable card to use it. The remaining hand lowers and straightens during skill animations, then fans out when control returns to the player. During the enemy turn, click a card to raise the hand for inspection and click that same card again to lower it.

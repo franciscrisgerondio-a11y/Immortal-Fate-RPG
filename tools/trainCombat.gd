@@ -1,0 +1,93 @@
+extends SceneTree
+
+const Profiles = preload("res://ai/profiles.gd")
+const Tournament = preload("res://ai/tournament.gd")
+const OUTPUT := "res://build/combat_training/"
+
+
+func _init() -> void:
+	var options := {"school": "sword", "realm": "1", "boss": "false", "seed": "42000",
+		"generations": "30", "population": "12", "pairs": "8", "pilot": "false"}
+	for argument: String in OS.get_cmdline_user_args():
+		var pair := argument.trim_prefix("--").split("=", true, 1)
+		if pair.size() != 2 or not options.has(pair[0]):
+			push_error("Expected --option=value. Options: " + str(options.keys()))
+			quit(1)
+			return
+		options[pair[0]] = pair[1]
+	for key: String in ["realm", "seed", "generations", "population", "pairs"]:
+		if not options[key].is_valid_int():
+			quit(1)
+			return
+	var realm := int(options.realm) - 1
+	if options.school not in SchoolCards.NAMES or realm < 0 or realm >= Config.REALM_COUNT or options.boss not in ["true", "false"] or options.pilot not in ["true", "false"] or int(options.generations) < 1 or int(options.population) < 3 or int(options.pairs) < 1:
+		push_error("Choose a school, realm 1-9, population >= 3, positive generations/pairs and true/false flags.")
+		quit(1)
+		return
+	if DirAccess.make_dir_recursive_absolute(OUTPUT) != OK:
+		quit(1)
+		return
+	quit(_train(options, realm))
+
+
+func _train(options: Dictionary, realm: int) -> int:
+	var school: String = options.school
+	var boss: bool = options.boss == "true"
+	var pilot: bool = options.pilot == "true"
+	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
+	var trainer := GeneticAlgorithm.new()
+	trainer.generations = int(options.generations)
+	trainer.population_size = int(options.population)
+	trainer.pairs = int(options.pairs)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(options.seed)
+	var incumbent := Profiles.champion(school, realm, boss, cards)
+	if incumbent == null:
+		incumbent = Profiles.baseline(school, realm, boss)
+	var name := Profiles.path_for(school, realm, boss).get_file()
+	var archive := Profiles.ROOT + "archive/"
+	if DirAccess.dir_exists_absolute(archive):
+		for file: String in DirAccess.get_files_at(archive):
+			if file.ends_with(".tres"):
+				var previous := load(archive + file) as EnemyGenome
+				if Profiles.valid(previous, cards) and previous.realm == realm:
+					trainer.champions.append(previous)
+	var elites := trainer.evolve_population([incumbent], rng)
+	if elites.is_empty():
+		push_error("Invalid seed genome or incomplete training match.")
+		return 1
+	var panel := trainer.make_panel(realm, 0, 1 if pilot else SchoolCards.NAMES.size())
+	panel.append(incumbent)
+	var tournament := Tournament.new(cards)
+	var validation_seed := 5000000000 + int(rng.randi())
+	var budget := trainer.training_nodes if pilot else Config.ARENA_AI_NODE_CAP
+	var baseline := tournament.evaluate(incumbent, panel, validation_seed, budget)
+	var opponents: Array[String] = []
+	for entry: EnemyGenome in panel:
+		opponents.append(entry.id + "/" + entry.main_school + "/" + str(entry.is_boss))
+	var report := {"options": options, "training": trainer.history, "validation_seed": validation_seed,
+		"opponents": opponents, "training_nodes": trainer.training_nodes,
+		"validation_nodes": budget, "incumbent": baseline, "elites": [], "approved": false}
+	var best: EnemyGenome
+	var high_score := float(baseline.score)
+	for elite: EnemyGenome in elites:
+		var result := tournament.evaluate(elite, panel, validation_seed, budget)
+		report.elites.append(result)
+		if Tournament.improves(result, baseline, boss) and result.score > high_score:
+			best = elite
+			high_score = result.score
+	var path := OUTPUT + name.get_basename() + "_" + str(int(Time.get_unix_time_from_system())) + "_" + str(Time.get_ticks_usec()) + "/"
+	if DirAccess.make_dir_recursive_absolute(path) != OK:
+		return 1
+	var complete: bool = baseline.aborted == 0 and report.elites.all(func(result: Dictionary) -> bool: return result.aborted == 0)
+	if best != null and not pilot and complete:
+		if ResourceSaver.save(best, path + name) != OK:
+			return 1
+		report.approved = true
+	var log := FileAccess.open(path + "report.json", FileAccess.WRITE)
+	if log == null:
+		return 1
+	log.store_string(JSON.stringify(report, "  "))
+	log.close()
+	print("Report ", path, "report.json · approved ", report.approved, " · pilot ", pilot)
+	return 0 if complete else 1

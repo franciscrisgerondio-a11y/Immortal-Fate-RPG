@@ -4,6 +4,9 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Minimax now learns from visible actions within each duel, plans school and mixed-deck combinations, checks winning lines and risky replies, and reports completed search depth and sampled outcomes. Bosses shift priorities as HP falls and telegraph a heavy attack that players can interrupt.
+- Moved genetic optimization out of live encounters. Paired Minimax tournaments diversify populations, audit missed wins and survivable losses, and compare finalists with the incumbent before exporting a profile. Added [combat AI tests, diagnostics and training instructions](combat_ai.md).
+
 - Renamed the default branch from `Trial-Branch-Testing-Purposes-Only` to `main`.
 
 - Merged `seamless-town-route` into `Trial-Branch-Testing-Purposes-Only` to consolidate town routes, village illustrations and Galehaven artwork on one branch.

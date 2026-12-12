@@ -36,7 +36,7 @@ func _init() -> void:
 		if not realm_ok:
 			print(valid["errors"])
 		passed = realm_ok and passed
-	var rival: EnemyGenome = GeneticAlgorithm.new().preview_rival(0, "sword", rng)
+	var rival: EnemyGenome = preload("res://ai/profiles.gd").random_rival(0, "sword", rng, cards)
 	var shares: Array[float] = [rival.share_a, rival.share_b, rival.share_c, rival.share_d]
 	var total: float = 0.0
 	var legal_shares: bool = rival.evolved

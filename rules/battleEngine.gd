@@ -1,6 +1,8 @@
 class_name BattleEngine
 extends RefCounted
 
+const Tactics = preload("res://ai/combatTactics.gd")
+
 
 static func create_initial_state(
 	profile: PlayerProfile,
@@ -105,6 +107,8 @@ static func create_initial_state(
 			var card: CardDef = cards.get(id)
 			if card != null and card.school_effects and card.exhaust:
 				cooldowns[id] = maxi(0, card.cooldown - int(id == fighter["cooldown_card"]))
+	Tactics.initialize(p_combatant, false)
+	Tactics.initialize(e_combatant, enemy.is_boss)
 	state.combatants = [p_combatant, e_combatant]
 	var defender: Dictionary = state.combatants[1 - opening_side]
 	defender["shield"] += roundi(int(defender["max_hp"]) * Config.SECOND_PLAYER_OPENING_SHIELD)
@@ -124,6 +128,8 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 
 	var actor: Dictionary = state.combatants[side]
 	var other: Dictionary = state.combatants[1 - side]
+	if actor["surge"] == "charging":
+		actor["surge"] = "releasing"
 
 	events.append(BattleEvent.new(
 		"turn_started",
@@ -215,6 +221,7 @@ static func start_turn(state: BattleState, side: int, rng: RandomNumberGenerator
 			_mark_victory(state, 1 - side, events)
 			return events
 
+	Tactics.update_phase(actor)
 	var hand: Array = actor["hand"]
 	var hand_size: int = Config.HAND_SIZE + (1 if int(actor["realm"]) >= 3 else 0) + (1 if int(actor["realm"]) >= 6 else 0)
 	while hand.size() < hand_size:
@@ -347,12 +354,15 @@ static func play_card(
 		Config.EVENT_ANIM_MEDIUM_MS
 	))
 
+	var ready_combo := Tactics.primed(actor, target, card_def)
+	var connected := false
 	if card_def.school_effects:
 		var details: Dictionary = {}
 		var target_hp: int = int(target["hp"])
 		var dealt: int = SchoolCombat.damage_card(actor, target, card_def, details)
 		var gained_marks: int = SchoolCombat.apply_card(actor, target, card_def, dealt > 0)
 		if dealt > 0:
+			connected = true
 			var message: String = "%s takes %d damage before Shield." % [target["name"], dealt]
 			var mark: String = SchoolCombat.enemy_status(card_def.school_id).capitalize()
 			if details.has("detonated"):
@@ -434,6 +444,9 @@ static func play_card(
 			Config.EVENT_ANIM_SHORT_MS
 		))
 
+	Tactics.observe(actor, card_def, paid_qi, ready_combo and connected)
+	Tactics.update_phase(target)
+	Tactics.update_phase(actor)
 	SchoolCombat.apply_dao(actor, card_def.school_id)
 	if int(target["hp"]) <= 0:
 		_mark_victory(state, side, events)
@@ -506,6 +519,7 @@ static func play_basic_strike(state: BattleState, side: int) -> Array[BattleEven
 	var actor: Dictionary = state.combatants[side]
 	var target_side: int = 1 - side
 	var target: Dictionary = state.combatants[target_side]
+	Tactics.observe(actor, null, 0, false)
 	if SchoolCombat.evade_hit(target):
 		events.append(BattleEvent.new("evaded", side, target_side, "basic_strike", 0, "%s evades Basic Strike." % target["name"]))
 		return events
@@ -515,6 +529,7 @@ static func play_basic_strike(state: BattleState, side: int) -> Array[BattleEven
 	var blocked: int = mini(damage, int(target["shield"]))
 	target["shield"] = int(target["shield"]) - blocked
 	target["hp"] = maxi(0, target_hp - (damage - blocked))
+	Tactics.update_phase(target)
 
 	events.append(BattleEvent.new(
 		"damage",
@@ -581,6 +596,8 @@ static func end_turn(state: BattleState, side: int, rng: RandomNumberGenerator) 
 		Config.EVENT_ANIM_SHORT_MS
 	))
 
+	var recovery := Config.END_TURN_QI_GAIN + int(state.round_number == 1 and actor["spirit"] == "Clear Spirit")
+	Tactics.end_turn(actor, old_qi, recovery)
 	SchoolCombat.expire(actor)
 	var next_side: int = 1 - side
 	state.active_side = next_side

@@ -2,6 +2,9 @@ class_name MinimaxAgent
 extends Agent
 
 
+const Tactics = preload("res://ai/combatTactics.gd")
+const WIN := 9000.0
+
 var _cards: Dictionary
 var _weights: Array[float]
 var _samples: int
@@ -12,6 +15,17 @@ var plans_evaluated: int = 0
 var states_simulated: int = 0
 var capture_breakdown: bool = false
 var decision_breakdown: Array[String] = []
+var node_limit: int = 0
+var beam_width: int = Config.AI_BEAM_WIDTH
+var combo_priority := 1.0
+var metrics: Dictionary = {}
+var decisions: Array[Dictionary] = []
+var record_decisions := false
+var _root_side: int
+var _prediction: String
+var _cache: Dictionary = {}
+var _limit: int
+var _root_actor: Dictionary
 
 
 func _init(
@@ -27,50 +41,159 @@ func _init(
 	_samples = samples
 
 
+func configure(genome: EnemyGenome) -> void:
+	beam_width = clampi(genome.beam_width, 4, Config.AI_BEAM_WIDTH)
+	combo_priority = clampf(genome.combo_priority, 0.3, 2.0)
+
+
 func chooseTurn(state: BattleState, _rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var started := Time.get_ticks_usec()
 	_deadline = Time.get_ticks_msec() + Config.AI_BUDGET_MSEC
+	_limit = node_limit if node_limit > 0 else (Config.ARENA_AI_NODE_CAP if _fixed_budget else Config.AI_NODE_CAP)
 	_nodes = 0
+	_cache.clear()
 	plans_evaluated = 0
 	states_simulated = 0
 	decision_breakdown.clear()
-	var side: int = state.active_side
+	_root_side = state.active_side
+	var side := _root_side
+	_root_actor = state.combatants[side]
+	var foe: Dictionary = state.combatants[1 - side]
+	_prediction = Tactics.predict(foe)
+	metrics = {"depth": 1, "samples": 0, "cutoffs": 0, "cache_hits": 0, "risk": 0,
+		"avoided": 0, "lethal": 0, "prediction": _prediction}
 	var seed_value: int = observation_seed(state)
-	var sample_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var sample_rng := RandomNumberGenerator.new()
 	sample_rng.seed = seed_value
-	var sampled: BattleState = state.clone()
+	var sampled := state.clone()
 	_shuffle_hidden(sampled.combatants[side]["draw_pile"], sample_rng)
 	_sample_opponent(sampled.combatants[1 - side], sample_rng)
-	var rng_state: int = sample_rng.state
-	var plans: Array[Dictionary] = _turns(sampled, side, rng_state, Config.AI_BEAM_WIDTH, Config.AI_ROOT_PLANS)
+	var rng_state := sample_rng.state
+	var critical: bool = int(_root_actor["hp"]) * 3 <= int(_root_actor["max_hp"]) or int(foe["hp"]) * 3 <= int(foe["max_hp"]) or _root_actor["surge"] == "releasing"
+	var width := beam_width
+	if _limit < 4000 or not _fixed_budget:
+		var scale := 0.5 if _fixed_budget or int(_root_actor["realm"]) >= 3 else 0.67
+		width = maxi(3, roundi(beam_width * scale))
+	var plan_limit := mini(Config.AI_ROOT_PLANS, width)
+	if _limit < 4000:
+		plan_limit = mini(plan_limit, 4)
+	var plans := _turns(sampled, side, rng_state, width, plan_limit)
 	if plans.is_empty():
 		var fallback: Array[Dictionary] = [{"type": "end_turn"}]
 		return fallback
-	var ranked: Array[int] = [0]
-	var scores: PackedFloat64Array = []
-	scores.resize(plans.size())
-	for sample: int in range(_samples):
-		var evaluated: int = 0
-		for index: int in range(plans.size()):
-			var score: float = _score_three_turns(plans[index], side, seed_value + sample + 1)
-			if _out_of_time():
-				break
-			scores[index] += score
-			evaluated += 1
-		# Keep rankings based on equal numbers of sampled hands.
-		if evaluated == plans.size() or (sample == 0 and evaluated > 0):
-			plans_evaluated = evaluated
-			ranked.clear()
-			for index: int in range(evaluated):
-				ranked.append(index)
-			ranked.sort_custom(func(a: int, b: int) -> bool:
-				return scores[a] > scores[b] if scores[a] != scores[b] else a < b
-			)
-		if evaluated < plans.size():
+	var ranked: Array[int] = []
+	var certain := -1
+	for i: int in range(plans.size()):
+		ranked.append(i)
+		var plan: Dictionary = plans[i]
+		# Only a win before any unrevealed draw is a verified immediate lethal.
+		if plan["state"].battle_over and plan["state"].winner_side == side and _known_moves(plan).size() == plan["moves"].size():
+			certain = i
 			break
+	if certain >= 0:
+		metrics["lethal"] = 1
+		ranked.erase(certain)
+		ranked.push_front(certain)
+	elif _samples > 0:
+		# First check every plan for lethal replies. Only replace that ordering
+		# after a complete, equally sampled deeper pass over the root.
+		for depth: int in range(2, 5 if critical and _limit >= 4000 else 4):
+			var complete := _rank_depth(plans, ranked, seed_value, depth)
+			if not complete or _out_of_time():
+				break
 	states_simulated = _nodes
+	metrics["nodes"] = _nodes
+	if record_decisions:
+		metrics.elapsed_us = Time.get_ticks_usec() - started
+		decisions.append(metrics)
 	if capture_breakdown:
+		decision_breakdown.append("%s · opponent %s · depth %d · %d samples · %d cutoffs · %d cache hits" % [
+			Tactics.intent(_root_actor), _prediction, metrics.depth, metrics.samples, metrics.cutoffs, metrics.cache_hits])
+		decision_breakdown.append("Immediate win %d · dangerous plans avoided %d · sampled losses %d" % [
+			metrics.lethal, metrics.avoided, metrics.risk])
 		_describe_plans(sampled, plans, ranked, rng_state)
 	return _known_moves(plans[ranked[0]])
+
+
+func _rank_depth(plans: Array[Dictionary], ranked: Array[int], seed_value: int, depth: int) -> bool:
+	var scores := PackedFloat64Array()
+	var losses := PackedInt32Array()
+	scores.resize(plans.size())
+	losses.resize(plans.size())
+	var samples := 1 if depth == 2 else _samples
+	for sample: int in range(samples):
+		for index: int in ranked:
+			var plan: Dictionary = plans[index]
+			var board: BattleState = plan["state"]
+			var value: float
+			if board.battle_over:
+				value = _score(board, _root_side)
+			else:
+				var hidden := board.clone()
+				var random := RandomNumberGenerator.new()
+				random.seed = seed_value + sample + 1
+				_sample_opponent(hidden.combatants[1 - _root_side], random)
+				value = _search(hidden, int(plan["rng_state"]), depth - 1, -INF, INF)
+			if _out_of_time():
+				return false
+			scores[index] += value
+			losses[index] += int(value < -WIN)
+		plans_evaluated = plans.size()
+		ranked.sort_custom(func(a: int, b: int) -> bool:
+			if losses[a] != losses[b]:
+				return losses[a] < losses[b]
+			return scores[a] > scores[b] if scores[a] != scores[b] else a < b
+		)
+		metrics.depth = depth
+		metrics.samples = sample + 1
+		metrics.risk = losses[ranked[0]]
+		metrics.avoided = 0
+		for index: int in ranked:
+			metrics.avoided += int(losses[index] > int(metrics.risk))
+	return true
+
+
+# Search complete turns, alternating max and min. Each root plan needs its
+# own exact sample score. Never cache a cutoff as an exact result.
+func _search(board: BattleState, rng_state: int, depth: int, alpha: float, beta: float) -> float:
+	var side := board.active_side
+	var rng := RandomNumberGenerator.new()
+	rng.state = rng_state
+	BattleEngine.start_turn(board, side, rng)
+	if board.battle_over or _out_of_time():
+		return _score(board, _root_side)
+	var key := hash([board.combatants, board.round_number, side, rng.state, depth])
+	if _cache.has(key):
+		metrics.cache_hits += 1
+		return _cache[key]
+	var maximizing := side == _root_side
+	var count := Config.AI_REPLY_PLANS if depth > 1 or not maximizing else 1
+	var reply_width := Config.AI_FOLLOWUP_BEAM if _limit >= 4000 and _fixed_budget else 2
+	var replies := _turns(board, side, rng.state, reply_width, count)
+	if replies.is_empty():
+		return _score(board, _root_side)
+	var lower := alpha
+	var upper := beta
+	var value := -INF if maximizing else INF
+	for reply: Dictionary in replies:
+		var next: BattleState = reply["state"]
+		var score: float
+		if next.battle_over or depth == 1 or _out_of_time():
+			score = _score(next, _root_side)
+		else:
+			score = _search(next.clone(), int(reply["rng_state"]), depth - 1, alpha, beta)
+		if maximizing:
+			value = maxf(value, score)
+			alpha = maxf(alpha, value)
+		else:
+			value = minf(value, score)
+			beta = minf(beta, value)
+		if alpha >= beta or (maximizing and value > WIN) or (not maximizing and value < -WIN):
+			metrics.cutoffs += 1
+			break
+	if value > lower and value < upper and not _out_of_time():
+		_cache[key] = value
+	return value
 
 
 func _known_moves(plan: Dictionary) -> Array[Dictionary]:
@@ -125,100 +248,124 @@ func _resource_summary(label: String, fighter: Dictionary) -> String:
 	return "%s %d HP, %d Shield, %d Qi" % [label, fighter["hp"], fighter["shield"], fighter["qi"]]
 
 
-func _score_three_turns(plan: Dictionary, side: int, sample_seed: int) -> float:
-	var after: BattleState = plan["state"]
-	if after.battle_over:
-		return _score(after, side)
-	var hidden: BattleState = after.clone()
-	var simulation_rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	simulation_rng.seed = sample_seed
-	_sample_opponent(hidden.combatants[1 - side], simulation_rng)
-	simulation_rng.state = int(plan["rng_state"])
-	BattleEngine.start_turn(hidden, 1 - side, simulation_rng)
-	var replies: Array[Dictionary] = _turns(
-		hidden, 1 - side, simulation_rng.state, Config.AI_FOLLOWUP_BEAM, Config.AI_REPLY_PLANS
-	)
-	if replies.is_empty():
-		return _score(hidden, side)
-	var worst: float = INF
-	for reply: Dictionary in replies:
-		var next: BattleState = reply["state"]
-		var reply_score: float = _score(next, side)
-		if not next.battle_over and not _out_of_time():
-			next = next.clone()
-			simulation_rng.state = int(reply["rng_state"])
-			BattleEngine.start_turn(next, side, simulation_rng)
-			var followup: Array[Dictionary] = _turns(next, side, simulation_rng.state, Config.AI_FOLLOWUP_BEAM, 1)
-			reply_score = _score(next, side) if followup.is_empty() else float(followup[0]["score"])
-		worst = minf(worst, reply_score)
-	return worst
-
-
 func _turns(
-	state: BattleState, side: int, rng_state: int, beam_width: int, result_limit: int
+	state: BattleState, side: int, rng_state: int, width: int, result_limit: int
 ) -> Array[Dictionary]:
 	var initial_moves: Array[Dictionary] = []
 	var open: Array[Dictionary] = [{
-		"state": state, "moves": initial_moves, "known_count": 0,
-		"rng_state": rng_state, "score": _score(state, side),
+		"state": state, "moves": initial_moves, "known_count": 0, "kind": "save",
+		"rng_state": rng_state, "score": _score(state, side), "setup": 0.0
 	}]
 	var finished: Array[Dictionary] = []
 	for depth: int in range(Config.MAX_CARDS_PER_TURN + 2):
 		var expanded: Array[Dictionary] = []
+		var positions: Dictionary = {}
 		for line: Dictionary in open:
-			var board: BattleState = line["state"]
-			if board.battle_over:
-				finished.append(line)
-				continue
 			if _out_of_time():
 				break
+			var board: BattleState = line["state"]
 			finished.append(_apply(line, side, {"type": "end_turn"}))
-			var hand: Array = board.combatants[side]["hand"]
+			var actor: Dictionary = board.combatants[side]
+			var hand: Array = actor["hand"]
 			var seen: Dictionary = {}
-			for index: int in range(hand.size()):
-				var id: String = hand[index]
-				if not seen.has(id) and BattleEngine.can_play_card(board, side, index, _cards):
+			# Basic Strike is free and can remove Evade before an expensive attack.
+			for index: int in range(-1, hand.size()):
+				if _out_of_time():
+					break
+				var move := {"type": "basic_strike"}
+				if index < 0:
+					if not BattleEngine.can_basic_strike(board, side):
+						continue
+				else:
+					var id: String = hand[index]
+					if seen.has(id) or not BattleEngine.can_play_card(board, side, index, _cards):
+						continue
 					seen[id] = true
-					expanded.append(_apply(line, side, {"type": "card", "index": index}))
-			if BattleEngine.can_basic_strike(board, side):
-				expanded.append(_apply(line, side, {"type": "basic_strike"}))
-		if expanded.is_empty() or _out_of_time():
+					move = {"type": "card", "index": index}
+				var child := _apply(line, side, move)
+				var next: BattleState = child["state"]
+				if next.battle_over:
+					if next.winner_side == side and (child["known_count"] == 0 or child["known_count"] == child["moves"].size()):
+						var win: Array[Dictionary] = [child]
+						return win
+					finished.append(child)
+					continue
+				var key := hash([next.combatants, next.basic_strike_used_this_turn, child["rng_state"]])
+				if not positions.has(key):
+					expanded.append(child)
+					positions[key] = true
+				else:
+					metrics.cache_hits += 1
+		if expanded.is_empty():
 			break
-		expanded.sort_custom(_better)
-		expanded.resize(mini(expanded.size(), beam_width))
-		open = expanded
-	finished.sort_custom(_better)
-	var distinct: Array[Dictionary] = []
-	var positions: Dictionary = {}
+		open = _portfolio(expanded, width)
+	var unique: Array[Dictionary] = []
+	var results: Dictionary = {}
 	for line: Dictionary in finished:
 		var board: BattleState = line["state"]
-		var key: int = hash([board.combatants, board.battle_over, board.winner_side, line["rng_state"]])
-		if positions.has(key):
-			continue
-		positions[key] = true
-		distinct.append(line)
-		if distinct.size() == result_limit:
+		var key := hash([board.combatants, board.battle_over, board.winner_side, line["rng_state"]])
+		if not results.has(key):
+			results[key] = true
+			unique.append(line)
+	return _portfolio(unique, result_limit)
+
+
+func _portfolio(lines: Array[Dictionary], limit: int) -> Array[Dictionary]:
+	lines.sort_custom(_better)
+	if lines.size() <= limit or limit == 1:
+		lines.resize(mini(limit, lines.size()))
+		return lines
+	# Reserve room for a different approach without throwing out the top line.
+	var kept: Array[Dictionary] = [lines[0]]
+	var kinds: Dictionary = {}
+	kinds[lines[0]["kind"]] = true
+	var rest: Array[Dictionary] = []
+	for i: int in range(1, lines.size()):
+		var line: Dictionary = lines[i]
+		if kept.size() < mini(4, limit) and not kinds.has(line["kind"]):
+			kept.append(line)
+			kinds[line["kind"]] = true
+		else:
+			rest.append(line)
+		if kept.size() == limit:
 			break
-	return distinct
+	for line: Dictionary in rest:
+		if kept.size() >= limit:
+			break
+		kept.append(line)
+	return kept
 
 
 func _apply(line: Dictionary, side: int, move: Dictionary) -> Dictionary:
 	_nodes += 1
 	var original: BattleState = line["state"]
-	var state: BattleState = original.clone()
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var state := original.clone()
+	var rng := RandomNumberGenerator.new()
 	rng.state = line["rng_state"]
-	var events: Array[BattleEvent] = BattleEngine.apply_agent_action(state, side, move, _cards, rng)
-	var previous: Array[Dictionary] = line["moves"]
-	var moves: Array[Dictionary] = previous.duplicate()
+	var events := BattleEngine.apply_agent_action(state, side, move, _cards, rng)
+	var moves: Array[Dictionary] = line["moves"].duplicate()
 	moves.append(move)
 	var known_count: int = line["known_count"]
-	if known_count == 0 and move["type"] == "card" and drew_card(events):
-		known_count = moves.size()
-	return {
-		"state": state, "moves": moves, "known_count": known_count,
-		"rng_state": rng.state, "score": _score(state, side),
-	}
+	var kind: String = line["kind"]
+	var setup: float = line["setup"]
+	if move["type"] == "card":
+		if known_count == 0 and drew_card(events):
+			known_count = moves.size()
+		var actor: Dictionary = original.combatants[side]
+		var card: CardDef = _cards[actor["hand"][move["index"]]]
+		setup = Tactics.setup_value(actor, card, _cards)
+		kind = "combo" if setup > 0.0 else Tactics.category(card)
+		if card.school_id == "finger" and card.enemy_stacks > 0:
+			kind = "control"
+	elif move["type"] == "basic_strike" and kind == "save":
+		kind = "attack"
+	var score := _score(state, side)
+	if not state.battle_over:
+		score += 0.025 * setup * combo_priority
+		if side != _root_side and kind == _prediction:
+			score += 0.035
+	return {"state": state, "moves": moves, "known_count": known_count, "kind": kind,
+		"setup": setup, "rng_state": rng.state, "score": score}
 
 
 func _score(state: BattleState, side: int) -> float:
@@ -226,19 +373,38 @@ func _score(state: BattleState, side: int) -> float:
 		return (10000.0 - state.turn_number) * (1.0 if state.winner_side == side else -1.0)
 	var me: Dictionary = state.combatants[side]
 	var foe: Dictionary = state.combatants[1 - side]
-	var health: float = float(me["hp"]) / int(me["max_hp"])
-	var opposing_health: float = float(foe["hp"]) / int(foe["max_hp"])
-	var shield: float = float(me["shield"]) / int(me["max_hp"]) - float(foe["shield"]) / int(foe["max_hp"])
-	var qi: float = _usable_qi(me) - _usable_qi(foe)
-	var status: float = 0.0
-	for key: String in ["bleed", "burn", "poison", "seal", "buffet", "sluggish", "frost", "rend", "shock", "gash", "fracture", "injury"]:
-		status += (SchoolCombat.stacks(foe, key) - SchoolCombat.stacks(me, key)) / 42.0
-	for key: String in ["ferocity", "momentum", "intent", "inner_force", "meridian", "kindle", "tide", "static", "tailwind", "stone_skin", "bloom", "evade"]:
-		status += (SchoolCombat.stacks(me, key) - SchoolCombat.stacks(foe, key)) / 52.0
+	var health := float(me["hp"]) / int(me["max_hp"])
+	var opposing_health := float(foe["hp"]) / int(foe["max_hp"])
+	var guard := float(me["shield"]) / int(me["max_hp"])
+	var shield := guard - float(foe["shield"]) / int(foe["max_hp"])
+	var status := Tactics.status_value(me, foe) - Tactics.status_value(foe, me)
+	var qi := _usable_qi(me) - _usable_qi(foe)
+	var objective := 0.0
+	if side == _root_side:
+		var combos := int(me["observed"]["combos"]) - int(_root_actor["observed"]["combos"])
+		objective += 0.026 * combo_priority * combos
+		match _prediction:
+			"attack": objective += 0.3 * guard + 0.04 * SchoolCombat.stacks(me, "evade")
+			"guard": objective += 0.3 * status + 0.05 * _usable_qi(me)
+			"saving", "setup": objective -= 0.14 * _usable_qi(foe) + 0.18 * opposing_health
+		if _root_actor["surge"] == "releasing":
+			objective += 0.10 * int(me["last_heavy_turn"] == _root_actor["observed"]["turns"])
+		elif _root_actor["surge"] == "broken":
+			objective += 0.8 * guard + 0.08 * SchoolCombat.stacks(me, "evade")
+		elif _root_actor["phase"] == Tactics.LAST_STAND:
+			objective -= 0.65 * opposing_health
+		elif _root_actor["phase"] == Tactics.PRESS:
+			objective -= 0.35 * opposing_health
+		elif _root_actor["phase"] == Tactics.PREPARE:
+			objective += 0.6 * status + 0.25 * guard
+		elif int(_root_actor["hp"]) * 4 <= int(_root_actor["max_hp"]):
+			objective += 0.35 * guard
+		else:
+			objective += 0.01 * SchoolCombat.stacks(foe, SchoolCombat.enemy_status(me["main_school"]))
 	return (
 		_weights[0] * (health - opposing_health) + _weights[1] * shield + _weights[2] * qi * 0.5
 		+ _weights[3] * status + _weights[4] * maxf(0.0, 0.25 - opposing_health)
-		- _weights[5] * maxf(0.0, 0.25 - health)
+		- _weights[5] * maxf(0.0, 0.25 - health) + objective
 	)
 
 
@@ -269,9 +435,7 @@ func _shuffle_hidden(pool: Array, rng: RandomNumberGenerator) -> void:
 
 
 func _out_of_time() -> bool:
-	if _fixed_budget:
-		return _nodes >= Config.ARENA_AI_NODE_CAP
-	return _nodes >= Config.AI_NODE_CAP or Time.get_ticks_msec() >= _deadline
+	return _nodes >= _limit or (not _fixed_budget and Time.get_ticks_msec() >= _deadline)
 
 
 func _better(first: Dictionary, second: Dictionary) -> bool:
