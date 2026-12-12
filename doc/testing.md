@@ -6,6 +6,7 @@
 |---|---|---|
 | Can we reproduce Standard Minimax? | [Phase 1 replay](#phase-1-standard-minimax) | [54 match records](../Papers/phase1/matches.jsonl) |
 | Are the comparison rules ready? | [Phase 2 checks](#phase-2-comparison-protocol) | [Study protocol](../Papers/phase2/README.md) |
+| Can we compare A–D without changing the game? | [Phase 3 runner](#phase-3-comparison-runner) | Isolated checkpoints, histories, CSV and comparison report |
 | Do the presets compete evenly? | [Swap hands and openers](#combat-and-training) | [School results](#school-balance) |
 | Can the pilot reach the chosen ending? | [Earn a campaign](#campaigns-and-natural-quests) | [Earned routes](#earned-campaign-and-school-requests) |
 | Does the quest logic count the right events? | [Prepared request cases](../tests/testSchoolRequests.gd) | 1,078 checks across 96 requests |
@@ -143,7 +144,44 @@ python tests/test_study_protocol.py
 
 The planner prints the protocol fingerprint, cycle roots and game counts. A preview writes one assignment per line under `build/phase2/`. Choose `development`, `rehearsal` or `selection`. The nine-case rehearsal produces 3,456 assignments. The final block has counts only. None of these commands runs training, plays a battle or installs a profile.
 
-The seven Python checks cover the v1 fingerprint, matched deals, reserved study block, invalid schedules, profile changes, target gaps and validation thresholds. The Godot check verified the configured search budgets, 18 boss cases, 72 mixed decks and 1,513,728 distinct trainer seed values across every school, realm and role, including rehearsal roots. The [Phase 3 runner](research_roadmap.md#3-build-the-missing-experiment-tools-and-finish-the-baseline) remains to be implemented.
+The seven Python checks cover the v1 fingerprint, matched deals, reserved study block, invalid schedules, profile changes, target gaps and validation thresholds. The Godot check verified the configured search budgets, 18 boss cases, 72 mixed decks and 1,513,728 distinct trainer seed values across every school, realm and role, including rehearsal roots.
+
+## Phase 3 comparison runner
+
+The [study driver](../tools/study_runner.py) follows the [Phase 2 protocol](../Papers/phase2/README.md). Run from the imported project root with `$env:GODOT` configured. The study suite runs separately from `all`. Use one worker. The first two commands test the runner. The remaining commands preview the research schedules without playing them.
+
+```powershell
+python tests/test_study_runner.py
+python tests/test_study_runner.py --godot $env:GODOT
+python tools/playtest.py study --study-stage development --run phase3-development --plan
+python tools/playtest.py study --study-stage rehearsal --run phase4-rehearsal --plan
+python tools/playtest.py study --study-stage selection --full-training --run selection-plan --plan
+```
+
+| Stage | Purpose | Comparison games |
+|---|---|---:|
+| `check` | Test two independent Fire versus Earth sequences and both opening and seat assignments | 32 |
+| `development` | Random A and Standard Minimax B against the same twelve schools at nine realms | 20,736 |
+| `rehearsal` | A–D on the nine pilot cases, using short training by default | 3,456 |
+| `selection` | Full cycles and matched comparisons across three independent repeats, including the 18 boss cases | 539,136 |
+
+The engineering check uses block 11 for matches and one generation of three candidates per cycle at an 80-action limit. It is deliberately small enough to replay. The Godot integration test runs it twice, checks the first-cycle copy against the third, exercises retaining an incumbent and compares every recorded play and winner across runs. Timing may differ. Exclude these games from research results.
+
+### Run or resume the development baseline
+
+```powershell
+python -u tools/playtest.py study --study-stage development --run phase3-development
+```
+
+Each matched deal contains 16 games across both groups, both seats, both openers and the Arena and campaign budgets. Each group faces the same Standard Minimax opponent. There is no training during development. Run names are folders under `build/playtests/`. Repeat the command with the same name and unchanged inputs to resume. For a smaller separate run add `--schools sword --realms 1` and choose another name.
+
+Read `REPORT.md` for progress. `manifest.json` records the protocol, revision, fingerprint, machine and scope. Each row of `battles.csv` links to a deal history in `deals/<seed>/result.json`. Find the matching budget, group, seat and opener in that file. Check the winning seat against the final HP, the round count against the last turn and the timing columns against the subject's decisions. The round-20 backstop resolves by health fraction with ties going to the second player.
+
+The runner retries a failed deal once with the same assignments. Each attempt has separate process logs. A second failure blocks the comparison. Completed deals are reused on resume. To rebuild the tables from saved histories after the worker stops, run `python tools/playtest.py report --run phase3-development`. Missing deals yield a partial report and nonzero exit status.
+
+### Checkpoints and training
+
+For C and D, `lineages/<root>-<subject>-<realm>/cycle-1` through `cycle-3` preserve the inputs, selected settings, changes, elapsed seconds and trainer report in each cycle's `checkpoint.json`. The first selection stays available as C. Cycle 3 supplies D. A rejected challenger leaves the previous settings in place. Rehearsal defaults to short jobs. Use `--full-training` for the planned full cycles and increase `--timeout` to cover a complete training cycle. The selection stage requires full training. It writes `selection.json` only for a completed schedule. Final study assignments remain closed.
 
 ## School balance
 

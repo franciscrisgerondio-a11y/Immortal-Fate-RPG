@@ -1,6 +1,6 @@
 # Combat AI research roadmap
 
-**Phases 1 and 2 complete.** Read the [baseline report](../Papers/phase1/README.md) and [comparison protocol](../Papers/phase2/README.md). Next, [connect the protocol to the match runner](#3-build-the-missing-experiment-tools-and-finish-the-baseline).
+**Phase 3 in progress.** The [comparison runner](testing.md#phase-3-comparison-runner) is available. The remaining milestone is a complete, audited A/B development baseline. See the [baseline report](../Papers/phase1/README.md) and [comparison protocol](../Papers/phase2/README.md).
 
 Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offline. A developer reviews any proposed settings before players can encounter them.
 
@@ -40,13 +40,13 @@ The [protocol checks](testing.md#phase-2-comparison-protocol) verify the schedul
 
 ## 3. Build the missing experiment tools and finish the baseline
 
-- [ ] Extend the [playtest driver](../tools/playtest.py) to run A–D against a common set of opponents, export one CSV row per battle and generate a comparison report. Check for incomplete matches, missing pairs and accidental seed reuse.
-- [ ] Run A and B on development deals across the baseline schedule. Verify the report against individual battle histories.
-- [ ] Add a way to pass the selected profile from one cycle into the next without installing it in the game. Save a separate copy after each cycle. If no replacement qualifies, keep the previous version and record that decision.
-- [ ] Use new training and validation deals for each cycle. Save C after cycle 1, then continue that same run to obtain D. Repeat the entire sequence independently from B with different starting seeds.
-- [ ] Keep the shared study test separate from the [trainer’s per-run tests](combat_ai.md#experiment-seeds). Verify that test results cannot change which version enters the next cycle.
+- [x] Extend the [playtest driver](../tools/playtest.py) to run A–D against common opponents, export one CSV row per battle and check histories, matched deals and seed reuse.
+- [ ] Complete all 1,296 development deals. Require 20,736 A/B rows in the [audited baseline](testing.md#run-or-resume-the-development-baseline), covering both budgets.
+- [x] Pass the validation winner to the next cycle without installing it. Preserve each checkpoint and record when the incumbent stays.
+- [x] Verify independent repeats from B with fresh cycle seeds. Preserve C after cycle 1 and continue to D after cycle 3.
+- [x] Keep the shared study test separate from the [trainer’s per-run tests](combat_ai.md#experiment-seeds). Test that per-cycle test scores cannot change the next starting profile.
 
-**Done when** a small automated check reproduces all four groups, preserves C while training D and handles a cycle with no improvement. No study run changes the player’s save or installs a profile.
+**Engineering check passed.** Two separate runs reproduced the same four groups, moves and outcomes across 32 games each. The check exercised both retention and replacement. These short runs are excluded from study results.
 
 ## 4. Try the design on nine cases
 

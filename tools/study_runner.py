@@ -1,0 +1,349 @@
+"""Offline study execution. The comparison unit is a whole matched deal."""
+import csv
+import hashlib
+import itertools
+import json
+import math
+import platform
+import subprocess
+import time
+from collections import Counter, defaultdict
+
+import playtest
+import study_protocol as protocol
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def inputs(profile):
+    return {k: profile[k] for k in ("school", "realm", "stage", "weights", "combo", "width", "shares", "deck")}
+
+
+def baselines():
+    rows = map(json.loads, protocol.BASELINE.read_text(encoding="utf-8").splitlines())
+    return {(s["school"], s["realm"]): inputs(s) for s in rows if "deck" in s}
+
+
+def deals(plan):
+    p, stage = plan["protocol"], plan["study"]
+    if stage == "check":
+        # Two independent engineering repeats, outside all four protocol blocks.
+        for root in (104001, 104002):
+            yield [dict(stage=stage, root=root, role="rival", subject="fire", realm=1, opponent="earth",
+                        seed=11 * protocol.BLOCK + root, budget="check", seat=seat, opener=opener, group=group)
+                   for seat, opener, group in itertools.product((0, 1), (0, 1), "ABCD")]
+        return
+    seen = set()
+    for seed, rows in itertools.groupby(protocol.schedule(p, stage), lambda x: x["seed"]):
+        batch = list(rows)
+        if seed in seen:
+            raise ValueError(f"Repeated deal {seed}")
+        seen.add(seed)
+        if batch[0]["subject"] in plan["subjects"] and batch[0]["realm"] in plan["realms"]:
+            yield batch
+
+
+def invoke(exe, folder, args, timeout):
+    code, records, errors = playtest.execute(exe, folder, args, timeout)
+    if code or errors:
+        raise ValueError(errors[0] if errors else f"Godot exit {code}")
+    return records
+
+
+def selected_profile(report):
+    """Only the validation selection can advance the chain."""
+    current = report["initial"]
+    if report["selected"] == -1:
+        return current
+    elite = report["elites"][report["selected"]]["candidate"]
+    return dict(current, weights=elite["tactics"], combo=elite["combo_priority"],
+                width=elite["beam_width"], deck=elite["deck"], shares=elite["shares"])
+
+
+def check_cycle(job, report, previous, used):
+    reason = playtest.validate_training(job, report)
+    if reason:
+        raise ValueError(reason)
+    if report["initial"] != previous or report["checkpoint"] != selected_profile(report):
+        raise ValueError("Broken checkpoint lineage")
+    for seeds in [*(g["seeds"] for g in report["training"]), report["validation_seeds"], report["test"]["seeds"]]:
+        if used.intersection(seeds):
+            raise ValueError("Trainer deal reused across cycles")
+        used.update(seeds)
+
+
+def lineage(folder, row, plan, exe, timeout, original):
+    """Persist immutable per-cycle inputs, validation reports and selected versions."""
+    p = plan["protocol"]
+    previous = original
+    check = plan["study"] == "check"
+    pilot = plan["pilot"]
+    boss = row["role"] == "boss"
+    used = set()
+    profiles = {"A": original, "B": original}
+    if row["stage"] == "development":
+        return profiles
+    for i, seed in enumerate(protocol.cycle_roots(row["root"]), 1):
+        cycle = folder / f"cycle-{i}"
+        result = cycle / "checkpoint.json"
+        request = dict(subject=row["subject"], previous=previous or {}, check=check)
+        if result.exists():
+            data = read(result)
+        else:
+            cycle.mkdir(exist_ok=True, parents=True)
+            playtest.save(cycle / "input.json", request)
+            args = ["--script", "res://tools/trainCombat.gd", "--", "--isolated=true",
+                    f"--study={cycle / 'input.json'}", f"--school={'sword' if boss else row['subject']}",
+                    f"--realm={row['realm']}", f"--seed={seed}", f"--boss={str(boss).lower()}"]
+            if pilot:
+                args += ["--pilot=true", "--population=3", "--pairs=1", f"--generations={1 if check else 2}"]
+            start = time.monotonic()
+            records = invoke(exe, cycle / str(time.time_ns()), args, timeout)
+            if len(records) != 1 or records[0]["type"] != "training":
+                raise ValueError("Missing isolated trainer output")
+            data = dict(seconds=time.monotonic() - start, report=records[0]["report"])
+        report = data["report"]
+        if i == 1 and boss:
+            previous = report["initial"]
+            profiles.update(A=previous, B=previous)
+        job = dict(pilot=pilot, seed=seed, school=previous["school"], realm=row["realm"], boss=boss)
+        check_cycle(job, report, previous, used)
+        previous = report["checkpoint"]
+        data["changes"] = protocol.profile_changes(p, row["role"], "C" if i == 1 else "D",
+                                                   report["initial"], previous)
+        data["retained"] = report["selected"] == -1
+        if not result.exists():
+            playtest.save(result, data)
+            print(f"{folder.name} cycle {i} {'retained' if data['retained'] else 'replaced'}", flush=True)
+        if i in (1, 3):
+            profiles["C" if i == 1 else "D"] = previous
+    return profiles
+
+
+def verify(batch, rows):
+    """Check every assignment against the planner, then check its turn history."""
+    if len(rows) != len(batch):
+        raise ValueError("Incomplete matched deal")
+    for expected, record in zip(batch, rows):
+        if record["type"] != "battle" or record["assignment"] != expected:
+            raise ValueError("Missing, repeated or mismatched assignment")
+        h = record["history"]
+        turns = h["turns"]
+        winner = h["winner"]
+        if not turns or winner not in (0, 1) or h["rounds"] != turns[-1]["round"]:
+            raise ValueError("Invalid outcome")
+        hp = turns[-1]["hp"]
+        if min(hp) > 0:
+            # At the Wrath backstop, higher remaining HP fraction wins. Ties go second.
+            delta = hp[1] * h["max_hp"][0] - hp[0] * h["max_hp"][1]
+            if h["rounds"] != 20 or winner != (int(delta > 0) if delta else 1 - expected["opener"]):
+                raise ValueError("Invalid decision at the round limit")
+        elif hp[1 - winner] != 0:
+            raise ValueError("Winner conflicts with remaining HP")
+        for n, turn in enumerate(turns):
+            if (turn["side"] != (expected["opener"] + n) % 2 or turn["round"] != n // 2 + 1
+                    or (n < len(turns) - 1 and (not turn["plays"] or min(turn["hp"]) <= 0))
+                    or bool(turn["times_us"]) != bool(turn["plays"])
+                    or any(t < 0 for t in turn["times_us"])):
+                raise ValueError("Broken battle history")
+        flatten(expected, h)
+
+
+def audit_csv(root, plan):
+    """Read back the export in schedule order before allowing a complete report."""
+    with (root / "battles.csv").open(encoding="utf-8", newline="") as src:
+        reader = csv.DictReader(src)
+        count = 0
+        for batch in deals(plan):
+            rows = read(root / "deals" / str(batch[0]["seed"]) / "result.json")["rows"]
+            verify(batch, rows)
+            for assignment, record in zip(batch, rows):
+                count += 1
+                line, _ = flatten(assignment, record["history"])
+                if next(reader, None) != {k: str(v) for k, v in line.items()}:
+                    raise ValueError(f"CSV mismatch at battle {count}")
+        if count != plan["expected"] or next(reader, None) is not None:
+            raise ValueError("Unexpected CSV length")
+
+
+def play_deal(folder, batch, profiles, exe, timeout, limit):
+    folder.mkdir(exist_ok=True, parents=True)
+    job = folder / "request.json"
+    request = {"assignments": batch, "profiles": profiles}
+    if job.exists() and read(job) != request:
+        raise ValueError("Deal inputs changed")
+    playtest.save(job, request)
+    for i in range(limit + 1):
+        attempt = folder / f"attempt-{i + 1}"
+        if attempt.exists():
+            failure = folder / f"failure-{i + 1}.json"
+            if not failure.exists():
+                playtest.save(failure, {"reason": "Interrupted before complete results were saved"})
+            continue
+        try:
+            rows = invoke(exe, attempt, ["--script", "res://tools/studyMatch.gd", "--", str(job)], timeout)
+            verify(batch, rows)
+        except (KeyError, TypeError, IndexError, ValueError, OSError) as error:
+            playtest.save(folder / f"failure-{i + 1}.json", {"reason": str(error)})
+            print(f"Rejected {folder.name} attempt {i + 1}: {error}", flush=True)
+            continue
+        playtest.save(folder / "result.json", {"attempt": i + 1, "rows": rows})
+        return rows
+    raise ValueError(f"Deal {folder.name} incomplete after {limit + 1} attempts")
+
+
+def percentile(times, rank):
+    return sorted(times)[math.ceil(len(times) * rank / 100) - 1] if times else 0
+
+
+def flatten(row, h):
+    times = [t for turn in h["turns"] if turn["side"] == row["seat"] for t in turn["times_us"]]
+    observed = h["observed"]
+    return dict(row, winner=h["winner"], won=int(row["seat"] == h["winner"]), rounds=h["rounds"],
+                missed=h["missed"], avoidable=h["avoidable"], wrath=h["wrath"], short=int(h["rounds"] <= 1),
+                spent=observed["spent"], overflow=observed["overflow"], combos=observed["combos"],
+                decisions=len(times), p50_us=percentile(times, 50), p95_us=percentile(times, 95),
+                max_us=max(times, default=0), history=f"deals/{row['seed']}/result.json"), times
+
+
+class Report:
+    def __init__(self, root, plan):
+        self.root, self.plan = root, plan
+        self.count = 0
+        self.stats = defaultdict(Counter)
+        self.times = defaultdict(list)
+        self.panels = defaultdict(Counter)
+        self.panel_times = defaultdict(list)
+
+    def add(self, writer, batch, rows):
+        verify(batch, rows)
+        for assignment, record in zip(batch, rows):
+            line, times = flatten(assignment, record["history"])
+            if self.count == 0:
+                writer.writerow(line.keys())
+            writer.writerow(line.values())
+            self.count += 1
+            key = (line["role"], line["budget"], line["group"])
+            panel = (*key, line["root"], line["subject"], line["realm"])
+            values = dict(games=1, wins=line["won"], rounds=line["rounds"], missed=line["missed"],
+                          avoidable=line["avoidable"], short=line["short"], wrath=line["wrath"], aborted=0)
+            self.stats[key].update(values)
+            self.times[key].extend(times)
+            self.panels[panel].update(values)
+            self.panel_times[panel].extend(times)
+
+    def write(self, audited=False):
+        p = self.plan["protocol"]
+        complete = audited and self.count == self.plan["expected"]
+        lines = [f"# {self.plan['study'].capitalize()} comparison", "",
+                 f"{self.count:,} of {self.plan['expected']:,} games verified. " +
+                 ("Complete. Every CSV row matched its saved history." if complete else "Partial results. Selection blocked."), "",
+                 "Each row pools completed games. Target gaps are averaged across subjects and repeats.", "",
+                 "| Role | Budget | Group | Games | Wins | Win % | Gap (pp) | Rounds/game | Missed | Avoidable | p95 ms |",
+                 "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        if self.plan["pilot"]:
+            lines.insert(2, "**Engineering run. Short training cannot qualify a profile for release.**")
+        for key, s in sorted(self.stats.items()):
+            gaps = [protocol.target_gap(p, key[0], x) for k, x in self.panels.items() if k[:3] == key]
+            lines.append(f"| {' | '.join(key)} | {s['games']} | {s['wins']} | {100*s['wins']/s['games']:.2f} "
+                         f"| {sum(gaps)/len(gaps):.2f} | {s['rounds']/s['games']:.2f} | {s['missed']} "
+                         f"| {s['avoidable']} | {percentile(self.times[key], 95)/1000:.2f} |")
+        lines += ["", "[Battle CSV](battles.csv) · [Run settings](manifest.json)", ""]
+        (self.root / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
+        if complete and self.plan["study"] == "selection":
+            checks = []
+            for key, b in self.panels.items():
+                role, budget, group, root, subject, realm = key
+                if budget != "campaign" or group != "B":
+                    continue
+                scores = {}
+                for g in "BCD":
+                    k = (role, budget, g, root, subject, realm)
+                    scores[g] = dict(self.panels[k], p95_us=percentile(self.panel_times[k], 95))
+                comparisons = {pair: protocol.selection_check(p, role, scores[pair[0]], scores[pair[1]],
+                               stage="selection") for pair in ("BC", "CD", "BD")}
+                c = comparisons["BC"]["eligible"]
+                d = comparisons["CD"]["eligible"] and (c or comparisons["BD"]["eligible"])
+                checks.append(dict(root=root, role=role, subject=subject, realm=realm, comparisons=comparisons,
+                                   shortlist="D" if d else ("C" if c else "B")))
+            playtest.save(self.root / "selection.json", checks)
+        return complete
+
+
+def collect(root, plan, exe=None, timeout=None):
+    report = Report(root, plan)
+    original = baselines()
+    previous = None
+    with (root / "battles.csv").open("w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        try:
+            for batch in deals(plan):
+                row = batch[0]
+                folder = root / "deals" / str(row["seed"])
+                result = folder / "result.json"
+                if not result.exists() and exe is None:
+                    continue
+                name = f"{row['root']}-{row['subject']}-{row['realm']}"
+                if exe and not result.exists() and playtest.source_hash() != plan["source"]:
+                    raise ValueError("Source changed during the run")
+                if exe and name != previous:
+                    path = root / "lineages" / name
+                    profiles = lineage(path, row, plan, exe, timeout, original.get((row["subject"], row["realm"])))
+                    previous = name
+                if result.exists():
+                    rows = read(result)["rows"]
+                else:
+                    rows = play_deal(folder, batch, profiles, exe, timeout, plan["protocol"]["retry_limit"])
+                report.add(writer, batch, rows)
+                if exe:
+                    file.flush()
+                    if report.count == len(batch) or report.count % (16 if plan["study"] == "development" else 1536) == 0:
+                        report.write()
+                    print(f"{report.count}/{plan['expected']} games verified", flush=True)
+        finally:
+            report.write()
+    if report.count != plan["expected"]:
+        return 1
+    audit_csv(root, plan)
+    report.write(audited=True)
+    return 0
+
+
+def rebuild(root, plan):
+    return collect(root, plan)
+
+
+def run(root, exe, version, args):
+    p = read(protocol.PROTOCOL)
+    protocol.validate(p)
+    stage = args.study_stage
+    if args.nodes != 260 or args.seed != 42000 or args.boss or args.shared_deal:
+        raise ValueError("Study settings come from the protocol. Select a boss by encounter ID with --schools.")
+    if stage == "check" and (args.full_training or args.schools or args.realms):
+        raise ValueError("Check uses two fixed engineering repeats")
+    if stage == "selection" and not args.full_training:
+        raise ValueError("Selection requires --full-training")
+    if stage == "development" and args.full_training:
+        raise ValueError("Development uses only A and B")
+    subjects = p["schools"] + (list(p["boss_cases"]) if stage == "selection" else [])
+    plan = dict(study=stage, protocol=p, protocol_sha256=hashlib.sha256(protocol.PROTOCOL.read_bytes()).hexdigest(),
+                source=playtest.source_hash(), engine=version, system=platform.platform(), cpu=platform.processor(),
+                pilot=stage != "development" and not args.full_training,
+                subjects=playtest.select(args.schools, subjects),
+                realms=list(map(int, playtest.select(args.realms, list(map(str, p["realms"]))))))
+    plan["expected"] = sum(len(batch) for batch in deals(plan))
+    if not plan["expected"]:
+        raise ValueError("No subjects match this stage")
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / "manifest.json"
+    if path.exists():
+        saved = read(path)
+        if {k: saved.get(k) for k in plan} != plan:
+            raise ValueError("Study plan or source changed. Choose a new --run name.")
+    else:
+        revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=playtest.ROOT, capture_output=True, text=True)
+        playtest.save(path, dict(plan, revision=revision.stdout.strip()))
+    print(f"{plan['expected']} {stage} games in {root}", flush=True)
+    return 0 if args.plan else collect(root, plan, exe, args.timeout)

@@ -1,0 +1,148 @@
+"""Unit checks plus an optional real two-run replay with --godot PATH."""
+import csv
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from uuid import uuid4
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import playtest
+import study_protocol as protocol
+import study_runner as study
+
+
+def fake_record(row):
+    turn = dict(side=row["opener"], round=1, plays=["basic_strike"], times_us=[1234], hp=[10, 0])
+    observed = dict(combos=0, overflow=0, spent=0)
+    history = dict(turns=[turn], winner=0, rounds=1, observed=observed, missed=0, avoidable=0, wrath=0)
+    return dict(assignment=row, type="battle", history=history)
+
+
+class StudyTests(unittest.TestCase):
+    def setUp(self):
+        self.plan = dict(study="check", protocol=study.read(protocol.PROTOCOL), expected=32, pilot=True)
+        self.batch = next(study.deals(self.plan))
+        self.results = list(map(fake_record, self.batch))
+
+    def test_limits_and_counts(self):
+        p = self.plan["protocol"]
+        summary = protocol.summary(p)
+        for stage in ("development", "rehearsal", "selection"):
+            plan = dict(self.plan, study=stage, subjects=p["schools"] + list(p["boss_cases"]), realms=p["realms"])
+            self.assertEqual(sum(map(len, study.deals(plan))), sum(summary["planned_games"][stage].values()))
+        with self.assertRaises(ValueError):
+            next(study.deals(dict(self.plan, study="final")))
+
+    def test_history_and_assignment_errors(self):
+        study.verify(self.batch, self.results)
+        for invalid in (self.results[:-1], self.results[:-1] + self.results[:1]):
+            with self.assertRaises(ValueError):
+                study.verify(self.batch, invalid)
+        self.results[0]["history"]["winner"] = 1
+        with self.assertRaisesRegex(ValueError, "remaining HP"):
+            study.verify(self.batch, self.results)
+
+    def test_retry_replays_every_assignment_and_keeps_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            with patch.object(study, "invoke", side_effect=[self.results[:-1], self.results]) as invoke:
+                rows = study.play_deal(folder, self.batch, {}, None, 1, 1)
+            self.assertEqual(len(rows), 16)
+            self.assertEqual(invoke.call_count, 2)
+            self.assertTrue((folder / "failure-1.json").exists())
+            self.assertEqual(study.read(folder / "result.json")["attempt"], 2)
+
+    def test_partial_report_and_failed_deal(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folder = root / "deals" / str(self.batch[0]["seed"])
+            with patch.object(study, "invoke", side_effect=ValueError("timeout")):
+                with self.assertRaisesRegex(ValueError, "incomplete"):
+                    study.play_deal(folder, self.batch, {}, None, 1, 1)
+            self.assertFalse((folder / "result.json").exists())
+            self.assertEqual(study.rebuild(root, self.plan), 1)
+            self.assertIn("Selection blocked", (root / "REPORT.md").read_text(encoding="utf-8"))
+
+    def test_csv_audit_and_tampering(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for batch in study.deals(self.plan):
+                folder = root / "deals" / str(batch[0]["seed"])
+                folder.mkdir(parents=True)
+                playtest.save(folder / "result.json", {"rows": list(map(fake_record, batch))})
+            self.assertEqual(study.rebuild(root, self.plan), 0)
+            path = root / "battles.csv"
+            path.write_text(path.read_text().replace("fire", "wood", 1))
+            with self.assertRaisesRegex(ValueError, "CSV mismatch"):
+                study.audit_csv(root, self.plan)
+
+    def test_test_scores_cannot_advance_a_cycle(self):
+        base = study.baselines()["fire", 1]
+        elite = dict(tactics=base["weights"], combo_priority=1.8, beam_width=6,
+                     shares=base["shares"], deck=base["deck"])
+        report = dict(initial=base, elites=[dict(candidate=elite)], selected=-1, test={"score": 500})
+        self.assertEqual(study.selected_profile(report), base)
+        report["selected"] = 0
+        c = study.selected_profile(report)
+        report["test"]["score"] = -500
+        self.assertEqual(c, study.selected_profile(report))
+        self.assertNotEqual(base, c)
+
+
+def evidence(root):
+    """Independently reconcile the CSV with every battle before comparing replays."""
+    plan = study.read(root / "manifest.json")
+    with (root / "battles.csv").open(encoding="utf-8") as file:
+        csv_rows = list(csv.DictReader(file))
+    assert len(csv_rows) == plan["expected"] == 32
+    evidence_rows = []
+    retained = changed = False
+    for batch in study.deals(plan):
+        first = batch[0]
+        path = root / "lineages" / f"{first['root']}-fire-1"
+        previous = study.baselines()["fire", 1]
+        profiles = {"A": previous, "B": previous}
+        for cycle in (1, 2, 3):
+            data = study.read(path / f"cycle-{cycle}" / "checkpoint.json")
+            report = data["report"]
+            assert previous == report["initial"]
+            retained |= data["retained"]
+            previous = report["checkpoint"]
+            if cycle == 1:
+                profiles["C"] = previous
+        profiles["D"] = previous
+        changed |= profiles["C"] != profiles["D"]
+        folder = root / "deals" / str(first["seed"])
+        assert study.read(folder / "request.json")["profiles"] == profiles
+        for row in study.read(folder / "result.json")["rows"]:
+            line = csv_rows.pop(0)
+            history = row["history"]
+            assert line["group"] == row["assignment"]["group"]
+            assert int(line["won"]) == int(history["winner"] == int(line["seat"]))
+            assert int(line["rounds"]) == history["turns"][-1]["round"]
+            for turn in history["turns"]:
+                del turn["times_us"]
+            evidence_rows.append(row)
+        evidence_rows.append(profiles)
+    assert retained and changed
+    return evidence_rows
+
+
+def replay(godot):
+    runs = []
+    for _ in range(2):
+        name = "study-check-" + uuid4().hex[:10]
+        if playtest.main(["study", "--study-stage", "check", "--run", name, "--godot", godot]):
+            raise RuntimeError("Study check failed")
+        runs.append(evidence(playtest.OUTPUT / name))
+    assert runs[0] == runs[1]
+    print("PASS two independent runs match on all checkpoints, moves and outcomes")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--godot"]:
+        replay(sys.argv[2])
+    else:
+        unittest.main()

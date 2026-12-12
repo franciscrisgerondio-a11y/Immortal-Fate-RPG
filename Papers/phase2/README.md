@@ -69,4 +69,4 @@ Freeze the shortlist and **all** groups, including rejected candidates, before f
 
 Record the protocol hash, revision, engine, hardware, profile changes, seed, group, opponent, budget, seat, opening player, result, timing and failure reason. Reject duplicates, missing games, illegal actions, crashes, timeouts and unfinished battles. Retry the entire matched deal once with identical settings, preserving both attempts. If any assignment still fails, flag the comparison incomplete and block selection. Never count failure as a loss or substitute a more favorable deal.
 
-The [verification guide](../../doc/testing.md#phase-2-comparison-protocol) describes the automated checks. Phase 2 plans assignments and checks candidate summaries. Phase 3 connects these rules to the match runner, retries and CSV reports. The statistical analysis follows in Phase 6.
+The [verification guide](../../doc/testing.md#phase-2-comparison-protocol) describes the automated checks. The [Phase 3 runner](../../doc/testing.md#phase-3-comparison-runner) connects these rules to matched battles, retries and CSV reports. The statistical analysis follows in Phase 6.

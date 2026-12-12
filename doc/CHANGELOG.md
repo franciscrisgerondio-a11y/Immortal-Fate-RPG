@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added the [Phase 3 comparison runner](testing.md#phase-3-comparison-runner) for Random, Standard Minimax and one or three offline training cycles. It keeps validation checkpoints isolated, applies rival stats and tactical audits in either seat, preserves boss loadouts, retries failed deals and checks exported CSV rows against battle histories. The short replay uses separate deals from the development baseline.
+
 - Implemented [Phase 2](../Papers/phase2/README.md) with a versioned study plan, matched assignments, a separate final seed range and checks for profile changes, target difficulty, tactical mistakes and decision time. The [verification commands](testing.md#phase-2-comparison-protocol) exercise the plan without training or affecting gameplay.
 
 - Added the [Phase 1 research report](../Papers/phase1/README.md) with the match design, search depths, opening-player results and limits of the repeatability check.

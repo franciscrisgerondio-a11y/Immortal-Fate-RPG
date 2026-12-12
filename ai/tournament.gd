@@ -71,16 +71,13 @@ func evaluate(candidate: EnemyGenome, panel: Array[EnemyGenome], deals: Array[in
 	return totals
 
 
-func _spar(candidate: EnemyGenome, opponent: EnemyGenome, seed_value: int, opener: int,
-		nodes: int, totals: Dictionary, times: Array[int], openings: Dictionary) -> BattleState:
+func initial_board(candidate: EnemyGenome, opponent: EnemyGenome, rng: RandomNumberGenerator, opener: int) -> BattleState:
 	var profile := PlayerProfile.new()
 	profile.realm = opponent.realm
 	profile.stage = opponent.stage
 	profile.deck = opponent.deck
 	profile.main_school = opponent.main_school
 	profile.hp = profile.get_max_hp()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
 	var board := BattleEngine.create_initial_state(profile, candidate, cards, rng, opener)
 	var fighter: Dictionary = board.combatants[0]
 	var budget := float(fighter["base_b"])
@@ -91,6 +88,14 @@ func _spar(candidate: EnemyGenome, opponent: EnemyGenome, seed_value: int, opene
 	fighter["def"] = DamagePipeline.compute_def(budget, opponent.share_c)
 	fighter["qi_regen"] = DamagePipeline.compute_qi_regen(opponent.share_d)
 	BattleEngine.Tactics.initialize(fighter, opponent.is_boss)
+	return board
+
+
+func _spar(candidate: EnemyGenome, opponent: EnemyGenome, seed_value: int, opener: int,
+		nodes: int, totals: Dictionary, times: Array[int], openings: Dictionary) -> BattleState:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var board := initial_board(candidate, opponent, rng, opener)
 	var agents: Array[MinimaxAgent] = []
 	for genome: EnemyGenome in [opponent, candidate]:
 		var samples := Config.AI_BOSS_SAMPLES if genome.is_boss else Config.AI_SAMPLES
@@ -153,27 +158,28 @@ func has_short_win(board: BattleState, remaining: int) -> bool:
 
 # Counterfactual: could passing or playing one card before passing survive
 # the exact recorded response? An unavailable response is not proof of safety.
-func could_survive(board: BattleState, rng_state: int, reply: Array[BattleEvent]) -> bool:
-	var hand: Array = board.combatants[1]["hand"]
+func could_survive(board: BattleState, rng_state: int, reply: Array[BattleEvent], side: int = 1) -> bool:
+	var foe := 1 - side
+	var hand: Array = board.combatants[side]["hand"]
 	for index: int in range(-1, hand.size()):
 		var next := board.clone()
 		var rng := RandomNumberGenerator.new()
 		rng.state = rng_state
-		if index >= 0 and BattleEngine.play_card(next, 1, index, cards, rng).is_empty():
+		if index >= 0 and BattleEngine.play_card(next, side, index, cards, rng).is_empty():
 			continue
-		BattleEngine.end_turn(next, 1, rng)
-		BattleEngine.start_turn(next, 0, rng)
+		BattleEngine.end_turn(next, side, rng)
+		BattleEngine.start_turn(next, foe, rng)
 		var legal := true
 		for event: BattleEvent in reply:
 			if next.battle_over:
 				break
 			if event.type == "card_played":
-				var response: Array = next.combatants[0]["hand"]
+				var response: Array = next.combatants[foe]["hand"]
 				var slot := response.find(event.card_id)
-				if slot < 0 or BattleEngine.play_card(next, 0, slot, cards, rng).is_empty():
+				if slot < 0 or BattleEngine.play_card(next, foe, slot, cards, rng).is_empty():
 					legal = false
 					break
-			elif event.card_id == "basic_strike" and BattleEngine.play_basic_strike(next, 0).is_empty():
+			elif event.card_id == "basic_strike" and BattleEngine.play_basic_strike(next, foe).is_empty():
 				legal = false
 				break
 		if legal and not next.battle_over:

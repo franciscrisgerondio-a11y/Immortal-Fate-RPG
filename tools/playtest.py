@@ -21,7 +21,8 @@ OATHS = ["defy", "bind", "obey"]
 
 def arguments(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("suite", choices=["all", "campaigns", "quests", "balance", "training", "smoke", "report"])
+    p.add_argument("suite", choices=["all", "campaigns", "quests", "balance", "training", "smoke", "report", "study"])
+    p.add_argument("--study-stage", choices=["check", "development", "rehearsal", "selection"])
     p.add_argument("--godot", default=os.getenv("GODOT", "godot"))
     p.add_argument("--run", default=None, help="Name below build/playtests. Existing matching jobs resume.")
     p.add_argument("--plan", action="store_true", help="Write the job list without starting the matrix.")
@@ -45,6 +46,10 @@ def arguments(argv=None):
     p.add_argument("--retry", action="store_true", help="Retry previously failed or incomplete jobs")
     p.add_argument("--strict", action="store_true", help="Also fail on a mirror outside the target band")
     a = p.parse_args(argv)
+    if (a.suite == "study") != bool(a.study_stage):
+        p.error("Choose both study and --study-stage")
+    if a.suite == "study" and a.workers != 1:
+        p.error("The study uses a single worker for campaign timing")
     if min(a.attempts, a.mirror_pairs, a.cross_pairs, a.nodes, a.workers, a.timeout) <= 0:
         p.error("Budgets must be positive")
     if not -(1 << 63) <= a.seed < (1 << 63):
@@ -320,7 +325,11 @@ def main(argv=None):
     root = OUTPUT / (a.run or f"{a.suite}-{time.strftime('%Y%m%d-%H%M%S')}-{uuid4().hex[:6]}")
     manifest = root / "manifest.json"
     if a.suite == "report":
-        return report(root, json.loads(manifest.read_text(encoding="utf-8")), a.strict)
+        saved = json.loads(manifest.read_text(encoding="utf-8"))
+        if "study" in saved:
+            from study_runner import rebuild
+            return rebuild(root, saved)
+        return report(root, saved, a.strict)
     exe = shutil.which(a.godot)
     if not exe:
         raise ValueError("Supply --godot with the path to your Godot 4 executable")
@@ -329,6 +338,9 @@ def main(argv=None):
     if direct.is_file():
         exe = str(direct)
     version = subprocess.check_output([shutil.which(a.godot), "--version"], timeout=30, text=True).strip()
+    if a.suite == "study":
+        from study_runner import run
+        return run(root, exe, version, a)
     code, rows, errors = execute(exe, root / ("catalog-" + uuid4().hex),
                                  ["res://tests/earnedCampaign.tscn", "--", "--catalog"], 90)
     if code or errors or len(rows) != 1 or rows[0]["type"] != "catalog":

@@ -2,12 +2,13 @@ extends SceneTree
 
 const Profiles = preload("res://ai/profiles.gd")
 const Tournament = preload("res://ai/tournament.gd")
+const Study = preload("res://tools/studyProfiles.gd")
 const OUTPUT := "res://build/combat_training/"
 
 
 func _init() -> void:
 	var options := {"school": "sword", "realm": "1", "boss": "false", "seed": "42000",
-		"generations": "30", "population": "12", "pairs": "8", "pilot": "false", "isolated": "false"}
+		"generations": "30", "population": "12", "pairs": "8", "pilot": "false", "isolated": "false", "study": ""}
 	for argument: String in OS.get_cmdline_user_args():
 		var pair := argument.trim_prefix("--").split("=", true, 1)
 		if pair.size() != 2 or not options.has(pair[0]):
@@ -24,7 +25,7 @@ func _init() -> void:
 		push_error("Choose a school, realm 1-9, population >= 3, positive generations/pairs and true/false flags.")
 		quit(1)
 		return
-	if options.isolated not in ["true", "false"]:
+	if options.isolated not in ["true", "false"] or (options.study != "" and options.isolated != "true"):
 		quit(1)
 		return
 	if options.isolated == "false" and DirAccess.make_dir_recursive_absolute(OUTPUT) != OK:
@@ -45,12 +46,25 @@ func _train(options: Dictionary, realm: int) -> int:
 	trainer.pairs = int(options.pairs)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(options.seed)
-	var incumbent := Profiles.champion(school, realm, boss, cards)
+	var incumbent: EnemyGenome
+	if options.study != "":
+		var request: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(options.study))
+		incumbent = Study.original(request.subject, realm + 1)
+		if not request.previous.is_empty():
+			incumbent = Study.restore(request.subject, realm + 1, request.previous, cards)
+		if incumbent == null or incumbent.is_boss != boss:
+			return 1
+		options.school = incumbent.main_school
+		trainer.preserve_boss_loadout = boss
+		if request.check and pilot:
+			trainer.training_nodes = 80
+	else:
+		incumbent = Profiles.champion(school, realm, boss, cards)
 	if incumbent == null:
 		incumbent = Profiles.baseline(school, realm, boss)
 	var name := Profiles.path_for(school, realm, boss).get_file()
 	var archive := Profiles.ROOT + "archive/"
-	if DirAccess.dir_exists_absolute(archive):
+	if options.study == "" and DirAccess.dir_exists_absolute(archive):
 		for file: String in DirAccess.get_files_at(archive):
 			if file.ends_with(".tres"):
 				var previous := load(archive + file) as EnemyGenome
@@ -69,6 +83,8 @@ func _train(options: Dictionary, realm: int) -> int:
 	var report := {"options": options, "training": trainer.history, "seed_version": Tournament.SEED_VERSION,
 		"validation_seeds": validation, "opponents": Tournament.opponent_ids(panel), "training_nodes": trainer.training_nodes,
 		"validation_nodes": budget, "incumbent": baseline, "elites": [], "approved": false}
+	if options.study != "":
+		report.initial = Study.inputs(incumbent)
 	for elite: EnemyGenome in elites:
 		var result := tournament.evaluate(elite, panel, validation, budget)
 		result["candidate"] = {"deck": elite.deck, "tactics": elite.tactics, "beam_width": elite.beam_width,
@@ -81,6 +97,8 @@ func _train(options: Dictionary, realm: int) -> int:
 		var selected := Tournament.select_finalist(report.elites, baseline, boss)
 		report.selected = selected
 		var frozen := incumbent if selected < 0 else elites[selected]
+		if options.study != "":
+			report.checkpoint = Study.inputs(frozen)
 		var test := Tournament.seeds(int(options.seed), incumbent, Tournament.Split.TEST, pilot, panel.size())
 		var measured := tournament.evaluate(frozen, panel, test, budget)
 		report.test = {"seeds": test, "nodes": budget, "selected": measured,

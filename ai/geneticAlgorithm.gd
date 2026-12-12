@@ -15,6 +15,7 @@ var generations := OFFLINE_GENERATIONS
 var population_size := POPULATION
 var training_nodes := 900
 var pilot := false
+var preserve_boss_loadout := false
 var pairs := MATCH_PAIRS
 var reseeds := 0
 var history: Array[Dictionary] = []
@@ -54,7 +55,10 @@ func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenera
 			reseeds += population_size - 1
 			stagnant = 0
 		while population.size() < population_size:
+			# An authored boss keeps its encounter loadout even during a reseed.
 			var fresh := Profiles.baseline(first.main_school, first.realm, first.is_boss)
+			if first.is_boss and preserve_boss_loadout:
+				fresh = first.duplicate(true)
 			_mutate(fresh, cards, rng)
 			var signature := fingerprint(fresh)
 			if not seen.has(signature):
