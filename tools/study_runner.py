@@ -4,6 +4,7 @@ import hashlib
 import itertools
 import json
 import math
+import os
 import platform
 import subprocess
 import time
@@ -12,6 +13,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import playtest
 import study_protocol as protocol
+
+
+def wait_if_paused():
+    marker = os.environ.get("STUDY_PAUSE_FILE")
+    if marker and os.path.isfile(marker):
+        print("Paused at a checkpoint. Waiting for", marker, "to be removed.", flush=True)
+        while os.path.isfile(marker):
+            time.sleep(15)
 
 
 def read(path):
@@ -75,7 +84,7 @@ def check_cycle(job, report, previous, used):
         used.update(seeds)
 
 
-def lineage(folder, row, plan, exe, timeout, original):
+def lineage(folder, row, plan, exe, timeout, original, *, first_cycle_only=False):
     """Persist immutable per-cycle inputs, validation reports and selected versions."""
     p = plan["protocol"]
     previous = original
@@ -87,6 +96,8 @@ def lineage(folder, row, plan, exe, timeout, original):
     if row["stage"] == "development":
         return profiles
     for i, seed in enumerate(protocol.cycle_roots(row["root"]), 1):
+        if first_cycle_only and i > 1:
+            break
         cycle = folder / f"cycle-{i}"
         result = cycle / "checkpoint.json"
         request = dict(subject=row["subject"], previous=previous or {}, check=check)
@@ -95,6 +106,9 @@ def lineage(folder, row, plan, exe, timeout, original):
         if result.exists():
             data = read(result)
         else:
+            wait_if_paused()
+            if plan.get("source") and playtest.source_hash() != plan["source"]:
+                raise ValueError("Source changed before training")
             cycle.mkdir(exist_ok=True, parents=True)
             playtest.save(cycle / "input.json", request)
             args = ["--script", "res://tools/trainCombat.gd", "--", "--isolated=true",
@@ -104,6 +118,8 @@ def lineage(folder, row, plan, exe, timeout, original):
                 args += ["--pilot=true", "--population=3", "--pairs=1", f"--generations={1 if check else 2}"]
             start = time.monotonic()
             records = invoke(exe, cycle / str(time.time_ns()), args, timeout)
+            if plan.get("source") and playtest.source_hash() != plan["source"]:
+                raise ValueError("Source changed during training")
             if len(records) != 1 or records[0]["type"] != "training":
                 raise ValueError("Missing isolated trainer output")
             data = dict(seconds=time.monotonic() - start, report=records[0]["report"])
@@ -238,6 +254,7 @@ def run_part(item, budget, exe, timeout):
 
 def play_wave(items, exe, timeout, workers, plan, progress=print):
     """Finish all fixed-work searches before starting any timed decision."""
+    wait_if_paused()
     if protocol.strength(plan["protocol"]):
         # One complete fixed-budget deal per process, with the usual atomic retry.
         with ThreadPoolExecutor(max_workers=workers) as pool:

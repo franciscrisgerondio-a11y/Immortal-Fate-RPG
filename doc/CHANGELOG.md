@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added a [local study handoff](testing.md#automatic-phase-handoff) that waits for the Phase 3 audit, checks the nine pilot cases, times one separate full cycle and starts Phase 5 training and selection. It preserves checkpoints, supports pausing and keeps the final test deals locked.
+
 - Added “Theoretical Framework and Parameter Justification” to the [CSC 171 paper](../Papers/README.md) in Word and PDF. Four local studies from 2018–2023 support the methods. The [research notes](../Papers/SUMMARY.md#theoretical-framework-and-parameter-justification) trace all six starting weights for each school and explain the experiment’s search and training limits.
 
 - Renamed the “Flagged defeats” heading in Table I of the [CSC 171 paper](../Papers/README.md) to “Potentially Avoidable Defeats” in Word and PDF. The counts are unchanged.

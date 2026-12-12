@@ -2,6 +2,8 @@
 
 **Phase 3 in progress.** Complete and audit the [fixed-budget A/B baseline](testing.md#run-or-resume-the-development-baseline) before moving on to the nine-case rehearsal. See the [starting profiles](../Papers/phase1/README.md) and [research settings](../Papers/phase2/strength.json).
 
+The [automatic handoff](testing.md#automatic-phase-handoff) starts Phase 4 after the complete baseline passes its audit. It starts Phase 5 training and selection after verifying the pilot, timing one full cycle and recording the estimate and schedule. Final evaluation requires a separate lock on all selected profiles.
+
 Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offline. A developer reviews any proposed settings before players can encounter them.
 
 ## Playing strength experiment
@@ -66,7 +68,7 @@ The [protocol checks](testing.md#phase-2-comparison-protocol) verify the schedul
 
 - [ ] Use Fire, Earth and Sword at realms 1, 5 and 9. First rehearse the workflow with short jobs. Then time a full training cycle before committing to the larger schedule.
 - [ ] Compare A–D on 1,728 fixed-budget practice games. Use six workers and report decision time separately from wins.
-- [ ] Estimate total runtime and how much results vary across seeds. Use those estimates to set the number of independent repeats and deals for the full study. Record the final plan before starting it.
+- [ ] Estimate total runtime and variation between shuffles. For the automated run, retain the protocol’s three independent training repeats and four deals per opponent. Record the estimates and the fixed plan before starting selection. Report the time cost and uncertainty even if the full study extends past the paper deadline.
 
 **Done when** all nine cases produce complete, comparable reports and the cost of the full study is known. The existing short [training pilot](testing.md#combat-and-training) checks the software and cannot approve a profile.
 

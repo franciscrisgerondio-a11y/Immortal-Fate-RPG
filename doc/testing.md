@@ -210,6 +210,21 @@ For C and D, `lineages/<root>-<subject>-<realm>/cycle-1` through `cycle-3` store
 
 Rehearsal uses two generations of three candidates per cycle by default. Full cycles use 30 generations of 12 candidates. Choose `--full-training` and set `--timeout` high enough for each cycle. Selection requires full training. Reports show differences against B, the D minus C gain and elapsed cycle time. Final assignments remain closed pending the Phase 5 lock.
 
+### Automatic phase handoff
+
+With the fixed Phase 3 baseline running or complete, use the [local runner](../tools/study_handoff.py) once from the repository root. Set `$env:GODOT` to the same Godot executable used for the baseline. Add `--plan` to check the manifests without running battles.
+
+```powershell
+python -u tools/study_handoff.py --godot $env:GODOT
+```
+
+1. The runner checks `build/playtests/phase3-fixed/REPORT.md` every 30 seconds for audited completion. It independently checks all 10,368 CSV rows against saved battles. If the baseline stops early, resume it with the baseline command above. The handoff does not launch a second baseline.
+2. Phase 4 uses `phase4-rehearsal` under `build/playtests/`. It runs nine cases, audits 1,728 comparison games and verifies all 27 pilot checkpoints. The pilot measures the mean absolute difference in win percentage between two shuffles against the same opponent with both openers. This diagnostic covers deal variation only. A separate Earth realm 5 cycle measures the cost of 12 candidates over 30 generations without feeding its weights into selection.
+3. The runner records the protocol, shuffle diagnostic and rough hours in `study-handoff/phase5-plan.json`. It estimates training from one full cycle and comparison time from the pilot’s recorded decisions divided among six workers. Other matchups, scheduling and sleep can change elapsed time. The automatic schedule keeps the three roots and four deals per opponent fixed.
+4. Phase 5 uses `phase5-selection`. It starts full offline training and 269,568 comparison games with up to six comparison workers. The 24-hour timeout is per Godot process. The runner stops after selection. The shared final deals remain locked and no profiles are installed.
+
+The handoff runs locally while the laptop is awake. A second handoff on the same machine cannot acquire the runner lock. Avoid separate manual runs using the same output names. Check `study-handoff/runner.json` for the process ID and each stage’s `REPORT.md` for audited progress. To pause before the next training cycle or comparison batch, create an empty `build/playtests/study-handoff/PAUSE` file. Remove it to continue. This marker does not pause Phase 3. After a restart or a failed audit, check the logs and resume with the same command once the cause is resolved. Keep the source and settings unchanged so that matching checkpoints can be reused.
+
 ## School balance
 
 The original [automated screen](#automated-playtest-screen) reversed who opened each game. It kept the first school in catalog order in the player seat and reused seed 42000 across every matchup. The player seat won 450 of 1,188 cross-school games (37.9%). Both seats opened equally often, but they drew different cards. In Realms 5 and 6 the player seat won just 50 of 264 games.
