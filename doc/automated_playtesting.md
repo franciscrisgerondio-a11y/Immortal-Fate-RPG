@@ -33,6 +33,8 @@ python tools/playtest.py quests --schools thunder --scope spear --run spear-visi
 python tools/playtest.py quests --schools thunder --scope all --timeout 14400 --run one-save
 python tools/playtest.py quests --schools thunder --scope water --focus water_d1 --run spring-vial
 python tools/playtest.py balance --workers 3 --run screen
+python tools/playtest.py balance --cross-pairs 2 --mirror-pairs 1 --run crossover
+python tools/playtest.py balance --shared-deal --run original-deal
 python tools/playtest.py balance --realms 1,4,7 --mirror-pairs 100 --cross-pairs 10 --nodes 16000 --run deeper
 python tools/playtest.py training --schools earth --realms 4 --boss --run earth-pilot
 python tools/playtest.py training --schools sword --realms 4 --full-training --timeout 86400 --run sword-training
@@ -53,7 +55,11 @@ python tools/playtest.py report --run screen
 
 ## Combat and training
 
-[Paired simulation](../tests/playtestBalance.gd) uses the production battle engine and fixed-budget Minimax on both sides. Each seed runs twice with the opening side reversed and the same initial deck assignments. Each school and realm mirror gets four paired seeds by default. Every distinct pair of schools plays one paired seed per realm. The default is 864 mirrors and 1,188 cross-school fights. The first-player target applies to each mirror separately. Eight games per mirror is a quick screen. Repeat with many more seeds before making balance decisions.
+[Paired simulation](../tests/playtestBalance.gd) uses the production battle engine and fixed-budget Minimax on both sides. Each pair plays the same shuffle with both opening assignments. The default screen has four pairs per school and realm mirror and one pair per distinct cross-school matchup per realm, for 864 mirrors and 1,188 cross-school fights. The 47–53% first-player target applies to each mirror separately. Eight games per mirror is a quick screen.
+
+For school tuning, use an even number of cross-school pairs. The simulator derives a deal from the seed, realm, schools and pair group. The second pair swaps the schools between the player and enemy seats and repeats both opening orders. With `--cross-pairs 2`, each school plays 396 games across nine realms. Increase to 10 for five deals per matchup. Check the overall totals and the individual realms. The totals exclude mirrors and weight each game equally. The driver checks the recorded deals and seat swaps. Use a fresh seed for validation.
+
+`--shared-deal` reproduces the original schedule for comparisons with the [historical screen](narrative_verification.md#automated-playtest-screen). It keeps schools in catalog order and uses the same initial seed sequence across matchups. Changing the opener leaves the draw piles in place, so an unusually strong shuffle can favor schools on one side of that ordering.
 
 The screening budget uses 260 simulated actions, a narrower beam and one sampled hand. The report records decisions and completed reply searches. Some decisions can terminate at immediate lethal or the last completed shallower search. Use `--nodes 16000` for the fixed Arena budget. `--seed` defaults to 42000 for paired simulations and offline evolution. Campaign RNG and timed decisions remain live. Card rates are conditional on a side playing that card at least once per fight. They can reflect deck selection and which side survived long enough to play it.
 

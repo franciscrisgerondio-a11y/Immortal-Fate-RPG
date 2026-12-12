@@ -19,6 +19,7 @@ def rate(wins, total):
 
 def balance_summary(series):
     standings = defaultdict(Counter)
+    totals = defaultdict(Counter)
     cards = defaultdict(Counter)
     mirrors, matchups = [], []
     for s in series:
@@ -30,12 +31,15 @@ def balance_summary(series):
             wins = s["left_wins"]
             for side, won in [(left, wins), (right, games - wins)]:
                 standings[realm, side].update(games=games, wins=won)
+                totals[side].update(games=games, wins=won)
             matchups.append([realm, left, right, games, rate(wins, games), round(s["rounds"] / games, 2)])
         for card, (uses, wins) in s["cards"].items():
             cards[card].update(uses=uses, wins=wins)
     schools = [[r, s, v["games"], rate(v["wins"], v["games"])] for (r, s), v in standings.items()]
+    overall = [[s, v["games"], v["wins"], rate(v["wins"], v["games"])] for s, v in totals.items()]
     signals = [[card, v["uses"], rate(v["wins"], v["uses"])] for card, v in cards.items() if v["uses"]]
     return {"games": sum(s["games"] for s in series), "mirrors": sorted(mirrors),
+            "overall": sorted(overall, key=lambda x: (-x[3], x[0])),
             "schools": sorted(schools, key=lambda x: (x[0], -x[3])),
             "cards": sorted(signals, key=lambda x: -abs(x[2] - 50)),
             "matchups": sorted(matchups, key=lambda x: -abs(x[4] - 50))}
@@ -136,6 +140,7 @@ def report(root: Path, manifest, strict=False):
     table(lines, "School Hall", ["Job", "Request", "Progress", "Target", "Result"], requests)
     table(lines, "Offline GA finalists", ["Job", "Pilot", "Generations", "Nodes", "Baseline", "Best score", "Approved", "Best deck"], ga)
     table(lines, "Seat balance", ["Realm", "School", "Fights", "First win %", "Band"], match["mirrors"])
+    table(lines, "Cross-school totals", ["School", "Fights", "Wins", "Win %"], match["overall"])
     table(lines, "Cross-school standings", ["Realm", "School", "Fights", "Win %"], match["schools"])
     table(lines, "Card observations", ["Card", "Side appearances", "Win %"], match["cards"])
     table(lines, "Matchups", ["Realm", "Left", "Right", "Fights", "Left win %", "Mean rounds"], match["matchups"])

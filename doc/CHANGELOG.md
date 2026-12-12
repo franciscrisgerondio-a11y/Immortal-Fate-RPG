@@ -4,6 +4,9 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Rebalanced the [school arts and passives](mechanics.md#current-battle-rules-and-controls) for equal-stat duels. Buffet now loses a stack when the extra Qi is paid. Reduced Tailwind, Shock, Spear penetration and the base damage of Twin Gleam and Gleam Dash. Strengthened Fist Shield, Poison, Bloom, Gash, Injury, Burn and selected starter attacks. Minimax shares the engine’s Poison and Bloom rates. No profiles were promoted.
+- Added distinct deals per school matchup, seat swaps over consecutive pairs, deal validation and school totals to the [automated playtests](automated_playtesting.md#combat-and-training). The original shared deal is available for [before-and-after comparisons](narrative_verification.md#school-balance). Added regression checks for school passives, paid surcharges and reporting.
+
 - Added the [automated playtest framework](automated_playtesting.md) for all 144 school, preset and oath combinations. Isolated runs record earned progress, chapter costs, encounter losses and saved endings. The pilot checks the Late-stage gate and can navigate Galehaven’s enlarged walking map. The driver keeps manifests and per-job logs, resumes matching work and reports incomplete jobs.
 - Added visiting-student and single-save routes for the 96 School Hall requests. The pilot earns reputation, follows trial and delivery routes, uses owned decks and checks saved claims. Automatic unlocks, blocked objectives and prepared contract checks are reported separately.
 - Added paired Minimax simulations, per-realm seat checks against the 47–53% target, matchup and card observations, and isolated offline GA jobs with finalist decks and tactics. Added [screening results](narrative_verification.md#automated-playtest-screen), driver regression tests and Python cache exclusions. Gameplay settings and deployed profiles are unchanged.

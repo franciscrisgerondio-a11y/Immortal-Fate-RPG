@@ -444,7 +444,11 @@ func _check_surcharge() -> void:
 	SchoolCombat.add(foe, "buffet", 2, 4)
 	foe["hand"].assign(["blade_a1", "blade_a1"])
 	foe["qi"] = 3
+	_expect(BattleEngine.can_play_card(board, 1, 0, CardDatabase.get_all_cards())
+		and SchoolCombat.stacks(foe, "buffet") == 2, "checking a play leaves Buffet intact")
 	history = BattleEngine.play_card(board, 1, 0, CardDatabase.get_all_cards(), rng)
 	_expect(_detail("surcharge") == 1 and foe["qi"] == 1, "first enemy card pays the Buffet surcharge")
+	_expect(SchoolCombat.stacks(foe, "buffet") == 1, "a paid surcharge consumes one Buffet")
 	history = BattleEngine.play_card(board, 1, 0, CardDatabase.get_all_cards(), rng)
 	_expect(_detail("surcharge") == 0 and foe["qi"] == 0, "second enemy card pays normal cost")
+	_expect(SchoolCombat.stacks(foe, "buffet") == 1, "normal cost leaves the remaining Buffet for a finisher")

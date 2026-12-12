@@ -118,7 +118,9 @@ The [combat AI checks](combat_ai.md#verification) cover public observations, sch
 godot --headless --path . --script res://tests/seatBalance.gd -- --policy=random --pairs=60 --realms=1,4,7
 ```
 
-Use the cross-school mode to compare the twelve preset decks across opponents. It runs each matchup with either school on the player side and either fighter opening.
+For current school tuning, use the [paired Minimax checks](automated_playtesting.md#combat-and-training) with an even number of cross-school pairs. Review the [measured school results](narrative_verification.md#school-balance) alongside the [current combat rules](mechanics.md#current-battle-rules-and-controls).
+
+The separate random-policy cross-school mode compares the twelve preset decks across opponents. It runs each matchup with either school on the player side and either fighter opening.
 
 ```powershell
 godot --headless --path . --script res://tests/seatBalance.gd -- --policy=random --pairs=6 --realms=1,4,7,8 --matchups=true

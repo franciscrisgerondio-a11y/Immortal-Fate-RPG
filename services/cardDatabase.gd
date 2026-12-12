@@ -82,8 +82,8 @@ static func build_default_cards() -> Dictionary:
 	)
 	cards["sword_m"] = _make_card(
 		"sword_m", "Gleam Dash", "sword", "M",
-		CardDef.CardType.MOVEMENT, 1, 2, 0.70, 1, 0.0, 0, 1, 1, 1, false,
-		"Deal 70% ATK damage, +1 Intent, draw 1. Cooldown 2."
+		CardDef.CardType.MOVEMENT, 1, 2, 0.45, 1, 0.0, 0, 1, 1, 1, false,
+		"Deal 45% ATK damage, +1 Intent, draw 1. Cooldown 2."
 	)
 
 	_add_plain_card(cards, "beast_claw", "Beast Claw", "beast", "sword_a1", "Deal 100% ATK damage.")

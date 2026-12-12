@@ -365,6 +365,8 @@ static func play_card(
 	var ready_combo := Tactics.primed(actor, target, card_def)
 	var played: BattleEvent = events.back()
 	played.details["surcharge"] = maxi(0, paid_qi - card_def.qi_cost)
+	if paid_qi > card_def.qi_cost:
+		SchoolCombat.spend(actor, "buffet", 1)
 	var connected := false
 	if card_def.school_effects:
 		var details: Dictionary = {}

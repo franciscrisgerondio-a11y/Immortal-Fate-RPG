@@ -15,6 +15,7 @@ func _init() -> void:
 	print("%s: school cards (%d)" % ["PASS" if passed else "FAIL", count])
 	passed = _check_school_combos(cards) and passed
 	passed = _check_stack_edge_cases(cards) and passed
+	passed = _check_school_passives(cards) and passed
 
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 12345
@@ -169,6 +170,32 @@ func _check_stack_edge_cases(cards: Dictionary) -> bool:
 	for check: String in edge_checks:
 		print("%s: %s" % ["PASS" if edge_checks[check] else "FAIL", check])
 	return freeze_ok and shock_ok and shield_ok and intent_ok and cap_ok and seal_ok
+
+
+func _check_school_passives(cards: Dictionary) -> bool:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8181
+	var fist := _school_duel(cards, "fist", rng)
+	var fighter: Dictionary = fist.combatants[0]
+	fighter["dao_used"] = true
+	var dealt := _test_cast(fist, cards, "fist_a3", rng)
+	var shield_ok: bool = dealt > 0 and fighter["shield"] == roundi(dealt * 0.10)
+	var wood := _school_duel(cards, "wood", rng)
+	var gardener: Dictionary = wood.combatants[0]
+	var target: Dictionary = wood.combatants[1]
+	gardener["max_hp"] = 1000
+	gardener["hp"] = 950
+	SchoolCombat.add(gardener, "bloom", 4, 5)
+	SchoolCombat.start_turn(gardener)
+	target["max_hp"] = 1000
+	target["hp"] = 1000
+	target["shield"] = 5
+	SchoolCombat.add(target, "poison", 3, 8)
+	SchoolCombat.tick_damage(target, gardener, 100)
+	var growth_ok: bool = gardener["hp"] == 980 and target["hp"] == 975 and target["shield"] == 0
+	print("%s: Fist grants Shield on combined damage" % ["PASS" if shield_ok else "FAIL"])
+	print("%s: Bloom recovery and shielded Poison ticks" % ["PASS" if growth_ok else "FAIL"])
+	return shield_ok and growth_ok
 
 
 func _check_choices() -> bool:

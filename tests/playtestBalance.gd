@@ -10,8 +10,8 @@ var replies := 0
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 5:
-		push_error("Expected realm, mirror pairs, cross-school pairs, seed and node limit.")
+	if args.size() not in [5, 6]:
+		push_error("Expected realm, mirror pairs, cross-school pairs, seed, node limit and optional shared-deal flag.")
 		quit(1)
 		return
 	for value: String in args:
@@ -23,6 +23,7 @@ func _init() -> void:
 	var cross := int(args[2])
 	var first_seed := int(args[3])
 	var nodes := int(args[4])
+	var shared := args.size() == 6 and int(args[5]) == 1
 	if realm < 0 or realm >= Config.REALM_COUNT or mini(mirrors, cross) < 1 or nodes < 1:
 		quit(1)
 		return
@@ -37,7 +38,7 @@ func _init() -> void:
 	for i: int in schools.size():
 		for j: int in range(i, schools.size()):
 			var pairs := mirrors if i == j else cross
-			if not _series(realm, schools[i], schools[j], first_seed, pairs):
+			if not _series(realm, schools[i], schools[j], first_seed, pairs, shared):
 				push_error("Incomplete or asymmetric series %s / %s" % [schools[i], schools[j]])
 				quit(1)
 				return
@@ -46,26 +47,36 @@ func _init() -> void:
 	quit(0 if replies > 0 else 1)
 
 
-func _series(realm: int, left: String, right: String, first_seed: int, pairs: int) -> bool:
+func _series(realm: int, left: String, right: String, first_seed: int, pairs: int, shared: bool) -> bool:
 	var player := PlayerProfile.new()
 	player.realm = realm
-	player.main_school = left
-	player.deck = RealmPreview.make_deck(left, realm)
-	player.hp = player.get_max_hp()
 	var foe := EnemyGenome.new()
 	foe.realm = realm
-	foe.main_school = right
-	foe.deck = RealmPreview.make_deck(right, realm)
-	for deck: Array[String] in [player.deck, foe.deck]:
+	var left_deck := RealmPreview.make_deck(left, realm)
+	var right_deck := RealmPreview.make_deck(right, realm)
+	for deck: Array[String] in [left_deck, right_deck]:
 		if not DeckRules.validate(deck, realm, cards)["ok"]:
 			return false
 	var row := {"type": "series", "realm": realm + 1, "left": left, "right": right,
-		"games": 0, "first": 0, "left_wins": 0, "rounds": 0, "cards": {}, "paired_first": []}
+		"games": 0, "first": 0, "left_wins": 0, "rounds": 0, "cards": {}, "paired_first": [], "deals": []}
 	for offset: int in pairs:
 		var before: int = row.first
+		# Reversing the opener leaves both shuffled piles in place. Give each
+		# school both piles over two consecutive pairs, preserving the opener test.
+		var deal := first_seed + offset
+		var left_seat := 0
+		if left != right and not shared:
+			deal = ("%d/%d/%s/%s/%d" % [first_seed, realm, left, right, offset >> 1]).hash()
+			left_seat = (deal + offset) % 2
+		player.main_school = left if left_seat == 0 else right
+		foe.main_school = right if left_seat == 0 else left
+		player.deck = left_deck if left_seat == 0 else right_deck
+		foe.deck = right_deck if left_seat == 0 else left_deck
+		player.hp = player.get_max_hp()
+		row.deals.append([deal, left_seat])
 		for opener: int in 2:
 			var rng := RandomNumberGenerator.new()
-			rng.seed = first_seed + offset
+			rng.seed = deal
 			var state := BattleEngine.create_initial_state(player, foe, cards, rng, opener)
 			for key: String in ["max_hp", "atk", "def", "qi_regen", "max_qi"]:
 				if state.combatants[0][key] != state.combatants[1][key]:
@@ -97,7 +108,7 @@ func _series(realm: int, left: String, right: String, first_seed: int, pairs: in
 			games += 1
 			row.games += 1
 			row.first += int(state.winner_side == opener)
-			row.left_wins += int(state.winner_side == 0)
+			row.left_wins += int(state.winner_side == left_seat)
 			row.rounds += state.round_number
 		row.paired_first.append(row.first - before)
 	print("PLAYTEST ", JSON.stringify(row))

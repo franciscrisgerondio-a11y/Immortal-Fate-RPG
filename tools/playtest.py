@@ -35,6 +35,7 @@ def arguments(argv=None):
     p.add_argument("--attempts", type=int, default=140, help="Attempts per quest or reputation challenge")
     p.add_argument("--mirror-pairs", type=int, default=4)
     p.add_argument("--cross-pairs", type=int, default=1)
+    p.add_argument("--shared-deal", action="store_true", help="Replay the original fixed-seat, shared-seed screen")
     p.add_argument("--nodes", type=int, default=260)
     p.add_argument("--seed", type=int, default=42000, help="Balance and GA jobs only")
     p.add_argument("--full-training", action="store_true", help="Use the full offline GA and held-out panel")
@@ -118,8 +119,8 @@ def jobs(a, catalog):
             mirrors, cross = (1, 1) if smoke else (a.mirror_pairs, a.cross_pairs)
             n = len(catalog["schools"])
             add("balance-" + realm, "balance", ["--script", "res://tests/playtestBalance.gd", "--",
-                realm, str(mirrors), str(cross), str(a.seed), str(a.nodes)], realm=int(realm),
-                mirrors=mirrors, cross=cross, expected=n * (2 * mirrors + (n - 1) * cross))
+                realm, str(mirrors), str(cross), str(a.seed), str(a.nodes), str(int(a.shared_deal))], realm=int(realm),
+                mirrors=mirrors, cross=cross, shared_deal=a.shared_deal, expected=n * (2 * mirrors + (n - 1) * cross))
     if a.suite in ("all", "training", "smoke"):
         for school, realm in itertools.product(schools, realms):
             role = "boss" if a.boss else "regular"
@@ -184,11 +185,26 @@ def validate(job, rows, catalog):
         expected = set(itertools.combinations_with_replacement(catalog["schools"], 2))
         if len(series) != len(expected) or {(r["left"], r["right"]) for r in series} != expected:
             return "missing or duplicate matchups"
+        seen_deals = set()
         for r in series:
             pairs = job["mirrors" if r["left"] == r["right"] else "cross"]
             if (r["realm"] != job["realm"] or r["games"] != pairs * 2 or len(r["paired_first"]) != pairs
                     or sum(r["paired_first"]) != r["first"] or not 0 <= r["left_wins"] <= r["games"]):
                 return "incomplete paired series"
+            if r["left"] != r["right"] and not job["shared_deal"]:
+                deals = r.get("deals", [])
+                if len(deals) != pairs:
+                    return "missing cross-school deals"
+                for i, (seed, seat) in enumerate(deals):
+                    if seat not in (0, 1):
+                        return "invalid seat"
+                    if i % 2:
+                        if deals[i - 1] != [seed, 1 - seat]:
+                            return "deal did not change seats"
+                    elif seed in seen_deals:
+                        return "repeated cross-school deal"
+                    else:
+                        seen_deals.add(seed)
         totals = by("balance")
         if len(totals) != 1 or totals[0]["games"] != job["expected"] or not totals[0]["reply_searches"]:
             return "incomplete balance job"

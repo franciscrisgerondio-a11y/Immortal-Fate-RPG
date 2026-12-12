@@ -37,6 +37,10 @@ static func add_to(cards: Dictionary) -> void:
 				original.self_stacks = original.intent_gain
 				original.bleed_apply = 0
 				original.intent_gain = 0
+				# Only Twin Gleam gains Bleed and the multi-hit Intent passive.
+				# The plain Beast and Bandit versions keep their template damage.
+				if slot == "a3":
+					original.power = 0.55
 				PowerBudget.fit(original)
 				original.effect_text = _description(original)
 				continue
@@ -96,7 +100,7 @@ static func _configure(card: CardDef, slot: String) -> void:
 			card.enemy_stack_bonus = 0.24
 	if card.school_id == "fist":
 		if slot == "a1":
-			card.power = 0.50
+			card.power = 0.57
 			card.shield_power = 0.24
 		if slot == "a2" or slot == "m":
 			card.self_stacks = 0
@@ -150,13 +154,16 @@ static func _configure(card: CardDef, slot: String) -> void:
 		card.self_stacks = 2
 	if slot == "s6" and card.school_id == "sword":
 		card.self_stacks = 2
-	if slot == "a1" and card.school_id in ["fire", "thunder"]:
-		card.enemy_stacks = 2
+	if slot == "a1":
+		match card.school_id:
+			"fire", "thunder": card.enemy_stacks = 2
+			"earth": card.power = 0.83
+			"finger": card.power = 0.78
 	if slot == "a2":
-		if card.school_id == "thunder":
+		if card.school_id in ["thunder", "finger", "fire"]:
 			card.power = 0.70
 		elif card.school_id == "earth":
-			card.power = 0.68
+			card.power = 0.72
 	if slot == "s1" and card.school_id == "thunder":
 		card.enemy_stack_bonus = 0.42
 	if slot == "s2" and card.school_id == "thunder":

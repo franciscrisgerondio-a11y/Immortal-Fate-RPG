@@ -11,13 +11,15 @@ const RULES: Dictionary = {
 	"fire": ["burn", 6, "kindle", 5, 0.06],
 	"water": ["frost", 5, "tide", 5, 0.06],
 	"thunder": ["shock", 4, "static", 5, 0.06],
-	"wind": ["buffet", 4, "tailwind", 4, 0.05],
+	"wind": ["buffet", 4, "tailwind", 4, 0.04],
 	"earth": ["sluggish", 4, "stone_skin", 5, 0.0],
 	"wood": ["poison", 8, "bloom", 5, 0.0],
 }
 const ELEMENTS: Array[String] = ["thunder", "water", "fire", "wood", "earth", "wind"]
 const STATUS_DURATION: int = 3
 const FINISHER_STACK_CAP: int = 4
+const POISON_HP_PER_STACK := 0.01
+const BLOOM_HP_PER_STACK := 0.0075
 
 
 static func enemy_status(school: String) -> String:
@@ -57,7 +59,7 @@ static func start_turn(actor: Dictionary) -> int:
 	if stacks(actor, "seal") >= 3 and int(actor["qi"]) > 0:
 		spend(actor, "seal", 3)
 		actor["qi"] = int(actor["qi"]) - 1
-	_heal(actor, stacks(actor, "bloom") * 0.005)
+	_heal(actor, stacks(actor, "bloom") * BLOOM_HP_PER_STACK)
 	return maxi(3, Config.MAX_CARDS_PER_TURN - play_penalty)
 
 
@@ -65,7 +67,7 @@ static func tick_damage(actor: Dictionary, foe: Dictionary, budget: int, report:
 	var burn: int = stacks(actor, "burn")
 	var poison: int = stacks(actor, "poison")
 	var burn_damage: int = mini(budget, roundi(burn * int(foe["atk"]) * 0.045))
-	var poison_damage: int = mini(budget - burn_damage, roundi(poison * int(actor["max_hp"]) * 0.0075))
+	var poison_damage: int = mini(budget - burn_damage, roundi(poison * int(actor["max_hp"]) * POISON_HP_PER_STACK))
 	var blocked: int = mini(poison_damage, int(actor["shield"]))
 	if burn_damage > 0 or poison_damage > 0:
 		report["burn"] = mini(int(actor["hp"]), burn_damage)
@@ -137,7 +139,7 @@ static func damage_card(actor: Dictionary, target: Dictionary, card: CardDef, re
 		actor["hp"] = mini(int(actor["max_hp"]), int(actor["hp"]) + roundi(dealt * (0.20 if card.slot_code == "D1" else 0.10)))
 		report["lifesteal"] = int(actor["hp"]) - before
 	if school == "fist":
-		actor["shield"] = int(actor["shield"]) + roundi(dealt * 0.08)
+		actor["shield"] = int(actor["shield"]) + roundi(dealt * 0.10)
 	if school == "sword" and landed_hits >= 2 and not bool(actor["school_passive_used"]):
 		actor["school_passive_used"] = true
 		add(actor, "intent", 1, 6)
@@ -266,17 +268,17 @@ static func hit_damage(actor: Dictionary, target: Dictionary, power: float, card
 	if school == "fist":
 		bonus += stacks(target, "fracture") * 0.04
 	if school == "blade":
-		bonus += stacks(target, "gash") * 0.02
+		bonus += stacks(target, "gash") * 0.025
 	if school == "palm":
-		bonus += stacks(target, "injury") * 0.06
+		bonus += stacks(target, "injury") * 0.07
 	if school == "fire":
-		bonus += stacks(target, "burn") * 0.035
+		bonus += stacks(target, "burn") * 0.045
 	if school == "thunder" and first_contact and not bool(actor["school_passive_used"]):
 		actor["school_passive_used"] = true
 		bonus += 0.10
 	var shock: int = stacks(target, "shock")
 	if school == "thunder":
-		bonus += shock * 0.10
+		bonus += shock * 0.075
 	else:
 		bonus += shock * 0.12
 		clear(target, "shock")
@@ -286,7 +288,7 @@ static func hit_damage(actor: Dictionary, target: Dictionary, power: float, card
 		return maxi(1, roundi(raw * multiplier))
 	var reduction: float = DamagePipeline.defense_reduction(int(target["def"]), float(target["base_b"]))
 	reduction = minf(Config.DR_CAP, reduction + stacks(target, "stone_skin") * 0.06)
-	reduction -= stacks(target, "rend") * 0.03 + (0.08 if school == "spear" else 0.0)
+	reduction -= stacks(target, "rend") * 0.03 + (0.07 if school == "spear" else 0.0)
 	if school == "spear" and card.slot_code == "D2":
 		reduction *= 0.5
 	return maxi(1, roundi(raw * multiplier * _ring(school, str(target["main_school"])) * (1.0 - maxf(0.0, reduction))))

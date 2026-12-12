@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from playtest import arguments, jobs, report, save, validate
+from playtest_report import balance_summary
 
 SCHOOLS = "blade spear sword fist palm finger fire water thunder wind earth wood".split()
 CATALOG = {"schools": SCHOOLS, "presets": ["Balanced", "Guardian", "Mystic", "Vanguard"],
@@ -73,6 +74,20 @@ class PlaytestTests(unittest.TestCase):
                 self.assertEqual(report(root, {"jobs": {"sample": job}}, strict=True), expected)
             series["paired_first"].pop()
             self.assertTrue(validate(job, rows, catalog))
+
+    def test_cross_school_seats_and_totals(self):
+        catalog = dict(CATALOG, schools=["blade", "fist"])
+        job = jobs(arguments(["balance", "--cross-pairs", "2", "--mirror-pairs", "1"]), catalog)["balance-1"]
+        base = dict(type="series", realm=1, games=2, left_wins=1, first=1, paired_first=[1], cards={}, rounds=12)
+        cross = dict(base, left="blade", right="fist", games=4, left_wins=3, first=2,
+                     paired_first=[1, 1], deals=[[123, 1], [123, 0]])
+        series = [dict(base, left=s, right=s) for s in catalog["schools"]] + [cross]
+        rows = series + [dict(type="balance", games=8, reply_searches=10)]
+        self.assertFalse(validate(job, rows, catalog))
+        self.assertEqual(balance_summary(series)["overall"], [["blade", 4, 3, 75], ["fist", 4, 1, 25]])
+        for second in ([123, 1], [124, 0]):
+            cross["deals"][1] = second
+            self.assertEqual(validate(job, rows, catalog), "deal did not change seats")
 
     def test_combined_claims_cannot_pass_single_save(self):
         with tempfile.TemporaryDirectory() as d:

@@ -138,14 +138,14 @@ static func status_value(actor: Dictionary, target: Dictionary) -> float:
 			"buffet", "sluggish": value += 0.07 if count >= 2 else 0.01
 			"freeze": value += 0.12
 			"bleed", "burn": value += float(actor["atk"]) * count * (0.035 if key == "bleed" else 0.045) / int(target["max_hp"])
-			"poison": value += 0.0075 * count * int(target["statuses"][key]["turns"])
+			"poison": value += SchoolCombat.POISON_HP_PER_STACK * count * int(target["statuses"][key]["turns"])
 			"shock": value += count * (0.04 if actor["main_school"] == "thunder" else 0.022)
 			"gash", "fracture", "rend", "injury", "frost": value += count * 0.025
 	for key: String in actor["statuses"]:
 		var count := SchoolCombat.stacks(actor, key)
 		match key:
 			"evade": value += 0.07
-			"bloom": value += minf(1.0 - float(actor["hp"]) / int(actor["max_hp"]), 0.005 * count * int(actor["statuses"][key]["turns"]))
+			"bloom": value += minf(1.0 - float(actor["hp"]) / int(actor["max_hp"]), SchoolCombat.BLOOM_HP_PER_STACK * count * int(actor["statuses"][key]["turns"]))
 			"stone_skin": value += 0.032 * count
 			"ferocity", "momentum", "intent", "inner_force", "meridian", "kindle", "tide", "static", "tailwind": value += 0.022 * count
 	return value

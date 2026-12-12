@@ -1,6 +1,45 @@
 # The Ninth Oath: verification record
 
+## School balance
+
+The original [automated screen](#automated-playtest-screen) reversed who opened each game. It kept the first school in catalog order in the player seat and reused seed 42000 across every matchup. The player seat won 450 of 1,188 cross-school games (37.9%). Both seats opened equally often, but they drew different cards. In Realms 5 and 6 the player seat won just 50 of 264 games.
+
+The [updated check](automated_playtesting.md#combat-and-training) varies the shuffle by realm and matchup. With two pairs, it gives each school both initial deck orders and both opening assignments. Each run covers 594 matchups and 2,376 cross-school games across nine realms. Before tuning, the first listed school won 49.5% in this comparison. Wind and Thunder still led, while Wood struggled. Water scored 52.5%, so the [current rules](mechanics.md#current-battle-rules-and-controls) retain its Frost and Freeze effects.
+
+All comparisons use equal-stat preset decks and fixed-budget Minimax with 260 simulated actions per search on Godot 4.7.2. Mirrors are excluded from school totals. Each school faces all eleven opponents in every realm. The [training process](combat_ai.md) was separate. No candidate profiles were installed.
+
+**With both shuffle assignments, the gap between the strongest and weakest school fell from 31.6 to 6.1 percentage points.** The mean absolute distance from 50% fell from 8.9 to 1.6 points. The two middle columns below compare the same 396 games per school before and after tuning. Replay uses the original fixed seats and seed. The fresh check uses seed 83902 and one pair per matchup with a varied deal. Replay and the fresh check each cover 198 games per school.
+
+| School | Original | Replay after | Both seats before | Both seats after | Fresh check after |
+|---|---:|---:|---:|---:|---:|
+| Wind | 68.2% | 53.5% | 66.9% | 200/396 (50.5%) | 44.9% |
+| Water | 67.7% | 59.1% | 52.5% | 198/396 (50.0%) | 46.5% |
+| Thunder | 63.6% | 53.0% | 63.6% | 187/396 (47.2%) | 50.0% |
+| Earth | 56.6% | 58.6% | 42.4% | 196/396 (49.5%) | 51.5% |
+| Sword | 53.5% | 39.4% | 62.9% | 209/396 (52.8%) | 50.0% |
+| Fire | 50.5% | 56.6% | 40.4% | 205/396 (51.8%) | 50.0% |
+| Finger | 49.0% | 61.1% | 43.2% | 185/396 (46.7%) | 57.1% |
+| Spear | 42.4% | 38.4% | 57.1% | 191/396 (48.2%) | 50.5% |
+| Palm | 41.9% | 45.5% | 42.7% | 194/396 (49.0%) | 49.5% |
+| Blade | 37.9% | 33.8% | 50.5% | 209/396 (52.8%) | 51.0% |
+| Fist | 34.8% | 40.9% | 42.4% | 202/396 (51.0%) | 41.4% |
+| Wood | 33.8% | 60.1% | 35.4% | 200/396 (50.5%) | 57.6% |
+
+The fixed-seat replay still favored the second listed school. The first listed school won only 35.1%, and the school spread remained 27.3 points. The independent seed ranged from Fist at 41.4% to Wood at 57.6%. The two-seat sample was used for tuning and contains only one distinct shuffle per matchup. Within that sample Finger won 8/44 in Realm 2 and Wood won 35/44 in Realm 7. Check those groups with additional deals before changing the schools globally. Higher search budgets, custom decks and campaign stat differences can change the rankings.
+
+Run these commands from the project root with Godot on PATH or `GODOT` set to the executable. Each report includes the overall standings, realm breakdown, matchups and card observations.
+
+```powershell
+python tools/playtest.py balance --cross-pairs 2 --mirror-pairs 1 --run balance-crossover
+python tools/playtest.py balance --shared-deal --mirror-pairs 1 --run balance-replay
+python tools/playtest.py balance --seed 83902 --mirror-pairs 1 --run balance-holdout
+```
+
+The combat, card budget, deck, Wrath and AI suites passed. The School Hall suite passed 1,078 checks across 96 requests, including the distinction between previewing a Buffet surcharge and actually paying it. These tests do not certify the campaign difficulty of every build.
+
 ## Automated playtest screen
+
+The following results predate the [school balance changes](#school-balance).
 
 The [playtest driver](automated_playtesting.md) reads the live catalog. Its complete plan contains 144 independent campaigns, 13 natural quest routes, the request contract suite, nine balance jobs and 108 offline training jobs. This section records a sample of those jobs. The historical Thunder Vanguard results below were collected before generalizing the pilot.
 
