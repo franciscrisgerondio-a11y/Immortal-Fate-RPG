@@ -23,7 +23,7 @@ static func apply(map: MapDef) -> void:
 	var eaves: Array = plan["gate_roof"]
 	var roof := Rect2(float(eaves[0]), float(eaves[1]), float(eaves[2]), float(eaves[3]))
 	var art := {"bounds": bounds, "roof": roof}
-	art["path"] = ART_ROOT + map.id + ".png"
+	art["path"] = ART_ROOT + map.id + "_detail.webp"
 	map.exterior_art.append(art)
 	var terrain: Array[PackedStringArray] = []
 	for y: int in record.rows.size():

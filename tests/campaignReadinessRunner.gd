@@ -67,7 +67,13 @@ func _check_settlement_art(view: MapView, map: MapDef) -> bool:
 		if not bounds.has_area() or not aligned:
 			print("Façade is off its door anchor: ", map.id, " ", building["source_name"])
 			return false
-		if view.ground_layer.get_cell_source_id(tile) < 0:
+		if view._uses_pixel_art(tile):
+			var painted := view._exterior_ground.get_children().any(func(art): return art is Sprite2D and art.texture != null) \
+				or view._exterior_ground.get_children().any(func(art): return art is GalehavenPixels)
+			if not painted:
+				print("No painted foundation under doorway: ", map.id, " ", tile)
+				return false
+		elif view.ground_layer.get_cell_source_id(tile) < 0:
 			print("No foundation under doorway: ", map.id, " ", tile)
 			return false
 	var occupied: Dictionary = {}

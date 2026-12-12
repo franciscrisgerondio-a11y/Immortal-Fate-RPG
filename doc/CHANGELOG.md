@@ -4,6 +4,16 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Replaced the village sprite composites with original north-up illustrations of the buildings, grounds, walls, vegetation and static fixtures.
+
+- Composited each village’s buildings into registered map artwork, replacing individually rendered building sprites.
+
+- Expanded the Driftwood concept’s paved lanes, painted grass, river shallows and earthen routes across all 36 villages and the connected mainland. Added a painted overhead house façade that uses the existing doorstep registration.
+
+- Added a Driftwood exterior art preview, with painted village paving, grass banks and the trail toward Galehaven registered to the connected mainland.
+
+- Refined the existing artwork for the eleven other capital exteriors at three times their original texture dimensions, with local detail enhancement and matching filtered gate roof crops.
+
 - Repainted Galehaven’s exterior districts in the approved garden style. The city detail texture follows the existing painting, entrance locations, road grid and depth layers.
 
 - Added a localized close-view art study for the stele garden, refining its existing foliage, stairs and path edges.

@@ -2,6 +2,7 @@ class_name TianxuExterior
 extends RefCounted
 
 const BUFFER: int = 12
+const MAINLAND_PAINT = preload("res://data/mainlandPaint.gd")
 # Short joins between road stubs left by the expanded exterior footprints.
 const ROAD_JOINS: Array[Rect2i] = [
 	Rect2i(756, 461, 1, 13),
@@ -140,6 +141,15 @@ func window(center: Vector2i) -> MapDef:
 					map.terrain_underlays[tile] = art
 		_mark_road_tiles(map, part, bounds)
 	_remove_apron_props(map, important)
+	for entry: Array in MAINLAND_PAINT.REGIONS:
+		var region := Rect2i(entry[0], entry[1], entry[2], entry[3])
+		if bounds.intersects(region):
+			region.position -= bounds.position
+			map.exterior_art.append({
+				"bounds": region,
+				"layers": ["res://assets/village_art/" + entry[4]],
+				"linear_filter": true,
+			})
 	for id: String in nearby:
 		_add_area_content(map, area(id), bounds)
 	map.rows = MapBuilder.to_rows(grid)
@@ -229,11 +239,12 @@ func _add_area_content(map: MapDef, part: MapDef, bounds: Rect2i) -> void:
 		var region: Rect2i = layer["bounds"]
 		region.position += offset
 		if region.intersects(Rect2i(Vector2i.ZERO, bounds.size)):
-			var roof: Rect2 = layer["roof"]
-			roof.position += Vector2(offset)
 			var registered: Dictionary = layer.duplicate()
 			registered["bounds"] = region
-			registered["roof"] = roof
+			if layer.has("roof"):
+				var roof: Rect2 = layer["roof"]
+				roof.position += Vector2(offset)
+				registered["roof"] = roof
 			map.exterior_art.append(registered)
 	_copy_positions(part.landmarks, map.landmarks, "tile", offset, bounds.size)
 	_copy_positions(part.props, map.props, "tile", offset, bounds.size)
