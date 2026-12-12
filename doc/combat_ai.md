@@ -28,6 +28,8 @@ A hit can skip a phase. Healing never reverses a transition. After boss turns 1,
 
 ## Offline optimization
 
+The [playtest driver](automated_playtesting.md#combat-and-training) schedules paired Minimax mirrors, cross-school matchups and separate offline training processes. The driver passes `--isolated=true` to the trainer to store validation data, finalist deck lists, tactics and any approved resource in the test profile. The normal standalone trainer still uses `build/combat_training/`. Neither path deploys a candidate. The quest pilot adjusts only its own test evaluation to favor objectives such as keeping a stance or accumulating Shield.
+
 [Training](../ai/geneticAlgorithm.gd) separates populations by school, realm and role (rival or boss). Every pairing uses the same deal seed twice with opposite openers. [Tournament scoring](../ai/tournament.gd) runs Minimax on both sides. The 900-action training budget uses one sampled hand. Full validation uses the Arena budget and normal or boss sample settings.
 
 - The default run uses 12 individuals, 30 generations, two elites, three-way parent tournaments and eight rotating school opponents per generation. Same-realm archived champions join the panel. Elites carry forward. Crossover and mutation adjust six tactical weights, combination priority and search width. Rivals also exchange deck cards, try legal replacements and redistribute stat shares. Boss optimization preserves its training deck and stats. Live authored bosses import only the tactical settings.

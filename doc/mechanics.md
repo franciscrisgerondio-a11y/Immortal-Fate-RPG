@@ -210,6 +210,8 @@ Other schools: the player may take quests from any dominion if their Reputation 
 
 ### School trials and deliveries
 
+The [natural request runs](automated_playtesting.md#campaigns-and-natural-quests) exercise these rules through earned campaign progress. Their coverage counts only rewards claimed at a School Hall and confirmed after reload. A reserve card can be playable without a request claim.
+
 The campaign awards combat progress on victories outside realm-boss and final fights. Each counter stops at its claim target. A school-only victory requires at least one card from that school and excludes universal cards, other schools and Basic Strike. Ending stances and marks use the victory state. Requirements to reach a value can use an earlier peak. A release or detonation requires stacks spent on a landed hit. Two qualifying releases can count in one victory. For Heat Haze, each enemy turn the player survives below 30% HP counts once. The three-round protection requests require reaching round three.
 
 The battle log distinguishes lifesteal, explicit Heal effects and other recovery. It counts actual HP restored, Shield absorbed or converted, damage while Shield was present, bonus draws, paid surcharges, Qi lost and debuffs removed. Burn against Shield counts its ticks. Briar Storm requires Poison to cause more than half the player’s HP damage to the foe. Fracture and Frost use stacks applied. Avalanche needs three separate Sluggish applications. Seal consumption includes the automatic three-stack drain, movement and detonations. Each counts only the Qi actually removed toward drain requests.

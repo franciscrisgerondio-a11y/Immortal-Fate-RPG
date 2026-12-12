@@ -76,11 +76,11 @@ The narrative takes broad structural inspiration from late-2010s cultivation fic
 
 ## Remaining work and verification
 
-All nine chapters have playable locations, investigations and saved consequences. [Chapter implementation](chapters.md) lists the route. The [earned campaign and school request checks](narrative_verification.md#earned-campaign-and-school-requests) cover live campaign battles on a Thunder Vanguard route and the reward conditions for all 96 requests. Human pacing and difficulty across other builds still need playtesting. The [integration roadmap](story_integration_roadmap.md) preserves the original milestones.
+All nine chapters have playable locations, investigations and saved consequences. [Chapter implementation](chapters.md) lists the route. The [automated playtests](automated_playtesting.md) schedule all 144 combinations of school, preset and oath. Natural School Hall runs complement the [96 prepared request cases](narrative_verification.md#earned-campaign-and-school-requests). Review incomplete routes and confirm human pacing before changing difficulty. The [integration roadmap](story_integration_roadmap.md) preserves the original milestones.
 
 The [game logic audit](game_logic_audit.md) records findings from this branch, with proposed fixes, a review of all 96 school quests, and acceptance checks for each system.
 
-The [combat AI research review](../Papers/SUMMARY.md) recommends comparing finalists under both the fixed validation budget and the timed campaign budget. The [recorded decisions](../Papers/COMPARISON.md#experiment-with-the-three-search-budgets) cover individual positions. Full-match balance testing remains open.
+The [combat AI research review](../Papers/SUMMARY.md) recommends comparing finalists under both the fixed validation budget and the timed campaign budget. The [recorded decisions](../Papers/COMPARISON.md#experiment-with-the-three-search-budgets) cover individual positions. The [first full-match screen](narrative_verification.md#automated-playtest-screen) covers all realms. Recheck flagged groups with larger paired samples.
 
 - Expand the [overworld sprite coverage](environment_sprites.md) with terrain transitions, more prop states, and weather art. Add battle audio.
 - Complete detailed NPC schedules, beast behavior and spawn tiers, seasonal event presentation, and bespoke encounters where the campaign uses representative battles.

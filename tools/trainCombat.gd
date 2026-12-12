@@ -7,7 +7,7 @@ const OUTPUT := "res://build/combat_training/"
 
 func _init() -> void:
 	var options := {"school": "sword", "realm": "1", "boss": "false", "seed": "42000",
-		"generations": "30", "population": "12", "pairs": "8", "pilot": "false"}
+		"generations": "30", "population": "12", "pairs": "8", "pilot": "false", "isolated": "false"}
 	for argument: String in OS.get_cmdline_user_args():
 		var pair := argument.trim_prefix("--").split("=", true, 1)
 		if pair.size() != 2 or not options.has(pair[0]):
@@ -24,7 +24,10 @@ func _init() -> void:
 		push_error("Choose a school, realm 1-9, population >= 3, positive generations/pairs and true/false flags.")
 		quit(1)
 		return
-	if DirAccess.make_dir_recursive_absolute(OUTPUT) != OK:
+	if options.isolated not in ["true", "false"]:
+		quit(1)
+		return
+	if options.isolated == "false" and DirAccess.make_dir_recursive_absolute(OUTPUT) != OK:
 		quit(1)
 		return
 	quit(_train(options, realm))
@@ -72,12 +75,16 @@ func _train(options: Dictionary, realm: int) -> int:
 	var high_score := float(baseline.score)
 	for elite: EnemyGenome in elites:
 		var result := tournament.evaluate(elite, panel, validation_seed, budget)
+		result["candidate"] = {"deck": elite.deck, "tactics": elite.tactics, "beam_width": elite.beam_width,
+			"combo_priority": elite.combo_priority, "shares": [elite.share_a, elite.share_b, elite.share_c, elite.share_d]}
 		report.elites.append(result)
 		if Tournament.improves(result, baseline, boss) and result.score > high_score:
 			best = elite
 			high_score = result.score
 	var path := OUTPUT + name.get_basename() + "_" + str(int(Time.get_unix_time_from_system())) + "_" + str(Time.get_ticks_usec()) + "/"
-	if DirAccess.make_dir_recursive_absolute(path) != OK:
+	if options.isolated == "true":
+		path = "user://"
+	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path)) != OK:
 		return 1
 	var complete: bool = baseline.aborted == 0 and report.elites.all(func(result: Dictionary) -> bool: return result.aborted == 0)
 	if best != null and not pilot and complete:
@@ -89,5 +96,7 @@ func _train(options: Dictionary, realm: int) -> int:
 		return 1
 	log.store_string(JSON.stringify(report, "  "))
 	log.close()
+	if options.isolated == "true":
+		print("PLAYTEST ", JSON.stringify({"type": "training", "report": report}))
 	print("Report ", path, "report.json · approved ", report.approved, " · pilot ", pilot)
 	return 0 if complete else 1

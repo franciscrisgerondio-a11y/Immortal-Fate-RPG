@@ -4,6 +4,10 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added the [automated playtest framework](automated_playtesting.md) for all 144 school, preset and oath combinations. Isolated runs record earned progress, chapter costs, encounter losses and saved endings. The pilot checks the Late-stage gate and can navigate Galehaven’s enlarged walking map. The driver keeps manifests and per-job logs, resumes matching work and reports incomplete jobs.
+- Added visiting-student and single-save routes for the 96 School Hall requests. The pilot earns reputation, follows trial and delivery routes, uses owned decks and checks saved claims. Automatic unlocks, blocked objectives and prepared contract checks are reported separately.
+- Added paired Minimax simulations, per-realm seat checks against the 47–53% target, matchup and card observations, and isolated offline GA jobs with finalist decks and tactics. Added [screening results](narrative_verification.md#automated-playtest-screen), driver regression tests and Python cache exclusions. Gameplay settings and deployed profiles are unchanged.
+
 - Added [earned campaign and school request checks](narrative_verification.md#earned-campaign-and-school-requests). The campaign pilot starts a Thunder Vanguard, earns cultivation and materials, fights live Minimax opponents, and checks the saved ending. The request suite exercises acceptance, qualifying and rejected evidence, claim limits and persistence for all 96 requests.
 - Corrected [School Hall progress](mechanics.md#school-trials-and-deliveries) to use actual damage, healing, Shield, Qi, marks, stack spends, debuff removal and bonus draws. Progress stops at each target. Orbiting Swords, Meteor Shower and Razor Storm now offer ways to earn their schools’ detonation or release techniques. Voidtooth’s armored beasts and Depth Lord start with Stone Skin for the Spear challenges.
 - Matched Chapter 5’s three mandatory Fangspine material trials to the next realm’s Mid stage after repeated losses in campaign tests. They keep their boss decks and special openings. The ordinary Depth 10 Lord remains Late.

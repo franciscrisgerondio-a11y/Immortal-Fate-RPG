@@ -1,0 +1,295 @@
+"""Run the Godot playtest matrix with isolated saves. Requires Python 3.10+."""
+import argparse
+import concurrent.futures
+import hashlib
+import itertools
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+from uuid import uuid4
+
+from playtest_report import report
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "build" / "playtests"
+OATHS = ["defy", "bind", "obey"]
+
+
+def arguments(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("suite", choices=["all", "campaigns", "quests", "balance", "training", "smoke", "report"])
+    p.add_argument("--godot", default=os.getenv("GODOT", "godot"))
+    p.add_argument("--run", default=None, help="Name below build/playtests. Existing matching jobs resume.")
+    p.add_argument("--plan", action="store_true", help="Write the job list without starting the matrix.")
+    p.add_argument("--schools", help="Comma-separated starting schools or GA schools")
+    p.add_argument("--presets", help="Comma-separated build names")
+    p.add_argument("--oaths", help="Comma-separated oath names")
+    p.add_argument("--realms", help="One-based balance and training realms, comma-separated")
+    p.add_argument("--chapters", type=int, default=9, choices=range(1, 10))
+    p.add_argument("--scope", help="Quest route: home, all (single save), or a school to visit")
+    p.add_argument("--focus", help="One request ID for a selected quest route")
+    p.add_argument("--attempts", type=int, default=140, help="Attempts per quest or reputation challenge")
+    p.add_argument("--mirror-pairs", type=int, default=4)
+    p.add_argument("--cross-pairs", type=int, default=1)
+    p.add_argument("--nodes", type=int, default=260)
+    p.add_argument("--seed", type=int, default=42000, help="Balance and GA jobs only")
+    p.add_argument("--full-training", action="store_true", help="Use the full offline GA and held-out panel")
+    p.add_argument("--boss", action="store_true", help="Train boss tactics instead of regular builds")
+    p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--timeout", type=int, default=7200, help="Seconds per child process")
+    p.add_argument("--retry", action="store_true", help="Retry previously failed or incomplete jobs")
+    p.add_argument("--strict", action="store_true", help="Also fail on a mirror outside the target band")
+    a = p.parse_args(argv)
+    if min(a.attempts, a.mirror_pairs, a.cross_pairs, a.nodes, a.workers, a.timeout) <= 0:
+        p.error("Budgets must be positive")
+    if a.suite == "report" and not a.run:
+        p.error("report requires --run")
+    if a.run and not all(c.isascii() and (c.isalnum() or c in '-_') for c in a.run):
+        p.error("Use letters, digits, hyphens and underscores in run names")
+    if a.focus and not a.scope:
+        p.error("--focus requires --scope")
+    return a
+
+
+def select(raw, choices):
+    if raw is None:
+        return choices
+    items = raw.split(",")
+    if not set(items).issubset(choices) or len(set(items)) != len(items):
+        raise ValueError(f"Choose distinct values from {choices}")
+    return items
+
+
+def jobs(a, catalog):
+    schools = select(a.schools, catalog["schools"])
+    builds = select(a.presets, catalog["presets"])
+    oaths = select(a.oaths, OATHS)
+    realms = select(a.realms, [str(i + 1) for i in range(catalog["realms"])])
+    smoke = a.suite == "smoke"
+    if smoke:
+        schools = schools[:1] if a.schools else ["thunder"]
+        builds = builds[:1] if a.presets else ["Vanguard"]
+        oaths, realms = oaths[:1], realms[:1]
+    plan = {}
+
+    def add(name, kind, args, **info):
+        plan[name] = dict(kind=kind, args=args, **info)
+
+    def story(school, preset, oath, chapters, scope=None):
+        flags = [f"--school={school}", f"--preset={preset}", f"--{oath}", f"--chapters={chapters}"]
+        task = "quests" if scope else "campaign"
+        name = f"{task}-{school}-{preset}-{oath}-{chapters}"
+        targets = []
+        if scope:
+            clan = school if scope == "home" else scope
+            targets = [q for q in catalog["requests"] if (clan == "all" or q.startswith(clan + "_"))
+                       and (not a.focus or q == a.focus)]
+            if not targets:
+                raise ValueError(f"No matching requests for {scope} / {a.focus}")
+            flags += [f"--scope={scope}", f"--attempts={a.attempts}"]
+            if a.focus:
+                flags.append(f"--focus={a.focus}")
+            name += "-" + scope
+        scene = "questCampaign" if scope else "earnedCampaign"
+        add(name, task, [f"res://tests/{scene}.tscn", "--", *flags], school=school,
+            preset=preset, oath=oath, chapters=chapters, targets=targets)
+
+    if a.suite in ("all", "quests", "smoke"):
+        add("request-contracts", "contracts", ["res://tests/testSchoolRequests.tscn"])
+    if a.suite in ("all", "campaigns", "smoke"):
+        for school, preset, oath in itertools.product(schools, builds, oaths):
+            story(school, preset, oath, 1 if smoke else a.chapters)
+    if a.suite in ("all", "quests"):
+        # Visitors can request S1/S2 even if home reserve cards would be automatic.
+        all_schools = catalog["schools"]
+        if a.scope and a.scope not in ["all", "home", *all_schools]:
+            raise ValueError("Unknown school or scope")
+        for school in schools:
+            target = a.scope or all_schools[(all_schools.index(school) + 1) % len(all_schools)]
+            story(school, builds[0] if a.presets else "Vanguard", oaths[0], a.chapters, target)
+        if not a.scope:
+            story(schools[0], builds[0] if a.presets else "Vanguard", oaths[0], a.chapters, "all")
+    if a.suite in ("all", "balance", "smoke"):
+        for realm in realms:
+            mirrors, cross = (1, 1) if smoke else (a.mirror_pairs, a.cross_pairs)
+            n = len(catalog["schools"])
+            add("balance-" + realm, "balance", ["--script", "res://tests/playtestBalance.gd", "--",
+                realm, str(mirrors), str(cross), str(a.seed), str(a.nodes)], realm=int(realm),
+                mirrors=mirrors, cross=cross, expected=n * (2 * mirrors + (n - 1) * cross))
+    if a.suite in ("all", "training", "smoke"):
+        for school, realm in itertools.product(schools, realms):
+            role = "boss" if a.boss else "regular"
+            flags = [f"--school={school}", f"--realm={realm}", f"--boss={str(a.boss).lower()}",
+                     f"--seed={a.seed}", "--isolated=true"]
+            if not a.full_training:
+                flags += ["--pilot=true", "--generations=2", "--population=3", "--pairs=1"]
+            add(f"training-{school}-{realm}-{role}", "training",
+                ["--script", "res://tools/trainCombat.gd", "--", *flags])
+    return plan
+
+
+def save(path, value):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(value, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)
+
+
+def source_hash():
+    h = hashlib.sha256()
+    for folder in ("actors", "ai", "controllers", "data", "definitions", "models", "rules", "services", "views", "tests", "tools"):
+        for path in sorted((ROOT / folder).rglob("*")):
+            if path.suffix in (".gd", ".tscn", ".tres", ".py", ".json"):
+                h.update(path.relative_to(ROOT).as_posix().encode())
+                h.update(path.read_bytes())
+    h.update((ROOT / "project.godot").read_bytes())
+    return h.hexdigest()
+
+
+def execute(exe, directory, args, timeout):
+    directory.mkdir(parents=True, exist_ok=False)
+    env = os.environ.copy()
+    for key in ("APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "HOME"):
+        env[key] = str(directory)
+    log = directory / "game.log"
+    command = [exe, "--headless", "--fixed-fps", "60", "--path", str(ROOT), "--log-file", str(log), *args]
+    with (directory / "console.txt").open("wb") as console:
+        try:
+            proc = subprocess.run(command, cwd=ROOT, env=env, timeout=timeout, stdout=console,
+                                  stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+            code = proc.returncode
+        except subprocess.TimeoutExpired:
+            code = "timeout"
+    lines = log.read_text(encoding="utf-8", errors="replace").splitlines() if log.exists() else []
+    records = [json.loads(line[9:]) for line in lines if line.startswith("PLAYTEST ")]
+    errors = [line for line in lines if line.startswith(("SCRIPT ERROR:", "ERROR:", "FAIL:"))
+              and line != "ERROR: Failed to read the root certificate store."]
+    return code, records, errors
+
+
+def validate(job, rows, catalog):
+    def by(kind):
+        return [r for r in rows if r["type"] == kind]
+    kind = job["kind"]
+    if kind == "contracts":
+        checks = by("contracts")
+        if (len(checks) != 1 or checks[0]["failures"] or checks[0]["checks"] < len(catalog["requests"])
+                or checks[0]["requests"] != len(catalog["requests"])):
+            return "incomplete request contracts"
+    elif kind == "balance":
+        series = by("series")
+        expected = set(itertools.combinations_with_replacement(catalog["schools"], 2))
+        if len(series) != len(expected) or {(r["left"], r["right"]) for r in series} != expected:
+            return "missing or duplicate matchups"
+        for r in series:
+            pairs = job["mirrors" if r["left"] == r["right"] else "cross"]
+            if (r["realm"] != job["realm"] or r["games"] != pairs * 2 or len(r["paired_first"]) != pairs
+                    or sum(r["paired_first"]) != r["first"] or not 0 <= r["left_wins"] <= r["games"]):
+                return "incomplete paired series"
+        totals = by("balance")
+        if len(totals) != 1 or totals[0]["games"] != job["expected"] or not totals[0]["reply_searches"]:
+            return "incomplete balance job"
+    elif kind == "training":
+        runs = by("training")
+        if len(runs) != 1:
+            return "missing GA report"
+        ga = runs[0]["report"]
+        if (not ga["elites"] or not ga["training"] or any(r["aborted"] or not r["games"]
+                for r in [ga["incumbent"], *ga["elites"]]) or (ga["options"]["pilot"] == "true" and ga["approved"])):
+            return "incomplete evolution or invalid approval"
+    else:
+        finals = by("campaign")
+        if len(finals) != 1 or not finals[0]["verified"]:
+            return "missing verified campaign"
+        result = finals[0]
+        if any(job[k] != result[k] for k in ("school", "preset", "oath", "chapters")):
+            return "wrong campaign build"
+        if job["chapters"] == 9 and result["ending"] != job["oath"]:
+            return "wrong ending"
+        fights = by("battle")
+        starts = by("start")
+        if (len(starts) != 1 or starts[0]["resumed"] or starts[0]["stage"] != 1 or starts[0]["battles"] != 0
+                or result["resumed"] or not fights or len(fights) != result["battles"]
+                or sum(not f["won"] for f in fights) != result["defeats"]
+                or [r["chapter"] for r in by("chapter")] != list(range(1, job["chapters"] + 1))):
+            return "incomplete New Story trace"
+        if kind == "quests":
+            requests = by("request")
+            if len(by("requests")) != 1 or sorted(r["id"] for r in requests) != sorted(job["targets"]):
+                return "missing or duplicate request evidence"
+            claims = [r["id"] for r in by("claim")]
+            if len(set(claims)) != len(claims):
+                return "duplicate reward claim"
+            for r in requests:
+                if r["status"] == "claimed" and (r["id"] not in claims or not r["unlocked"]
+                        or r["owned"] < 1 or r["progress"] < catalog["requests"][r["id"]][1]):
+                    return "unverified claim " + r["id"]
+            if any(r["status"] != "claimed" for r in requests):
+                return "incomplete requests"
+    return ""
+
+
+def run_job(root, name, job, catalog, exe, a):
+    folder = root / name
+    result = folder / "result.json"
+    if result.exists():
+        old = json.loads(result.read_text(encoding="utf-8"))
+        if old["status"] == "passed" or not a.retry:
+            return old
+    attempt = folder / uuid4().hex
+    print("Starting", name, flush=True)
+    code, rows, errors = execute(exe, attempt, job["args"], a.timeout)
+    reason = next((r["reason"] for r in rows if r["type"] == "failed"), "")
+    if code or errors:
+        reason = reason or (errors[0] if errors else f"exit {code}")
+    else:
+        reason = validate(job, rows, catalog)
+    status = "incomplete" if reason == "incomplete requests" else ("failed" if reason else "passed")
+    value = dict(status=status, reason=reason, log=str((attempt / "game.log").relative_to(root)), rows=rows)
+    save(result, value)
+    print(status, name, reason, flush=True)
+    return value
+
+
+def main(argv=None):
+    a = arguments(argv)
+    root = OUTPUT / (a.run or f"{a.suite}-{time.strftime('%Y%m%d-%H%M%S')}-{uuid4().hex[:6]}")
+    manifest = root / "manifest.json"
+    if a.suite == "report":
+        return report(root, json.loads(manifest.read_text(encoding="utf-8")), a.strict)
+    exe = shutil.which(a.godot)
+    if not exe:
+        raise ValueError("Supply --godot with the path to your Godot 4 executable")
+    # Launch the engine directly on Windows so a timeout also terminates Godot.
+    direct = Path(exe.replace("_console.exe", ".exe"))
+    if direct.is_file():
+        exe = str(direct)
+    version = subprocess.check_output([shutil.which(a.godot), "--version"], timeout=30, text=True).strip()
+    code, rows, errors = execute(exe, root / ("catalog-" + uuid4().hex),
+                                 ["res://tests/earnedCampaign.tscn", "--", "--catalog"], 90)
+    if code or errors or len(rows) != 1 or rows[0]["type"] != "catalog":
+        raise ValueError(f"Cannot read game catalog. Import the Godot project first. {errors}")
+    catalog = rows[0]
+    plan = jobs(a, catalog)
+    run = dict(source=source_hash(), engine=version, catalog=catalog, jobs=plan)
+    if manifest.exists() and json.loads(manifest.read_text(encoding="utf-8")) != run:
+        raise ValueError("Plan, engine or source changed. Choose another --run name.")
+    save(manifest, run)
+    print(f"{len(plan)} jobs in {root}", flush=True)
+    if a.plan:
+        return 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=a.workers) as pool:
+        futures = [pool.submit(run_job, root, key, spec, catalog, exe, a) for key, spec in plan.items()]
+        for future in concurrent.futures.as_completed(futures):
+            future.result()
+    return report(root, run, a.strict)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        sys.exit(str(exc))

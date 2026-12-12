@@ -18,13 +18,35 @@ var battles := 0
 var losses := 0
 var moves := 0
 var goal := "Defy"
+var school := "thunder"
+var preset := "Vanguard"
+var chapters := 9
+var started := Time.get_ticks_msec()
+var resumed := false
+var active_request := ""
 var home: String
 var roads := AStarGrid2D.new()
 const CHECKPOINT := "user://earned_chapter.json"
 
 
+func _record(row: Dictionary) -> void:
+	row.merge({"school": school, "preset": preset, "oath": goal.to_lower(), "day": hero.total_days,
+		"chapter": mini(9, hero.realm + 1), "battles": battles, "defeats": losses,
+		"elapsed_ms": Time.get_ticks_msec() - started, "resumed": resumed})
+	print("PLAYTEST ", JSON.stringify(row))
+
+
+func _option(key: String, fallback: String) -> String:
+	var prefix := "--" + key + "="
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with(prefix):
+			return arg.trim_prefix(prefix)
+	return fallback
+
+
 func _stop(reason: String) -> bool:
 	if not _failed:
+		_record({"type": "failed", "reason": reason, "map": _game._current_map.id})
 		push_error("FAIL: %s at %s, chapter %d, %d quests, %d stones, day %d" % [
 			reason, _game._current_map.id, hero.realm + 1, ChapterProgress.completed_quests(hero), hero.stones, hero.total_days])
 	_failed = true
@@ -32,15 +54,32 @@ func _stop(reason: String) -> bool:
 	return false
 
 
-func _press(label: String) -> bool:
+func _try_press(label: String) -> bool:
 	for button: Node in campaign._list.find_children("*", "Button", true, false):
 		if button is Button and button.text.begins_with(label) and not button.disabled:
 			button.pressed.emit()
 			return true
-	return _stop("No enabled '%s' in %s. %s" % [label, campaign._section, campaign._message])
+	return false
+
+
+func _press(label: String) -> bool:
+	return _try_press(label) or _stop("No enabled '%s' in %s. %s" % [label, campaign._section, campaign._message])
 
 
 func _run() -> void:
+	if "--catalog" in OS.get_cmdline_user_args():
+		print("PLAYTEST ", JSON.stringify({"type": "catalog", "schools": SchoolCards.NAMES.keys(),
+			"presets": TitleScreen.PRESET_DESCRIPTIONS.keys(), "realms": Config.REALM_COUNT,
+			"requests": TianxuQuests.OBJECTIVES, "deadline": TianxuWorld.BREACH_DAYS}))
+		get_tree().quit()
+		return
+	school = _option("school", school)
+	preset = _option("preset", preset)
+	chapters = int(_option("chapters", "9"))
+	if school not in SchoolCards.NAMES or preset not in TitleScreen.PRESET_DESCRIPTIONS or chapters not in range(1, 10):
+		push_error("Invalid school, stat preset or chapter limit.")
+		get_tree().quit(1)
+		return
 	if SaveService.has_save() and "--replace-test-save" not in OS.get_cmdline_user_args():
 		push_error("Use a fresh user-data directory for this test.")
 		get_tree().quit(1)
@@ -52,6 +91,7 @@ func _run() -> void:
 	add_child(_game)
 	var title := _game._title_screen
 	var resume := "--resume" in OS.get_cmdline_user_args()
+	resumed = resume
 	if resume:
 		if not FileAccess.file_exists(CHECKPOINT):
 			push_error("No earned chapter checkpoint in this test directory.")
@@ -75,7 +115,7 @@ func _run() -> void:
 		title._new_story_button.pressed.emit()
 		for option: OptionButton in [title._school_choice, title._preset_choice]:
 			for i: int in option.item_count:
-				if option.get_item_metadata(i) in ["thunder", "Vanguard"]:
+				if option.get_item_metadata(i) in [school, preset]:
 					option.select(i)
 		title._begin_button.pressed.emit()
 		_drain_scene()
@@ -88,23 +128,31 @@ func _run() -> void:
 		campaign._battle.campaign_completed.connect(campaign._resolve_battle)
 	hero = _game._profile
 	home = StoryWorldBindings.home(hero)
-	if hero.main_school != "thunder" or hero.stat_preset != "Vanguard" or (not resume and hero.get_stage_index() != 1):
+	if hero.main_school != school or hero.stat_preset != preset or (not resume and hero.get_stage_index() != 1) or hero.realm >= chapters:
 		_stop("Unexpected starting character")
 		return
-	pilot = MinimaxAgent.new(CardDatabase.get_all_cards(), [4.0, 0.35, 0.05, 0.15, 1.0, 0.3], 0, true)
-	pilot.node_limit = 800
+	pilot = MinimaxAgent.new(CardDatabase.get_all_cards(), [4.0, 0.35, 0.05, 0.15, 1.0, 0.3], 1, true)
+	pilot.node_limit = 450
+	pilot.beam_width = 6
 	Engine.time_scale = 12.0
 	print("Resuming " if resume else "New campaign ", home, " ", hero.stat_preset, " ", goal)
-	for realm: int in range(hero.realm, 9):
-		if not resume and not await _cultivate():
-			return
+	_record({"type": "start", "stage": hero.get_stage_index()})
+	for realm: int in range(hero.realm, chapters):
+		if not resume:
+			if not await _cultivate():
+				return
 		resume = false
+		if hero.realm != realm or hero.stage != 2 or not hero.bottleneck:
+			_stop("Missing earned Late-stage bottleneck")
+			return
 		var file := FileAccess.open(CHECKPOINT, FileAccess.WRITE)
 		if file == null:
 			_stop("Cannot write the chapter checkpoint")
 			return
 		file.store_string(JSON.stringify({"profile": hero.to_dict(), "battles": battles, "losses": losses, "moves": moves}))
 		file.close()
+		if not await _after_training():
+			return
 		if not await _chapter(realm):
 			return
 		if not ChapterProgress.chapter_completed(hero, realm):
@@ -112,16 +160,26 @@ func _run() -> void:
 			return
 		print("PASS chapter %d, day %d, %d fights, %d defeats, %d stones" % [
 			realm + 1, hero.total_days, battles, losses, hero.stones])
+		_record({"type": "chapter", "chapter": realm + 1, "stones": hero.stones})
 	var saved := PlayerProfile.new()
-	if not SaveService.load_game(saved) or saved.ending != goal.to_lower() or not ChapterProgress.identity_revealed(saved):
+	if not SaveService.load_game(saved) or saved.main_school != school or saved.stat_preset != preset:
+		_stop("Saved build mismatch")
+		return
+	if chapters == 9 and (saved.ending != goal.to_lower() or not ChapterProgress.identity_revealed(saved)):
 		_stop("Saved ending mismatch")
 		return
-	for realm: int in 9:
-		if not ChapterProgress.chapter_completed(saved, realm):
+	for realm: int in chapters:
+		var entry := ChapterProgress.chapter_state(saved, realm)
+		if not ChapterProgress.chapter_completed(saved, realm) or not entry.get("mission_won", false) or entry.get("legacy_import", false):
 			_stop("Missing saved chapter %d" % (realm + 1))
 			return
+	_record({"type": "campaign", "chapters": chapters, "ending": saved.ending, "moves": moves, "verified": not _failed})
 	print("PASS earned ", saved.ending, ", ", moves, " player actions")
 	get_tree().quit(1 if _failed else 0)
+
+
+func _after_training() -> bool:
+	return true
 
 
 func _fight() -> bool:
@@ -144,7 +202,7 @@ func _fight() -> bool:
 		var swap: Array[int] = []
 		var hand: Array = board.combatants[0]["hand"]
 		for i: int in hand.size():
-			if (hand[i] in ["universal_qi_shield", "thunder_s2"] or (hand[i] == "thunder_m" and not battle._enemy.is_boss)) and swap.size() < 2:
+			if (hand[i] in ["universal_qi_shield", school + "_s2"] or (hand[i] == school + "_m" and not battle._enemy.is_boss)) and swap.size() < 2:
 				swap.append(i)
 		if not swap.is_empty():
 			battle._on_mulligan_requested(swap)
@@ -156,7 +214,7 @@ func _fight() -> bool:
 			await get_tree().process_frame
 			continue
 		if plan.is_empty():
-			var footwork: int = board.combatants[0]["hand"].find("thunder_m")
+			var footwork: int = board.combatants[0]["hand"].find(school + "_m")
 			if battle._enemy.is_boss and board.cards_played_this_turn == 0 and BattleEngine.can_play_card(board, 0, footwork, battle._battle_cards):
 				moves += 1
 				await battle._on_card_play_requested(footwork)
@@ -170,7 +228,12 @@ func _fight() -> bool:
 				await battle._on_card_play_requested(move["index"])
 				if board.combatants[0]["hand"].size() >= before:
 					plan.clear()
-			"basic_strike": await battle._on_basic_strike_requested()
+			"basic_strike":
+				if active_request in ["spear_s4", "spear_d1", "sword_s4"]:
+					plan.clear()
+					await battle._on_end_turn_requested()
+				else:
+					await battle._on_basic_strike_requested()
 			_:
 				plan.clear()
 				await battle._on_end_turn_requested()
@@ -182,6 +245,9 @@ func _fight() -> bool:
 	if _game._dialogue_box.visible and _game._story_scene_id.is_empty():
 		_game._dialogue_box.cancel()
 	losses += int(board.winner_side != 0)
+	_record({"type": "battle", "kind": kind, "opponent": label, "won": board.winner_side == 0,
+		"rounds": board.round_number, "boss": battle._enemy.is_boss, "enemy_hp": board.combatants[1]["hp"],
+		"request": active_request})
 	print("MATCH ", battles, " ", kind, " ", label, " rounds ", board.round_number, " winner ", board.winner_side, " stones ", hero.stones,
 		" remaining enemy HP ", board.combatants[1]["hp"], "/", board.combatants[1]["max_hp"])
 	return board.winner_side == 0
@@ -384,7 +450,9 @@ func _prepare() -> bool:
 	if hero.realm == 4:
 		if not await _service("School Hall"):
 			return false
-		if not _press("Accept Chain Lightning") or not _press("Accept Quick Crackle") or not await _exit_to(home):
+		for suffix: String in ["_s4", "_s3"]:
+			_try_press("Accept " + CardDatabase.get_card(school + suffix).display_name)
+		if not await _exit_to(home):
 			return false
 		if not await _rift(4) or not _pick_depth(1):
 			return false
@@ -396,15 +464,15 @@ func _prepare() -> bool:
 				return false
 			for id: String in hero.deck:
 				hero.upgrade_card(id)
-			if hero.stones >= 400 and hero.campaign["quests"]["thunder_s4"] >= 1:
+			if hero.stones >= 400 and hero.campaign["quests"].get(school + "_s4", 0) >= 1:
 				break
 		if not await _exit_to(home) or not await _service("School Hall"):
 			return false
-		for id: String in ["thunder_s4", "thunder_s3"]:
-			if hero.campaign["quests"][id] >= TianxuQuests.OBJECTIVES[id][1]:
-				if not _press("Claim " + CardDatabase.get_card(id).display_name):
+		for id: String in [school + "_s4", school + "_s3"]:
+			if not campaign._card_unlocked(id) and hero.campaign["quests"].get(id, 0) >= TianxuQuests.OBJECTIVES[id][1]:
+				if not _claim(id):
 					return false
-		for id: String in ["thunder_s1", "thunder_s4", "thunder_s3", "thunder_s2"]:
+		for id: String in [school + "_s1", school + "_s4", school + "_s3", school + "_s2"]:
 			var index := hero.deck.find("universal_qi_shield")
 			if index >= 0 and campaign._card_unlocked(id) and hero.deck.count(id) < mini(Config.MAX_COPIES_PER_CARD, hero.collection.get(id, 0)):
 				hero.deck[index] = id
@@ -425,11 +493,24 @@ func _prepare() -> bool:
 	print("Preparing ", hero.realm, " equipped upgrades ", hero.upgrades)
 	_game._show_campaign_panel("Quests")
 	var paths := campaign._path_options()
-	if not paths.is_empty() and not _press(paths.back() if hero.realm != 6 else "HP + ATK"):
+	if not paths.is_empty() and not _press(_choice(paths)):
 		return false
 	if not _press("Prepare for the realm boss"):
 		return false
 	campaign.walk_requested.emit()
+	return true
+
+
+func _choice(paths: Array[String]) -> String:
+	return "HP + ATK" if hero.realm == 6 else paths.back()
+
+
+func _claim(id: String) -> bool:
+	if not _press("Claim " + CardDatabase.get_card(id).display_name):
+		return false
+	if not campaign._card_unlocked(id) or hero.collection.get(id, 0) < 1:
+		return _stop("Missing reward " + id)
+	_record({"type": "claim", "id": id, "progress": hero.campaign["quests"][id]})
 	return true
 
 
@@ -457,23 +538,35 @@ func _finish_oath() -> bool:
 	return _stop("Final retry limit")
 
 
-func _travel(destination: String) -> bool:
-	if hero.map_id == destination:
+func _travel(destination: String, walk_only := false) -> bool:
+	if _game._current_map.id == destination:
 		return true
-	if hero.realm >= 3 and hero.campaign["visited"].has(destination):
+	if not walk_only and hero.realm >= 3 and hero.campaign["visited"].has(destination) and destination.ends_with("_city") and _game._current_map.id.ends_with("_city"):
 		await _interact(_fixture("network"))
 		campaign._select_dominion(destination.get_slice("_", 0))
 		if not _press("Travel to " + str(campaign._settlements[destination]["name"])):
 			return false
 		return await _exit_to(destination)
+	if _game._current_map.id == "wind_city":
+		if not await _leave_galehaven():
+			return false
 	if roads.region.size == Vector2i.ZERO:
 		_build_roads()
 	for retry: int in 300:
 		var start := _game._current_map.world_origin + _game._player_actor.tile_pos
-		var target := _game._exterior.outside(destination, "south") + Vector2i.UP * 2
-		var route := roads.get_id_path(start, target)
+		var route: Array[Vector2i] = []
+		for side: String in ["east", "south", "west", "north"]:
+			var target := _game._exterior.outside(destination, side)
+			var outward: Vector2i = TianxuMaps.TOWN_GATES[side]
+			if roads.is_point_solid(target):
+				continue
+			var path := roads.get_id_path(start, target)
+			if not path.is_empty():
+				path.append(target - outward)
+				route = path
+				break
 		if route.is_empty():
-			return _stop("No road from %s to %s" % [start, target])
+			return _stop("No road from %s to %s" % [start, destination])
 		for point: Vector2i in route.slice(1):
 			var delta := point - _game._current_map.world_origin - _game._player_actor.tile_pos
 			_game._player_actor.face_direction(delta, false)
@@ -498,6 +591,27 @@ func _travel(destination: String) -> bool:
 	return _stop("Travel retry limit")
 
 
+func _leave_galehaven() -> bool:
+	# The capital uses an enlarged local map. Walk to the inside of the
+	# eastern lip before resuming pathfinding on the mainland grid.
+	var city := _game._current_map
+	var gate := Vector2i(-1, -1)
+	for key: String in city.warps:
+		var warp: Dictionary = city.warps[key]
+		if warp.get("entry_direction") == Vector2i.RIGHT and warp.get("road_lane") == 0:
+			gate = Vector2i(key.get_slice(",", 0).to_int(), key.get_slice(",", 1).to_int())
+			break
+	if gate.x < 0:
+		return _stop("No eastern gate in Galehaven")
+	await _interact(gate)
+	for step: int in 4:
+		if _game._current_map != city:
+			return true
+		_game._player_actor.face_direction(Vector2i.RIGHT, false)
+		await _game._handle_move_input(Vector2i.RIGHT)
+	return _stop("Unable to leave Galehaven")
+
+
 func _build_roads() -> void:
 	# Use the same composed street and pass geometry as the exterior check.
 	var exterior := _game._exterior
@@ -513,8 +627,10 @@ func _build_roads() -> void:
 				for gx: int in range(x, x + 64):
 					var point := Vector2i(gx, gy)
 					var code := map.get_tile_char(point - map.world_origin)
-					if code in [":", "="] or (code in [".", "g", "F", ",", "R"] and exterior.area_at(point) != TianxuMaps.WORLD_ID):
+					if code in [":", "=", ".", "g", "F", ",", "R"]:
 						roads.set_point_solid(point, false)
+						if code not in [":", "="] and exterior.area_at(point) == TianxuMaps.WORLD_ID:
+							roads.set_point_weight_scale(point, 8.0)
 			for item: Dictionary in map.npcs + map.pickups:
 				var pos: Vector2i = item["pos"] + map.world_origin
 				if block.has_point(pos):

@@ -113,6 +113,8 @@ Old display-title ending keys are accepted as aliases for the stable new IDs. Th
 
 ## Verification
 
+Use the [automated playtest framework](automated_playtesting.md) for the 12-school, four-preset and three-oath matrix. Each full combination starts a fresh game. A chapter limit checks only that prefix. The driver reports the last completed chapter, elapsed game days, repeated defeats and any unmet stage gates.
+
 See [earned campaign and school requests](narrative_verification.md#earned-campaign-and-school-requests) for the New Story pilot, its isolated save directory, all three ending options and the 96-request suite. Use those checks alongside the controlled route below. Chapter 5 also checks that mandatory Fangspine trials use the next realm’s Mid stage and ordinary Depth 10 encounters retain Late-stage scaling.
 
 Run from the Godot project root after importing assets:

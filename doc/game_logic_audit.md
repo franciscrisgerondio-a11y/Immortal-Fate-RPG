@@ -1,5 +1,7 @@
 # Tianxu game logic and feature audit
 
+The [automated playtest framework](automated_playtesting.md) now tracks campaign failures, earned School Hall claims and paired Minimax results. See the [measured sample](narrative_verification.md#automated-playtest-screen) for scope and limitations.
+
 For current evidence gates, school trials, deliveries and Lord victories, see [chapter rules](chapters.md), [school requests](mechanics.md#school-trials-and-deliveries) and the [earned campaign and school request checks](narrative_verification.md#earned-campaign-and-school-requests). The original findings below describe the audited revision.
 
 > Historical/reference material. The current campaign is **The Ninth Oath**. Its story, renamed cast, final-only revelation, chapter gates and save migration are documented in [story.md](story.md), [mechanics.md](mechanics.md) and [chapters.md](chapters.md). Earlier narrative names and rules below are preserved for context.

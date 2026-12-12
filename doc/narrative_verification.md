@@ -1,5 +1,38 @@
 # The Ninth Oath: verification record
 
+## Automated playtest screen
+
+The [playtest driver](automated_playtesting.md) reads the live catalog. Its complete plan contains 144 independent campaigns, 13 natural quest routes, the request contract suite, nine balance jobs and 108 offline training jobs. This section records a sample of those jobs. The historical Thunder Vanguard results below were collected before generalizing the pilot.
+
+On Godot 4.7.2 for Windows, two runs with seed 42000 and a 260-action Minimax budget gave the same results for 2,052 fights each. There were 22,666 decisions per run, including 20,688 searches completing at least one reply layer. The opener won 440 of 864 mirror fights (50.9%). Of the 108 school and realm groups, 86 fell outside the 47–53% target. Each group had just four seed pairs. Only a four-to-four split could land inside the band. Use larger samples to investigate individual groups.
+
+The 1,188 cross-school fights covered 594 distinct school and realm matchups with both opening assignments. Each school played 198 times.
+
+| School | Wins | Win rate |
+|---|---:|---:|
+| Wind | 135 | 68.2% |
+| Water | 134 | 67.7% |
+| Thunder | 126 | 63.6% |
+| Earth | 112 | 56.6% |
+| Sword | 106 | 53.5% |
+| Fire | 100 | 50.5% |
+| Finger | 97 | 49.0% |
+| Spear | 84 | 42.4% |
+| Palm | 83 | 41.9% |
+| Blade | 75 | 37.9% |
+| Fist | 69 | 34.8% |
+| Wood | 67 | 33.8% |
+
+Among cards with at least 100 appearances, the side playing Storm Dragon Descent won 71.0% of 155 fights. The side playing Charging Dragon won 30.0% of 160. These are associations. A card may appear more often in a winning position or alongside stronger cards. Keep the deck, seed, opening assignment and search budget matched when testing individual changes.
+
+The Sword Balanced pilot finished Chapter 1 in 31 battles with 12 defeats. Wind Mystic reached Duan and lost 25 attempts, hitting the pilot’s retry limit. This is a candidate for further testing. The Earth boss pilot completed offline evolution in Realm 4. Its top held-out score was 91.71 against 89.96 for the incumbent. Pilot runs cannot approve deployments.
+
+A fresh Thunder Vanguard quest run finished all nine chapters and saved Obey on day 3,097 after 234 battles and 11 defeats. With six attempts per objective it saved four claims (Quick Crackle, Chain Lightning, Grounding Aura and Nine Heavens Bolt). Storm Discharge and Overload unlocked without a claim. Judge Peak and the round-12 requirement remained unmet. The driver returned an incomplete quest result even though the campaign passed. This run preceded the quest pilot’s Iron Spirit preference and the early Visitor Trial for the single-save route. Neither change has yet been measured across the full matrix.
+
+The four-job smoke plan passed a Chapter 1 campaign, 1,075 prepared request checks, a 156-fight Realm 1 paired screen and a regular offline GA pilot. The driver tests also verify that combining twelve eight-claim profiles cannot produce a single-save pass.
+
+Separate tests starting at an earned Chapter 9 checkpoint reached reputation five in the Spear dominion and claimed Quick Pierce, Armor Shatter Impale and Barrage of Thorns. Wind completed its five-dominion delivery. Focused visits also passed the Spring Vial, three Qi Orb delivery and Moonglass trial. These checkpoint probes are excluded from the driver’s fresh-campaign totals. They do not demonstrate all 96 claims in one save.
+
 ## Earned campaign and school requests
 
 Godot 4.7.2 on Windows ran these tests in disposable user-data directories. The campaign starts a Thunder Vanguard with New Story. The pilot walks roads, interacts with contacts, buys pills, meditates, earns loot, upgrades owned cards, takes breakthrough rolls and retries lost fights. It chooses player actions with its own search and sends them through the battle controller. The campaign’s Minimax agents choose enemy actions. The engine decides every fight. Fast playback skips animation delays and retains the battle events used by quests.

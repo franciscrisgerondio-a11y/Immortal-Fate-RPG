@@ -21,6 +21,8 @@ func _run() -> void:
 		print(("PASS " if before == _failed else "FAIL ") + id)
 	_engine_cases()
 	print("School requests: %d checks, %d failures" % [_checks, _failed])
+	print("PLAYTEST ", JSON.stringify({"type": "contracts", "checks": _checks,
+		"failures": _failed, "requests": TianxuQuests.OBJECTIVES.size()}))
 	get_tree().quit(0 if _failed == 0 else 1)
 
 
