@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added “Theoretical Framework and Parameter Justification” to the [CSC 171 paper](../Papers/README.md) in Word and PDF. Four local studies from 2018–2023 support the methods. The [research notes](../Papers/SUMMARY.md#theoretical-framework-and-parameter-justification) trace all six starting weights for each school and explain the experiment’s search and training limits.
+
 - Renamed the “Flagged defeats” heading in Table I of the [CSC 171 paper](../Papers/README.md) to “Potentially Avoidable Defeats” in Word and PDF. The counts are unchanged.
 
 - The [CSC 171 comparison](testing.md#phase-3-comparison-runner) now uses one fixed search budget without a decision timer. The offline research trainer ranks only by wins, changes only six evaluation weights and keeps trained checkpoints isolated. The [paper](../Papers/README.md) reports the 384 fixed-budget Blade games. The running baseline retained 2,552 verified Arena games and archived the timed results. Live combat keeps its 150 ms target and ordinary balance training retains its original scoring.

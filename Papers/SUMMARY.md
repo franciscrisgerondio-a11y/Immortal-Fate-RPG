@@ -30,6 +30,28 @@ Pair A and B by realm, opponent, seed, seat and opener. Both won in 33 assignmen
 
 The [fixed-budget experiment](../doc/research_roadmap.md#playing-strength-experiment) measures changes in win rate from evolving six weights. Keep time and tactical diagnostics outside fitness.
 
+### Theoretical framework and parameter justification
+
+Section II.A of the [CSC 171 paper](README.md) draws on four papers available in the local collection. The numbers below follow the paper’s citation order.
+
+| Reference | Evidence from the study | Use in Immortal Fate |
+|---|---|---|
+| [1 · Kowalski and Miernik, 2023](README.md#b16) | Competition agents used selective Minimax searches with alpha–beta pruning. | Look for the opponent’s strongest reply to a proposed turn. Hidden cards and limited search can conceal a better reply. |
+| [2 · Miernik and Kowalski, 2022](README.md#a01) | The authors evolved weights on predefined card game features and tested different opponents. | Change the importance of six features while keeping the cards and combat rules fixed. |
+| [3 · García-Sánchez et al., 2020](README.md#a02) | Competitive coevolution trained agents through simulated Hearthstone matches. | Use match outcomes to evaluate candidates. Our study uses common school opponents and evolves only Minimax weights. |
+| [4 · Dockhorn et al., 2018](README.md#b04) | Random play provided a baseline without planning. | Compare B with A to measure performance against random play. Use B as the reference when testing genetic training. |
+
+The [school presets](../ai/profiles.gd) and [Phase 1 snapshot](phase1/settings.jsonl) establish the starting values. Each row below applies across all nine realms. The [position score](../ai/minimaxAgent.gd) compares health and shield relative to maximum health, usable Qi after allowing for regeneration, and status effects. It halves the Qi difference before weighting. Below 25% health the score rewards the opponent’s shortfall and penalizes the agent’s own shortfall. Separate weights allow an attacking school and a defensive school to value these situations differently. Other tactical rules remain fixed.
+
+| Schools | Health | Shield | Usable Qi | Status | Opponent below 25% | Self below 25% |
+|---|---:|---:|---:|---:|---:|---:|
+| Blade, Spear, Fire | 1.20 | 0.35 | 0.30 | 0.50 | 1.70 | 0.70 |
+| Earth, Fist, Wood | 1.00 | 0.90 | 0.30 | 0.65 | 1.00 | 1.50 |
+| Finger, Water, Wind | 1.00 | 0.60 | 0.55 | 0.90 | 1.10 | 1.10 |
+| Sword, Palm, Thunder | 1.00 | 0.50 | 0.30 | 0.50 | 1.20 | 1.00 |
+
+These are hand-selected starting points. The [study protocol](phase2/strength.json) retains the [trainer’s](../ai/geneticAlgorithm.gd) 12 candidates, 30 generations and 900 actions per decision to limit training cost. It uses the [Arena](../data/config.gd) cap of 16,000 actions for validation and comparison so the stopping rule is independent of machine speed. Comparing generations 30 and 90 within the same run measures what two additional cycles contribute. The cited papers support the methods. The particular features, weights, thresholds and budgets are design choices whose optimality remains untested.
+
 ### Historical comparison with the campaign clock
 
 Pair B across budgets by seed, opponent, realm, seat and opener. Blade won both games in 61 pairs, lost both in 56, won only in campaign in 40 and won only in Arena in 35. Both agents changed budgets. These descriptive results cannot establish a training benefit or predict human difficulty. The [performance replay](../doc/testing.md#minimax-performance-replay) and the earlier search probe used separate workloads.
