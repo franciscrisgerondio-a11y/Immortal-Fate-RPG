@@ -32,16 +32,34 @@ The [playtest driver](testing.md#combat-and-training) schedules paired Minimax m
 
 The driver passes `--isolated=true` to the trainer to store validation data, finalist deck lists, tactics and any approved resource in the test profile. The normal standalone trainer still uses `build/combat_training/`. Neither path deploys a candidate. The quest pilot adjusts only its own test evaluation to favor objectives such as keeping a stance or accumulating Shield.
 
-[Training](../ai/geneticAlgorithm.gd) separates populations by school, realm and role (rival or boss). Every pairing uses the same deal seed twice with opposite openers. [Tournament scoring](../ai/tournament.gd) runs Minimax on both sides. The 900-action training budget uses one sampled hand. Full validation uses the Arena budget and normal or boss sample settings.
+[Training](../ai/geneticAlgorithm.gd) separates populations by school, realm and role (rival or boss). Every pairing uses the same deal seed twice with opposite openers. [Tournament scoring](../ai/tournament.gd) runs Minimax on both sides. The 900-action training budget uses one sampled hand. Full validation and final testing use the Arena budget and normal or boss sample settings.
 
 - The default run uses 12 individuals, 30 generations, two elites, three-way parent tournaments and eight rotating school opponents per generation. Same-realm archived champions join the panel. Elites carry forward. Crossover and mutation adjust six tactical weights, combination priority and search width. Rivals also exchange deck cards, try legal replacements and redistribute stat shares. Boss optimization preserves its training deck and stats. Live authored bosses import only the tactical settings.
-- Duplicate detection ignores deck order and groups nearby numeric traits in tenths. Fresh legal variants fill duplicate slots. After three generations without a new best score, one elite survives and the rest are reseeded. Changing panels make generation scores approximate. The final comparison uses a common held-out panel.
+- Duplicate detection ignores deck order and groups nearby numeric traits in tenths. Fresh legal variants fill duplicate slots. After three generations without a new best score, one elite survives and the rest are reseeded. Changing panels make generation scores approximate. The finalists face a common validation panel.
 - Fitness rewards closeness to a 50% rival or 65% boss win rate, a six-to-twelve-round pace, varied openings, successful combinations and efficient Qi use. Very short fights, Wrath, missed wins and survivable defeats cost points. Targets are training goals, not measured campaign win rates.
 - A full run compares both finalists and the incumbent against all twelve school baselines, eligible archived champions and the incumbent, with fresh paired seeds. Promotion requires a strictly better score, no worse distance from the target win rate, no extra one-round games, Wrath fights, missed wins or survivable defeats, and zero aborted matches. A pilot can never promote a profile.
 
+### Experiment seeds
+
+Choose a signed 64-bit `--seed` before the run. The default is `42000`. This number initializes the GA and determines three separate schedules of Minimax matches. For a given experiment, changing mutation counts or the number of generations leaves the validation and test deals unchanged.
+
+| Group | Deals per opponent | Who plays | What the results control |
+|---|---:|---|---|
+| Training | 2 each generation | Every genome on the same rotating panel and deals | Fitness, parents and the two elites |
+| Validation | 4 | Both elites and the incumbent | One selection using the score and safety checks |
+| Final test | 4 fresh deals | The selected profile, plus the incumbent if an elite qualified | Reported performance only |
+
+Each deal plays twice with opposite openers. A full panel without archived opponents has 13 entries, so each profile plays 104 validation games. The selected profile plays 104 more on the test deals. When no elite qualifies, the incumbent is tested once. An incomplete tournament fails the run. Test scores never break ties, rerank elites or reverse the validation decision.
+
+Pilots use their own three ranges. They play two deals per opponent in each stage. The third stage is a rehearsal, leaving the full test deals unused. A pilot never proposes a replacement. The preset school balance screen is a separate experiment with its own [shuffle protocol](testing.md#combat-and-training).
+
+**Reproduction.** The [schedule](../ai/tournament.gd) uses SHA-256 on `combat-v1/root/school/realm/boss/block`, with a one-based realm, a numeric boss flag and blocks 1–3 for full runs or 4–6 for pilots in the table’s order. The first ten hexadecimal digits give an offset inside a block of 2⁴⁰ seeds. Deal slots advance from that offset, wrapping inside the block. Generations occupy consecutive slots. Each pass visits the panel in recorded order. No GA random draws determine these offsets.
+
+Use the same engine, code, inputs, archive and root to reproduce a result. Reusing a root after reviewing its final results is a replay. For a new evaluation after tuning, choose a fresh root in advance and retain the earlier report. Distinct seeds can still produce the same cards by chance.
+
 ### Reports and deployment
 
-Each run creates a separate directory under `build/combat_training/`. The JSON report includes options, generation leaders, validation seeds, opponent order, pair results, wins by opening seat, rounds, resource totals, search work and p50/p95/max decision times in microseconds. The time figures cover the candidate's Minimax decisions. The gate ignores timings. **Compare AIs** presents a shorter summary in the Arena.
+Each run creates a separate directory under `build/combat_training/`. The JSON report includes the root, `seed_version`, `training[].seeds`, `validation_seeds` and `test.seeds`. The zero-based `selected` index identifies an elite, with `-1` for the incumbent. See `test.selected` for the locked result. A separate `test.incumbent` appears when an elite qualified. Each evaluation records opponent order, pair results, rounds, resource use, search work and p50/p95/max decision times in microseconds. The time figures cover the candidate's Minimax decisions. The gate ignores timings. **Compare AIs** presents a shorter summary in the Arena.
 
 | Metric | How to interpret it |
 |---|---|
@@ -65,7 +83,7 @@ godot --headless --path . --script res://tests/seatBalance.gd -- --policy=minima
 godot --headless --path . --script res://tools/trainCombat.gd -- --pilot=true --school=earth --realm=4 --boss=true --seed=42000 --population=3 --generations=2 --pairs=1
 ```
 
-The pilot runs twelve training duels and twelve validation duels with an empty archive. Expect no aborted games, nonzero simulated nodes and `approved: false`. Repeated seeds should give the same results apart from timings. One opening pair is a smoke check. Use [two pairs per matchup](testing.md#combat-and-training) to compare schools across both opening orders and both shuffle assignments. Mirror tests measure opening advantage separately.
+With an empty archive the example pilot plays 24 training and 24 validation duels, then eight rehearsal duels per tested profile. Expect no aborted games, nonzero simulated nodes and `approved: false`. Repeated seeds should give the same results apart from timings. One opening pair is a smoke check. Use [two pairs per matchup](testing.md#combat-and-training) to compare schools across both opening orders and both shuffle assignments. Mirror tests measure opening advantage separately.
 
 For a full offline job, omit `--pilot=true` and the small population, generation and pair overrides. The defaults require thousands of duels. Validate a school and role separately before deploying any champion.
 

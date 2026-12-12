@@ -3,23 +3,52 @@ extends RefCounted
 # Offline only. The candidate always occupies the enemy seat. Swapping the
 # opener keeps both deck shuffles and fighter identities stable across a pair.
 var cards: Dictionary
+enum Split { TRAIN = 1, VALIDATION, TEST }
+const SEED_VERSION := "combat-v1"
+const BLOCK := 1 << 40
+const TRAIN_DEALS := 2
+const FULL_DEALS := 4
+const PILOT_DEALS := 2
 
 
 func _init(database: Dictionary) -> void:
 	cards = database
 
 
-func evaluate(candidate: EnemyGenome, panel: Array[EnemyGenome], seed_value: int, nodes: int) -> Dictionary:
+# Six disjoint blocks, even when the experiment seed or the GA budget changes.
+# Opponent order repeats once per deal. Both openers share the same shuffle.
+static func seeds(root: int, subject: EnemyGenome, split: Split, pilot: bool,
+		panel_size: int, generation: int = 0) -> Array[int]:
+	var block := int(split) + (3 if pilot else 0)
+	var key := "%s/%d/%s/%d/%d/%d" % [SEED_VERSION, root, subject.main_school,
+		subject.realm + 1, int(subject.is_boss), block]
+	var start := key.sha256_text().left(10).hex_to_int()
+	var repeats := TRAIN_DEALS if split == Split.TRAIN else (PILOT_DEALS if pilot else FULL_DEALS)
+	var count := panel_size * repeats
+	var result: Array[int] = []
+	for i: int in count:
+		result.append(block * BLOCK + (start + generation * count + i) % BLOCK)
+	return result
+
+
+static func opponent_ids(panel: Array[EnemyGenome]) -> Array[String]:
+	var ids: Array[String] = []
+	for entry: EnemyGenome in panel:
+		ids.append(entry.id + "/" + entry.main_school + "/" + str(entry.is_boss))
+	return ids
+
+
+func evaluate(candidate: EnemyGenome, panel: Array[EnemyGenome], deals: Array[int], nodes: int) -> Dictionary:
 	var totals := {"games": 0, "wins": 0, "first_wins": 0, "rounds": 0, "wrath": 0, "short": 0,
 		"spent": 0, "overflow": 0, "finishers": 0, "combos": 0, "nodes": 0, "decisions": 0,
 		"avoided": 0, "risk": 0, "lethal": 0, "missed": 0, "avoidable": 0, "shallow": 0}
 	var times: Array[int] = []
 	var openings: Dictionary = {}
 	var matchups: Array[int] = []
-	for i: int in range(panel.size()):
+	for i: int in deals.size():
 		var before := int(totals.wins)
 		for opener: int in range(2):
-			var state := _spar(candidate, panel[i], seed_value + i, opener, nodes, totals, times, openings)
+			var state := _spar(candidate, panel[i % panel.size()], deals[i], opener, nodes, totals, times, openings)
 			if not state.battle_over:
 				continue
 			totals.games += 1
@@ -34,7 +63,7 @@ func evaluate(candidate: EnemyGenome, panel: Array[EnemyGenome], seed_value: int
 		matchups.append(int(totals.wins) - before)
 	totals.matchups = matchups
 	totals.openings = openings.size()
-	totals.aborted = panel.size() * 2 - int(totals.games)
+	totals.aborted = deals.size() * 2 - int(totals.games)
 	times.sort()
 	for percentile: int in [50, 95, 100]:
 		totals["p%d_us" % percentile] = 0 if times.is_empty() else times[ceili(percentile * times.size() / 100.0) - 1]
@@ -165,6 +194,17 @@ static func fitness(result: Dictionary, boss: bool) -> float:
 		- 2.0 * pace - 20.0 * float(result.short + result.wrath) / games
 		+ 4.0 * efficiency + 4.0 * combos + 4.0 * float(result.openings) / games
 		- 5.0 * float(result.avoidable + result.missed) / games)
+
+
+# Index in the validation results. Keep the incumbent on rejection or a tie.
+static func select_finalist(elites: Array, incumbent: Dictionary, boss: bool) -> int:
+	var selected := -1
+	var high_score := float(incumbent.score)
+	for i: int in elites.size():
+		if improves(elites[i], incumbent, boss) and elites[i].score > high_score:
+			selected = i
+			high_score = elites[i].score
+	return selected
 
 
 static func improves(candidate: Dictionary, incumbent: Dictionary, boss: bool) -> bool:

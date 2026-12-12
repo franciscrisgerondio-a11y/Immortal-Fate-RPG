@@ -2,7 +2,7 @@
 
 [Project documentation](../doc/README.md) · [Current AI](../doc/combat_ai.md) · [School balance](../doc/testing.md#school-balance)
 
-The search probe describes revision `79df295`. Later school tuning changed combat values. The newer match simulations measure wins across decks, while the probe compares individual decisions on fixed boards.
+The search probe describes revision `79df295`. Later school tuning changed combat values. The newer match simulations measure wins across decks, while the probe compares individual decisions on fixed boards. See the [current offline seed protocol](../doc/combat_ai.md#experiment-seeds) for separate training, validation and test deals.
 
 [Findings](SUMMARY.md) · [Comparison with the game](COMPARISON.md) · [Catalog as CSV](catalog.csv) · [Combat AI guide](../doc/combat_ai.md)
 

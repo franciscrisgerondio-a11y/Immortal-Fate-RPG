@@ -33,7 +33,7 @@ With Godot on PATH, the first line locates the executable. Otherwise set `$env:G
 | campaigns | 144 fresh games across 12 schools, 4 stat presets and Defy, Bind and Obey | The actual build, earned stage gates, chapter sequence, battle log, 45 saved objectives, 9 mission and boss victories, revelation and chosen ending all match |
 | quests | 12 visiting-student routes, one continuous all-school route and one contract suite | Each requested reward is claimed at a School Hall and survives reload. The single-save verdict requires all 96 claims in the same campaign |
 | balance | Nine realms, 108 mirrors and 594 distinct cross-school pairings | Every paired game resolves with equal starting stats and both opening assignments. Add `--strict` to make any mirror outside 47–53% fail the run |
-| training | 108 offline pilot jobs across school and realm combinations | Complete training and held-out validation. Rejection of a weak candidate is a valid training outcome |
+| training | 108 offline pilot jobs across school and realm combinations | Complete training, validation and a rehearsal on separate deals. Full jobs use reserved final test deals |
 
 The combined plan contains 275 jobs. The controller reads schools, presets, realm count and requests from Godot. The full matrix is a long-running workload. A single campaign can take several minutes. The default per-process timeout is 7,200 seconds. Increase it for full evolution or a long quest run. Set `--workers` to run independent jobs concurrently. Each campaign process loads maps and art, so check available memory before increasing it.
 
@@ -75,7 +75,21 @@ For school tuning, use an even number of cross-school pairs. The simulator deriv
 
 The screening budget uses 260 simulated actions, a narrower beam and one sampled hand. The report records decisions and completed reply searches. Some decisions can terminate at immediate lethal or the last completed shallower search. Use `--nodes 16000` for the fixed Arena budget. `--seed` defaults to 42000 for paired simulations and offline evolution. Campaign RNG and timed decisions remain live. Card rates are conditional on a side playing that card at least once per fight. They can reflect deck selection and which side survived long enough to play it.
 
-[Offline evolution](../tools/trainCombat.gd) uses the existing Genetic Algorithm with paired Minimax evaluations. The pilot uses three candidates, two generations and one pair per training opponent. It cannot approve a replacement. Full training uses the normal population, generations, opponent panel and held-out acceptance tests. Regular candidates can change legal decks, stat shares and tactics. Boss training preserves the authored deck and stats. All reports and any approved resources stay in the job profile. The runner never installs a champion or invokes evolution during live play. See [combat AI](combat_ai.md).
+[Offline evolution](../tools/trainCombat.gd) uses the existing Genetic Algorithm with paired Minimax evaluations. The pilot uses three candidates, two generations and one rotating school opponent per generation, plus eligible archived opponents. Each receives two paired deals. The pilot validates both elites and rehearses the final test on its own deals. It cannot approve a replacement. Full training uses the regular population and reserves a separate test group for the profile selected by validation. Regular candidates can change legal decks, stat shares and tactics. Boss training preserves the authored deck and stats. All reports and any approved resources stay in the job profile. The runner never installs a champion or invokes evolution during live play. See [combat AI](combat_ai.md).
+
+### Verify seed separation
+
+Run the following commands from the imported project root. The Python tests cover report validation. The Godot suite checks that the six pilot and full ranges never intersect and that validation retains the incumbent if every challenger fails.
+
+```powershell
+python tests/test_playtest.py
+godot --headless --path . --script res://tests/testCombatAI.gd
+python tools/playtest.py training --schools sword --realms 1 --seed 42000 --run sword-rehearsal
+```
+
+Check **Frozen profile tests** in `REPORT.md`. Each training job’s `result.json` contains the actual deal lists, opponent order and pair wins. The driver rejects repeated or misplaced seeds, incomplete pairs, a missing test stage or a pilot approval. The [seed protocol](combat_ai.md#experiment-seeds) defines the counts and the role of each stage. A second run name with the same options repeats the deals. To measure sensitivity to the root, run another pilot with a different `--seed` and a new name. Use `--full-training` for a final evaluation after tuning and allow extra time for the larger panel.
+
+**Pilot verification.** On Godot 4.7.2 with root `42000` and no archive, two Realm 1 Sword runs matched on every recorded field except decision times. Each played 24 training, 24 validation and eight rehearsal games. Both retained the incumbent. A Realm 1 Earth pilot selected the second elite for rehearsal and played eight games each for that profile and the incumbent. All three pilots completed without aborted duels or promotion. The full 108-job training plan was generated only. These checks exercised both selection paths without using final test deals.
 
 ## Results and reruns
 

@@ -99,7 +99,7 @@ The narrative takes broad structural inspiration from late-2010s cultivation fic
 Each school has twelve arts. Build marks with starter attacks, spend them on finishers, and manage Qi, Shield and cooldowns. [Battle rules](mechanics.md#current-battle-rules-and-controls) cover damage, turn order and school effects.
 
 - **Minimax** chooses live enemy actions. Boss phases and interruptible attacks influence its evaluation. Random is available as an Arena baseline.
-- **Genetic Algorithm** jobs optimize profiles offline. The game can load reviewed champions or fall back to configured bosses and school presets.
+- **Genetic Algorithm** jobs optimize profiles offline using [separate training, validation and test deals](combat_ai.md#experiment-seeds). The game can load reviewed champions or fall back to configured bosses and school presets.
 - **Two-game sets** keep the decks and shuffle seed fixed and alternate who opens. The [school balance check](testing.md#school-balance) also exchanges shuffle assignments between schools.
 
 See [combat AI and training](combat_ai.md) for search limits and deployment rules.

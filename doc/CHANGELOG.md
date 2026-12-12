@@ -6,6 +6,9 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Split offline GA matches into [training, validation and final test groups](combat_ai.md#experiment-seeds) with reproducible deals and both opening orders. Validation locks the selection before testing. Pilots use separate rehearsal seeds. Live combat and campaign seeds are unchanged.
+- Added [playtest checks and reports](testing.md#verify-seed-separation) for deal separation, completed pairs, the selected profile and its measured results. Updated the research comparison to distinguish the earlier experiment from the current protocol.
+
 - Updated the [project guides](README.md) for the current campaign, Galehaven’s walking grid and school balance. Combined the design overview with the index, gathered commands and evidence in [testing](testing.md), and merged the art checklist, Galehaven notes and overworld review in [environment art](environment_sprites.md).
 - Separated [historical sources](README.md#design-sources) from current rules, repaired local links and identified the research probe’s original revision. Updated the dialogue exporter and regenerated the [manuscript](dialogue_script.md) with navigation to the story and chapter rules. The 52 scenes and 503 speaker turns are unchanged.
 

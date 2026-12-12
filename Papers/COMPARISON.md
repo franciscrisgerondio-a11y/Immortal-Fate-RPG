@@ -2,7 +2,7 @@
 
 [Project documentation](../doc/README.md) · [Current AI](../doc/combat_ai.md) · [School balance](../doc/testing.md#school-balance)
 
-The search probe describes revision `79df295`. Later school tuning changed combat values. The newer match simulations measure wins across decks, while the probe compares individual decisions on fixed boards.
+The search probe describes revision `79df295`. Later school tuning changed combat values. The newer match simulations measure wins across decks, while the probe compares individual decisions on fixed boards. See the [current offline seed protocol](../doc/combat_ai.md#experiment-seeds) for separate training, validation and test deals.
 
 [Findings](SUMMARY.md) · [77 annotated references](README.md) · [Game rules and training guide](../doc/combat_ai.md) · [Raw decisions](search_probe.csv)
 
@@ -18,8 +18,8 @@ Reviewed on 12 December 2026 against game revision `79df295`. This is a code rev
 | Evaluate replies | [Minimax](../ai/minimaxAgent.gd#L158) alternates minimizing and maximizing turns, with alpha-beta bounds inside each sample | How much work does the pruning actually save? [Alpha-beta analysis](README.md#c01) |
 | Handle uncertainty | [Sample hidden hands](../ai/minimaxAgent.gd#L417), prioritize fewer sampled losses, then prefer higher score | Could the fighter execute its simulated strategy with only visible information? [Information sets](README.md#d03) |
 | Define a good position | [Six weights plus tactical rules](../ai/minimaxAgent.gd#L371) score HP, Shield, usable Qi, status, pressure and survival | How much does a more complex evaluator buy under a tight budget? [Card-game evaluation](README.md#a01) |
-| Optimize profiles | [Offline GA](../ai/geneticAlgorithm.gd#L23) mutates and recombines parameters, using Minimax on both sides | Do the best profiles generalize beyond the training opponents? [Hearthstone agent evolution](README.md#a02) |
-| Select for release | [Paired matches and promotion checks](../ai/tournament.gd#L155) compare difficulty, duration, variety, efficiency and tactical errors | Is the measured improvement stable across seeds and policies? [Noisy evaluation](README.md#f03) |
+| Optimize profiles | [Offline GA](../ai/geneticAlgorithm.gd#L24) mutates and recombines parameters, using Minimax on both sides | Do the best profiles generalize beyond the training opponents? [Hearthstone agent evolution](README.md#a02) |
+| Select for release | [Paired matches and promotion checks](../ai/tournament.gd#L184) compare difficulty, duration, variety, efficiency and tactical errors | Is the measured improvement stable across seeds and policies? [Noisy evaluation](README.md#f03) |
 
 ## How much Minimax actually searches
 
@@ -71,20 +71,22 @@ Report fitness, missed wins, dangerous replies missed, action counts and elapsed
 
 ### Opponents, diversity and statistical noise
 
-[García-Sánchez and colleagues](https://arxiv.org/abs/2410.19681) optimized 21 Hearthstone parameters with competition among population members. The [current GA](../ai/geneticAlgorithm.gd#L23) uses 12 candidates, 30 generations, two elites and three-way parent tournaments by default. The fitness opponents are eight rotating school baselines plus eligible archived champions. Competition for parent selection differs from playing against current-generation peers.
+[García-Sánchez and colleagues](https://arxiv.org/abs/2410.19681) optimized 21 Hearthstone parameters with competition among population members. The [current GA](../ai/geneticAlgorithm.gd#L24) uses 12 candidates, 30 generations, two elites and three-way parent tournaments by default. The fitness opponents are eight rotating school baselines plus eligible archived champions. Competition for parent selection differs from playing against current-generation peers.
 
 - **Generalization.** Keep fixed schools and historical champions. Test adding a small set of frozen recent leaders. Hold back unseen seeds and deliberately hostile decks until the final check. [Haluška and Schmid](https://arxiv.org/abs/2404.16689) show why testing a card agent against a targeted opponent is informative. Report worst matchups alongside average difficulty.
 - **Stagnation.** All candidates within a generation share opponents and seeds. Across generations both change. Comparing each best score with a historical maximum can mistake a harder panel for stalled progress. Before reseeding all but one elite after three stagnant generations, recheck the leaders against a small stable panel.
-- **Diversity.** [Fingerprints](../ai/geneticAlgorithm.gd#L111) ignore deck order and round continuous genes to tenths. Distinct profiles may still play the same way. [Hearthstone MAP-Elites](https://arxiv.org/abs/1904.10656) stores good decks across behavioral regions. Start with a table of median duration against combo frequency and inspect the best profile in each populated cell.
+- **Diversity.** [Fingerprints](../ai/geneticAlgorithm.gd#L114) ignore deck order and round continuous genes to tenths. Distinct profiles may still play the same way. [Hearthstone MAP-Elites](https://arxiv.org/abs/1904.10656) stores good decks across behavioral regions. Start with a table of median duration against combo frequency and inspect the best profile in each populated cell.
 - **Tradeoffs.** [NSGA-II](https://doi.org/10.1109/4235.996017) offers an offline way to retain alternatives when improving one goal worsens another. Plot the current finalists by target error, duration and tactical mistakes before replacing the scalar score. Keep explicit safety checks for release.
 
 ## How much evidence supports a promotion?
 
-[Tournament fitness](../ai/tournament.gd#L155) rewards closeness to a 50% rival or 65% boss win target, six to twelve rounds on average, efficient Qi use, successful finishers and opening variety. It penalizes very short fights, Wrath, missed wins and avoidable defeats. These targets refer to simulated opponents. No player win rate was measured.
+[Tournament fitness](../ai/tournament.gd#L184) rewards closeness to a 50% rival or 65% boss win target, six to twelve rounds on average, efficient Qi use, successful finishers and opening variety. It penalizes very short fights, Wrath, missed wins and avoidable defeats. These targets refer to simulated opponents. No player win rate was measured.
 
-The [promotion check](../tools/trainCombat.gd#L57) compares two finalists and the incumbent on a shared validation panel. With no archived champions, each candidate faces 12 school presets plus the incumbent, each with one deal seed played under both opening orders. That gives **26 games in 13 paired deals per candidate**. The candidate remains on side 1. A single changed win shifts the reported rate by about 3.85 percentage points. The two games sharing a deal should be analyzed together.
+At the reviewed revision, the [promotion check](../tools/trainCombat.gd#L66) compared two finalists and the incumbent on a shared validation panel. With no archived champions, each candidate faces 12 school presets plus the incumbent, each with one deal seed played under both opening orders. That gives **26 games in 13 paired deals per candidate**. The candidate remains on side 1. A single changed win shifts the reported rate by about 3.85 percentage points. The two games sharing a deal should be analyzed together.
 
-A higher score alone cannot qualify. A finalist must stay at least as close to its target with no increases in short games, Wrath, missed wins or avoidable defeats, and the run must finish without aborted matches. The [tactical audit](../ai/tournament.gd#L107) looks for wins within two actions, stopping at a draw. Its survival check tries passing or one card and passing against the recorded legal response. It may miss longer tactics or a different reply to the new defense.
+A higher score alone cannot qualify. A finalist must stay at least as close to its target with no increases in short games, Wrath, missed wins or avoidable defeats, and the run must finish without aborted matches. The [tactical audit](../ai/tournament.gd#L136) looks for wins within two actions, stopping at a draw. Its survival check tries passing or one card and passing against the recorded legal response. It may miss longer tactics or a different reply to the new defense.
+
+**Current implementation.** The full trainer now runs four paired validation deals per panel entry and four new pairs for the locked selection. Without an archive, that gives 104 games per tested profile in each stage. Pilots use separate rehearsal seeds. The older measurements below retain their original counts.
 
 **Local example.** The existing Earth realm 4 boss pilot in `build/combat_training/earth_4_boss_23829693/report.json` used three candidates, two generations, one training pair and a 900-action validation budget. The incumbent won 4/4 and scored 42.00. One finalist won 3/4 and scored 90.46, closer to the boss target, but recorded one avoidable defeat against the incumbent's zero. That would fail the current safety check. The report records no approval and pilot runs cannot promote. This local artifact lacks a source revision and is illustrative only. It is separate from the experiment below.
 
@@ -92,7 +94,7 @@ A higher score alone cannot qualify. A finalist must stay at least as close to i
 
 ## Experiment with the three search budgets
 
-The [checkers depth study](https://www.graham-kendall.com/papers/ak2012a.pdf) varied look-ahead during evolution and play. To test whether the issue is relevant here, the [probe](search_probe.gd) requested decisions from the same Minimax agent under the game's three configurations. The [budget constants](../data/config.gd#L131) and [tournament setup](../ai/tournament.gd#L64) differ in several ways at once.
+The [checkers depth study](https://www.graham-kendall.com/papers/ak2012a.pdf) varied look-ahead during evolution and play. To test whether the issue is relevant here, the [probe](search_probe.gd) requested decisions from the same Minimax agent under the game's three configurations. The [budget constants](../data/config.gd#L131) and [tournament setup](../ai/tournament.gd#L93) differ in several ways at once.
 
 | Mode | Limits for a regular rival | Root plans and reply beam | Completed depth and hands in all 24 cases | Median simulated actions | Median time |
 |---|---|---|---|---:|---:|

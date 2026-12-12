@@ -39,6 +39,7 @@ func _train(options: Dictionary, realm: int) -> int:
 	var pilot: bool = options.pilot == "true"
 	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
 	var trainer := GeneticAlgorithm.new()
+	trainer.pilot = pilot
 	trainer.generations = int(options.generations)
 	trainer.population_size = int(options.population)
 	trainer.pairs = int(options.pairs)
@@ -62,33 +63,39 @@ func _train(options: Dictionary, realm: int) -> int:
 	var panel := trainer.make_panel(realm, 0, 1 if pilot else SchoolCards.NAMES.size())
 	panel.append(incumbent)
 	var tournament := Tournament.new(cards)
-	var validation_seed := 5000000000 + int(rng.randi())
+	var validation := Tournament.seeds(int(options.seed), incumbent, Tournament.Split.VALIDATION, pilot, panel.size())
 	var budget := trainer.training_nodes if pilot else Config.ARENA_AI_NODE_CAP
-	var baseline := tournament.evaluate(incumbent, panel, validation_seed, budget)
-	var opponents: Array[String] = []
-	for entry: EnemyGenome in panel:
-		opponents.append(entry.id + "/" + entry.main_school + "/" + str(entry.is_boss))
-	var report := {"options": options, "training": trainer.history, "validation_seed": validation_seed,
-		"opponents": opponents, "training_nodes": trainer.training_nodes,
+	var baseline := tournament.evaluate(incumbent, panel, validation, budget)
+	var report := {"options": options, "training": trainer.history, "seed_version": Tournament.SEED_VERSION,
+		"validation_seeds": validation, "opponents": Tournament.opponent_ids(panel), "training_nodes": trainer.training_nodes,
 		"validation_nodes": budget, "incumbent": baseline, "elites": [], "approved": false}
-	var best: EnemyGenome
-	var high_score := float(baseline.score)
 	for elite: EnemyGenome in elites:
-		var result := tournament.evaluate(elite, panel, validation_seed, budget)
+		var result := tournament.evaluate(elite, panel, validation, budget)
 		result["candidate"] = {"deck": elite.deck, "tactics": elite.tactics, "beam_width": elite.beam_width,
 			"combo_priority": elite.combo_priority, "shares": [elite.share_a, elite.share_b, elite.share_c, elite.share_d]}
 		report.elites.append(result)
-		if Tournament.improves(result, baseline, boss) and result.score > high_score:
-			best = elite
-			high_score = result.score
+	var complete: bool = baseline.aborted == 0 and report.elites.all(func(result: Dictionary) -> bool: return result.aborted == 0)
+	if complete:
+		# Lock the decision before drawing the first test hand. The test can
+		# invalidate an interrupted run, but its scores never rank candidates.
+		var selected := Tournament.select_finalist(report.elites, baseline, boss)
+		report.selected = selected
+		var frozen := incumbent if selected < 0 else elites[selected]
+		var test := Tournament.seeds(int(options.seed), incumbent, Tournament.Split.TEST, pilot, panel.size())
+		var measured := tournament.evaluate(frozen, panel, test, budget)
+		report.test = {"seeds": test, "nodes": budget, "selected": measured,
+			"mode": "rehearsal" if pilot else "final"}
+		complete = measured.aborted == 0
+		if selected >= 0:
+			report.test.incumbent = tournament.evaluate(incumbent, panel, test, budget)
+			complete = complete and report.test.incumbent.aborted == 0
 	var path := OUTPUT + name.get_basename() + "_" + str(int(Time.get_unix_time_from_system())) + "_" + str(Time.get_ticks_usec()) + "/"
 	if options.isolated == "true":
 		path = "user://"
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path)) != OK:
 		return 1
-	var complete: bool = baseline.aborted == 0 and report.elites.all(func(result: Dictionary) -> bool: return result.aborted == 0)
-	if best != null and not pilot and complete:
-		if ResourceSaver.save(best, path + name) != OK:
+	if complete and not pilot and report.selected >= 0:
+		if ResourceSaver.save(elites[report.selected], path + name) != OK:
 			return 1
 		report.approved = true
 	var log := FileAccess.open(path + "report.json", FileAccess.WRITE)

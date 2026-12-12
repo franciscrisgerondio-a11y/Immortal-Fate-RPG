@@ -37,7 +37,7 @@ def arguments(argv=None):
     p.add_argument("--cross-pairs", type=int, default=1)
     p.add_argument("--shared-deal", action="store_true", help="Replay the original fixed-seat, shared-seed screen")
     p.add_argument("--nodes", type=int, default=260)
-    p.add_argument("--seed", type=int, default=42000, help="Balance and GA jobs only")
+    p.add_argument("--seed", type=int, default=42000, help="Root for balance deals and separate offline GA seed groups")
     p.add_argument("--full-training", action="store_true", help="Use the full offline GA and held-out panel")
     p.add_argument("--boss", action="store_true", help="Train boss tactics instead of regular builds")
     p.add_argument("--workers", type=int, default=1)
@@ -47,6 +47,8 @@ def arguments(argv=None):
     a = p.parse_args(argv)
     if min(a.attempts, a.mirror_pairs, a.cross_pairs, a.nodes, a.workers, a.timeout) <= 0:
         p.error("Budgets must be positive")
+    if not -(1 << 63) <= a.seed < (1 << 63):
+        p.error("Use a signed 64-bit experiment seed")
     if a.suite == "report" and not a.run:
         p.error("report requires --run")
     if a.run and not all(c.isascii() and (c.isalnum() or c in '-_') for c in a.run):
@@ -129,7 +131,8 @@ def jobs(a, catalog):
             if not a.full_training:
                 flags += ["--pilot=true", "--generations=2", "--population=3", "--pairs=1"]
             add(f"training-{school}-{realm}-{role}", "training",
-                ["--script", "res://tools/trainCombat.gd", "--", *flags])
+                ["--script", "res://tools/trainCombat.gd", "--", *flags],
+                seed=a.seed, school=school, realm=int(realm), boss=a.boss, pilot=not a.full_training)
     return plan
 
 
@@ -169,6 +172,51 @@ def execute(exe, directory, args, timeout):
     errors = [line for line in lines if line.startswith(("SCRIPT ERROR:", "ERROR:", "FAIL:"))
               and line != "ERROR: Failed to read the root certificate store."]
     return code, records, errors
+
+
+def validate_training(job, ga):
+    """Audit the actual deals and completed pairs independently of the trainer."""
+    pilot = job["pilot"]
+    options = ga["options"]
+    if (ga.get("seed_version") != "combat-v1" or options["seed"] != str(job["seed"])
+            or options["school"] != job["school"] or int(options["realm"]) != job["realm"]
+            or options["boss"] != str(job["boss"]).lower() or options["pilot"] != str(pilot).lower()):
+        return "wrong experiment configuration"
+    seen = set()
+
+    def check_group(stage, seeds, opponents, results):
+        count = len(opponents) * (2 if pilot or stage == 1 else 4)
+        block = stage + (3 if pilot else 0)
+        if not count or len(seeds) != count:
+            return False
+        for seed in seeds:
+            if type(seed) is not int or seed >> 40 != block or seed in seen:
+                return False
+            seen.add(seed)
+        return all(not r.get("aborted", True) and r.get("games") == 2 * count
+                   and len(r.get("matchups", [])) == count and sum(r["matchups"]) == r.get("wins")
+                   and all(w in (0, 1, 2) for w in r["matchups"]) for r in results)
+
+    if not ga["training"] or len(ga["training"]) != int(options["generations"]):
+        return "incomplete training history"
+    for i, generation in enumerate(ga["training"], 1):
+        if generation["generation"] != i or not check_group(
+                1, generation.get("seeds", []), generation["opponents"], [generation["best"]]):
+            return "invalid training seeds or games"
+    if len(ga["elites"]) != 2 or not check_group(
+            2, ga["validation_seeds"], ga["opponents"], [ga["incumbent"], *ga["elites"]]):
+        return "invalid validation seeds or games"
+    selected = ga.get("selected")
+    if selected not in (-1, 0, 1) or ga["approved"] != (not pilot and selected >= 0):
+        return "invalid validation selection or approval"
+    test = ga.get("test", {})
+    if (test.get("mode") != ("rehearsal" if pilot else "final") or test.get("nodes") != ga["validation_nodes"]
+            or ("incumbent" in test) != (selected >= 0)):
+        return "missing or inconsistent test group"
+    results = [test.get("selected", {})] + ([test["incumbent"]] if selected >= 0 else [])
+    if not check_group(3, test.get("seeds", []), ga["opponents"], results):
+        return "invalid test seeds or games"
+    return ""
 
 
 def validate(job, rows, catalog):
@@ -212,10 +260,7 @@ def validate(job, rows, catalog):
         runs = by("training")
         if len(runs) != 1:
             return "missing GA report"
-        ga = runs[0]["report"]
-        if (not ga["elites"] or not ga["training"] or any(r["aborted"] or not r["games"]
-                for r in [ga["incumbent"], *ga["elites"]]) or (ga["options"]["pilot"] == "true" and ga["approved"])):
-            return "incomplete evolution or invalid approval"
+        return validate_training(job, runs[0]["report"])
     else:
         finals = by("campaign")
         if len(finals) != 1 or not finals[0]["verified"]:

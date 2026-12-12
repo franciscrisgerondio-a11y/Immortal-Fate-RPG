@@ -14,6 +14,7 @@ const Tournament = preload("res://ai/tournament.gd")
 var generations := OFFLINE_GENERATIONS
 var population_size := POPULATION
 var training_nodes := 900
+var pilot := false
 var pairs := MATCH_PAIRS
 var reseeds := 0
 var history: Array[Dictionary] = []
@@ -26,6 +27,7 @@ func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenera
 	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
 	var tournament := Tournament.new(cards)
 	var first := seed_genomes[0]
+	var root := rng.seed
 	var population: Array[EnemyGenome] = []
 	history.clear()
 	reseeds = 0
@@ -60,14 +62,15 @@ func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenera
 				population.append(fresh)
 		var ranked: Array[Dictionary] = []
 		var panel := make_panel(first.realm, generation, pairs)
-		var shared_seed := rng.randi()
+		var deals := Tournament.seeds(root, first, Tournament.Split.TRAIN, pilot, panel.size(), generation)
 		for genome: EnemyGenome in population:
-			var stats := tournament.evaluate(genome, panel, shared_seed, training_nodes)
+			var stats := tournament.evaluate(genome, panel, deals, training_nodes)
 			if stats.aborted > 0:
 				return []
 			ranked.append({"genome": genome, "score": stats.score, "stats": stats})
 		ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.score) > float(b.score))
-		history.append({"generation": generation + 1, "seed": shared_seed, "unique": population.size(),
+		history.append({"generation": generation + 1, "seeds": deals,
+			"opponents": Tournament.opponent_ids(panel), "unique": population.size(),
 			"reseeds": reseeds, "best": ranked[0].stats})
 		stagnant = 0 if float(ranked[0].score) > best else stagnant + 1
 		best = maxf(best, ranked[0].score)

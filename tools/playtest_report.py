@@ -49,6 +49,7 @@ def report(root: Path, manifest, strict=False):
     counts = Counter()
     series, campaigns, failures, requests, ga, journeys, samples = [], [], [], [], [], [], []
     encounters = defaultdict(Counter)
+    final_tests = []
     targeted, verified = set(), set()
     full = 0
     coverage = []
@@ -106,6 +107,18 @@ def report(root: Path, manifest, strict=False):
                 ga.append([name, t["options"]["pilot"], len(t["training"]), t["validation_nodes"],
                            round(t["incumbent"]["score"], 2), round(best["score"], 2), t["approved"],
                            ", ".join(best["candidate"]["deck"])])
+                # Reports from earlier revisions have no third evaluation.
+                if "test" in t:
+                    test = t["test"]
+                    index = t["selected"]
+                    frozen = "Incumbent" if index < 0 else f"Elite {index + 1}"
+                    result = test["selected"]
+                    previous = test.get("incumbent", result)
+                    final_tests.append([name, t["options"]["seed"], test["mode"], frozen,
+                                        sum(len(g["seeds"]) for g in t["training"]),
+                                        len(t["validation_seeds"]), len(test["seeds"]),
+                                        result["games"], result["wins"], rate(result["wins"], result["games"]),
+                                        round(result["score"], 2), round(previous["score"], 2)])
     match = balance_summary(series)
     outside = sum(m[-1] == "outside" for m in match["mirrors"])
     hotspots = sorted([[*key, v["games"], v["losses"], rate(v["losses"], v["games"])]
@@ -113,7 +126,8 @@ def report(root: Path, manifest, strict=False):
     summary = dict(status=dict(counts), full_campaigns=full, contracts=contracts, campaigns=campaigns, failures=failures,
                    progression=journeys, encounters=hotspots, requests=requests, quest_runs=coverage,
                    claimed=sorted(verified), unverified=sorted(targeted - verified),
-                   all_in_one=any(r[-1] for r in coverage), training=ga, balance=match, samples=samples)
+                   all_in_one=any(r[-1] for r in coverage), training=ga, final_tests=final_tests,
+                   balance=match, samples=samples)
     (root / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
     lines = ["# Tianxu automated playtest", "", f"{len(manifest['jobs'])} scheduled jobs. "
              f"{counts['passed']} passed, {counts['incomplete']} incomplete, {counts['failed']} failed, "
@@ -138,7 +152,13 @@ def report(root: Path, manifest, strict=False):
     table(lines, "Chapter costs", ["Job", "Chapter", "Days", "Fights", "Losses", "Stones left"], journeys)
     table(lines, "Single-save coverage", ["Route", "Claims", "Targets", "All 96"], coverage)
     table(lines, "School Hall", ["Job", "Request", "Progress", "Target", "Result"], requests)
-    table(lines, "Offline GA finalists", ["Job", "Pilot", "Generations", "Nodes", "Baseline", "Best score", "Approved", "Best deck"], ga)
+    table(lines, "Offline GA validation", ["Job", "Pilot", "Generations", "Nodes", "Baseline", "Highest score", "Approved", "Highest scoring deck"], ga)
+    if final_tests:
+        lines.extend(["", "Validation locks the profile before testing. The highest score alone cannot pass the safety checks. "
+                      "Pilots use rehearsal deals. Each deal has two opening orders. Counts exclude repeated use by other candidates. "
+                      "See each result.json for the seeds, opponent order and per-pair wins."])
+        table(lines, "Frozen profile tests", ["Job", "Root", "Mode", "Profile", "Train deals", "Validation deals",
+              "Test deals", "Test games", "Wins", "Win %", "Test score", "Incumbent test score"], final_tests)
     table(lines, "Seat balance", ["Realm", "School", "Fights", "First win %", "Band"], match["mirrors"])
     table(lines, "Cross-school totals", ["School", "Fights", "Wins", "Win %"], match["overall"])
     table(lines, "Cross-school standings", ["Realm", "School", "Fights", "Win %"], match["schools"])

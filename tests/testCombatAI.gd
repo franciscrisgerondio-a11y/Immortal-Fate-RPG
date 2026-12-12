@@ -156,7 +156,9 @@ func _safety() -> void:
 
 func _offline() -> void:
 	var trainer := GeneticAlgorithm.new()
+	trainer.pilot = true
 	var start := Profiles.baseline("sword", 0)
+	_seed_groups(start)
 	var invalid := start.duplicate(true) as EnemyGenome
 	invalid.tactics[0] = 1000.0
 	check(not Profiles.valid(invalid, cards), "invalid tactical profile is rejected")
@@ -176,12 +178,39 @@ func _offline() -> void:
 	if saved == OK:
 		DirAccess.remove_absolute(location)
 	var incumbent: Dictionary = trainer.history[0].best
-	check(incumbent.games == 2 and incumbent.nodes > 0 and incumbent.decisions > 0 and incumbent.aborted == 0, "paired matches, profiling and scoring")
+	check(incumbent.games == 4 and incumbent.nodes > 0 and incumbent.decisions > 0 and incumbent.aborted == 0, "two paired deals, profiling and scoring")
 	var candidate := incumbent.duplicate(true)
 	candidate.score += 1.0
 	check(Tournament.improves(candidate, incumbent, false), "accept strict fitness improvement")
 	candidate.missed += 1
 	check(not Tournament.improves(candidate, incumbent, false), "reject a tactical regression despite higher score")
+	var safe := incumbent.duplicate(true)
+	safe.score += 0.5
+	check(Tournament.select_finalist([candidate, safe], incumbent, false) == 1, "validation selects the eligible finalist")
+	check(Tournament.select_finalist([candidate, incumbent], incumbent, false) == -1, "retain incumbent if no safe improvement")
 	candidate.missed -= 1
 	candidate.aborted = 1
 	check(not Tournament.improves(candidate, incumbent, false), "reject incomplete tournament")
+
+
+func _seed_groups(subject: EnemyGenome) -> void:
+	var seen := {}
+	var distinct := true
+	var repeatable := true
+	for pilot: bool in [true, false]:
+		for split: int in [Tournament.Split.TRAIN, Tournament.Split.VALIDATION, Tournament.Split.TEST]:
+			var generations := 30 if split == Tournament.Split.TRAIN else 1
+			for generation: int in generations:
+				var seeds := Tournament.seeds(42000, subject, split, pilot, 13, generation)
+				repeatable = repeatable and seeds == Tournament.seeds(42000, subject, split, pilot, 13, generation)
+				distinct = distinct and seeds.size() == (26 if pilot or generations > 1 else 52)
+				for deal: int in seeds:
+					distinct = distinct and not seen.has(deal)
+					seen[deal] = true
+	check(distinct, "training, validation, test and rehearsal deals never intersect")
+	check(repeatable, "fixed experiment reproduces each deal")
+	var original := Tournament.seeds(42000, subject, Tournament.Split.TEST, false, 13)
+	var next := Tournament.seeds(42001, subject, Tournament.Split.TEST, false, 13)
+	var boss := Profiles.baseline(subject.main_school, subject.realm, true)
+	check(original != next and original != Tournament.seeds(42000, boss, Tournament.Split.TEST, false, 13),
+		"root and role independently change the schedule")

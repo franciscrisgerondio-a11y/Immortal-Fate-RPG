@@ -16,6 +16,53 @@ CATALOG = {"schools": SCHOOLS, "presets": ["Balanced", "Guardian", "Mystic", "Va
 
 
 class PlaytestTests(unittest.TestCase):
+    def test_training_deals_and_frozen_result(self):
+        def deals(block, count):
+            return [(block << 40) + i for i in range(count)]
+
+        def stats(n):
+            return dict(games=n * 2, wins=n, aborted=0, matchups=[1] * n, score=90,
+                        candidate={"deck": ["sword_a1"]})
+
+        for pilot in (True, False):
+            job = dict(kind="training", seed=42000, school="sword", realm=1, boss=False, pilot=pilot)
+            opts = dict(seed="42000", school="sword", realm="1", boss="false",
+                        pilot=str(pilot).lower(), generations="1")
+            shift = 3 if pilot else 0
+            n = 2 if pilot else 4
+            generation = dict(generation=1, seeds=deals(1 + shift, 2), opponents=["sword"], best=stats(2))
+            test = dict(mode="rehearsal" if pilot else "final", seeds=deals(3 + shift, n),
+                        selected=stats(n), incumbent=stats(n), nodes=900)
+            ga = dict(options=opts, seed_version="combat-v1", training=[generation], opponents=["sword"],
+                      validation_seeds=deals(2 + shift, n), validation_nodes=900, selected=1,
+                      incumbent=stats(n), elites=[stats(n), stats(n)], approved=not pilot, test=test)
+            ga["elites"][1]["score"] = 91
+            test["selected"]["score"] = 70
+            rows = [dict(type="training", report=ga)]
+            self.assertFalse(validate(job, rows, CATALOG))
+            with tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                (root / "sample").mkdir()
+                save(root / "sample/result.json", dict(rows=rows, status="passed"))
+                self.assertEqual(report(root, {"jobs": {"sample": job}}), 0)
+                result = json.loads((root / "summary.json").read_text())["final_tests"][0]
+                self.assertEqual(result[2:7], [test["mode"], "Elite 2", 2, n, n])
+                self.assertEqual(result[-2:], [70, 90])
+            ga["approved"] = pilot
+            self.assertTrue(validate(job, rows, CATALOG))
+            ga.update(selected=-1, approved=False)
+            del test["incumbent"]
+            self.assertFalse(validate(job, rows, CATALOG))
+            for invalid in ([], ga["validation_seeds"], [test["seeds"][0]] * n):
+                original = test["seeds"]
+                test["seeds"] = invalid
+                self.assertTrue(validate(job, rows, CATALOG))
+                test["seeds"] = original
+            test["selected"]["games"] -= 1
+            self.assertTrue(validate(job, rows, CATALOG))
+            del ga["test"]
+            self.assertTrue(validate(job, rows, CATALOG))
+
     def test_default_plan(self):
         plan = jobs(arguments(["all"]), CATALOG)
         runs = [j for j in plan.values() if j["kind"] == "campaign"]
