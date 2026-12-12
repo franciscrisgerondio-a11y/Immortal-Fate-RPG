@@ -21,7 +21,7 @@ const SUPPORT_ART: Dictionary = {
 	"Ruan Qinghe": "su_lanqing", "Deng An": "city_guard", "Ji Mengyi": "clinic_healer",
 	"Xu Yunniang": "farmer", "Xu Xiaoman": "",
 	"Kharuz, the Furnace Colossus": "skarn", "Nhalira, the Fangspine Matriarch": "queen_vell",
-	"Nhalira": "queen_vell", "Fangspine Trial Guardian": "queen_vell",
+	"Nhalira": "queen_vell", "Fangspine Trial Guardian": "depth_bone_dragon",
 	"Vezhar, Keeper of Borrowed Voices": "orrun", "Ravak, the Myriad Beast God": "ravak",
 	"Ravak": "ravak", "Elder Cheng": "mentor", "Bandit Wei": "mentor", "Bandit Qiao": "mentor",
 }

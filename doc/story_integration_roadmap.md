@@ -1,5 +1,7 @@
 # The Ninth Oath: game integration roadmap
 
+The [current route](chapters.md) covers all nine chapters. See [story consistency checks](narrative_verification.md#story-consistency) for evidence gates, return visits and starting-school coverage. The milestones below preserve the original plan.
+
 **Status:** Approved narrative and campaign foundation merged on 8 December 2026 through [PR #3](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/pull/3), merge commit `2e82fab33edce4d0ff1c385c3454252d913a6306`, into `Trial-Branch-Testing-Purposes-Only`.
 
 The story foundation provides authored dialogue, dedicated card encounters and saved chapter progression. The geography milestone brings the corrected authored mainland, settlements and Border Passes into campaign walking. The following milestones connect chapter actions and persistent consequences to those locations. [Current map integration](world_building.md#6-world-generation-pipeline)

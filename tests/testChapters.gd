@@ -51,6 +51,8 @@ func _run() -> void:
 	_test_final_paths()
 	_test_deadline_paths()
 	_test_story_catalog_and_visibility()
+	_test_story_consistency()
+	_test_school_trials()
 	print("%s: chapter progression (%d checks, %d failures)" % ["PASS" if _failed == 0 else "FAIL", _checks, _failed])
 	get_tree().quit(0 if _failed == 0 else 1)
 
@@ -385,3 +387,124 @@ func _test_story_catalog_and_visibility() -> void:
 	_expect(TianxuWorld.echo(female).asset_id == "echo_of_the_seed", "tribunal construct no longer selects a player-shaped female counterpart")
 	var ending: Dictionary = ChapterStory.ending("breach")
 	_expect(not str(ending["text"]).contains("Mortal Heart") and not str(ending["text"]).contains("Seed"), "prefinal failure text does not disclose identity")
+
+
+func _test_story_consistency() -> void:
+	for realm: int in range(9):
+		var player := _player(realm)
+		var campaign := CampaignHarness.new(player)
+		_scene(player, "briefing", "briefing")
+		_scene(player, "expedition", "expedition")
+		var enemy_id := "story_mission_" + ChapterProgress.chapter_id(realm)
+		var token := ChapterProgress.begin_attempt(player, "story_mission", enemy_id)
+		_expect(ChapterProgress.finish_attempt(player, token, enemy_id, true), "field victory before investigation")
+		_expect(not campaign.request_world_story_action("testimony"), "no testimony before reading the evidence")
+		if realm == 0:
+			_expect(campaign.read_evacuation_order(), "evacuation order is available after rescue")
+			_expect(StoryWorldBindings.battle_location(0, true).begins_with("Mill Road"), "Duan guards the mill crossing")
+		else:
+			var plan: Dictionary = StoryRegionalMaps.SITES[realm]
+			var town := StoryRegionalMaps.town_for(player, plan)
+			_expect(plan["service"] in StoryWorldBindings.local_news(player, town), "residents give the correct entrance")
+			_expect(plan["name"] in StoryWorldBindings.battle_location(realm, false), "mission names its actual site")
+			if realm < 8:
+				_expect(ChapterStory.boss_name(realm).begins_with(plan["contacts"][3][0]), "local antagonist matches campaign boss")
+			campaign.inspect_regional_record(realm, 0)
+			campaign.inspect_regional_record(realm, 0)
+			campaign.inspect_regional_record(realm, 99)
+			_expect(not campaign.request_world_story_action("testimony"), "one record and duplicates cannot substitute for both")
+			campaign.inspect_regional_record(realm, 1)
+		_expect(campaign.request_world_story_action("testimony"), "inspected records unlock the witness")
+		campaign.free()
+	var doses := ChapterStory.scene("c03_testimony").filter(
+		func(line: Dictionary) -> bool: return "her father will thank me" in str(line["text"]).to_lower())
+	_expect(doses.size() == 1 and doses[0]["speaker"] == "Ji Mengyi", "only the physician speaks about her patient")
+	for scene_id: String in ChapterStory.SCENES:
+		if scene_id in ["c09_revelation", "c09_choice", "c09_resolution", "c09_ending_defy", "c09_ending_bind", "c09_ending_obey"]:
+			continue
+		_expect(not ChapterStory.scene(scene_id).any(
+			func(line: Dictionary) -> bool: return "mortal heart" in str(line["text"]).to_lower()),
+			"the protagonist's origin stays concealed in " + scene_id)
+	_expect(TianxuWorld.DEPTH_LORD_ART[5] != TianxuCast.asset_for_name("Nhalira"), "the trial guardian is distinct from the allied matriarch")
+
+
+func _test_school_trials() -> void:
+	var player := _player(5)
+	var campaign := CampaignHarness.new(player)
+	var board := BattleState.new()
+	board.combatants = [{"max_hp": 100, "shield": 0, "statuses": {"intent": {"count": 3}}},
+		{"max_hp": 100, "qi": 0, "statuses": {}, "def": 10, "base_b": 10}]
+	_expect(TianxuQuests.progress("sword_s3", player, board, [], {}) == 1, "Sword requests read Intent from live statuses")
+	var beast := TianxuWorld.hunt_enemy(5, 10, 0, true)
+	var lord := TianxuWorld.hunt_enemy(5, 10, 0)
+	campaign._encounter = {"kind": "hunt", "zone": 5, "depth": 10, "enemy": beast}
+	campaign._hunt_rewards(beast, 5, 10)
+	_expect(not player.campaign["clears"].has("5:10"), "a roaming victory cannot open a boss rematch")
+	_expect(player.get_item_count("spirit_trial") == 0 and player.get_item_count("depth_lord_core") == 0,
+		"ordinary beasts on the last floor cannot grant Lord rewards")
+	campaign._hunt_rewards(lord, 5, 10)
+	_expect(player.campaign["clears"].get("5:10") == 1, "one Lord victory opens its rematch")
+	_expect(player.get_item_count("spirit_trial") == 1 and player.get_item_count("depth_lord_core") == 1,
+		"the Fangspine Lord grants both rewards")
+	for roaming: bool in [true, false]:
+		var hunt := {"zone": 4, "depth": 10, "enemy": TianxuWorld.hunt_enemy(4, 10, 0, roaming)}
+		_expect(TianxuQuests.progress("blade_d1", player, board, [], hunt) == int(not roaming), "only a real Lord counts for Blade")
+	var quests: Dictionary = player.campaign["quests"]
+	for id: String in TianxuQuests.OBJECTIVES:
+		if TianxuQuests.OBJECTIVES[id][2] != "duel":
+			continue
+		quests[id] = 0
+		var school := id.get_slice("_", 0)
+		player.map_id = TianxuQuests.TRIAL_TOWNS.get(id, school + "_city")
+		campaign._encounter = {}
+		if id == "palm_d1":
+			campaign._school_duel("manual", id)
+			_expect(campaign._encounter.is_empty(), "Lotus Guardian waits for meditation")
+			var day := player.total_days
+			campaign._lotus_meditation()
+			campaign._lotus_meditation()
+			_expect(player.total_days == day + 30 and TianxuQuests.trial_ready(_round_trip(player), id), "Lotus meditation costs 30 days once and persists")
+		if id == "sword_d1":
+			player.map_id = "sword_city"
+			campaign._school_duel("manual", id)
+			_expect(campaign._encounter.is_empty(), "Sword Spirit cannot appear outside Moonglass")
+			player.map_id = "sword_village2"
+		campaign._school_duel("manual", id)
+		var challenger: EnemyGenome = campaign._encounter.get("enemy")
+		_expect(challenger != null and challenger.id == "school_trial_" + id
+			and challenger.display_name.begins_with(TianxuQuests.TRIAL_NAMES[id])
+			and challenger.asset_id == TianxuCast.instructor_asset(school), "named School Hall trial " + id)
+		if id == "fist_d1":
+			campaign._record_card_quests(board, [])
+			_expect(_round_trip(player).campaign["quests"]["titan_waves"] == 1, "a saved game retains the current Titan wave")
+			campaign._resolve_battle(false, board, [])
+			_expect(quests["titan_waves"] == 0, "defeat resets a partial Titan run")
+			campaign._school_duel("manual", id)
+			for wave: int in 10:
+				campaign._record_card_quests(board, [])
+				_expect(quests[id] == int(wave == 9), "only the last Titan wave completes the trial")
+		if id == "sword_d2":
+			player.deck.clear()
+			for slot: String in ["a1", "a2", "a3", "s1", "s2", "s3"]:
+				player.deck.append("sword_" + slot)
+				player.deck.append("sword_" + slot)
+			_expect(TianxuQuests.progress(id, player, board, [], campaign._encounter) == 1, "twelve Sword cards qualify")
+			player.deck[11] = "palm_s3"
+			_expect(TianxuQuests.progress(id, player, board, [], campaign._encounter) == 0, "an unplayed off-school card still disqualifies the deck")
+		if id == "thunder_d1":
+			campaign._record_card_quests(board, [])
+			_expect(quests[id] == 1, "Judge Peak counts a clean win")
+			var snapshots: Array[BattleEvent] = []
+			for hp: int in [60, 90]:
+				var event := BattleEvent.new("campaign_snapshot")
+				event.details = {"hp": hp, "round": 1, "enemy_shield": 0, "enemy_statuses": {}, "statuses": {}}
+				snapshots.append(event)
+			campaign._record_card_quests(board, snapshots)
+			_expect(quests[id] == 0, "healing breaks the Judge Peak streak")
+	quests["palm_s6"] = 0
+	for depth: int in [1, 1, 2, 3, 4, 5, 6, 7]:
+		campaign._encounter = {"kind": "hunt", "zone": 5, "depth": depth, "enemy": beast}
+		campaign._record_card_quests(board, [])
+		_expect(quests["palm_s6"] == depth, "each Zone 6 depth yields only one page")
+	_expect(quests["fist_d1"] == 1 and quests["thunder_d1"] == 0, "ordinary fights preserve completed trials and cannot advance Judge Peak")
+	campaign.free()

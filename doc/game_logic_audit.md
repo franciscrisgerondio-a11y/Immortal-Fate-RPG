@@ -1,5 +1,7 @@
 # Tianxu game logic and feature audit
 
+For current evidence gates, school trials, deliveries and Lord victories, see [chapter rules](chapters.md), [school requests](mechanics.md#school-trials-and-deliveries) and the [verification record](narrative_verification.md#story-consistency). The original findings below describe the audited revision.
+
 > Historical/reference material. The current campaign is **The Ninth Oath**. Its story, renamed cast, final-only revelation, chapter gates and save migration are documented in [story.md](story.md), [mechanics.md](mechanics.md) and [chapters.md](chapters.md). Earlier narrative names and rules below are preserved for context.
 
 Audit of the testing branch at `7ef2c86`, December 7, 2026. This report covers New Story, the generated overworld, the Hollow Maw, all eight realm gates, school quests and decks, the combat engine, save and recovery flows, AI Arena, Boss Duels, and the legacy Hamlet playtest. It compares the running branch with the [current design](game_design.md), [mechanics](mechanics.md), [story](story.md), [world-building specification](world_building.md), and the combat targets in the [original notes](original_design_notes.md#11-verification-checklist-simulate-before-building). Proposed behavior is a backlog for future implementation.

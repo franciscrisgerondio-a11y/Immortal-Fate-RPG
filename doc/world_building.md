@@ -309,7 +309,7 @@ Spawn rules:
 * Count per depth map: walkable tiles divided by 150, with a minimum of 8 and a maximum of 60.
 * Each depth mixes 3 clans (chosen once per depth when the world is made).
 * Spawn tiers: Common 90 percent, Elite 8 percent (glowing outline, Alpha suffix, 2 times the drop rolls) and Wandering Spirit 1 percent (appears in the third slot of the day only, its first Comprehension roll always succeeds). The remaining 1 percent is empty.
-* Depth Lord: 1 per zone at depth 10. Kharuz rules Zone 4, a Fangspine Trial Guardian tests the player in Zone 6, and Vezhar guards Zone 7. Nhalira is an ally from the Fangspine clans, not a repeatable hunt target. These depth encounters are distinct from the named chapter antagonists. The others are generated names such as the Ashgrass Lord. The ninth zone is reserved for the final story encounters. Ravak can only be fought through the final quest; ordinary Maw hunts cannot complete it.
+* Each of Zones 1–8 has one named Depth Lord at Depth 10. In order they are the Ash Wolf King, Poison Root Hydra, Crystal Lizard, Kharuz, Black Water Leviathan, Fangspine Trial Guardian, Vezhar and Void-Fanged Horror. The guardian uses the bone dragon artwork. Nhalira remains an ally and witness. Zone 9 belongs to the final quest. Quick Hunt and the walking map use the same clan names and Lord roster. [Hunt rewards](mechanics.md)
 
 Overworld behavior:
 * States: Sleep, Idle, Wander (random walk within 4 tiles of home), Alert, Chase and Return.
@@ -494,10 +494,10 @@ Nodes (click to gather, respawn at day change):
 * Wind Spirits and Lightning Stones in the Maw zones named in quests.
 
 Treasure:
-* The first kill of each Depth Lord drops a Treasure (9 total).
+* Each of the eight huntable Depth Lords grants a Maw Treasure and a Depth Lord Core on victory. Regular deep hunts can also grant Maw Treasures.
 * Each dominion has 3 Treasure Caches in hidden hollows (36 total).
 * Some quests give a Treasure (see mechanics.md section 8).
-* This gives more than 45 Treasures by the end, which is more than the realm gates need.
+* Repeated hunts can supply the treasures required for realm gates.
 
 Chests and hidden items:
 * Chests may hold Spirit Stones, pills, herbs and sometimes a rare card pack.

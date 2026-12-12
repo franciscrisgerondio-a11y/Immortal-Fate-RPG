@@ -1637,12 +1637,16 @@ func _use_fixture(fixture: Dictionary) -> void:
 		"story_ward":
 			var recorded: bool = _campaign.confirm_witness_ward(fixture["ward"])
 			if recorded:
+				for bearer: NpcActor in _npcs:
+					if bearer.npc_id == StoryFinalMaps.WARDLINE + ":" + str(fixture["ward"]):
+						bearer.dialogue_lines.assign([fixture["line"]])
 				var tile: Vector2i = _player_actor.tile_pos + _player_actor.facing_dir
 				for prop: Dictionary in _current_map.props:
 					if prop["tile"] == tile:
 						prop["asset"] = "lantern_tower_lit"
 				_map_view._render_props()
-			_show_dialogue([fixture["line"]], GameState.OVERWORLD, fixture["name"])
+			var response: String = fixture["line"] if recorded else "The ward confirmation could not be saved. Please try again."
+			_show_dialogue([response], GameState.OVERWORLD, fixture["name"])
 		"story_final":
 			_continue_throne()
 		"story_ending":
@@ -1720,7 +1724,8 @@ func _start_maw_hunt(npc: NpcActor = null) -> void:
 	_cancel_approach()
 	_cover_campaign_walk()
 	_campaign._hunt(_current_map.id.get_slice("_", 1).to_int(), _current_map.id.get_slice("_", 2).to_int(), "hunt",
-		npc.beast_roll if npc != null else -1, npc.npc_name if npc != null else "", npc.npc_id if npc != null else "")
+		npc.beast_roll if npc != null else -1, npc.npc_name if npc != null else "", npc.npc_id if npc != null else "",
+		npc == null or npc.role == "maw_beast")
 
 
 func _try_interact_with_npc(tile: Vector2i) -> bool:
@@ -1776,8 +1781,11 @@ func _talk_to_npc() -> void:
 		"campaign_meditation":
 			_show_campaign_panel("Cultivation")
 		"campaign_rest":
+			var news := StoryWorldBindings.local_news(_profile, _profile.map_id)
 			if not bool(_campaign_places[_profile.map_id]["city"]):
 				_show_campaign_panel("Cultivation")
+			elif not news.is_empty():
+				_show_npc_dialogue(npc, [news])
 			elif _current_map.display_name == "Inn":
 				_show_npc_dialogue(npc, ["The inn is quiet tonight. The Meditation Hall has rooms for seclusion."])
 			else:
@@ -1804,6 +1812,14 @@ func _talk_to_npc() -> void:
 			_show_npc_dialogue(npc, ["You are fully rested. The Inn is now your respawn point."])
 		"merchant":
 			_open_shop()
+		"", "world_guard":
+			var news := ""
+			if _campaign != null and _current_map.id.ends_with("_city"):
+				news = StoryWorldBindings.local_news(_profile, _current_map.id)
+			if news.is_empty():
+				_show_npc_dialogue(npc, npc.dialogue_lines)
+			else:
+				_show_npc_dialogue(npc, [news])
 		_:
 			_show_npc_dialogue(npc, npc.dialogue_lines)
 

@@ -201,7 +201,7 @@ func _sector(area: Rect2i, district: String, flip: bool) -> void:
 				for offset: int in [-5, 3]:
 					_garden(Rect2i(center + offset, north + 3, 3, mini(5, south - north - 4)), "tree_blossom")
 				_post("sect", "Sect Disciple", "mentor", Vector2i(center, south - 2),
-					"The instructor is inside the School Hall. The Pillar Hall is across the same courtyard.")
+					"The School Hall handles technique requests. Ask at the Pillar Hall for an audience.")
 			"A":
 				_lots(area, [4, 5], north, aisle)
 				_lots(area, [2, 3], south, aisle)

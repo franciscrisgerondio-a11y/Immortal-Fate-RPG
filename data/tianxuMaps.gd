@@ -38,12 +38,6 @@ const FIELD_ARTS: Dictionary = {
 	"j": ["fire", "Burn Brush"], "i": ["water", "Frost Bridge"], "p": ["thunder", "Spark"],
 	"u": ["wind", "Glide"], "c": ["earth", "Rock Smash"], "v": ["wood", "Sprout Bridge"],
 }
-const BEAST_PREFIXES: Array[String] = ["Ashgrass", "Hollowroot", "Glasshide", "Cinder", "Drowned", "Fangspine", "Whisper", "Voidtooth", "Throne"]
-const CLANS: Array[String] = [
-	"Galetalon hawk", "Stormhorn ram", "Thornback boar", "Gashfang wolf", "Briarhorn stag",
-	"Lotus serpent", "Razorwing crane", "Stonehide ape", "Tidecoil eel", "Quakeback tortoise",
-	"Needle spider", "Emberhide drake",
-]
 
 var seed_value: int
 var places: Dictionary
@@ -690,8 +684,8 @@ func depth_map(zone: int, depth: int) -> MapDef:
 				continue
 			placed[pos] = true
 			var roll: int = index % 3
-			var clan: int = (zone * 3 + depth + roll) % CLANS.size()
-			var beast: Dictionary = _npc("%s_beast_%d" % [map.id, index], "%s %s" % [BEAST_PREFIXES[zone], CLANS[clan]], pos, "maw_beast")
+			var clan: int = (zone * 3 + depth + roll) % TianxuWorld.GRID.size()
+			var beast: Dictionary = _npc("%s_beast_%d" % [map.id, index], TianxuWorld.beast_name(zone, clan), pos, "maw_beast")
 			beast["beast_roll"] = roll
 			beast["asset_id"] = TianxuWorld.BEAST_ART[clan]
 			map.npcs.append(beast)

@@ -48,7 +48,7 @@ static func _opening(profile: PlayerProfile, count: int) -> Dictionary:
 
 static func _finale(profile: PlayerProfile, count: int) -> Dictionary:
 	if count == 4:
-		return site(StoryFinalMaps.ENDING, "Settle the Oath", {"action": "story_ending"})
+		return site(StoryFinalMaps.ENDING, StoryFinalMaps.ending_fixture(profile), {"action": "story_ending"})
 	for ward: Array in StoryFinalMaps.WARDS:
 		if not profile.campaign["story_flags"].get(StoryFinalMaps.ward_key(ward[0]), false):
 			return site(StoryFinalMaps.WARDLINE, "%s’s Witness Ward" % ward[1], {"action": "story_ward", "field": "ward", "value": ward[0]})

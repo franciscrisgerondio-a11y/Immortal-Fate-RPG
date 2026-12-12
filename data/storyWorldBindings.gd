@@ -3,6 +3,7 @@ extends RefCounted
 
 const SHELTER: String = "story_c01_shelter"
 const ROAD: String = "story_c01_road"
+const ROAD_NAME: String = "Mill Road"
 const ORDER_FLAG: String = "c01_evacuation_order_read"
 const ROAD_CAPTAIN: String = "Debt Collector's Captain"
 const CHAPTER_SITES: Dictionary = {0: [SHELTER, ROAD]}
@@ -32,6 +33,40 @@ static func can_enter(profile: PlayerProfile, id: String) -> bool:
 
 static func home(profile: PlayerProfile) -> String:
 	return profile.main_school + "_city"
+
+
+static func evidence_read(profile: PlayerProfile) -> bool:
+	if profile.realm == 0:
+		return bool(profile.campaign["story_flags"].get(ORDER_FLAG, false))
+	return StoryRegionalMaps.records_read(profile, profile.realm)
+
+
+# Ask for directions at the host settlement. Resolve from the current chapter
+# on every conversation so that a cached town cannot give yesterday's lead.
+static func local_news(profile: PlayerProfile, town: String) -> String:
+	if not str(profile.campaign.get("result", "")).is_empty():
+		return "The crossing is open. Two signatures go on every emergency order now." if profile.campaign.get("sovereign", false) else ""
+	if profile.realm == 0 and town == home(profile):
+		match ChapterProgress.completed_quests(profile):
+			0: return "%s is keeping the Pillar Hall open. Bring the evacuation tally there." % TianxuCast.instructor_name(profile.main_school)
+			1: return "Three carts are missing. Take the back door of the Inn to the Relief Shelter, then follow the east road to the mill."
+			_: return "The families are safe in the Relief Shelter behind the Inn. The mill crossing is open again."
+	if StoryRegionalMaps.SITES.has(profile.realm):
+		var site: Dictionary = StoryRegionalMaps.SITES[profile.realm]
+		if town == StoryRegionalMaps.town_for(profile, site):
+			return "The way to the %s is through the %s." % [site["name"], site["service"]]
+	if town == home(profile):
+		return "The relief watch keeps the mill crossing open. The shelter is through the Inn."
+	return ""
+
+
+static func battle_location(realm: int, confrontation: bool) -> String:
+	if realm == 0:
+		return ROAD_NAME + (" · Damaged Gate" if confrontation else " · Barricade")
+	if realm == 8 and confrontation:
+		return StoryFinalMaps.THRONE_NAME
+	var plan: Dictionary = StoryRegionalMaps.SITES[realm]
+	return plan["name"] + " · " + str(plan["boss" if confrontation else "mission"]).trim_prefix("the ").capitalize()
 
 
 static func destination(profile: PlayerProfile) -> String:
@@ -104,7 +139,7 @@ static func _shelter(profile: PlayerProfile, host_room: String) -> MapDef:
 	MapBuilder.fill_rect(grid, Rect2i(3, 3, 5, 4), "=")
 	MapBuilder.fill_rect(grid, Rect2i(15, 3, 6, 4), "=")
 	TianxuMaps._door(map, grid, Vector2i(11, 16), host_room, SHELTER + "_return", "Back to the Inn")
-	TianxuMaps._door(map, grid, Vector2i(23, 8), ROAD, "arrival", "Mill Road")
+	TianxuMaps._door(map, grid, Vector2i(23, 8), ROAD, "arrival", ROAD_NAME)
 	map.spawns = {"arrival": Vector2i(11, 15), "road_return": Vector2i(22, 8)}
 	_fixture(map, grid, Vector2i(4, 3), "market_stall")
 	_fixture(map, grid, Vector2i(18, 3), "market_stall")
@@ -112,18 +147,21 @@ static func _shelter(profile: PlayerProfile, host_room: String) -> MapDef:
 	_fixture(map, grid, Vector2i(20, 12), "well_courtyard")
 	_fixture(map, grid, Vector2i(8, 14), "bamboo_signpost", "Shelter Directions", "South to the Inn. East to the mill and the damaged gate.")
 	var count: int = ChapterProgress.completed_quests(profile, 0)
-	var ruan_line: String = "Deng is waiting at the barricade. Take the east road to reach him."
 	if count >= 5:
-		ruan_line = "All the carts made it. The original debt order is in the Needlegate registry."
-	elif count >= 2:
-		ruan_line = "The carts are here. The testimony and Duan’s signed order are both in our keeping."
-	_npc(map, "c01_ruan", "Ruan Qinghe", Vector2i(8, 8), ruan_line, "story_contact")
-	_npc(map, "c01_ji", "Ji Mengyi", Vector2i(15, 5), "Put your spare blankets in the bay by the entrance. I need to keep this aisle clear.")
+		_npc(map, "c01_steward", "Shelter Steward", Vector2i(8, 8),
+			"All three carts made it. We keep Duan’s signed order here so every family can read it.", "", "inn_keeper")
+	else:
+		var ruan_line: String = "Deng is waiting at the barricade. Take the east road to reach him."
+		if count >= 2:
+			ruan_line = "The carts are here. The testimony and Duan’s signed order are both in our keeping."
+		_npc(map, "c01_ruan", "Ruan Qinghe", Vector2i(8, 8), ruan_line, "story_contact")
+		_npc(map, "c01_ji", "Ji Mengyi", Vector2i(15, 5), "Put your spare blankets in the bay by the entrance. I need to keep this aisle clear.")
 	if count >= 2:
 		_fixture(map, grid, Vector2i(6, 6), "scroll_pedestal", "Evacuation Order", "Hold everyone on the east road until Captain Duan signs their release. A second sheet in the fold promises to cancel his family’s debt.", "story_order")
 		_fixture(map, grid, Vector2i(7, 12), "crate_open")
-		_npc(map, "c01_xu_shelter", "Xu Yunniang", Vector2i(5, 5), "Xiaoman is asleep. She kept asking whether the rope was still there.")
 		_npc(map, "c01_survivor_shelter", "Rescued Cart Driver", Vector2i(17, 11), "I knew Deng’s voice from the mill. I got the ox to stand when I heard him call.", "", "farmer")
+	if count >= 2 and count < 5:
+		_npc(map, "c01_xu_shelter", "Xu Yunniang", Vector2i(5, 5), "Xiaoman is asleep. She kept asking whether the rope was still there.")
 		var deng_line: String = "The order we recovered is inside the shelter. Ruan has been keeping it for the witnesses."
 		if count >= 4:
 			deng_line = "Duan surrendered his ward key and gave us a sealed order for the registry."
@@ -137,7 +175,7 @@ static func _shelter(profile: PlayerProfile, host_room: String) -> MapDef:
 static func _road(profile: PlayerProfile) -> MapDef:
 	var map: MapDef = MapDef.new()
 	map.id = ROAD
-	map.display_name = "Evacuation Road"
+	map.display_name = ROAD_NAME
 	map.biome = profile.main_school
 	map.fixed_geography = true
 	var size := Vector2i(28, 19)
@@ -169,7 +207,8 @@ static func _road(profile: PlayerProfile) -> MapDef:
 	if count >= 2 and count < 4:
 		_npc(map, "c01_duan", "Duan Jinheng", Vector2i(24, 5), "The ward key is with me.", "story_contact", "echo_hollow_disciple")
 	if count >= 4:
-		_fixture(map, grid, Vector2i(24, 5), "stone_stele", "Repaired Ward", "The relief watch has secured the gate. Deng has taken Duan to the shelter to give his statement.")
+		var record := "Deng has taken Duan to the shelter to give his statement." if count == 4 else "Duan’s statement is on file. The mill crossing remains open to all."
+		_fixture(map, grid, Vector2i(24, 5), "stone_stele", "Repaired Ward", "The relief watch has secured the gate. " + record)
 	map.rows = MapBuilder.to_rows(grid)
 	return map
 

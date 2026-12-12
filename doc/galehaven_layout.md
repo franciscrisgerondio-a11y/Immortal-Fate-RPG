@@ -20,6 +20,8 @@ crossing of the south gate.
 
 ## Verification
 
+Run `godot --headless --path . --script res://tests/testMaps.gd` to check entrances, residents, fixtures and all four roads on the walking grid. The mainland check verifies Galehaven’s street data and art alignment in the streamed window. Other capitals use the registered painted image. Run `godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale --wind` to exercise all nine chapters from Galehaven.
+
 After importing in Godot, run
 `godot --headless --path . res://tests/exteriorRunner.tscn`.
 Run `godot --headless res://tests/galehavenDensityProof.tscn` to reconstruct every close-view chunk, check the cumulative texel count, and verify texture installation and release when scrolling.

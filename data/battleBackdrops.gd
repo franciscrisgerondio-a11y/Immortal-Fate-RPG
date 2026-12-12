@@ -23,6 +23,17 @@ const ALTARS: Array[String] = [
 	"BB10-04", "BB03-03", "BB10-08", "BB04-08",
 ]
 
+# Campaign fights take place where the witnesses sent the player. Exhibition
+# Echo trials retain the realm altar backgrounds.
+const EXPEDITIONS: Array[String] = [
+	"BB01-03", "BB01-09", "BB06-02", "BB01-08", "BB08-08",
+	"BB07-03", "BB02-08", "BB05-07", "BB06-07",
+]
+const CONFRONTATIONS: Array[String] = [
+	"BB05-03", "BB01-09", "BB06-09", "BB04-05", "BB08-08",
+	"BB07-07", "BB05-06", "BB07-06",
+]
+
 # Normalized source coordinates. The x value leaves room at both sides of
 # narrow floors. The y value is a line on the painted near ground.
 const DEFAULT_GROUND: Vector2 = Vector2(0.068, 0.74)

@@ -9,7 +9,7 @@ const BEAST_ART: Array[String] = [
 ]
 const DEPTH_LORD_ART: Array[String] = [
 	"depth_ash_wolf_king", "depth_poison_root_hydra", "depth_crystal_lizard",
-	"skarn", "depth_black_water_leviathan", "queen_vell", "orrun",
+	"skarn", "depth_black_water_leviathan", "depth_bone_dragon", "orrun",
 	"depth_void_fanged_horror", "depth_armored_beast_guard",
 ]
 const ECHO_ART: Array[String] = [
@@ -27,19 +27,25 @@ const MAW_NAMES: Array[String] = [
 	"Ashgrass Fringe", "Hollowroot Marsh", "Glasshide Badlands", "Cinder Furnace",
 	"Drowned Sky Lake", "Fangspine Ridge", "Whisper Archive", "Voidtooth Rift", "Ravak's Throne Maw",
 ]
+const BEAST_PREFIXES: Array[String] = ["Ashgrass", "Hollowroot", "Glasshide", "Cinder", "Drowned", "Fangspine", "Whisper", "Voidtooth", "Throne"]
+const DEPTH_LORD_NAMES: Array[String] = [
+	"Ash Wolf King", "Poison Root Hydra", "Crystal Lizard", "Kharuz, the Furnace Colossus",
+	"Black Water Leviathan", "Fangspine Trial Guardian", "Vezhar, Keeper of Borrowed Voices",
+	"Void-Fanged Horror", "Ravak's Maw Guardian",
+]
 const DOMINIONS: Dictionary = {
 	"blade": ["Crimson Moon Hall", "Redmoon Citadel", "Rustwater", "Ashen Forge", "Bell Hollow", TianxuCast.SCHOOLS["blade"][0], TianxuCast.SCHOOLS["blade"][2], "Gashfang wolf"],
 	"spear": ["Azure Dragon Lodge", "Dragonrest", "Thornfield", "Lancewatch", "Mistcross", TianxuCast.SCHOOLS["spear"][0], TianxuCast.SCHOOLS["spear"][2], "Thornback boar"],
-	"sword": ["Silent Star Pavilion", "Starcut", "Quietbrook", "Moonglass", "Sheathe", TianxuCast.SCHOOLS["sword"][0], TianxuCast.SCHOOLS["sword"][2], "Starfang lynx"],
-	"fist": ["Titan Gate Temple", "Titangate", "Boulder Ford", "Ironrest", "Gravel End", TianxuCast.SCHOOLS["fist"][0], TianxuCast.SCHOOLS["fist"][2], "Stoneknuckle ape"],
-	"palm": ["Hollow Lotus Convent", "Lotusrise", "Pale Step", "Soft Rain", "Quiet Ferry", TianxuCast.SCHOOLS["palm"][0], TianxuCast.SCHOOLS["palm"][2], "Lotusback turtle"],
-	"finger": ["Needle Void Court", "Needlegate", "Sealwick", "Meridian Rest", "Pale Thread", TianxuCast.SCHOOLS["finger"][0], TianxuCast.SCHOOLS["finger"][2], "Needlewing mantis"],
+	"sword": ["Silent Star Pavilion", "Starcut", "Quietbrook", "Moonglass", "Sheathe", TianxuCast.SCHOOLS["sword"][0], TianxuCast.SCHOOLS["sword"][2], "Razorwing crane"],
+	"fist": ["Titan Gate Temple", "Titangate", "Boulder Ford", "Ironrest", "Gravel End", TianxuCast.SCHOOLS["fist"][0], TianxuCast.SCHOOLS["fist"][2], "Stonehide ape"],
+	"palm": ["Hollow Lotus Convent", "Lotusrise", "Pale Step", "Soft Rain", "Quiet Ferry", TianxuCast.SCHOOLS["palm"][0], TianxuCast.SCHOOLS["palm"][2], "Lotus serpent"],
+	"finger": ["Needle Void Court", "Needlegate", "Sealwick", "Meridian Rest", "Pale Thread", TianxuCast.SCHOOLS["finger"][0], TianxuCast.SCHOOLS["finger"][2], "Needle spider"],
 	"fire": ["Ember Throne Sect", "Cinderhold", "Kilnside", "Smokefold", "Embergrass", TianxuCast.SCHOOLS["fire"][0], TianxuCast.SCHOOLS["fire"][2], "Emberhide drake"],
-	"water": ["Nine Springs Hall", "Springmere", "Frostpier", "Rippleford", "Deepwell", TianxuCast.SCHOOLS["water"][0], TianxuCast.SCHOOLS["water"][2], "Frostscale serpent"],
-	"thunder": ["Heavenly Tribulation Peak", "Stormcrown", "Static Row", "Bolt Rest", "Copperfield", TianxuCast.SCHOOLS["thunder"][0], TianxuCast.SCHOOLS["thunder"][2], "Thunderhorn stag"],
-	"wind": ["Skyfall Gale Court", "Galehaven", "Driftwood", "Sandwhisper", "Kitefall", TianxuCast.SCHOOLS["wind"][0], TianxuCast.SCHOOLS["wind"][2], "Galecrest hawk"],
-	"earth": ["Mountain Bastion Hall", "Stonehearth", "Quarry End", "Deepfurrow", "Cairnwatch", TianxuCast.SCHOOLS["earth"][0], TianxuCast.SCHOOLS["earth"][2], "Cairnback ox"],
-	"wood": ["Ten Thousand Flowers Garden", "Bloomwell", "Thornhollow", "Sproutmere", "Petalrest", TianxuCast.SCHOOLS["wood"][0], TianxuCast.SCHOOLS["wood"][2], "Thornbloom spider"],
+	"water": ["Nine Springs Hall", "Springmere", "Frostpier", "Rippleford", "Deepwell", TianxuCast.SCHOOLS["water"][0], TianxuCast.SCHOOLS["water"][2], "Tidecoil eel"],
+	"thunder": ["Heavenly Tribulation Peak", "Stormcrown", "Static Row", "Bolt Rest", "Copperfield", TianxuCast.SCHOOLS["thunder"][0], TianxuCast.SCHOOLS["thunder"][2], "Stormhorn ram"],
+	"wind": ["Skyfall Gale Court", "Galehaven", "Driftwood", "Sandwhisper", "Kitefall", TianxuCast.SCHOOLS["wind"][0], TianxuCast.SCHOOLS["wind"][2], "Galetalon hawk"],
+	"earth": ["Mountain Bastion Hall", "Stonehearth", "Quarry End", "Deepfurrow", "Cairnwatch", TianxuCast.SCHOOLS["earth"][0], TianxuCast.SCHOOLS["earth"][2], "Quakeback tortoise"],
+	"wood": ["Ten Thousand Flowers Garden", "Bloomwell", "Thornhollow", "Sproutmere", "Petalrest", TianxuCast.SCHOOLS["wood"][0], TianxuCast.SCHOOLS["wood"][2], "Briarhorn stag"],
 }
 const ECHOES: Array[String] = [
 	ChapterStory.CHAPTERS[0]["boss_name"],
@@ -63,7 +69,7 @@ const GATE_QUESTS: Array[String] = [
 	"Gather an Aura|Choose the Soul|Council Audience|Soul Lake",
 	"First Spirit Trial|Second Spirit Trial|Third Spirit Trial|Choose a Passive|Severing Peak",
 	"Whisper Archive|Unaltered Records|Dao Library",
-	"The Mentor's Relic|Void Refinement|Void Rift",
+	"Relief Council Void Anchor|Void Refinement|Void Rift",
 	"The Last Tribulation|Judgment Terrace",
 ]
 
@@ -134,23 +140,27 @@ static func _scene_text(id: String, profile: PlayerProfile) -> Array[String]:
 	return paragraphs
 
 
-static func hunt_enemy(zone: int, depth: int, roll: int) -> EnemyGenome:
+static func beast_name(zone: int, clan: int) -> String:
+	return "%s %s" % [BEAST_PREFIXES[zone], DOMINIONS[GRID[clan]][7]]
+
+
+static func hunt_enemy(zone: int, depth: int, roll: int, roaming: bool = false) -> EnemyGenome:
 	var enemy: EnemyGenome = EnemyGenome.new()
-	var school: String = GRID[(zone * 3 + depth + roll) % GRID.size()]
+	var clan := (zone * 3 + depth + roll) % GRID.size()
+	var school: String = GRID[clan]
 	enemy.main_school = school
 	enemy.schools = [school]
 	enemy.realm = zone
 	enemy.stage = 0 if depth <= 3 else (1 if depth <= 7 else 2)
 	enemy.deck = RealmPreview.make_deck(school, zone)
-	enemy.display_name = DOMINIONS[school][7]
+	enemy.display_name = beast_name(zone, clan)
 	enemy.id = "maw_%d_%d_%s" % [zone + 1, depth, school]
 	enemy.evolved = true
-	enemy.is_boss = depth == 10
-	enemy.asset_id = BEAST_ART[(zone * 3 + depth + roll) % BEAST_ART.size()]
-	if depth == 10:
+	enemy.is_boss = depth == 10 and not roaming
+	enemy.asset_id = BEAST_ART[clan]
+	if enemy.is_boss:
 		enemy.asset_id = DEPTH_LORD_ART[zone]
-		var generals: Dictionary = {3: "Kharuz, the Furnace Colossus", 5: "Fangspine Trial Guardian", 6: "Vezhar, Keeper of Borrowed Voices", 8: "Ravak's Maw Guardian"}
-		enemy.display_name = str(generals.get(zone, enemy.display_name + " Depth Lord"))
+		enemy.display_name = DEPTH_LORD_NAMES[zone]
 	return enemy
 
 

@@ -214,7 +214,7 @@ func story_scene_returns_to_world() -> bool:
 
 
 func request_world_story_action(action: String) -> bool:
-	if not StoryWorldBindings.integrated(profile.realm):
+	if not StoryWorldBindings.integrated(profile.realm) or not str(profile.campaign.get("result", "")).is_empty():
 		return false
 	var count: int = ChapterProgress.completed_quests(profile)
 	var prefix: String = ChapterProgress.chapter_id(profile.realm)
@@ -229,7 +229,9 @@ func request_world_story_action(action: String) -> bool:
 				return _screen.visible
 			return _request_story_scene(prefix + "_expedition", "expedition", true)
 		"testimony":
-			return count == 2 and _request_story_scene(prefix + "_testimony", "testimony", true)
+			if count != 2 or not StoryWorldBindings.evidence_read(profile):
+				return false
+			return _request_story_scene(prefix + "_testimony", "testimony", true)
 		"challenge":
 			if count != 3 or not _gate_blocker(true).is_empty():
 				return false
@@ -247,7 +249,8 @@ func read_evacuation_order() -> bool:
 
 
 func inspect_regional_record(realm: int, index: int) -> void:
-	if profile.realm == realm and ChapterProgress.completed_quests(profile) == 2:
+	if profile.realm == realm and StoryRegionalMaps.SITES.has(realm) and index >= 0 \
+			and index < StoryRegionalMaps.SITES[realm]["records"].size() and ChapterProgress.completed_quests(profile) == 2:
 		_save_story_inspection(StoryRegionalMaps.evidence_key(realm, index))
 
 
@@ -305,12 +308,9 @@ func _start_story_mission(from_world: bool = false) -> void:
 	if not _encounter.is_empty() or not pending_story_scene().is_empty() or _screen.visible or _days_left() == 0:
 		return
 	var names: Array[String] = [StoryWorldBindings.ROAD_CAPTAIN, "Registry Enforcer", "Furnace Convoy Overseer",
-		"Floodgate Warden", "Warband Tracker", "Archive Custodian", "Regent's Quartermaster",
-		"Tribunal Vault Sentinel", "Maw Anchor Ravager"]
+		"Floodgate Warden", "Hunting Detachment Leader", "Archive Custodian", "Storehouse Guard Captain",
+		"Tribunal Vault Sentinel", "Throne Guard"]
 	var schools: Array[String] = ["spear", "water", "fire", "wood", "fist", "wind", "earth", "thunder", "fire"]
-	var locations: Array[String] = ["Evacuation Road", "Registry Transfer", "Furnace Convoy", "Floodgate Rescue",
-		"Fangspine Refuge", "Whisper Archive", "Regent's Supply Road", "Tribunal Record Vault", "Maw Seal Anchor"]
-	var backdrops: Array[String] = ["BB02-01", "BB01-09", "BB06-02", "BB08-02", "BB08-08", "BB07-03", "BB05-09", "BB04-10", "BB06-10"]
 	var enemy: EnemyGenome = EnemyGenome.new()
 	enemy.id = "story_mission_" + ChapterProgress.chapter_id(profile.realm)
 	enemy.display_name = names[profile.realm]
@@ -324,7 +324,8 @@ func _start_story_mission(from_world: bool = false) -> void:
 	if token.is_empty():
 		return
 	_encounter = {"kind": "story_mission", "enemy": enemy, "story_attempt": token,
-		"location": locations[profile.realm], "backdrop": backdrops[profile.realm], "from_world": from_world}
+		"location": StoryWorldBindings.battle_location(profile.realm, false),
+		"backdrop": BattleBackdrops.EXPEDITIONS[profile.realm], "from_world": from_world}
 	if not _checkpoint_story():
 		_encounter.clear()
 		ChapterProgress.clear_interrupted_attempt(profile)
@@ -552,7 +553,7 @@ func _render() -> void:
 		realm_name, stage_name, profile.xp,
 		profile.get_stage_max_xp(), profile.stones, profile.total_days, profile.time_slot, clock,
 	]
-	_news.text = _message.get_slice("\n", 0)
+	_news.text = _message
 	_news.visible = not _news.text.is_empty()
 	_section_heading.text = "Lantern Network" if _at_lantern else {"Settlement": "Town Directory", "Travel": "World Map", "Side Quests": "Requests"}.get(_section, _section)
 	for caption: String in _navigation:
@@ -611,7 +612,7 @@ func _render() -> void:
 			if profile.bag.is_empty():
 				StoryUi.caption(contents, "Your bag is empty.")
 			for item_id: String in profile.bag:
-				_line("%s × %d" % [item_id.replace("_", " ").capitalize(), profile.get_item_count(item_id)], contents)
+				_line("%s × %d" % [_item_name(item_id), profile.get_item_count(item_id)], contents)
 		"Journal": _journal()
 
 
@@ -627,10 +628,14 @@ func _journal() -> void:
 			_line("Your earlier journey through this realm is acknowledged.", page)
 		for quest: Dictionary in chapter["quests"]:
 			var scene_id: String = str(quest["scene"])
-			if ChapterProgress.scene_seen(profile, scene_id):
+			if scene_id == "c09_resolution":
+				scene_id = str(ChapterStory.ending(ChapterProgress.final_choice(profile)).get("scene", ""))
+			if scene_id.begins_with("c09_") and quest["kind"] in ["finale", "resolution"] and not ChapterProgress.identity_revealed(profile):
+				continue
+			if not scene_id.is_empty() and ChapterProgress.scene_seen(profile, scene_id):
 				_button("Read · " + str(quest["title"]), _request_story_scene.bind(scene_id, "replay"), true, page)
-	if ChapterProgress.identity_revealed(profile) and ChapterProgress.scene_seen(profile, "c09_revelation"):
-		_button("Read · The Ninth Oath", _request_story_scene.bind("c09_revelation", "replay"))
+			if scene_id == "c09_revelation" and ChapterProgress.scene_seen(profile, "c09_choice"):
+				_button("Read · The informed choice", _request_story_scene.bind("c09_choice", "replay"), true, page)
 	if not str(profile.campaign["result"]).is_empty():
 		_line(str(profile.campaign.get("ending_text", "")), _content_panel(_list, ChapterProgress.ending_title(str(profile.campaign["result"]))))
 
@@ -917,6 +922,8 @@ func _rift_depth_picker(parent: HBoxContainer) -> void:
 		var previous: int = int(profile.campaign["clears"].get("%d:%d" % [_zone, depth - 1], 0))
 		var open: bool = depth == 1 or previous >= 3
 		var caption: String = "Depth %d · %d clears" % [depth, clears]
+		if depth == 10:
+			caption = "Depth 10 · %d Lord victories" % clears
 		if not open:
 			caption = "Depth %d · Requires 3 clears of depth %d" % [depth, depth - 1]
 		depths.add_item(caption, depth)
@@ -927,13 +934,11 @@ func _rift_depth_picker(parent: HBoxContainer) -> void:
 	depths.item_selected.connect(func(index: int) -> void: _rift_depth = depths.get_item_id(index))
 
 
-func _hunt(zone: int, depth: int, kind: String, roll: int = -1, beast_name: String = "", beast_id: String = "") -> void:
-	var enemy: EnemyGenome = TianxuWorld.hunt_enemy(zone, depth, _rng.randi_range(0, 2) if roll == -1 else roll)
+func _hunt(zone: int, depth: int, kind: String, roll: int = -1, beast_name: String = "", beast_id: String = "", roaming: bool = false) -> void:
+	var enemy: EnemyGenome = TianxuWorld.hunt_enemy(zone, depth, _rng.randi_range(0, 2) if roll == -1 else roll, roaming)
 	if not beast_name.is_empty():
 		enemy.display_name = beast_name
-		if "_beast_" in beast_id:
-			enemy.asset_id = TianxuWorld.BEAST_ART[(zone * 3 + depth + roll) % TianxuWorld.BEAST_ART.size()]
-	if depth < 10:
+	if not enemy.is_boss:
 		var evolved: EnemyGenome = Profiles.rival(enemy.main_school, zone, CardDatabase.get_all_cards(), _rng.randi())
 		evolved.stage = enemy.stage
 		evolved.id = enemy.id
@@ -1030,6 +1035,15 @@ func _audience() -> void:
 	_render()
 
 
+func _lotus_meditation() -> void:
+	var quests: Dictionary = profile.campaign["quests"]
+	if profile.map_id != TianxuQuests.TRIAL_TOWNS["palm_d1"] or quests.get("palm_d1", -1) != 0 \
+			or quests.get("lotus_meditation", false):
+		return
+	quests["lotus_meditation"] = true
+	_seclude(TianxuQuests.LOTUS_DAYS)
+
+
 func _school_duel(kind: String, manual: String = "") -> void:
 	var school: String = _settlements[profile.map_id]["school"]
 	var enemy: EnemyGenome = EnemyGenome.new()
@@ -1039,7 +1053,19 @@ func _school_duel(kind: String, manual: String = "") -> void:
 	enemy.stage = profile.stage
 	enemy.deck = RealmPreview.make_deck(school, profile.realm)
 	if not manual.is_empty():
-		enemy.display_name = str(TianxuWorld.DOMINIONS[school][6]) + "\u0027s Echo"
+		if not TianxuQuests.trial_ready(profile, manual) or manual.get_slice("_", 0) != school:
+			return
+		var quests: Dictionary = profile.campaign["quests"]
+		var progress: int = int(quests.get(manual, -1))
+		if progress < 0 or progress >= int(TianxuQuests.OBJECTIVES[manual][1]):
+			return
+		enemy.id = "school_trial_" + manual
+		enemy.display_name = TianxuQuests.TRIAL_NAMES[manual]
+		enemy.asset_id = TianxuCast.instructor_asset(school)
+		if manual == "fist_d1":
+			enemy.display_name += " · Wave %d/%d" % [int(quests.get("titan_waves", 0)) + 1, TianxuQuests.TITAN_WAVES]
+		elif manual == "thunder_d1":
+			enemy.display_name += " · Ascent %d/5" % (progress + 1)
 	_encounter = {"kind": kind, "enemy": enemy, "school": school, "manual": manual}
 	_begin_battle()
 
@@ -1066,10 +1092,10 @@ func _begin_battle() -> void:
 	var location: String = str(_settlements[profile.map_id]["name"])
 	var backdrop: String = BattleBackdrops.TRAINING
 	if kind == "echo":
-		location = TianxuWorld.ALTARS[profile.realm]
-		backdrop = BattleBackdrops.ALTARS[profile.realm]
+		location = StoryWorldBindings.battle_location(profile.realm, true)
+		backdrop = BattleBackdrops.CONFRONTATIONS[profile.realm]
 	elif kind == "final":
-		location = "The Ninth Oath · " + str(profile.campaign["path"])
+		location = StoryFinalMaps.THRONE_NAME + " · " + str(profile.campaign["path"])
 		backdrop = BattleBackdrops.FINAL_GATE
 	elif kind == "story_mission":
 		location = str(_encounter["location"])
@@ -1079,6 +1105,19 @@ func _begin_battle() -> void:
 		backdrop = BattleBackdrops.for_maw(int(_encounter["zone"]))
 	elif kind == "tide":
 		backdrop = "BB10-07"
+	elif kind == "manual":
+		match _encounter["manual"]:
+			"palm_d1":
+				location += " · Lotus Pond"
+				backdrop = "BB03-06"
+			"thunder_d1":
+				location += " · Judge Peak"
+				backdrop = BattleBackdrops.TRIBULATION
+			"fist_d1":
+				location += " · Titan Trial"
+				backdrop = BattleBackdrops.ARENA
+			_:
+				location += " · School Hall"
 	elif kind == "tournament":
 		backdrop = BattleBackdrops.ARENA
 	elif kind == "village":
@@ -1153,6 +1192,13 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 			"visitor": _visitor_reward(str(_encounter["school"]))
 			"tide": _advance_tide()
 		_record_card_quests(state, events)
+	elif not won and kind == "manual":
+		if _encounter["manual"] == "fist_d1":
+			profile.campaign["quests"]["titan_waves"] = 0
+			_message += " Restart the Titan Trial at wave one."
+		elif _encounter["manual"] == "thunder_d1":
+			profile.campaign["quests"]["thunder_d1"] = 0
+			_message += " Restart the climb at the foot of Judge Peak."
 	elif not won and kind == "echo":
 		profile.tribulation_cooldown_until_day = profile.total_days + 1
 		_message += " Gate materials kept. Retry after one day."
@@ -1183,7 +1229,9 @@ func _resolve_battle(won: bool, state: BattleState, events: Array[BattleEvent]) 
 func _hunt_rewards(enemy: EnemyGenome, zone: int, depth: int) -> void:
 	var clears: Dictionary = profile.campaign["clears"]
 	var key: String = "%d:%d" % [zone, depth]
-	clears[key] = int(clears.get(key, 0)) + 1
+	# Boss Duels uses the last floor's clear count to unlock a rematch.
+	if depth < 10 or enemy.is_boss:
+		clears[key] = int(clears.get(key, 0)) + 1
 	var victories: int = int(profile.campaign.get("hunt_wins", 0))
 	profile.campaign["hunt_wins"] = victories + 1
 	if depth >= 4 or _encounter["kind"] == "quest_hunt":
@@ -1193,18 +1241,18 @@ func _hunt_rewards(enemy: EnemyGenome, zone: int, depth: int) -> void:
 			profile.add_item("core_orb", 1)
 		if zone == 4:
 			profile.add_item("soul_aura", 1)
-		if zone == 5 and depth == 10:
+		if zone == 5 and enemy.is_boss:
 			profile.add_item("spirit_trial", 1)
 		if zone == 6:
 			profile.add_item("dao_fragment", 1)
-	if depth == 10:
+	if enemy.is_boss:
 		profile.add_item("depth_lord_core", 1)
 	var eligible: Array[String] = []
 	var cards: Dictionary = CardDatabase.get_all_cards()
 	for id: String in enemy.deck:
 		var card: CardDef = cards.get(id)
 		if card != null and id not in eligible and card.required_realm <= profile.realm + 1 and (
-			depth == 10 or _rng.randf() < Config.LOOT_CHANCE
+			enemy.is_boss or _rng.randf() < Config.LOOT_CHANCE
 		):
 			eligible.append(id)
 	if not eligible.is_empty():
@@ -1264,8 +1312,15 @@ func side_objectives() -> Array[String]:
 			var target: int = int(TianxuQuests.OBJECTIVES[id][1])
 			var progress: int = int(quests[id])
 			var objective: String = "%d/%d · %s" % [progress, target, TianxuQuests.OBJECTIVES[id][0]]
-			if progress >= target:
-				objective = "Return to the School Hall to claim."
+			if progress >= target and id in TianxuQuests.DELIVERY_TOWNS:
+				objective = "Deliver to the School Hall in %s." % _settlements[TianxuQuests.DELIVERY_TOWNS[id]]["name"]
+			elif progress >= target:
+				var school := id.get_slice("_", 0)
+				objective = "Claim at a %s School Hall, including the one in %s." % [school.capitalize(), TianxuWorld.DOMINIONS[school][1]]
+			elif id == "fist_d1":
+				objective = "%d/%d waves · %s" % [int(quests.get("titan_waves", 0)), TianxuQuests.TITAN_WAVES, TianxuQuests.OBJECTIVES[id][0]]
+			elif id == "palm_d1" and quests.get("lotus_meditation", false):
+				objective = "Meditation complete. Challenge the Lotus Guardian through the Lotusrise School Hall."
 			entries.append("%s\n%s" % [card.display_name, objective])
 	return entries
 
@@ -1340,7 +1395,7 @@ func _add_gate_objectives(parent: VBoxContainer, realm: int) -> void:
 func _realm_chain(place: Dictionary) -> void:
 	var realm: int = profile.realm
 	var objectives: VBoxContainer = _content_panel(_list, "%s · Realm preparation" % _realms[realm].display_name)
-	StoryUi.caption(objectives, "Resolve this chapter and defeat %s before ascending to %s." % [ChapterStory.boss_name(realm), _realms[realm + 1].display_name])
+	StoryUi.caption(objectives, "Defeat %s, then return to the witnesses to ascend to %s." % [ChapterStory.boss_name(realm), _realms[realm + 1].display_name])
 	if profile.stage < 2 or not profile.bottleneck:
 		return
 	var quest_flags: Dictionary = profile.campaign["quests"]
@@ -1440,12 +1495,23 @@ func _has_items(required: Dictionary) -> bool:
 	return true
 
 
+static func _item_name(id: String) -> String:
+	match id:
+		"core_orb": return "Qi Orb"
+		"void_relic": return "Void Anchor"
+		"spirit_trial": return "Spirit Trial Token"
+		"additional_qi_essence_types": return "additional Qi Essence types"
+	if id.begins_with("qi_"):
+		return id.trim_prefix("qi_").capitalize() + " Qi Essence"
+	return id.capitalize()
+
+
 func _missing_gate_items(required: Dictionary) -> String:
 	var missing: PackedStringArray = []
 	for id: String in required:
 		var count: int = int(required[id]) - profile.get_item_count(id)
 		if count > 0:
-			missing.append("%d %s" % [count, id.replace("_", " ")])
+			missing.append("%d %s" % [count, _item_name(id)])
 	return ", ".join(missing)
 
 
@@ -1523,7 +1589,7 @@ func _prepare_echo(from_world: bool = false) -> void:
 		_begin_battle()
 		return
 	var map: MapDef = TianxuWorld.ascension_map(profile.realm)
-	_arena_intro.title = map.display_name
+	_arena_intro.title = StoryWorldBindings.battle_location(profile.realm, true)
 	_intro_text.text = "%s awaits. This duel will decide the chapter's final dispute." % enemy.display_name
 	_render_ascension_map(map)
 	_arena_intro.popup_centered(Vector2i(850, 0))
@@ -1792,7 +1858,11 @@ func _visitor_reward(school: String) -> void:
 
 
 func _instructor(school: String) -> void:
-	_line("Instructor · " + str(TianxuWorld.DOMINIONS[school][6]))
+	var instructor := TianxuCast.instructor_name(school)
+	if school == profile.main_school or not _settlements[profile.map_id]["city"]:
+		_line("School Registrar · Techniques taught by " + instructor)
+	else:
+		_line("Instructor · " + instructor)
 	var reputation: int = int(profile.campaign["reputation"].get(school, 0))
 	if school != profile.main_school and not bool(profile.campaign["unlock_cards"].get("visitor_" + school, false)):
 		_button("Visitor Trial · Requires Realm 2 and Reputation 1", func() -> void: _school_duel("visitor"), profile.realm >= 1 and reputation >= 1)
@@ -1811,20 +1881,35 @@ func _instructor(school: String) -> void:
 		elif progress < 0:
 			_button("Accept " + card.display_name, func() -> void: profile.campaign["quests"][id] = 0; _render())
 		elif progress >= int(data[1]):
+			if id in TianxuQuests.DELIVERY_TOWNS and profile.map_id != TianxuQuests.DELIVERY_TOWNS[id]:
+				_line("Deliver to the School Hall in %s." % _settlements[TianxuQuests.DELIVERY_TOWNS[id]]["name"])
+				continue
 			_button("Claim " + card.display_name, func() -> void:
 				profile.campaign["unlock_cards"][id] = true
 				profile.collection[id] = maxi(1, int(profile.collection.get(id, 0)))
 				_render()
 			)
 		else:
-			_line("Progress %d/%d" % [progress, int(data[1])])
+			if id == "fist_d1":
+				_line("Waves cleared %d/%d" % [int(profile.campaign["quests"].get("titan_waves", 0)), TianxuQuests.TITAN_WAVES])
+			else:
+				_line("Progress %d/%d" % [progress, int(data[1])])
 			if str(data[2]) == "duel":
-				_button("Challenge the Instructor", func() -> void: _school_duel("manual", id))
+				if id in TianxuQuests.TRIAL_TOWNS and profile.map_id != TianxuQuests.TRIAL_TOWNS[id]:
+					_line("Visit the School Hall in %s for this trial." % _settlements[TianxuQuests.TRIAL_TOWNS[id]]["name"])
+					continue
+				if id == "palm_d1" and not TianxuQuests.trial_ready(profile, id):
+					_button("Lotus Pond · Meditate for %d days" % TianxuQuests.LOTUS_DAYS, _lotus_meditation)
+					continue
+				_button("Challenge " + str(TianxuQuests.TRIAL_NAMES[id]), _school_duel.bind("manual", id))
 
 
 func _record_card_quests(state: BattleState, events: Array[BattleEvent]) -> void:
 	var quests: Dictionary = profile.campaign["quests"]
 	for id: String in TianxuQuests.OBJECTIVES:
-		if quests.has(id) and not bool(profile.campaign["unlock_cards"].get(id, false)):
+		if quests.has(id) and int(quests[id]) < int(TianxuQuests.OBJECTIVES[id][1]) and not bool(profile.campaign["unlock_cards"].get(id, false)):
 			var gain: int = TianxuQuests.progress(id, profile, state, events, _encounter)
+			if id == "thunder_d1" and _encounter.get("manual") == id and gain == 0:
+				quests[id] = 0
+				_message += " Healing broke the Judge Peak streak."
 			quests[id] = int(quests[id]) + gain

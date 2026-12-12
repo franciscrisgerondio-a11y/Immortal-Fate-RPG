@@ -154,7 +154,11 @@ func _run() -> void:
 	_game = GameController.new()
 	add_child(_game)
 	_game._title_screen._new_story_button.pressed.emit()
-	var school: String = "sword" if "--sword" in OS.get_cmdline_user_args() else "fire"
+	var school := "fire"
+	for candidate: String in TianxuWorld.GRID:
+		if "--" + candidate in OS.get_cmdline_user_args():
+			school = candidate
+			break
 	for index: int in _game._title_screen._school_choice.item_count:
 		if _game._title_screen._school_choice.get_item_metadata(index) == school:
 			_game._title_screen._school_choice.select(index)
@@ -265,6 +269,9 @@ func _run() -> void:
 	_check("Foundation and the changed shelter survive loading", _game._profile.realm == 1
 		and _game._profile.get_item_count("foundation_pill") == 0 and _game._current_map.id == StoryWorldBindings.SHELTER
 		and ChapterProgress.chapter_completed(_game._profile, 0) and _fixture("story_order").x >= 0)
+	_check("the shelter steward replaces the travelling witnesses", _game._npcs.any(
+		func(actor: NpcActor) -> bool: return actor.npc_id == "c01_steward") and not _game._npcs.any(
+		func(actor: NpcActor) -> bool: return actor.npc_id in ["c01_ruan", "c01_ji", "c01_deng", "c01_xu_shelter"]))
 	var finale: bool = "--finale" in OS.get_cmdline_user_args()
 	if finale or "--regional" in OS.get_cmdline_user_args():
 		await _check_regional_campaign(8 if finale else 6)
@@ -336,6 +343,10 @@ func _check_regional_campaign(last_chapter: int) -> void:
 			and ChapterProgress.chapter_completed(_game._profile, realm))
 		if _game._profile.realm != realm + 1:
 			return
+		_check("%s resolved records are read-only" % prefix, _fixture("story_evidence").x < 0
+			and _fixture("story_authenticate").x < 0 and _fixture("story_void_anchor").x < 0)
+		if realm == 7:
+			_check("the tribunal returned the private letter", _fixture("read", "name", "Letter Receipt").x >= 0)
 		await _interact(_door(host_room))
 		_check("%s returns to the same service doorway" % prefix, _game._current_map.id == host_room
 			and _game._player_actor.tile_pos == _door(id) + Vector2i.DOWN)
@@ -383,6 +394,9 @@ func _check_finale() -> void:
 	for ward: Array in StoryFinalMaps.WARDS:
 		await _interact(_fixture("story_ward", "ward", ward[0]))
 		_game._dialogue_box.cancel()
+		_check("%s acknowledges the lit tower immediately" % ward[1], _game._npcs.any(
+			func(actor: NpcActor) -> bool:
+				return actor.npc_id == StoryFinalMaps.WARDLINE + ":" + str(ward[0]) and actor.dialogue_lines.has(ward[4])))
 		if ward[0] == "ruan":
 			_check("the final tracker advances after inspecting one ward", "1/4 confirmed" in _game._quest_tracker._main.text)
 	_game._reload_campaign()
@@ -428,9 +442,17 @@ func _check_finale() -> void:
 		await _interact(_door(StoryFinalMaps.ENDING))
 		_check("%s has the authored ending location" % path, _game._current_map.id == StoryFinalMaps.ENDING
 			and _game._current_map.display_name == ChapterProgress.ending_title(path.to_lower()))
+		_check("%s tracker names the actual ending marker" % path,
+			_fixture("story_ending", "name", _game._campaign.navigation_target().get("label", "")).x >= 0)
 		await _interact(_fixture("story_ending"))
 		_check("%s opens its own ending scene" % path, _game._story_scene_id == ChapterStory.ending(path.to_lower())["scene"])
 		_drain_scene()
 		_game._reload_campaign()
 		_check("%s saves the ending once with the correct free-roam state" % path, _game._profile.campaign["result"] == path.to_lower()
 			and bool(_game._profile.campaign.get("sovereign", false)) == (path == "Defy"))
+		if path == "Defy":
+			_check("Homecoming becomes a permanent notice", _fixture("read", "name", "Homecoming").x >= 0
+				and _fixture("story_ending").x < 0)
+			var line := StoryRegionalMaps.build(8, _game._profile, "pillar")
+			_check("the four wards stay lit after the bearers leave", line.props.filter(
+				func(prop: Dictionary) -> bool: return prop["asset"] == "lantern_tower_lit").size() == 4 and line.npcs.is_empty())

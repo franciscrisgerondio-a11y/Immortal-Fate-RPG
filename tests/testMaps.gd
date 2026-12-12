@@ -263,15 +263,22 @@ func _validate_districts() -> bool:
 	for id: String in generator.places:
 		var town: MapDef = generator.settlement(id)
 		var city: bool = generator.places[id]["city"]
+		# Residents, doors and fixtures use the walking grid inside Galehaven.
+		if id == "wind_city":
+			town = GalehavenLayout.local_map(town)
 		if not _validate_town_layout(town, city):
 			return false
 		var reachable: Dictionary = _walkable_area(town, town.spawns["start"])
 		var doors: Dictionary = {}
 		for side: String in TianxuMaps.TOWN_GATES:
 			var step: Vector2i = town.spawns[side]
-			var edge: Vector2i = step + (TianxuMaps.TOWN_GATES[side] as Vector2i)
-			var warp: Dictionary = town.warps[town.pos_key(edge)]
-			if not reachable.has(step) or warp["target_spawn"] != side:
+			var outward: Vector2i = TianxuMaps.TOWN_GATES[side]
+			var edge := step + outward
+			# The enlarged north and south approaches span several local tiles.
+			while town.is_in_bounds(edge + outward) and reachable.has(edge):
+				edge += outward
+			var warp: Dictionary = town.warps.get(town.pos_key(edge), {})
+			if not reachable.has(step) or not reachable.has(edge) or warp.get("target_spawn") != side:
 				print("Unreachable town gate: ", id, " ", side)
 				return false
 		for tile: Vector2i in town.interactables:
@@ -308,7 +315,8 @@ func _validate_town_layout(town: MapDef, city: bool) -> bool:
 	var roster: Dictionary = {}
 	var roles: Array[String] = []
 	var catalog: Array[String] = TianxuDistricts.CITY_BUILDINGS if city else TianxuDistricts.VILLAGE_BUILDINGS
-	if town.locations.size() != catalog.size():
+	var expected := GalehavenReference.DOORS.size() if town.id == "wind_city" else catalog.size()
+	if town.locations.size() != expected:
 		print("Missing settlement buildings: ", town.id)
 		return false
 	for index: int in catalog.size():
@@ -343,12 +351,17 @@ func _validate_painted_capitals() -> bool:
 	var exterior := TianxuExterior.new(world)
 	for school: String in TianxuWorld.GRID:
 		var town: MapDef = exterior.area(school + "_city")
-		if town.exterior_art.size() != 1 or town.landmarks.size() != 31 or town.npcs.size() != 18:
+		var galehaven := town.id == "wind_city"
+		var landmarks := GalehavenReference.DOORS.size() if galehaven else 31
+		if town.exterior_art.size() != 1 or town.landmarks.size() != landmarks or town.npcs.size() != 18:
 			print("Incomplete capital layout: ", town.id)
 			return false
 		var art: Dictionary = town.exterior_art[0]
 		var bounds: Rect2i = art["bounds"]
-		if not ResourceLoader.exists(art["path"]) or not Rect2i(Vector2i.ZERO, TianxuMaps.CITY_SIZE).encloses(bounds):
+		var valid_art: bool = ResourceLoader.exists(art.get("path", "")) if not galehaven else (
+			art.get("streets") == town.rows and art.get("art_offset") == GalehavenReference.ART_BOUNDS.position
+			and bounds == Rect2i(Vector2i.ZERO, GalehavenLayout.SIZE))
+		if not valid_art or not Rect2i(Vector2i.ZERO, TianxuMaps.CITY_SIZE).encloses(bounds):
 			print("Missing or misplaced painted city floor: ", town.id)
 			return false
 		var center: Vector2i = exterior.areas[town.id].get_center()
@@ -356,7 +369,9 @@ func _validate_painted_capitals() -> bool:
 			var window: MapDef = exterior.window(sample)
 			var layer: Dictionary = {}
 			for painted: Dictionary in window.exterior_art:
-				if painted["path"] == art["path"]:
+				# Mainland illustrations can precede the city in the same window.
+				if (galehaven and painted.get("streets") == town.rows) \
+						or (not galehaven and painted.get("path") == art["path"]):
 					layer = painted
 					break
 			if layer.is_empty() or (layer["bounds"] as Rect2i).position + window.world_origin != bounds.position + town.world_origin:

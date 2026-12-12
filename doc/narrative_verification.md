@@ -1,5 +1,21 @@
 # The Ninth Oath: verification record
 
+## Story consistency
+
+Tested on Windows with Godot 4.7.2 in isolated user-data directories. The integration runners create and overwrite save fixtures. Use a separate test profile when reproducing these runs. Earlier results below refer to their original revisions.
+
+| Check | Result | What it establishes |
+|---|---|---|
+| Chapter progression | 692 passed | Evidence before testimony, reveal timing, ascents, migration, deadline outcomes, named trials, saved progress, distinct scroll depths and Lord rewards |
+| Nine-chapter world route | 182 passed per starting school, 12 schools | Home instructor and doors, interrupted encounters, records, changed sites after reload, four ward confirmations, all three oath markers and the Homecoming notice |
+| Story presentation and smoke | 24 and 112 passed | Dialogue and portraits, scene recovery, campaign menus, displayed capital artwork, travel, battles and endings |
+| Maps and exteriors | Both suites passed, including 90 exterior checks | Galehaven’s walking grid, 54 doors, 23 original service addresses, four approaches and mainland placement, plus the other settlements and passes |
+| Dialogue export | 52 scenes, 503 turns | The [manuscript](dialogue_script.md) matches the playable source. Scenes contain 7–14 turns and the longest line has 148 characters before substitution. |
+
+The campaign readiness, general smoke, combat, AI, card preview, deck, Wrath and pacing suites also passed. The world runner supplies cultivation requirements and controls battle results. It measures progression through the game’s controllers. Unassisted difficulty, reading quality at every resolution and the exact combat conditions of all 96 optional requests remain outside this run. Existing saves retain previous Depth 10 clears because they do not identify which creature the player defeated.
+
+For reproduction, follow [chapter verification](chapters.md#verification) and [Galehaven verification](galehaven_layout.md#verification). Run the finale with each of `--blade`, `--spear`, `--sword`, `--fist`, `--palm`, `--finger`, `--fire`, `--water`, `--thunder`, `--wind`, `--earth` and `--wood`. On the normal route, confirm that an uninspected tower keeps the east passage closed. The Great Breach has its own emergency entry rule described in [the final quest](chapters.md#final-quest-and-revelation).
+
 ## Connected campaign exteriors
 
 Run the dedicated check from the repository root.

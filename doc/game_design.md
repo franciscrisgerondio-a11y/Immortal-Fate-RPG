@@ -76,7 +76,7 @@ The narrative takes broad structural inspiration from late-2010s cultivation fic
 
 ## Remaining work and verification
 
-The [story integration roadmap](story_integration_roadmap.md) defines the next campaign milestones after the approved Ninth Oath merge. Begin with a complete Chapter 1 route through NPCs, clues and world locations, then extend the proven pattern across the remaining chapters. The roadmap distinguishes the already-playable chapter foundation from planned spatial interactions, persistent consequences, presentation and campaign playtesting.
+All nine chapters now have playable locations, investigations and saved consequences. [Chapter implementation](chapters.md) lists the route, and [story consistency checks](narrative_verification.md#story-consistency) describe the automated coverage. The [integration roadmap](story_integration_roadmap.md) preserves the original milestones. Reviewing pacing and difficulty in unassisted campaigns remains open.
 
 The [game logic audit](game_logic_audit.md) records findings from this branch, with proposed fixes, a review of all 96 school quests, and acceptance checks for each system.
 
@@ -100,6 +100,7 @@ godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyPresentationRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale --wind
 godot --headless --fixed-fps 60 --path . res://tests/campaignReadinessRunner.tscn
 ```
 

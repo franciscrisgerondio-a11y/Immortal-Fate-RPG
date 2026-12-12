@@ -80,7 +80,7 @@ Some existing cultivation-gate expeditions reach the next zone. The story does n
 
 Ravak commands armies and coerced clans. He does not permanently control every living creature in the Maw. Neutral clans, defectors, captives, and ordinary beasts exist. That distinction makes the Fangspine chapter possible.
 
-Optional generals retain stable art: **Kharuz, the Furnace Colossus** uses skarn; **Nhalira, the Fangspine Matriarch** uses queen_vell; **Vezhar, Keeper of Borrowed Voices** uses orrun. Nhalira is an ally and witness. The repeatable Fangspine depth encounter is a separate **Fangspine Trial Guardian**, so hunts do not repeatedly kill her.
+**Kharuz, the Furnace Colossus** uses `skarn`, **Nhalira, the Fangspine Matriarch** uses `queen_vell`, and **Vezhar, Keeper of Borrowed Voices** uses `orrun`. Nhalira is an ally and witness. The repeatable **Fangspine Trial Guardian** uses the bone dragon artwork (`depth_bone_dragon`) on the ridge and in combat.
 
 ## 3. Recurring people
 

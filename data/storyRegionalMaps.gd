@@ -9,8 +9,8 @@ const SITES: Dictionary = {
 			["Xu Yunniang", Vector2i(21, 12)], ["Xie Canglan", Vector2i(24, 5)], ["Ruan Qinghe", Vector2i(7, 13)]],
 		"records": [[Vector2i(20, 7), "Original Register", "The east ward was safe when the mentor checked it at noon. Xu Yunniang and Xiaoman are on the cart list. Neither owes a debt."],
 			[Vector2i(24, 12), "Copied Register", "Someone changed the report after the mentor’s funeral. One page lists Xu’s husband as dead. A later page says he was sent to Cinderhold."]],
-		"aftermath": ["Restored Ration Roll", "Come back at the first bell to put your name back on the food list for free. The search for Xu’s husband moves to the Cinderhold convoy yard."],
-		"resident": ["Relief Registrar", Vector2i(9, 8), "Anyone sent away this morning can come back to my window. Use your own name.", "notice_board_clerk"],
+		"aftermath": ["Restored Ration Roll", "Names can be restored to the food list for free at the first bell. The corrected roll records the transfer of Xu’s husband to the Cinderhold convoy yard."],
+		"resident": ["Relief Registrar", Vector2i(9, 8), "If they turned you away, come to my window. Use your own name.", "notice_board_clerk"],
 	},
 	2: {
 		"id": "story_c03_furnace", "town": "fire_city", "service": "Clinic", "name": "Furnace Convoy Yard",
@@ -58,7 +58,7 @@ const SITES: Dictionary = {
 		"mission": "the supply road checkpoint", "boss": "the public hearing pavilion", "theme": "",
 		"contacts": [["Ruan Qinghe", Vector2i(8, 14)], ["Deng An", Vector2i(12, 10)],
 			["Ruan Qinghe", Vector2i(23, 11)], ["Yan Shouque", Vector2i(23, 5)], ["Deng An", Vector2i(8, 14)]],
-		"records": [[Vector2i(20, 7), "Diverted Relief Ledger", "The town’s book says three wagons reached Springmere. The same wagon numbers appear in the book at the regent’s storehouse."],
+		"records": [[Vector2i(20, 7), "Diverted Relief Ledger", "Ruan’s inn was promised three wagons of grain marked for Springmere. The town’s roll lists them as delivered. The same wagon numbers appear in the regent’s private storehouse book."],
 			[Vector2i(24, 12), "Emergency Orders", "Yan Shouque signed these orders. When people asked why their food was taken, their complaints went back to the same office that took it."]],
 		"aftermath": ["Public Stores Charter", "The emergency authority has ended. Witnesses count supplies from both sides, and the tribunal has called for the original orders."],
 		"resident": ["Joint Relief Steward", Vector2i(9, 8), "We count the stores in public now. The records are open to anyone bringing a claim.", "notice_board_clerk"],
@@ -70,7 +70,7 @@ const SITES: Dictionary = {
 			["Ji Mengyi", Vector2i(22, 11)], ["Gu Wuxiang", Vector2i(24, 5)], ["Ruan Qinghe", Vector2i(6, 13)]],
 		"records": [[Vector2i(20, 7), "Public Technique Register", "The list shows where Gu learned each move. One entry matches a number on the plate he used to read people’s wrists in the food line."],
 			[Vector2i(24, 12), "Personal Letter", "Your name is on the fold. A dried tea leaf is caught in the crease. The clerk’s inventory does not record any of the contents."]],
-		"aftermath": ["Tribunal Release", "The records are public. Ruan is taking the witness wards and the tribunal’s orders to the outer seal line."],
+		"aftermath": ["Tribunal Release", "The records are public. Ruan signed for the witness wards and the tribunal’s orders for the outer seal line."],
 		"resident": ["Public Record Keeper", Vector2i(9, 8), "The register can be consulted here. Private letters have been returned to their recipients.", "notice_board_clerk"],
 	},
 	8: {
@@ -171,6 +171,13 @@ static func build(realm: int, profile: PlayerProfile, host_room: String) -> MapD
 		var records: Array = plan["records"]
 		for index: int in records.size():
 			var record: Array = records[index]
+			if realm == 7 and count >= 5 and index == 1:
+				TianxuDistricts.fixture(map, grid, record[0], "scroll_pedestal", "Letter Receipt",
+					"Personal letter returned to its owner. No copy was made.")
+				continue
+			if count > 2:
+				TianxuDistricts.fixture(map, grid, record[0], "scroll_pedestal", record[1], record[2])
+				continue
 			TianxuDistricts.fixture(map, grid, record[0], "scroll_pedestal", record[1], record[2], "story_evidence")
 			map.interactables[record[0]]["realm"] = realm
 			map.interactables[record[0]]["index"] = index
@@ -180,12 +187,21 @@ static func build(realm: int, profile: PlayerProfile, host_room: String) -> MapD
 		worker["dialogue"] = ["The convoy restraints are off. Ji asked us to wait here while the clinic prepares beds."]
 		map.npcs.append(worker)
 	if realm == 5 and count >= 2:
-		TianxuDistricts.fixture(map, grid, Vector2i(22, 14), "stone_stele", "Authentication Desk",
-			"Bring three Dao Fragments from the material expedition to authenticate the recovered index.", "story_authenticate")
+		if count >= 5:
+			TianxuDistricts.fixture(map, grid, Vector2i(22, 14), "stone_stele", "Authentication Desk",
+				"The authenticated index is open for inspection. Each refusal appears in the witness’s own words.")
+		else:
+			TianxuDistricts.fixture(map, grid, Vector2i(22, 14), "stone_stele", "Authentication Desk",
+				"Bring three Dao Fragments from the material expedition to authenticate the recovered index.", "story_authenticate")
 	if realm == 6 and count >= 2:
-		TianxuDistricts.fixture(map, grid, Vector2i(22, 14), "altar", "Void Anchor Station",
-			"The relief stewards prepare a warded anchor from the recovered supply accounts.", "story_void_anchor")
+		if count >= 5:
+			TianxuDistricts.fixture(map, grid, Vector2i(22, 14), "altar", "Void Anchor Station",
+				"The issued anchor is recorded here with both stewards’ signatures.")
+		else:
+			TianxuDistricts.fixture(map, grid, Vector2i(22, 14), "altar", "Void Anchor Station",
+				"The relief stewards prepare a warded anchor from the recovered supply accounts.", "story_void_anchor")
 	if realm == 8 and count >= 3:
+		map.interactables[StoryFinalMaps.OUTER_SEAL]["line"] = "The four towers stand beyond the checkpoint. Each bears its keeper’s mark." if count == 3 else "The last bearer has reached the far bank. The wards remain in place."
 		StoryFinalMaps.add_wardline(map, grid, profile)
 	if count >= 5:
 		var aftermath: Array = plan["aftermath"]
@@ -252,4 +268,4 @@ static func _paint_district(realm: int, map: MapDef, grid: Array[PackedStringArr
 			MapBuilder.fill_rect(grid, Rect2i(3, 2, 8, 4), "#")
 			MapBuilder.fill_rect(grid, Rect2i(18, 2, 9, 3), "W")
 			MapBuilder.fill_rect(grid, Rect2i(16, 8, 13, 3), ":")
-			TianxuDistricts.fixture(map, grid, Vector2i(8, 7), "stone_stele", "Outer Seal", "The ward bearers await the alliance’s witness statement.")
+			TianxuDistricts.fixture(map, grid, StoryFinalMaps.OUTER_SEAL, "stone_stele", "Outer Seal", "The ward bearers await the alliance’s witness statement.")

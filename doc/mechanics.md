@@ -124,7 +124,7 @@ Beast level (stage index k, from the notes):
 
 Beasts follow the same Cultivator generation as NPCs. Each beast has a clan (one of 12, matching the 12 schools) and uses that school as the main school gene. Beasts fight with the same card rules. Each depth mixes 3 clans.
 
-Hunt flow: pick a depth, press Hunt, fight one battle (costs 1 action slot), receive rewards, then repeat or leave. Depth 10 is a Depth Lord, built at 1.0 times budget with a target win rate of 0.60 to 0.70. A Depth Lord drops a guaranteed Comprehension roll plus a gate material.
+Quick Hunt costs one action slot. At Depth 10 in Zones 1–8 it challenges the Depth Lord. On foot, seek out the named Lord. Ordinary beasts and encounters in the grass on that floor still grant normal hunt rewards. Only a Lord grants a Depth Lord Core, guaranteed card selection when an eligible card exists, credit for Lord objectives and a Depth 10 clear for Boss Duels. Fangspine’s Lord also grants a Spirit Trial Token. Existing saved clears are retained.
 
 Rewards per battle:
 * Battle XP: base times the realm gap multiplier from the notes
@@ -163,7 +163,7 @@ The final two quests additionally require the existing cultivation and material 
 | 8 · Void Refinement | Gu Wuxiang, the Unwritten Judge | Final tribulation preparation; thirty days of seclusion | Ascension |
 | 9 · Ascension | Ravak, the Myriad Beast God | Chapter preparations; Ascension Late; final-quest revelation; informed path choice | Ending |
 
-The ordinary Void anchor relic used for Chapter 7's gate is separate from the mentor's impounded keepsake. Chapter 8 recovers the latter and its personal letter, without revealing the protagonist's origin. Gu Wuxiang is a tribunal construct made from recorded combat techniques; copying the player's school is explained by that mechanism.
+Chapter 7’s council issues the **Void Anchor**. Chapter 8 recovers the mentor’s impounded **Void Relic** and personal letter without revealing the protagonist’s origin. The inventory retains `void_relic` as the old save key for the council’s anchor. Likewise, `core_orb` appears as **Qi Orb** in the bag, preparation checklist and delivery request. Gu Wuxiang copies the player’s school from recorded techniques.
 
 The existing path costs remain: Mortal Foundation needs its pill; Earthly adds three Qi Essence types; Heavenly adds three treasures and all six Essence types. Core grades require 2 treasures for fifth grade, 3 treasures/2 orbs for fourth, 4/3 for third, 5/4 for second, and 6/6 for first; their max-Qi bonuses run from zero to four. Soul and other choices retain their configured requirements and bonuses.
 
@@ -200,11 +200,19 @@ A card becomes usable when two conditions are met: the realm requirement from th
 
 Realm requirements from the notes: A1, A2, A3 and Motion at Realm 1. S3 at Realm 3. S1, S2 and S4 at Realm 4. D1 at Realm 5. S5 and S6 at Realm 7. D2 at Realm 8.
 
-Quest flow: once the realm is reached, ask the School Hall contact in the dominion's main city for that school's card quests. Each school has eight quests (S3, S1, S2, S4, D1, S5, S6, D2). Accept the quest, complete its objective and return to the School Hall to unlock the card. Cards stay locked until then, even if found as loot.
+Each school has eight quests (S3, S1, S2, S4, D1, S5, S6, D2). Accept a request at the school’s city or village School Hall, meet its objective and return to that school to claim the card. Cards stay locked until claimed, even if found as loot. A registrar handles requests in villages and the home School Hall. The home instructor serves at the Pillar Hall.
 
 Other schools: the player may take quests from any dominion if their Reputation there is at least the minimum (home school is open to all). Minimum Reputation: S3 needs 1, S1 S2 S4 need 2, D1 needs 3, S5 S6 need 4, D2 needs 5. A1, A2, A3 and Motion of another school need one Visitor Trial (1 quest, Reputation 1, from Realm 2).
 
-Quest list by school (the named instructor is in brackets):
+### School trials and deliveries
+
+The School Hall opens the named duel, guardian or echo. A challenge uses the school’s technique and instructor artwork. Moonglass hosts Tang Mingxia’s Sword Spirit. The later Sword Echo checks all twelve equipped cards, including cards that never entered the hand.
+
+The Titan Trial records one wave per victory. Losing a wave restarts the trial. In Lotusrise, choose the Lotus Pond’s 30-day meditation once to unlock the guardian. This consumes campaign time. In Stormcrown, the Judge Peak climb requires five successive trial victories. A loss or healing during a trial resets that streak. Normal recovery between battles is allowed. Each wave or climb is a separate battle with the usual time cost. Unrelated battles give no trial credit.
+
+Field collections such as Mountain Stones and Ember Cores use saved request counters. Each qualifying victory contributes one unit. Claiming the card delivers the collection at the required hall. Palm scrolls count each Zone 6 depth once. Meridian Rest’s Qi Orb delivery spends three actual bag items through Side Quests. Existing completed requests retain their progress.
+
+### Requests by school
 
 Blade (Ren Tiesong, Redmoon Citadel)
 * S3 Notch and Slice: win 3 Zone 3 battles playing 4 or more Blade cards each.
@@ -212,7 +220,7 @@ Blade (Ren Tiesong, Redmoon Citadel)
 * S2 Bloodrage Cleave: win a battle after falling below 25 percent HP.
 * S4 Thousand Cuts: land 6 hits in a single turn, three separate times.
 * D1 Sky Splitting Slash: defeat a Zone 5 Depth Lord without playing a Shield card.
-* S5 Crimson Guard: deliver 5 Gash Cores from Zone 5.
+* S5 Crimson Guard requires 5 Gash Cores from Zone 5 victories using Blade cards.
 * S6 Blood Oath: win 10 battles ending with Ferocity at 4 or more.
 * D2 Hundred Demon Blade: defeat 100 beasts in Zones 7 or 8 with Blade cards.
 
@@ -231,8 +239,8 @@ Sword (Tang Mingxia, Starcut)
 * S1 Phantom Blade Rain: detonate 5 Bleed stacks in one card.
 * S2 Intent Release: consume 6 Intent at once, twice.
 * S4 Orbiting Swords: defeat 20 beasts in Zone 4 using only Sword cards.
-* D1 Falling Star Sword: win a duel against Tang Mingxia's sword spirit at Moonglass.
-* S5 Sword Heart Guard: bring back 3 sword shards from Zone 7 Depth 5.
+* D1 Falling Star Sword requires victory over Tang Mingxia’s Sword Spirit at the Moonglass School Hall.
+* S5 Sword Heart Guard requires 3 sword shards from victories at Zone 7 Depth 5.
 * S6 Sword Tide: win 3 battles taking no damage in the first 3 rounds.
 * D2 Heaven Sundering Array: win a duel using a 12 card Sword only deck.
 
@@ -241,7 +249,7 @@ Fist (Xu Dingshi, Titangate)
 * S1 Bone Cracking Blow: win a battle after applying 6 Fracture.
 * S2 Shield Burst: absorb damage equal to 100 percent of max HP with Shield in one battle.
 * S4 Meteor Fists: defeat a Zone 4 Depth Lord in under 8 rounds.
-* D1 Sky Rattling Fist: survive 10 waves in the Titan Trial.
+* D1 Sky Rattling Fist requires 10 successive Titan Trial victories.
 * S5 Immovable Guard: carry 3 Mountain Stones from Zone 6 to Titangate.
 * S6 Titan's Tempering: win 10 battles using Shield to damage finishers.
 * D2 Mountain Fall Fist: win a duel against Xu Dingshi's Titan Echo.
@@ -251,7 +259,7 @@ Palm (Ji Suyue, Lotusrise)
 * S1 Organ Rattling Strike: deal 500 damage to enemies while their Shield is up.
 * S2 Surge Release: release Inner Force at 5 or more, twice.
 * S4 Cascading Palms: play 5 Palm cards in one turn, twice.
-* D1 Ocean Churning Palm: meditate 30 days at the Lotus Pond, then defeat the Lotus Guardian.
+* D1 Ocean Churning Palm requires 30 days of meditation at the Lotus Pond in Lotusrise and victory over the Lotus Guardian.
 * S5 Calming Breath: heal 30 percent of max HP in a battle using Heal cards.
 * S6 Hidden Seven Wounds: collect 7 scroll pages from 7 Zone 6 depths.
 * D2 Heaven Collapsing Palm: apply and consume 6 Internal Injury in one battle.
@@ -271,7 +279,7 @@ Fire (Meng Chixia, Cinderhold)
 * S1 Ember Detonation: detonate 6 Burn stacks in one card.
 * S2 Furnace Roar: win a battle with Kindle at 5.
 * S4 Meteor Shower: defeat 15 beasts in Zone 4 with Fire cards.
-* D1 Crimson Lotus Fire: bring 5 Ember Cores to the Cinderhold Furnace.
+* D1 Crimson Lotus Fire requires 5 Ember Cores from Zone 4 at Depth 4 or deeper. Deliver them through the Cinderhold School Hall.
 * S5 Heat Haze: survive 5 rounds while under 30 percent HP.
 * S6 Wildfire Sweep: deal 800 Burn damage to Shielded enemies.
 * D2 Sun Scorching Pillar: defeat a Zone 8 Depth Lord in 10 rounds or fewer.
@@ -291,7 +299,7 @@ Thunder (Wei Zhaowu, Stormcrown)
 * S1 Storm Discharge: win a battle with Static at 5.
 * S2 Overload: deal 40 percent of the target's max HP in one turn.
 * S4 Chain Lightning: play 4 Thunder cards in one turn.
-* D1 Wrath Bolt: climb Judge Peak and win 5 battles in a row without healing.
+* D1 Wrath Bolt requires 5 successive Judge Peak victories without healing in battle. Start at the Stormcrown School Hall.
 * S5 Grounding Aura: bring 3 Lightning Stones from Zone 6.
 * S6 Tempest Call: win a battle that reaches round 12.
 * D2 Nine Heavens Bolt: win a duel against Wei Zhaowu's Judgment Echo.
@@ -302,7 +310,7 @@ Wind (Nie Qingfeng, Galehaven)
 * S2 Hurricane Release: consume 3 Tailwind at once, twice.
 * S4 Razor Storm: deliver a message across 5 dominions using trips.
 * D1 Storm Dragon Descent: defeat a Zone 5 Depth Lord in 6 rounds or fewer.
-* S5 Eye of the Storm: catch 3 Wind Spirits in Zone 6.
+* S5 Eye of the Storm requires 3 Wind Spirits from victories in Zone 6 at Depth 4 or deeper.
 * S6 Tempest Cage: win 5 battles in 4 rounds or fewer.
 * D2 Skyfall Typhoon: defeat a Zone 8 Depth Lord while being hit 3 times or fewer.
 
@@ -311,10 +319,10 @@ Earth (Qiao Yunshan, Stonehearth)
 * S1 Quake Rupture: win a battle after losing under 20 percent of max HP.
 * S2 Avalanche: apply Sluggish 3 times in one battle.
 * S4 Landslide: defend Cairnwatch against a 5 wave tide.
-* D1 Mountain Crusher: bring 15 Mountain Stones to Stonehearth.
+* D1 Mountain Crusher requires 15 Mountain Stones from Zone 6 at Depth 4 or deeper. Deliver them to the Stonehearth School Hall.
 * S5 Mountain Bastion: win 5 battles ending with Shield above 30 percent of max HP.
 * S6 Sinking Ground: defeat 12 beasts in Zone 7 Depth 3.
-* D2 World Shaker: win a duel against Yue Chongshan's Mountain Echo.
+* D2 World Shaker requires victory over Qiao Yunshan’s Mountain Echo.
 
 Wood (Zeng Chunhe, Bloomwell)
 * S3 Quick Wilt: win 3 battles with Poison at 4 or more.

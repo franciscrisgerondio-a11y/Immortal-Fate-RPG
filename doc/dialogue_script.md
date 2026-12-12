@@ -346,7 +346,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Ji Mengyi:** There's my signature. I recognize that blot. I had a little boy on my knee while I signed. He went home well.
 
-**{player}:** Yes. A girl at the clinic needs one of those pills tonight. Her father will thank me again. This time I have to tell him how it was made.
+**{player}:** Ji, do you still have patients who need those pills?
 
 **Ji Mengyi:** Yes. There's a girl at the clinic who's due her next dose tonight. Her father will thank me again. This time I have to tell him where it came from.
 
@@ -696,7 +696,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** I was angry enough to want you to carry it forever. I didn't know what that meant till I saw you trying to remember.
 
-**Narrator:** Outside, a courier waits to take the papers to the Relief Council at your home hall. Deng adds the page with his own name on it.
+**Narrator:** Deng adds the page bearing his name to the courier's bundle. Back home, the General Shop's rear door leads to the Relief Council.
 
 ## c07_briefing — The Council's Guest
 
@@ -774,7 +774,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** Yan, if you give her the keys now, everyone here will see you do it. No one's going to say we took them off you.
 
-**Narrator:** I had six people outside my door before breakfast every day. When that chair's empty, see who gets up early enough to hear the first one.
+**Narrator:** Yan closes his fist around the keys. He looks past you at the empty chair.
 
 **Yan Shouque:** I used to have six people outside my door before breakfast. When that chair's empty, see who gets up early enough to take the first complaint.
 
@@ -896,7 +896,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **Gu Wuxiang:** They'll open the original record of how the Seal was made. It takes all twelve Pillars' marks to prove you're seeing the real record.
 
-**{instructor}:** Eleven Pillars have to stay at their posts to hold the Seal. Take the repaired twelfth ward to the Outer Witness Line near our Pillar Hall.
+**{instructor}:** Eleven Pillars must stay to hold the Seal. Take the repaired twelfth ward home. Our Pillar Hall leads to the Outer Witness Line.
 
 **Ruan Qinghe:** I'll be at the sign. Leave the heavy crates for the carts.
 
@@ -964,7 +964,7 @@ godot --headless --path . --script res://tools/exportDialogue.gd
 
 **{player}:** Leave my name there, Deng. It does me good to think somebody's expecting me back.
 
-**Narrator:** Check the four towers past the checkpoint. Once you've checked them all, the east passage takes you to the Throne Threshold.
+**Narrator:** Check the four towers past the checkpoint. At Ascension Late, with all four confirmed, take the east passage to the Throne Threshold.
 
 ## c09_revelation — The Ninth Oath
 

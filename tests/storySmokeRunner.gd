@@ -1034,11 +1034,19 @@ func _check_building_door(game: GameController) -> void:
 	var local_door: Vector2i = door - view._view_offset
 	var local_step: Vector2i = doorstep - view._view_offset
 	if building.get("painted", false):
-		var bounds: Rect2i = view._map.exterior_art[0]["bounds"]
+		var covered := false
+		for layer: Dictionary in view._map.exterior_art:
+			if not layer.has("path"):
+				continue
+			var bounds: Rect2i = layer["bounds"]
+			for sprite: Node in view._exterior_ground.get_children():
+				if sprite is Sprite2D and sprite.texture.resource_path == layer["path"]:
+					covered = bounds.has_point(local_door) and bounds.has_point(local_step)
+					break
+			if covered:
+				break
 		_check("the painted capital covers its registered door and doorstep",
-			bounds.has_point(local_door) and bounds.has_point(local_step)
-			and view.fixture_at(door + Vector2i.UP) == door
-			and view._exterior_art.get_child_count() > 0)
+			covered and view.fixture_at(door + Vector2i.UP) == door)
 	_check("painted door and warp share the same tile with a walkable doorstep",
 		town.get_tile_char(door) == "D" and town.get_tile_char(doorstep) == ":"
 		and town.warps[town.pos_key(door)]["target_map"] == interior_id)

@@ -2,7 +2,9 @@ class_name StoryFinalMaps
 extends RefCounted
 
 const WARDLINE: String = "story_c09_wardline"
+const OUTER_SEAL := Vector2i(8, 7)
 const THRONE: String = "story_c09_throne"
+const THRONE_NAME: String = "Throne Threshold"
 const ENDING: String = "story_c09_ending"
 const ENDING_FIXTURES: Dictionary = {"defy": "Homecoming", "bind": "Seal Watch", "obey": "Protected Retreat"}
 const WARDS: Array = [
@@ -42,10 +44,13 @@ static func can_enter(profile: PlayerProfile, id: String) -> bool:
 	return false
 
 
+static func ending_fixture(profile: PlayerProfile) -> String:
+	return ENDING_FIXTURES.get(ChapterProgress.final_choice(profile), "oath marker")
+
+
 static func objective(profile: PlayerProfile, count: int) -> String:
 	if count >= 4:
-		var fixture: String = ENDING_FIXTURES.get(ChapterProgress.final_choice(profile), "oath marker")
-		return "Take the north passage from the Throne Threshold and interact with %s." % fixture
+		return "Take the north passage from the Throne Threshold and interact with %s." % ending_fixture(profile)
 	var confirmed: int = confirmed_wards(profile)
 	if confirmed < WARDS.size():
 		return "Inspect the four Witness Ward towers beyond the checkpoint at the Outer Witness Line (%d/%d confirmed)." % [confirmed, WARDS.size()]
@@ -59,11 +64,16 @@ static func objective(profile: PlayerProfile, count: int) -> String:
 
 
 static func add_wardline(map: MapDef, grid: Array[PackedStringArray], profile: PlayerProfile) -> void:
+	var withdrawn := ChapterProgress.completed_quests(profile, 8) >= 4
 	for ward: Array in WARDS:
 		var tile: Vector2i = ward[2]
 		var writer: Vector2i = ward[3]
 		var secured: bool = profile.campaign["story_flags"].get(ward_key(ward[0]), false)
 		var name_text: String = "%s’s Witness Ward" % ward[1]
+		if withdrawn:
+			TianxuDistricts.fixture(map, grid, tile, "lantern_tower_lit", name_text,
+				"The bearer has crossed to safety. The ward remains anchored here.")
+			continue
 		TianxuDistricts.fixture(map, grid, tile, "lantern_tower_lit" if secured else "lantern_tower_unlit",
 			name_text, ward[4], "story_ward")
 		map.interactables[tile]["ward"] = ward[0]
@@ -81,7 +91,7 @@ static func build(id: String, profile: PlayerProfile, host_room: String) -> MapD
 static func _throne(profile: PlayerProfile) -> MapDef:
 	var map: MapDef = MapDef.new()
 	map.id = THRONE
-	map.display_name = "Throne Threshold"
+	map.display_name = THRONE_NAME
 	map.biome = "maw_throne"
 	var grid: Array[PackedStringArray] = MapBuilder.blank(Vector2i(25, 18), "#")
 	MapBuilder.fill_rect(grid, Rect2i(7, 2, 11, 15), ".")
@@ -111,7 +121,7 @@ static func _throne(profile: PlayerProfile) -> MapDef:
 
 static func _ending(profile: PlayerProfile, host_room: String) -> MapDef:
 	var path: String = ChapterProgress.final_choice(profile)
-	var fixture: String = ENDING_FIXTURES.get(path, ENDING_FIXTURES["obey"])
+	var fixture := ending_fixture(profile)
 	var map: MapDef = MapDef.new()
 	map.id = ENDING
 	map.display_name = ChapterProgress.ending_title(path)
@@ -124,7 +134,11 @@ static func _ending(profile: PlayerProfile, host_room: String) -> MapDef:
 		TianxuMaps._door(map, grid, Vector2i(10, 15), host_room, WARDLINE + "_return", "Back to Pillar Hall")
 		TianxuDistricts.fixture(map, grid, Vector2i(6, 6), "tree_blossom")
 		TianxuDistricts.fixture(map, grid, Vector2i(15, 6), "healing_spring")
-		TianxuDistricts.fixture(map, grid, Vector2i(10, 5), "notice_board", fixture, "The relief road leads home. Your companions are waiting in the garden.", "story_ending")
+		if ChapterProgress.chapter_completed(profile, 8):
+			TianxuDistricts.fixture(map, grid, Vector2i(10, 5), "notice_board", fixture,
+				"The crossing is open. Every emergency order needs two signatures, even one signed by a Sovereign.")
+		else:
+			TianxuDistricts.fixture(map, grid, Vector2i(10, 5), "notice_board", fixture, "The relief road leads home. Your companions are waiting in the garden.", "story_ending")
 		_epilogue_guest(map, "Ruan Qinghe", Vector2i(7, 8), "The road belongs to the people who kept it open.")
 		_epilogue_guest(map, "Xu Yunniang", Vector2i(14, 8), "Xiaoman kept a place for you.")
 	elif path == "bind":

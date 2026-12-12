@@ -29,6 +29,8 @@ Read the recovered order at the shelter’s record stand, then talk to Ruan to h
 
 The order’s inspection is saved separately from testimony. Combat and dialogue still award only their existing quests. Chapter scenes opened from the world restore the current map and tile after the last line. The shelter’s occupants and the repaired route are derived from chapter progress, including on an older save with the corresponding quests completed.
 
+Once the party leaves for Needlegate, a steward and a rescued driver remain at the shelter. Duan’s order stays on display. Guards and residents at the current host capital can give directions to the service building that leads to the chapter site. Story fights use the site and the room or landmark where the encounter took place. The altar backdrops remain available in exhibition duels.
+
 ### Chapters 2–6 — Regional routes
 
 | Chapter | Entrance | Saved consequences |
@@ -47,13 +49,15 @@ Chapter 7 opens the Relief Council through the General Shop in the home capital.
 
 Chapter 8 opens the Unwritten Tribunal through Needlegate’s School Hall. Recover the public technique register and the mentor’s personal letter from the record vault. Hear the witnesses and confront Gu at the judgment dais. The final tribunal release names the Outer Witness Line as the next destination.
 
+After testimony, records remain readable without advancing the investigation again. Resolution closes the Authentication Desk and Void Anchor Station to new work. The tribunal retains a receipt for the returned letter. The council’s Void Anchor and the tribunal’s Void Relic are distinct objects.
+
 ### Progression rules
 
 Each chapter follows this playable sequence:
 
 1. **Briefing.** Hear the immediate problem and the people affected. Completing the scene completes quest one.
 2. **Expedition.** Read the mission's setup and win its dedicated story encounter. The encounter has its own `story_mission_cNN` identity. Ordinary hunts or side-quest wins do not satisfy it.
-3. **Testimony.** Hear what the recovered evidence or rescued witnesses establish. This requires the expedition victory and completes quest three.
+3. **Testimony.** After the expedition victory, read the Evacuation Order in Chapter 1 or both site records in Chapters 2–9. The campaign checks the saved inspections before starting the witness scene. Finishing the scene completes quest three.
 4. **Confrontation.** Reach the current realm's Late-stage bottleneck, collect the existing gate resources, make its path choices, attend any required audience and finish the preparation seclusion. Complete the antagonist's challenge scene, then win that exact chapter's boss duel.
 5. **Resolution.** Settle the chapter's consequences and establish the next lead. The scene must finish before gate items are spent or the realm rises.
 
@@ -78,6 +82,8 @@ The entry order is enforced:
 5. Follow the opened path beyond the throne to the branch’s ending area and finish its scene. Only then finalize the chapter and ending.
 
 Defy requires both Ravak phases and ends at the homecoming garden. Bind leads to the Seal Watch. Obey leads to the protected retreat. Their display titles are **A Heaven Unowned**, **The Last Watch** and **The Sovereign’s Vessel**, stored as `defy`, `bind` and `obey`.
+
+The four towers bear the marks of Ruan, Deng, Ji and Nhalira. Each bearer acknowledges the inspection immediately. After Ravak’s defeat the bearers withdraw and the towers remain lit. The tracker names **Homecoming**, **Seal Watch** or **Protected Retreat** to match the interaction in the ending area. In Sovereign free roam the Homecoming notice records the new rule for emergency orders. Journal replay follows the revelation, the informed choice and the ending that the player actually saw.
 
 The Great Breach countdown begins with the opening seal fracture and retains its 10,950-day duration. An eligible deadline arrival starts the mandatory final sequence using its existing Ascension Late and testimony checks. An ineligible arrival, or a final defeat at expiry, produces **The Broken Sky**, stored as `breach`. The failure text preserves the protagonist’s unknown origin. Reloading keeps the deadline and any pending revelation.
 
@@ -118,9 +124,10 @@ godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --sword
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --regional
 godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale
+godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale --wind
 ```
 
-The chapter suite checks ordering, gate conditions, exact encounter matching, duplicate callbacks, materials, migration and final-quest entry. The presentation runner checks the actual speaker and portrait flow, mandatory dialogue completion, custom names, school selection and save recovery. The story smoke suite covers broader world and combat presentation. The story-world runner checks the twelve home entrances and the full route from Fire and Sword through walking and dialogue. It covers interrupted and lost expeditions, local testimony, and the saved Foundation resolution with controlled battle outcomes. The finale runs also check that the tracker updates after one record, after reload, after the first ward confirmation, and after all four wards are set.
+The chapter suite checks ordering, gate conditions, encounter matching, duplicate callbacks, materials, migration, school trials and final-quest entry. The presentation runner checks speaker and portrait flow, mandatory dialogue completion, custom names, school selection and save recovery. Story smoke covers world and combat presentation. The story-world runner checks all twelve home entrances and accepts a starting school such as `--wind` with `--finale`. Fire is the default. It walks the route with controlled battle outcomes, checks interrupted and lost expeditions, and verifies evidence, local testimony, resolution, ward confirmations and all three ending locations across reloads.
 
 Manual playthroughs should also check dialogue readability at small windows, all twelve school openings, loss/retry pacing, the costs of each cultivation path and the emotional continuity between chapters. Automated state checks establish that transitions work; they do not establish that the new campaign's combat difficulty or total duration is balanced.
 

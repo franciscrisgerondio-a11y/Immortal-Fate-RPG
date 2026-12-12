@@ -1223,7 +1223,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{player}",
-			"text": "Yes. A girl at the clinic needs one of those pills tonight. Her father will thank me again. This time I have to tell him how it was made.",
+			"text": "Ji, do you still have patients who need those pills?",
 			"portrait": "player"
 		},
 		{
@@ -2047,7 +2047,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Outside, a courier waits to take the papers to the Relief Council at your home hall. Deng adds the page with his own name on it.",
+			"text": "Deng adds the page bearing his name to the courier's bundle. Back home, the General Shop's rear door leads to the Relief Council.",
 			"portrait": ""
 		}
 	],
@@ -2230,7 +2230,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "I had six people outside my door before breakfast every day. When that chair's empty, see who gets up early enough to hear the first one.",
+			"text": "Yan closes his fist around the keys. He looks past you at the empty chair.",
 			"portrait": ""
 		},
 		{
@@ -2517,7 +2517,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "{instructor}",
-			"text": "Eleven Pillars have to stay at their posts to hold the Seal. Take the repaired twelfth ward to the Outer Witness Line near our Pillar Hall.",
+			"text": "Eleven Pillars must stay to hold the Seal. Take the repaired twelfth ward home. Our Pillar Hall leads to the Outer Witness Line.",
 			"portrait": "instructor"
 		},
 		{
@@ -2678,7 +2678,7 @@ const SCENES: Dictionary = {
 		},
 		{
 			"speaker": "Narrator",
-			"text": "Check the four towers past the checkpoint. Once you've checked them all, the east passage takes you to the Throne Threshold.",
+			"text": "Check the four towers past the checkpoint. At Ascension Late, with all four confirmed, take the east passage to the Throne Threshold.",
 			"portrait": ""
 		}
 	],
