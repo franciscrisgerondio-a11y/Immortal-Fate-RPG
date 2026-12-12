@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added a [combat AI research roadmap](research_roadmap.md) that orders the baseline checks, four-group experiment, training cost analysis, campaign verification and paper writing. It identifies which tools still need to be built.
+
 - Added a [single-file AI walkthrough](ai_workflow.html) covering New Game, encounters, Minimax turns, boss behavior and all four outcomes. It also explains how offline training, Arena opponents and automated test players relate to the campaign.
 
 - Split offline GA matches into [training, validation and final test groups](combat_ai.md#experiment-seeds) with reproducible deals and both opening orders. Validation locks the selection before testing. Pilots use separate rehearsal seeds. Live combat and campaign seeds are unchanged.

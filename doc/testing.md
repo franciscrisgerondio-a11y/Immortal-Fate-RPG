@@ -4,6 +4,7 @@
 
 | Question | Check | Evidence |
 |---|---|---|
+| Does extra GA training help? | [Research roadmap](research_roadmap.md) | Four-group study planned |
 | Do the presets compete evenly? | [Swap hands and openers](#combat-and-training) | [School results](#school-balance) |
 | Can the pilot reach the chosen ending? | [Earn a campaign](#campaigns-and-natural-quests) | [Earned routes](#earned-campaign-and-school-requests) |
 | Does the quest logic count the right events? | [Prepared request cases](../tests/testSchoolRequests.gd) | 1,078 checks across 96 requests |
