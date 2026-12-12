@@ -16,6 +16,7 @@ var population_size := POPULATION
 var training_nodes := 900
 var pilot := false
 var preserve_boss_loadout := false
+var win_rate_only := false
 var pairs := MATCH_PAIRS
 var reseeds := 0
 var history: Array[Dictionary] = []
@@ -26,13 +27,15 @@ func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenera
 	if seed_genomes.is_empty() or population_size < 3 or generations < 1 or pairs < 1:
 		return []
 	var cards: Dictionary = preload("res://services/cardDatabase.gd").build_default_cards()
-	var tournament := Tournament.new(cards)
+	var tournament := Tournament.new(cards, win_rate_only)
 	var first := seed_genomes[0]
 	var root := rng.seed
 	var population: Array[EnemyGenome] = []
 	history.clear()
 	reseeds = 0
 	for genome: EnemyGenome in seed_genomes:
+		if win_rate_only and not same_loadout(first, genome):
+			return []
 		if genome.main_school != first.main_school or genome.realm != first.realm or genome.is_boss != first.is_boss or not Profiles.valid(genome, cards):
 			return []
 		if population.size() < population_size:
@@ -57,7 +60,7 @@ func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenera
 		while population.size() < population_size:
 			# An authored boss keeps its encounter loadout even during a reseed.
 			var fresh := Profiles.baseline(first.main_school, first.realm, first.is_boss)
-			if first.is_boss and preserve_boss_loadout:
+			if win_rate_only or (first.is_boss and preserve_boss_loadout):
 				fresh = first.duplicate(true)
 			_mutate(fresh, cards, rng)
 			var signature := fingerprint(fresh)
@@ -68,6 +71,8 @@ func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenera
 		var panel := make_panel(first.realm, generation, pairs)
 		var deals := Tournament.seeds(root, first, Tournament.Split.TRAIN, pilot, panel.size(), generation)
 		for genome: EnemyGenome in population:
+			if win_rate_only and not same_loadout(first, genome):
+				return []
 			var stats := tournament.evaluate(genome, panel, deals, training_nodes)
 			if stats.aborted > 0:
 				return []
@@ -87,7 +92,7 @@ func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenera
 			var parent := _tournament(ranked, rng)
 			var partner := _tournament(ranked, rng)
 			var child := parent.duplicate(true) as EnemyGenome
-			if not child.is_boss:
+			if not win_rate_only and not child.is_boss:
 				var cut := rng.randi_range(0, child.deck.size() - 1)
 				for index: int in range(cut, child.deck.size()):
 					child.deck[index] = partner.deck[index]
@@ -96,10 +101,20 @@ func evolve_population(seed_genomes: Array[EnemyGenome], rng: RandomNumberGenera
 			for index: int in range(child.tactics.size()):
 				if rng.randf() < 0.5:
 					child.tactics[index] = partner.tactics[index]
-			child.combo_priority = lerpf(parent.combo_priority, partner.combo_priority, 0.5)
+			if not win_rate_only:
+				child.combo_priority = lerpf(parent.combo_priority, partner.combo_priority, 0.5)
 			_mutate(child, cards, rng)
 			population.append(child)
 	return []
+
+
+static func same_loadout(original: EnemyGenome, candidate: EnemyGenome) -> bool:
+	# Include authored starting conditions and any future exported settings.
+	for field: Dictionary in original.get_property_list():
+		if field.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and field.name != "tactics":
+			if original.get(field.name) != candidate.get(field.name):
+				return false
+	return true
 
 
 func make_panel(realm: int, offset: int, count: int) -> Array[EnemyGenome]:
@@ -134,6 +149,8 @@ func _tournament(ranked: Array[Dictionary], rng: RandomNumberGenerator) -> Enemy
 func _mutate(genome: EnemyGenome, cards: Dictionary, rng: RandomNumberGenerator) -> void:
 	for index: int in range(genome.tactics.size()):
 		genome.tactics[index] = clampf(genome.tactics[index] + rng.randfn(0.0, 0.14), 0.1, 2.0)
+	if win_rate_only:
+		return
 	genome.combo_priority = clampf(genome.combo_priority + rng.randfn(0.0, 0.2), 0.3, 2.0)
 	genome.beam_width = clampi(genome.beam_width + rng.randi_range(-2, 2), 4, Config.AI_BEAM_WIDTH)
 	# Boss deployments preserve authored stats and decks.

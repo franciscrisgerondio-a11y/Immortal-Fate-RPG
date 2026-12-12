@@ -17,6 +17,7 @@ func _init() -> void:
 	_safety()
 	_offline()
 	_simulated_end_turn()
+	_research()
 	quit(int(failed))
 
 
@@ -215,6 +216,37 @@ func _offline() -> void:
 	candidate.missed -= 1
 	candidate.aborted = 1
 	check(not Tournament.improves(candidate, incumbent, false), "reject incomplete tournament")
+
+
+func _research() -> void:
+	var baseline := {"wins": 2, "games": 4, "aborted": 0}
+	var better := {"wins": 3, "games": 4, "aborted": 0, "missed": 8}
+	check(Tournament.win_rate(better) == 75.0 and Tournament.select_by_wins([better], baseline) == 0,
+		"research selects by wins alone")
+	check(Tournament.select_by_wins([baseline], baseline) == -1, "research keeps an incumbent on a tie")
+	better.aborted = 1
+	check(Tournament.select_by_wins([better], baseline) == -1, "research rejects incomplete games")
+	var trainer := GeneticAlgorithm.new()
+	trainer.win_rate_only = true
+	for boss: bool in [false, true]:
+		var fighter := Profiles.baseline("sword", 0, boss)
+		var candidate := fighter.duplicate(true) as EnemyGenome
+		trainer._mutate(candidate, cards, rng)
+		check(candidate.tactics != fighter.tactics and GeneticAlgorithm.same_loadout(fighter, candidate),
+			"research mutation changes weights only")
+		candidate.beam_width -= 1
+		check(not GeneticAlgorithm.same_loadout(fighter, candidate), "detect research beam drift")
+		for budget: int in [900, 16000]:
+			var agent := MinimaxAgent.new(cards, fighter.tactics)
+			agent.configure_research(fighter, budget)
+			agent.chooseTurn(duel(boss), rng)
+			check(agent._fixed_budget and agent._deadline == 0 and agent._samples == 4
+				and agent.beam_width == 12 and agent._limit == budget and agent.states_simulated <= budget
+				and agent.metrics.depth <= 4, "fixed research limits for rivals and bosses")
+	var live := MinimaxAgent.new(cards)
+	live.chooseTurn(duel(), rng)
+	check(not live._fixed_budget and live._deadline > 0 and live._limit == 20000
+		and Config.AI_BUDGET_MSEC == 150, "live play keeps its timed search")
 
 
 func _seed_groups(subject: EnemyGenome) -> void:

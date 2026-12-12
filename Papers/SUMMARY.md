@@ -6,7 +6,7 @@ The search probe describes revision `79df295`. Later school tuning changed comba
 
 12 December 2026 · [Detailed comparison](COMPARISON.md) · [Annotated reading list](README.md) · [Raw results](search_probe.csv)
 
-**Keep Minimax responsible for live combat and the genetic algorithm responsible for offline optimization. The first improvement to test is whether the tournament picks a good champion for the actual campaign clock.**
+**Minimax chooses moves in live combat. The genetic algorithm trains offline.** The CSC 171 experiment holds the action budget constant and measures decision time separately. Earlier campaign measurements remain available for gameplay review.
 
 ## What the game test found
 
@@ -22,13 +22,15 @@ Campaign and validation chose different first actions in **9 of 24 positions**. 
 
 ## CSC 171 interim results
 
-The [paper draft](README.md) uses the [first 48 complete development deals](CSC-171/blade-interim.csv) from 12 December 2026. Each row was checked against the saved battle history. This is a fixed extract of the ongoing Phase 3 run, with Blade as the subject in realms 1–4. The full [protocol](phase2/README.md) covers additional schools and realms. Groups C and D have no full training results yet.
+The [paper draft](README.md) uses 384 games from the first 48 development deals, with Blade as the focal school in realms 1–4. In the [original extract](CSC-171/blade-interim.csv), filter to `budget = arena`. The other 384 rows preserve the earlier timed experiment. The paper excludes those rows. No full C or D results are available.
 
-To reproduce Table I, sum `won` by realm, budget and group. A is random play and B is Standard Minimax. Each cell covers 12 opponents, two seats and two opening assignments. In campaign games B won 101 of 192 and A won 56 of 192, a difference of 23.44 percentage points. In Arena B won 96 and A won 50, a difference of 23.96 points. Neither group used genetic training.
+To reproduce Table I, sum `won` and `avoidable` by realm and group. Each cell covers 12 opponents, two seats and two opening assignments. Standard Minimax (B) won 96 of 192 games and random legal play (A) won 50. The difference is 23.96 percentage points. The tactical audit flagged 21 potentially avoidable defeats for B and 14 for A. Neither policy used genetically trained weights.
 
-Match A and B by realm, opponent, seed, seat and opener within campaign games. Both won in 35 assignments, both lost in 70, B alone won in 66 and A alone won in 21. Summing `avoidable` gives 18 flagged defeats for B and 12 for A. Surviving the recorded reply does not guarantee a win.
+Pair A and B by realm, opponent, seed, seat and opener. Both won in 33 assignments, both lost in 79, B alone won in 63 and A alone won in 17. An alternative move that survives a recorded reply does not guarantee a win.
 
-The [proposed experiment](../doc/research_roadmap.md#playing-strength-experiment) measures gains over B from evolving six evaluation weights. The original [v1 protocol](phase2/README.md) measures distance from a difficulty target. For that separate measure, mean absolute gaps from 50% were 20.83 points for A and 2.60 for B in campaign games, and 4.17 for B in Arena.
+The [fixed-budget experiment](../doc/research_roadmap.md#playing-strength-experiment) measures changes in win rate from evolving six weights. Keep time and tactical diagnostics outside fitness.
+
+### Historical comparison with the campaign clock
 
 Pair B across budgets by seed, opponent, realm, seat and opener. Blade won both games in 61 pairs, lost both in 56, won only in campaign in 40 and won only in Arena in 35. Both agents changed budgets. These descriptive results cannot establish a training benefit or predict human difficulty. The [performance replay](../doc/testing.md#minimax-performance-replay) and the earlier search probe used separate workloads.
 
@@ -43,9 +45,11 @@ Pair B across budgets by seed, opponent, realm, seat and opener. Blade won both 
 
 The [research roadmap](../doc/research_roadmap.md) turns these recommendations into an ordered study of Standard Minimax and one versus three offline training cycles.
 
-**Phase 1 result.** The [Standard Minimax replay](phase1/README.md) reproduced 583 decisions across 54 complete matches at a fixed search budget. This establishes a repeatable starting point. The [Phase 2 protocol](phase2/README.md) sets the criteria for comparing one and three training cycles. Whether training improves performance under the campaign clock remains open.
+**Phase 1 result.** The [Standard Minimax replay](phase1/README.md) reproduced 583 decisions across 54 complete matches. The [original protocol](phase2/README.md) recorded the difficulty study. The [revised protocol](phase2/strength.json) compares playing strength using one fixed budget.
 
-**Phase 3 verification.** The [comparison runner](../doc/testing.md#phase-3-comparison-runner) reproduced 32 short check games twice. The first training sequence retained its initial settings throughout. The second changed settings in cycles 1 and 3, preserving the cycle 1 version separately. These checks establish that the training sequence and replay work. They provide no estimate of the benefit of full training.
+**Phase 3 verification.** Short engineering runs exercise retention and replacement, checkpoint isolation and replay. They provide no estimate of the benefit of full training.
+
+### Additional checks for game balance
 
 1. **Test promotion under campaign conditions.** Repeat the same paired deals for the incumbent and finalists under both validation and campaign budgets, including authored bosses. Compare rankings, difficulty, worst matchups, tactical errors and decision time. [Checkers research on training depth](https://www.graham-kendall.com/papers/ak2012a.pdf) motivates the test. The outcome in this game remains open.
 2. **Measure search mistakes.** Use small positions with a forced win, a single surviving defense or a draw-dependent combo. Separate errors in candidate generation, hidden-information handling and scoring.

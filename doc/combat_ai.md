@@ -34,7 +34,9 @@ Minimax copies and freezes the card cost table once for each decision. Branches 
 
 Follow the [research roadmap](research_roadmap.md) to compare the original settings with one and three training cycles. The [Phase 1 replay](testing.md#phase-1-standard-minimax) preserves the original school-specific settings for Group B. The [study runner](testing.md#phase-3-comparison-runner) links three isolated trainer calls. It starts each independent repeat from B, keeps the first selection as C and passes each validation choice into the next cycle. D uses the third selection. Per-cycle test scores cannot choose the next parent.
 
-Study runs ignore deployed profiles and the archive. The runner preserves the encounter's deck and stats when generating new boss candidates. Rival stat shares apply in either seat. The [study scheduler](testing.md#run-or-resume-the-development-baseline) runs fixed-budget Arena games in parallel and isolates timed campaign games on one worker. The game reads no study checkpoints. Live campaign combat continues to use Minimax.
+Research runs ignore installed profiles and the archive. The [study scheduler](testing.md#run-or-resume-the-development-baseline) runs fixed-budget Arena games only. Both sides use up to 16,000 actions, four sampled hands, a root beam of 12 and up to four turns of search in critical positions. The 900-action training budget can end a pass earlier. No research decision has a wall-clock limit. The 150 ms target still applies to live gameplay.
+
+The study evolves only six evaluation weights. Fitness is 100 × wins / games for a complete tournament. The incumbent survives a tie on fresh validation deals. Tactical mistakes and elapsed time are recorded separately. Research checkpoints cannot be installed by the trainer. The ordinary game balance trainer still scores target difficulty and tactical quality.
 
 The [playtest driver](testing.md#combat-and-training) schedules paired Minimax mirrors, cross-school matchups and separate offline training processes. Use `--cross-pairs 2` to check both opening orders and both shuffle assignments per matchup. Minimax estimates Poison and Bloom using the same per-stack rates as the battle engine. The [school results](testing.md#school-balance) describe equal-stat preset decks at the screening budget.
 
@@ -65,7 +67,7 @@ Pilots use their own three ranges. They play two deals per opponent in each stag
 
 Use the same engine, code, inputs, archive and root to reproduce a result. Reusing a root after reviewing its final results is a replay. For a new evaluation after tuning, choose a fresh root in advance and retain the earlier report. Distinct seeds can still produce the same cards by chance.
 
-The [four-group study](../Papers/phase2/README.md) reserves separate blocks 7–10 for development, rehearsal, selection and the final comparison. Its [planner](../tools/study_protocol.py) leaves the shared final block closed. The study's three-point improvement and 200 ms timing criteria apply to the separate campaign selection panel. The existing single-run trainer still uses its own validation checks.
+The [research schedule](../Papers/phase2/strength.json) keeps development root 101001 in block 7, uses rehearsal root 202001 in block 8 and reserves roots 203001, 203003 and 203007 in blocks 9 and 10 for the comparison and final stages. Engineering tests use 204001 and 204002 in block 11. The [planner](../tools/study_protocol.py) keeps final assignments closed. The original [v1 thresholds](../Papers/phase2/README.md) apply only to the historical difficulty design.
 
 ### Reports and deployment
 

@@ -166,46 +166,49 @@ The seven Python checks cover the v1 fingerprint, matched deals, reserved study 
 
 ## Phase 3 comparison runner
 
-The [study driver](../tools/study_runner.py) follows the [Phase 2 protocol](../Papers/phase2/README.md). Run from the imported project root with `$env:GODOT` configured. The study suite runs separately from `all`. The first two commands test the runner. The remaining commands preview the research schedules without playing them.
+The [study driver](../tools/study_runner.py) uses the [fixed-budget strength protocol](../Papers/phase2/strength.json). Run from the imported project root with `$env:GODOT` configured. The study suite runs separately from `all`. The first two commands test it. The previews generate plans without training or playing any matches.
 
 ```powershell
 python tests/test_study_runner.py
 python tests/test_study_runner.py --godot $env:GODOT
-python tools/playtest.py study --study-stage development --run phase3-development --plan
-python tools/playtest.py study --study-stage rehearsal --run phase4-rehearsal --plan
-python tools/playtest.py study --study-stage selection --full-training --run selection-plan --plan
+python tools/study_protocol.py --strength
+python tools/playtest.py study --study-stage development --run strength-development-plan --plan
+python tools/playtest.py study --study-stage rehearsal --run strength-rehearsal-plan --plan
+python tools/playtest.py study --study-stage selection --full-training --run strength-selection-plan --plan
 ```
 
 | Stage | Purpose | Comparison games |
 |---|---|---:|
 | `check` | Test two independent Fire versus Earth sequences and both opening and seat assignments | 32 |
-| `development` | Random A and Standard Minimax B against the same twelve schools at nine realms | 20,736 |
-| `rehearsal` | A–D on the nine pilot cases, using short training by default | 3,456 |
-| `selection` | Full cycles and matched comparisons across three independent repeats, including the 18 boss cases | 539,136 |
+| `development` | Random A and Standard Minimax B against the same twelve schools at nine realms | 10,368 |
+| `rehearsal` | A–D on the nine pilot cases, using short training by default | 1,728 |
+| `selection` | Full cycles and matched comparisons across three independent repeats, including the 18 boss cases | 269,568 |
 
 The engineering check uses block 11 for matches and one generation of three candidates per cycle at an 80-action limit. It is deliberately small enough to replay. The Godot integration test runs it twice, checks the first-cycle copy against the third, exercises retaining an incumbent and compares every recorded play and winner across runs. Timing may differ. Exclude these games from research results.
 
 ### Run or resume the development baseline
 
 ```powershell
-python -u tools/playtest.py study --study-stage development --run phase3-development --workers 6
+python -u tools/playtest.py study --study-stage development --run strength-development --workers 6
 ```
 
-Each matched deal contains 16 games across both groups, both seats, both openers and the Arena and campaign budgets. Each group faces the same Standard Minimax opponent. There is no training during development. Run names are folders under `build/playtests/`. Repeat the command with the same name and unchanged inputs to resume. For a smaller separate run add `--schools sword --realms 1` and choose another name.
+Each development deal contains eight games, covering both groups, both seats and both openers. Each group faces the same Standard Minimax opponent. There is no training during development. Repeat the command with the same run name, engine and unchanged source to resume. For a smaller separate run add `--schools sword --realms 1` and choose another name.
 
-**Local baseline in progress.** The existing `phase3-development` run uses the original Minimax code from `3789ff7`. Its matching source snapshot and local launcher are in `build/minimax/` on the study machine. Keep that folder until the run finishes. If the worker has stopped, use `python -u build/minimax/resume.py` with `$env:GODOT` set. The launcher checks the same manifest and uses the original results folder. For a new run on the optimized code, choose a separate run name.
+**Local baseline in progress.** The active run is `build/playtests/phase3-fixed/`. It uses the preserved combat snapshot from `3789ff7` for all 1,296 deals. The first 319 deals (2,552 games) came from matching Arena records in `phase3-development`. The import verified assignments, loadouts and histories. `import-audit.json` stores source checksums. Timed records remain in the original directory and are excluded. Keep `build/minimax/` until completion. If the scheduler has stopped, use `python -u build/minimax/continue_fixed.py` with `$env:GODOT` set. Avoid launching duplicate workers. The command above starts a separate fresh baseline.
 
-Development, rehearsal and selection default to six Arena workers. The scheduler queues up to four deals per worker (24 by default). Each free worker takes the next eight-game Arena batch at the fixed 16,000-action limit. Once all Arena processes exit, one process at a time runs the campaign batches at 150 ms or 20,000 actions. Keep the machine free of other intensive work during timed trials. Use `--workers` to adjust Arena concurrency only. The engineering check and offline training remain serial.
+The scheduler queues up to four deals per worker and defaults to six workers. Only the fixed-budget Arena games run. Minimax uses up to 16,000 simulated actions per comparison or validation decision, a root beam of 12, four possible hands at deeper passes and at most four turns in critical positions. Earlier cutoffs are possible. The 900-action training budget is separate. The process timeout is a watchdog for a hung job. It never scores an unfinished match.
 
-Read `REPORT.md` for the current batch and verified totals. `manifest.json` records the protocol, revision, fingerprint, machine and scope. Each row of `battles.csv` links to a deal history in `deals/<seed>/result.json`. Find the matching budget, group, seat and opener in that file. Check the winning seat against the final HP, the round count against the last turn and the timing columns against the subject's decisions. The round-20 backstop resolves by health fraction with ties going to the second player. Use the isolated campaign measurements for latency comparisons. Parallel Arena timings include CPU contention.
+Read `REPORT.md` for the batch and `progress.log` for the latest scheduled totals on the study machine. The table updates in schedule order after a batch finishes. The frozen local report may trail the log by one deal. `manifest.json` records source, protocol, machine and scope. `battles.csv` links each row to `deals/<seed>/result.json`. Check wins against the final health and rounds against the last turn. At round 20, health fraction decides the game and ties favor the second player. Parallel decision times include CPU contention. They are diagnostics only.
 
-Each deal saves verified batches in `attempt-1/arena.json` and `attempt-1/campaign.json`. Resume rechecks these checkpoints and reuses completed deals. Only complete deals enter the CSV in protocol order. A failed batch triggers one serial retry of the entire deal with the same assignments. Each attempt has separate process logs. A second failure blocks the comparison. To rebuild the tables from saved histories after the worker stops, run `python tools/playtest.py report --run phase3-development`. Missing deals yield a partial report and nonzero exit status.
+The runner saves each complete deal atomically and reuses it on resume. An incomplete attempt gets one retry with the same assignments. A second failure blocks completion. After a run stops, use `python tools/playtest.py report --run strength-development` with its own run name to rebuild the CSV and report. Missing deals produce a partial report and a nonzero exit status.
 
-On 12 December 2026 the first six development deals took about 362 seconds in the original serial run. A separate replay took 112 seconds for 48 parallel Arena games and 71 seconds for 48 serial campaign games, including loading the Arena checkpoints. All Arena histories matched after excluding decision times. Campaign choices can vary with timing. These 96 replay games are excluded from the baseline. This small sample measures throughput on one machine.
+**Historical mixed-budget benchmark.** On 12 December 2026 the first six development deals took about 362 seconds in the original serial run. A separate replay took 112 seconds for 48 parallel Arena games and 71 seconds for 48 serial campaign games, including loading the Arena checkpoints. All Arena histories matched after excluding decision times. Campaign choices can vary with timing. These 96 replay games are excluded from the baseline. This small sample measures throughput on one machine.
 
 ### Checkpoints and training
 
-For C and D, `lineages/<root>-<subject>-<realm>/cycle-1` through `cycle-3` preserve the inputs, selected settings, changes, elapsed seconds and trainer report in each cycle's `checkpoint.json`. The first selection stays available as C. Cycle 3 supplies D. A rejected challenger leaves the previous settings in place. Rehearsal defaults to short jobs. Use `--full-training` for the planned full cycles and increase `--timeout` to cover a complete training cycle. The selection stage requires full training. It writes `selection.json` only for a completed schedule. Final study assignments remain closed.
+For C and D, `lineages/<root>-<subject>-<realm>/cycle-1` through `cycle-3` store inputs, settings, changes, elapsed seconds and reports in `checkpoint.json`. Only the six evaluation weights may change. Rank by win percentage. On separate matched validation deals, the incumbent wins a tie. Retain cycle one as C and cycle three as D. Research outputs never install a profile.
+
+Rehearsal uses two generations of three candidates per cycle by default. Full cycles use 30 generations of 12 candidates. Choose `--full-training` and set `--timeout` high enough for each cycle. Selection requires full training. Reports show differences against B, the D minus C gain and elapsed cycle time. Final assignments remain closed pending the Phase 5 lock.
 
 ## School balance
 

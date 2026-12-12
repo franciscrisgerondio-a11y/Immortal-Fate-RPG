@@ -1,17 +1,17 @@
 # Combat AI research roadmap
 
-**Phase 3 in progress.** The [comparison runner](testing.md#phase-3-comparison-runner) is available. The remaining milestone is a complete, audited A/B development baseline. See the [baseline report](../Papers/phase1/README.md) and [comparison protocol](../Papers/phase2/README.md).
+**Phase 3 in progress.** Complete and audit the [fixed-budget A/B baseline](testing.md#run-or-resume-the-development-baseline) before moving on to the nine-case rehearsal. See the [starting profiles](../Papers/phase1/README.md) and [research settings](../Papers/phase2/strength.json).
 
 Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offline. A developer reviews any proposed settings before players can encounter them.
 
 ## Playing strength experiment
 
-The [CSC 171 paper](../Papers/README.md) asks whether training helps Minimax win more games under the campaign clock. The [interim baseline](../Papers/SUMMARY.md#csc-171-interim-results) compares A and B only. The current trainer and [v1 protocol](../Papers/phase2/README.md) optimize difficulty. Preserve those records and finish the ongoing baseline. The following changes are proposed for the study before training C or D.
+The [CSC 171 paper](../Papers/README.md) asks whether offline training improves Minimax’s win rate on unseen deals with equal search budgets. The [interim baseline](../Papers/SUMMARY.md#csc-171-interim-results) compares A and B only. The original [v1 protocol](../Papers/phase2/README.md) remains the record of the earlier difficulty experiment.
 
-- [ ] Record a separate protocol version, new seed roots and an isolated run folder. Keep A and B as controls. Replay all four groups on the same engine and combat revision for the final comparison.
-- [ ] Implement a research mode that evolves only the six position weights. Freeze decks, statistics, combination priority, search width, sampling rules and budgets. Verify the frozen fields after crossover, mutation, reseeding and checkpoint selection.
-- [ ] Rank candidates by wins on common training deals. After each 30-generation cycle with 12 candidates per generation, compare two finalists and the incumbent on separate matched validation deals. Keep the incumbent on a tie for first. Save C after cycle one and D after cycle three. Reserve unseen deals for the final comparison.
-- [ ] Measure the change in campaign win rate in percentage points for C minus B, D minus C and D minus B. Give each school and realm combination equal weight. Keep bosses separate. Estimate 95% intervals with 10,000 paired bootstrap samples, resampling training repeats and then deals while preserving seats and openers. Report Arena outcomes, tactical errors, latency and training hours alongside the primary result.
+- [x] Set separate rehearsal and comparison roots in `combat-strength-v2`. Preserve the original Arena development assignments and exclude campaign histories. Repeat the final comparisons on one common revision.
+- [x] Implement a research mode that evolves only the six position weights. Freeze decks, statistics, combination priority, search width, sampling rules and budgets. Verify the frozen fields after crossover, mutation, reseeding and checkpoint selection.
+- [x] Configure the runner to rank candidates by wins on common training deals. After each 30-generation cycle with 12 candidates per generation, compare two finalists and the incumbent on separate matched validation deals. Keep the incumbent on a tie for first. Save C after cycle one and D after cycle three. Reserve unseen deals for the final comparison.
+- [ ] Measure the change in fixed-budget win rate in percentage points for C minus B, D minus C and D minus B. Give each school and realm combination equal weight. Keep bosses separate. Estimate 95% intervals with 10,000 paired bootstrap samples, resampling training repeats and then deals while preserving seats and openers. Report Arena outcomes, tactical errors, latency and training hours alongside the primary result.
 
 The 50% rival and 65% boss targets remain game balance checks. A higher win rate alone cannot authorize deployment.
 
@@ -51,21 +51,21 @@ The [protocol checks](testing.md#phase-2-comparison-protocol) verify the schedul
 
 ## 3. Build the missing experiment tools and finish the baseline
 
-- [x] Verify the [Minimax optimization](testing.md#minimax-performance-replay) against the original moves and search counters. Keep the current development baseline on its original combat code so its timed results remain comparable. Use one common revision for all groups within each subsequent comparison.
+- [x] Verify the [Minimax optimization](testing.md#minimax-performance-replay) against the original moves and search counters. Keep the current development baseline on its original combat code to preserve the original Arena settings. Use one common revision for all groups within each subsequent comparison.
 - [x] Extend the [playtest driver](../tools/playtest.py) to run A–D against common opponents, export one CSV row per battle and check histories, matched deals and seed reuse.
-- [ ] Complete all 1,296 development deals. Require 20,736 A/B rows in the [audited baseline](testing.md#run-or-resume-the-development-baseline), covering both budgets.
+- [ ] Complete all 1,296 development deals. Require 10,368 verified A/B games at the 16,000-action cap with no decision timer, up to four turns of search, four sampled hands and a root beam of 12.
 - [x] Pass the validation winner to the next cycle without installing it. Preserve each checkpoint and record when the incumbent stays.
 - [x] Verify independent repeats from B with fresh cycle seeds. Preserve C after cycle 1 and continue to D after cycle 3.
 - [x] Keep the shared study test separate from the [trainer’s per-run tests](combat_ai.md#experiment-seeds). Test that per-cycle test scores cannot change the next starting profile.
 
-**Engineering check passed.** Two separate runs reproduced the same four groups, moves and outcomes across 32 games each. The check exercised both retention and replacement. These short runs are excluded from study results.
+**Engineering checks.** The original v1 run and the new fixed-budget checks use short training sequences. Exclude both from the study results. The study uses 900 simulated actions for training and 16,000 for validation and comparisons.
 
 ## 4. Try the design on nine cases
 
-- [ ] Verify the [playing strength experiment](#playing-strength-experiment) before using pilot results for the paper. The existing runner uses the v1 difficulty objective.
+- [ ] Confirm the fixed settings and measure training cost during the rehearsal. The software check alone cannot establish a training benefit.
 
 - [ ] Use Fire, Earth and Sword at realms 1, 5 and 9. First rehearse the workflow with short jobs. Then time a full training cycle before committing to the larger schedule.
-- [ ] Compare A–D on practice deals. Use the [study scheduler](testing.md#run-or-resume-the-development-baseline) with six workers for fixed-budget Arena games. Wait for all six to finish before measuring campaign decisions at the 150 ms target with one worker.
+- [ ] Compare A–D on 1,728 fixed-budget practice games. Use six workers and report decision time separately from wins.
 - [ ] Estimate total runtime and how much results vary across seeds. Use those estimates to set the number of independent repeats and deals for the full study. Record the final plan before starting it.
 
 **Done when** all nine cases produce complete, comparable reports and the cost of the full study is known. The existing short [training pilot](testing.md#combat-and-training) checks the software and cannot approve a profile.
@@ -73,16 +73,16 @@ The [protocol checks](testing.md#phase-2-comparison-protocol) verify the schedul
 ## 5. Run the full study
 
 - [ ] Cover all 108 school–realm combinations for rivals. Evaluate bosses separately using their actual encounter decks and stats. Keep boss optimization limited to tactics.
-- [ ] Save all selected versions before revealing the shared final results. Evaluate A–D against the same reserved opponents and deals, including unfamiliar matchups. Record each version’s performance under campaign timing.
+- [ ] Save all selected versions before revealing the shared final results. Evaluate A–D against the same reserved opponents and deals, including unfamiliar matchups. Record each version’s performance under the same fixed search budget.
 - [ ] Confirm that A–D use identical decks and statistics in the primary comparison. Report any later experiment that evolves the loadout separately.
 
 **Done when** every scheduled match has a result or a documented reason for exclusion. Archive the settings, seeds, raw CSV files, run logs and generated reports together.
 
 ## 6. Decide whether extra training is worthwhile
 
-- [ ] Compare campaign win rates for B with C, C with D and B with D. Report differences in percentage points and 95% confidence intervals. Keep games from the same deal together and account for independent training runs.
+- [ ] Compare fixed-budget win rates for B with C, C with D and B with D. Report differences in percentage points and 95% confidence intervals. Keep games from the same deal together and account for independent training runs.
 - [ ] Check missed wins, avoidable defeats, Qi use, combinations, battle length, worst matchups and decision times. Report typical and slow decisions alongside training hours per cycle.
-- [ ] Check whether offline rankings hold under campaign timing. Explain any changes by school or realm. Three cycles use more computation, so this comparison measures the value of extra training. It cannot isolate the effect of restarting training.
+- [ ] Check whether gains hold across schools and realms. A three-cycle run uses extra computation, so record additional training hours. Test campaign responsiveness separately during deployment review.
 
 **Done when** the evidence supports keeping the original settings, using one cycle, using additional cycles or reporting an inconclusive result. Keep the final results intact if a new idea needs another experiment.
 

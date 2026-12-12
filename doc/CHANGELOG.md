@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- The [CSC 171 comparison](testing.md#phase-3-comparison-runner) now uses one fixed search budget without a decision timer. The offline research trainer ranks only by wins, changes only six evaluation weights and keeps trained checkpoints isolated. The [paper](../Papers/README.md) reports the 384 fixed-budget Blade games. The running baseline retained 2,552 verified Arena games and archived the timed results. Live combat keeps its 150 ms target and ordinary balance training retains its original scoring.
+
 - Updated both page headers and the Word subject to CSC 171 – Introduction to Artificial Intelligence. The [paper and supporting data](../Papers/README.md) now live in `Papers/CSC-171/`.
 
 - Retitled the [CSC 171 paper](../Papers/README.md) *Performance Evaluation of Genetically Optimized Minimax in a Turn-Based Card Battle Game* in the Word draft and PDF. The study compares standard Minimax with settings selected after one and three offline training cycles.

@@ -47,16 +47,22 @@ func _train(options: Dictionary, realm: int) -> int:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(options.seed)
 	var incumbent: EnemyGenome
+	var engineering_check := false
 	if options.study != "":
 		var request: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(options.study))
+		trainer.win_rate_only = request.get("objective", "") == "win_rate"
+		engineering_check = request.check and pilot
 		incumbent = Study.original(request.subject, realm + 1)
 		if not request.previous.is_empty():
 			incumbent = Study.restore(request.subject, realm + 1, request.previous, cards)
 		if incumbent == null or incumbent.is_boss != boss:
 			return 1
+		if trainer.win_rate_only and not GeneticAlgorithm.same_loadout(Study.original(request.subject, realm + 1), incumbent):
+			push_error("Research input changed a fixed combat setting")
+			return 1
 		options.school = incumbent.main_school
 		trainer.preserve_boss_loadout = boss
-		if request.check and pilot:
+		if engineering_check:
 			trainer.training_nodes = 80
 	else:
 		incumbent = Profiles.champion(school, realm, boss, cards)
@@ -76,15 +82,19 @@ func _train(options: Dictionary, realm: int) -> int:
 		return 1
 	var panel := trainer.make_panel(realm, 0, 1 if pilot else SchoolCards.NAMES.size())
 	panel.append(incumbent)
-	var tournament := Tournament.new(cards)
+	var tournament := Tournament.new(cards, trainer.win_rate_only)
 	var validation := Tournament.seeds(int(options.seed), incumbent, Tournament.Split.VALIDATION, pilot, panel.size())
 	var budget := trainer.training_nodes if pilot else Config.ARENA_AI_NODE_CAP
+	if trainer.win_rate_only and not engineering_check:
+		budget = 16000
 	var baseline := tournament.evaluate(incumbent, panel, validation, budget)
 	var report := {"options": options, "training": trainer.history, "seed_version": Tournament.SEED_VERSION,
 		"validation_seeds": validation, "opponents": Tournament.opponent_ids(panel), "training_nodes": trainer.training_nodes,
 		"validation_nodes": budget, "incumbent": baseline, "elites": [], "approved": false}
 	if options.study != "":
 		report.initial = Study.inputs(incumbent)
+	if trainer.win_rate_only:
+		report.objective = "win_rate"
 	for elite: EnemyGenome in elites:
 		var result := tournament.evaluate(elite, panel, validation, budget)
 		result["candidate"] = {"deck": elite.deck, "tactics": elite.tactics, "beam_width": elite.beam_width,
@@ -94,7 +104,7 @@ func _train(options: Dictionary, realm: int) -> int:
 	if complete:
 		# Lock the decision before drawing the first test hand. The test can
 		# invalidate an interrupted run, but its scores never rank candidates.
-		var selected := Tournament.select_finalist(report.elites, baseline, boss)
+		var selected := Tournament.select_by_wins(report.elites, baseline) if trainer.win_rate_only else Tournament.select_finalist(report.elites, baseline, boss)
 		report.selected = selected
 		var frozen := incumbent if selected < 0 else elites[selected]
 		if options.study != "":
@@ -112,7 +122,7 @@ func _train(options: Dictionary, realm: int) -> int:
 		path = "user://"
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path)) != OK:
 		return 1
-	if complete and not pilot and report.selected >= 0:
+	if complete and not pilot and not trainer.win_rate_only and report.selected >= 0:
 		if ResourceSaver.save(elites[report.selected], path + name) != OK:
 			return 1
 		report.approved = true

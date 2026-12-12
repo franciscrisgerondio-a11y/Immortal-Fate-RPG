@@ -31,7 +31,7 @@ def deals(plan):
     p, stage = plan["protocol"], plan["study"]
     if stage == "check":
         # Two independent engineering repeats, outside all four protocol blocks.
-        for root in (104001, 104002):
+        for root in ((204001, 204002) if protocol.strength(p) else (104001, 104002)):
             yield [dict(stage=stage, root=root, role="rival", subject="fire", realm=1, opponent="earth",
                         seed=11 * protocol.BLOCK + root, budget="check", seat=seat, opener=opener, group=group)
                    for seat, opener, group in itertools.product((0, 1), (0, 1), "ABCD")]
@@ -90,6 +90,8 @@ def lineage(folder, row, plan, exe, timeout, original):
         cycle = folder / f"cycle-{i}"
         result = cycle / "checkpoint.json"
         request = dict(subject=row["subject"], previous=previous or {}, check=check)
+        if protocol.strength(p):
+            request["objective"] = "win_rate"
         if result.exists():
             data = read(result)
         else:
@@ -109,8 +111,15 @@ def lineage(folder, row, plan, exe, timeout, original):
         if i == 1 and boss:
             previous = report["initial"]
             profiles.update(A=previous, B=previous)
-        job = dict(pilot=pilot, seed=seed, school=previous["school"], realm=row["realm"], boss=boss)
+        job = dict(pilot=pilot, seed=seed, school=previous["school"], realm=row["realm"], boss=boss,
+                   strength=protocol.strength(p), check=check)
         check_cycle(job, report, previous, used)
+        if job["strength"]:
+            if data["seconds"] < 0 or not math.isfinite(data["seconds"]):
+                raise ValueError("Invalid elapsed training time")
+            for idx in range(len(report["elites"])):
+                candidate = selected_profile(dict(report, selected=idx))
+                protocol.profile_changes(p, row["role"], "C", profiles["B"], candidate)
         previous = report["checkpoint"]
         data["changes"] = protocol.profile_changes(p, row["role"], "C" if i == 1 else "D",
                                                    report["initial"], previous)
@@ -229,6 +238,19 @@ def run_part(item, budget, exe, timeout):
 
 def play_wave(items, exe, timeout, workers, plan, progress=print):
     """Finish all fixed-work searches before starting any timed decision."""
+    if protocol.strength(plan["protocol"]):
+        # One complete fixed-budget deal per process, with the usual atomic retry.
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(play_deal, *item, exe, timeout, plan["protocol"]["retry_limit"])
+                       for item in items]
+            for index, future in enumerate(as_completed(futures), 1):
+                future.result()
+                progress(f"Arena {index}/{len(items)} deals verified with up to {workers} workers")
+        if playtest.source_hash() != plan["source"]:
+            raise ValueError("Source changed during the run")
+        for (_, batch, _), future in zip(items, futures):
+            yield batch, future.result()
+        return
     arena = {}
     for folder, batch, profiles in items:
         request_file(folder, batch, profiles)
@@ -343,24 +365,50 @@ class Report:
 
     def write(self, audited=False):
         p = self.plan["protocol"]
+        strength = protocol.strength(p)
         complete = audited and self.count == self.plan["expected"]
         lines = [f"# {self.plan['study'].capitalize()} comparison", "",
                  f"{self.count:,} of {self.plan['expected']:,} games verified. " +
                  ("Complete. Every CSV row matched its saved history." if complete else "Partial results. Selection blocked."), "",
-                 "Each row pools completed games. Target gaps are averaged across subjects and repeats.", "",
-                 "| Role | Budget | Group | Games | Wins | Win % | Gap (pp) | Rounds/game | Missed | Avoidable | p95 ms |",
+                 ("Fixed actions, no decision timer. Timing and tactical errors are diagnostics only." if strength
+                  else "Each row pools completed games. Target gaps are averaged across subjects and repeats."), "",
+                 "| Role | Budget | Group | Games | Wins | Win % | " +
+                 ("vs B (pp)" if strength else "Gap (pp)") + " | Rounds/game | Missed | Avoidable | p95 ms |",
                  "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
         if self.plan["pilot"]:
             lines.insert(2, "**Engineering run. Short training cannot qualify a profile for release.**")
         for key, s in sorted(self.stats.items()):
-            gaps = [protocol.target_gap(p, key[0], x) for k, x in self.panels.items() if k[:3] == key]
+            if strength:
+                base = self.stats[key[0], key[1], "B"]
+                difference = 100 * (s["wins"] / s["games"] - base["wins"] / base["games"])
+            else:
+                gaps = [protocol.target_gap(p, key[0], x) for k, x in self.panels.items() if k[:3] == key]
+                difference = sum(gaps) / len(gaps)
             lines.append(f"| {' | '.join(key)} | {s['games']} | {s['wins']} | {100*s['wins']/s['games']:.2f} "
-                         f"| {sum(gaps)/len(gaps):.2f} | {s['rounds']/s['games']:.2f} | {s['missed']} "
+                         f"| {difference:.2f} | {s['rounds']/s['games']:.2f} | {s['missed']} "
                          f"| {s['avoidable']} | {percentile(self.times[key], 95)/1000:.2f} |")
+        if complete and strength and self.plan["study"] != "development":
+            lines += ["", "### Additional training", "",
+                      "| Role | D minus C (pp) | Cycle 1 (s) | Cycles 2 and 3 (s) |",
+                      "|---|---:|---:|---:|"]
+            for role, budget, group in sorted(self.stats):
+                if group != "C":
+                    continue
+                c, d = self.stats[role, budget, "C"], self.stats[role, budget, "D"]
+                gain = 100 * (d["wins"] / d["games"] - c["wins"] / c["games"])
+                seconds = [0.0, 0.0]
+                for r, b, g, root, subject, realm in self.panels:
+                    if (r, b, g) != (role, budget, "C"):
+                        continue
+                    path = self.root / "lineages" / f"{root}-{subject}-{realm}"
+                    for cycle in (1, 2, 3):
+                        seconds[int(cycle > 1)] += read(path / f"cycle-{cycle}" / "checkpoint.json")["seconds"]
+                lines.append(f"| {role} | {gain:.2f} | {seconds[0]:.2f} | {seconds[1]:.2f} |")
+            lines += ["", "Elapsed seconds include trainer startup, validation and checkpoint testing."]
         lines += ["", "[Battle CSV](battles.csv) · [Run settings](manifest.json)", ""]
         self.lines = lines
         (self.root / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
-        if complete and self.plan["study"] == "selection":
+        if complete and self.plan["study"] == "selection" and not strength:
             checks = []
             for key, b in self.panels.items():
                 role, budget, group, root, subject, realm = key
@@ -389,7 +437,7 @@ def collect(root, plan, exe=None, timeout=None, workers=1):
                 report.add(writer, batch, rows)
                 if exe:
                     file.flush()
-                    if report.count == len(batch) or report.count % (16 if plan["study"] == "development" else 1536) == 0:
+                    if plan["study"] == "development" or report.count == len(batch) or report.count % 1536 == 0:
                         report.write()
                     print(f"{report.count}/{plan['expected']} games verified", flush=True)
         finally:
@@ -406,7 +454,7 @@ def rebuild(root, plan):
 
 
 def run(root, exe, version, args):
-    p = read(protocol.PROTOCOL)
+    p = read(protocol.STRENGTH)
     protocol.validate(p)
     stage = args.study_stage
     if args.nodes != 260 or args.seed != 42000 or args.boss or args.shared_deal:
@@ -418,7 +466,7 @@ def run(root, exe, version, args):
     if stage == "development" and args.full_training:
         raise ValueError("Development uses only A and B")
     subjects = p["schools"] + (list(p["boss_cases"]) if stage == "selection" else [])
-    plan = dict(study=stage, protocol=p, protocol_sha256=hashlib.sha256(protocol.PROTOCOL.read_bytes()).hexdigest(),
+    plan = dict(study=stage, protocol=p, protocol_sha256=hashlib.sha256(protocol.STRENGTH.read_bytes()).hexdigest(),
                 source=playtest.source_hash(), engine=version, system=platform.platform(), cpu=platform.processor(),
                 pilot=stage != "development" and not args.full_training,
                 subjects=playtest.select(args.schools, subjects),
@@ -439,5 +487,5 @@ def run(root, exe, version, args):
     if args.plan:
         return 0
     if stage != "check":
-        print(f"Using up to {args.workers} Arena workers, then one campaign worker", flush=True)
+        print(f"Using up to {args.workers} Arena workers, fixed budgets only", flush=True)
     return collect(root, plan, exe, args.timeout, args.workers)

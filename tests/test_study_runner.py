@@ -86,6 +86,42 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(playtest.arguments(["study", "--study-stage", "check"]).workers, 1)
         self.assertEqual(playtest.arguments(["balance"]).workers, 1)
 
+    def test_fixed_schedule_only_plays_arena(self):
+        self.development(1)
+        p = study.read(protocol.STRENGTH)
+        self.plan.update(protocol=p, expected=96)
+        self.assertEqual(protocol.summary(p)["planned_games"]["development"], {"rival": 10368})
+        self.assertEqual(protocol.summary(p)["planned_games"]["rehearsal"], {"rival": 1728})
+        self.assertEqual(set(p["study_roots"]) & set(study.read(protocol.PROTOCOL)["study_roots"]), set())
+
+        def simulate(exe, folder, args, timeout):
+            records = study.read(Path(args[-1]))["assignments"]
+            self.assertEqual(len(records), 8)
+            self.assertEqual({r["budget"] for r in records}, {"arena"})
+            return list(map(fake_record, records))
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(playtest, "source_hash", return_value="test"):
+            root = Path(temp)
+            with patch.object(study, "invoke", side_effect=simulate) as calls:
+                self.assertEqual(study.collect(root, self.plan, "godot", 10, 6), 0)
+                self.assertEqual(calls.call_count, 12)
+            self.assertIn("vs B (pp)", (root / "REPORT.md").read_text(encoding="utf-8"))
+            self.assertEqual(study.rebuild(root, self.plan), 0)
+        p["budgets"]["campaign"] = {"target_ms": 150}
+        with self.assertRaises(ValueError):
+            protocol.validate(p)
+
+    def test_strength_freezes_nonweights(self):
+        p = study.read(protocol.STRENGTH)
+        base = study.baselines()["sword", 1]
+        for role in ("boss", "rival"):
+            for name, value in (("deck", []), ("width", 4), ("combo", 2), ("shares", []),
+                                ("weights", [1] * 5), ("weights", [3] * 6)):
+                with self.assertRaises(ValueError):
+                    protocol.profile_changes(p, role, "C", base, dict(base, **{name: value}))
+            changes = protocol.profile_changes(p, role, "D", base, dict(base, weights=[1] * 6))
+            self.assertEqual(set(changes), {"weights"})
+
     def test_limits_and_counts(self):
         p = self.plan["protocol"]
         summary = protocol.summary(p)
@@ -168,6 +204,11 @@ def evidence(root):
             data = study.read(path / f"cycle-{cycle}" / "checkpoint.json")
             report = data["report"]
             assert previous == report["initial"]
+            assert report["objective"] == "win_rate" and not report["approved"]
+            assert set(data["changes"]) <= {"weights"}
+            scores = [report["incumbent"], *report["elites"]]
+            assert all(abs(r["score"] - 100 * r["wins"] / r["games"]) < 1e-6 for r in scores)
+            assert report["selected"] == max(range(3), key=lambda j: scores[j]["wins"]) - 1
             retained |= data["retained"]
             previous = report["checkpoint"]
             if cycle == 1:

@@ -11,6 +11,7 @@ var _samples: int
 var _deadline: int
 var _nodes: int
 var _fixed_budget: bool
+var _research := false
 var plans_evaluated: int = 0
 var states_simulated: int = 0
 var capture_breakdown: bool = false
@@ -47,9 +48,19 @@ func configure(genome: EnemyGenome) -> void:
 	combo_priority = clampf(genome.combo_priority, 0.3, 2.0)
 
 
+func configure_research(genome: EnemyGenome, actions: int = 16000) -> void:
+	# Both seats use the same search, including bosses. Only the weights evolve.
+	_research = true
+	_fixed_budget = true
+	_samples = 4
+	beam_width = 12
+	node_limit = actions
+	combo_priority = genome.combo_priority
+
+
 func chooseTurn(state: BattleState, _rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var started := Time.get_ticks_usec()
-	_deadline = Time.get_ticks_msec() + Config.AI_BUDGET_MSEC
+	_deadline = 0 if _fixed_budget else Time.get_ticks_msec() + Config.AI_BUDGET_MSEC
 	_limit = node_limit if node_limit > 0 else (Config.ARENA_AI_NODE_CAP if _fixed_budget else Config.AI_NODE_CAP)
 	_nodes = 0
 	_cache.clear()
@@ -73,7 +84,7 @@ func chooseTurn(state: BattleState, _rng: RandomNumberGenerator) -> Array[Dictio
 	var rng_state := sample_rng.state
 	var critical: bool = int(_root_actor["hp"]) * 3 <= int(_root_actor["max_hp"]) or int(foe["hp"]) * 3 <= int(foe["max_hp"]) or _root_actor["surge"] == "releasing"
 	var width := beam_width
-	if _limit < 4000 or not _fixed_budget:
+	if not _research and (_limit < 4000 or not _fixed_budget):
 		var scale := 0.5 if _fixed_budget or int(_root_actor["realm"]) >= 3 else 0.67
 		width = maxi(3, roundi(beam_width * scale))
 	var plan_limit := mini(Config.AI_ROOT_PLANS, width)

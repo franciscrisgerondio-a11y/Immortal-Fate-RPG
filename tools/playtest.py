@@ -182,6 +182,13 @@ def execute(exe, directory, args, timeout):
 def validate_training(job, ga):
     """Audit the actual deals and completed pairs independently of the trainer."""
     pilot = job["pilot"]
+    strength = job.get("strength", False)
+    if strength != (ga.get("objective") == "win_rate"):
+        return "wrong fitness objective"
+    if strength:
+        check = job.get("check", False)
+        if (ga["training_nodes"], ga["validation_nodes"]) != ((80, 80) if check else (900, 16000)):
+            return "wrong research search budget"
     options = ga["options"]
     if (ga.get("seed_version") != "combat-v1" or options["seed"] != str(job["seed"])
             or options["school"] != job["school"] or int(options["realm"]) != job["realm"]
@@ -200,6 +207,7 @@ def validate_training(job, ga):
             seen.add(seed)
         return all(not r.get("aborted", True) and r.get("games") == 2 * count
                    and len(r.get("matchups", [])) == count and sum(r["matchups"]) == r.get("wins")
+                   and (not strength or abs(r["score"] - 100 * r["wins"] / r["games"]) < 1e-6)
                    and all(w in (0, 1, 2) for w in r["matchups"]) for r in results)
 
     if not ga["training"] or len(ga["training"]) != int(options["generations"]):
@@ -212,7 +220,12 @@ def validate_training(job, ga):
             2, ga["validation_seeds"], ga["opponents"], [ga["incumbent"], *ga["elites"]]):
         return "invalid validation seeds or games"
     selected = ga.get("selected")
-    if selected not in (-1, 0, 1) or ga["approved"] != (not pilot and selected >= 0):
+    if strength:
+        # The incumbent is first so a validation tie cannot displace it.
+        wins = [g["wins"] for g in [ga["incumbent"], *ga["elites"]]]
+        if selected != wins.index(max(wins)) - 1:
+            return "wrong win-rate selection"
+    if selected not in (-1, 0, 1) or ga["approved"] != (not strength and not pilot and selected >= 0):
         return "invalid validation selection or approval"
     test = ga.get("test", {})
     if (test.get("mode") != ("rehearsal" if pilot else "final") or test.get("nodes") != ga["validation_nodes"]

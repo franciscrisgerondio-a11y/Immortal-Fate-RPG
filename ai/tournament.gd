@@ -3,6 +3,7 @@ extends RefCounted
 # Offline only. The candidate always occupies the enemy seat. Swapping the
 # opener keeps both deck shuffles and fighter identities stable across a pair.
 var cards: Dictionary
+var win_rate_only: bool
 enum Split { TRAIN = 1, VALIDATION, TEST }
 const SEED_VERSION := "combat-v1"
 const BLOCK := 1 << 40
@@ -11,8 +12,9 @@ const FULL_DEALS := 4
 const PILOT_DEALS := 2
 
 
-func _init(database: Dictionary) -> void:
+func _init(database: Dictionary, research: bool = false) -> void:
 	cards = database
+	win_rate_only = research
 
 
 # Six disjoint blocks, even when the experiment seed or the GA budget changes.
@@ -67,7 +69,7 @@ func evaluate(candidate: EnemyGenome, panel: Array[EnemyGenome], deals: Array[in
 	times.sort()
 	for percentile: int in [50, 95, 100]:
 		totals["p%d_us" % percentile] = 0 if times.is_empty() else times[ceili(percentile * times.size() / 100.0) - 1]
-	totals.score = fitness(totals, candidate.is_boss)
+	totals.score = win_rate(totals) if win_rate_only else fitness(totals, candidate.is_boss)
 	return totals
 
 
@@ -100,8 +102,11 @@ func _spar(candidate: EnemyGenome, opponent: EnemyGenome, seed_value: int, opene
 	for genome: EnemyGenome in [opponent, candidate]:
 		var samples := Config.AI_BOSS_SAMPLES if genome.is_boss else Config.AI_SAMPLES
 		var agent := MinimaxAgent.new(cards, genome.tactics, samples if nodes >= Config.ARENA_AI_NODE_CAP else 1, true)
-		agent.configure(genome)
-		agent.node_limit = nodes
+		if win_rate_only:
+			agent.configure_research(genome, nodes)
+		else:
+			agent.configure(genome)
+			agent.node_limit = nodes
 		agent.record_decisions = true
 		agents.append(agent)
 	var previous: BattleState
@@ -185,6 +190,26 @@ func could_survive(board: BattleState, rng_state: int, reply: Array[BattleEvent]
 		if legal and not next.battle_over:
 			return true
 	return false
+
+
+static func win_rate(result: Dictionary) -> float:
+	if result.games <= 0 or result.aborted != 0 or result.wins < 0 or result.wins > result.games:
+		return -1000.0
+	return 100.0 * result.wins / result.games
+
+
+static func select_by_wins(elites: Array, incumbent: Dictionary) -> int:
+	if win_rate(incumbent) < 0:
+		return -1
+	var best: int = incumbent.wins
+	var selected := -1
+	for i: int in elites.size():
+		if elites[i].games != incumbent.games or win_rate(elites[i]) < 0:
+			return -1
+		if elites[i].wins > best:
+			selected = i
+			best = elites[i].wins
+	return selected
 
 
 static func fitness(result: Dictionary, boss: bool) -> float:

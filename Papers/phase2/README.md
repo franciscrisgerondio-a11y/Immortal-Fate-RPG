@@ -2,6 +2,8 @@
 
 **Protocol v1 · 12 December 2026**
 
+**Historical protocol.** The current [playing strength experiment](../../doc/research_roadmap.md#playing-strength-experiment) uses [fixed budgets](strength.json) and ranks candidates by win percentage. The following v1 design records the original difficulty study. Its thresholds and timed matches are outside the CSC 171 comparison.
+
 [Phase 1 evidence](../phase1/README.md) · [Roadmap](../../doc/research_roadmap.md) · [Machine-readable rules](protocol.json) · [Schedule and checks](../../tools/study_protocol.py)
 
 **Question.** How much closer does offline training bring a Minimax opponent to its intended difficulty during timed play? We will compare one training cycle with the original settings, then measure the extra benefit and cost of two more cycles.
@@ -69,4 +71,4 @@ Freeze the shortlist and **all** groups, including rejected candidates, before f
 
 Record the protocol hash, revision, engine, hardware, profile changes, seed, group, opponent, budget, seat, opening player, result, timing and failure reason. Reject duplicates, missing games, illegal actions, crashes, timeouts and unfinished battles. Retry the entire matched deal once with identical settings, preserving both attempts. If any assignment still fails, flag the comparison incomplete and block selection. Never count failure as a loss or substitute a more favorable deal.
 
-The [verification guide](../../doc/testing.md#phase-2-comparison-protocol) describes the automated checks. The [Phase 3 runner](../../doc/testing.md#phase-3-comparison-runner) connects these rules to matched battles, retries and CSV reports. Its [scheduler](../../doc/testing.md#run-or-resume-the-development-baseline) finishes fixed-budget Arena work before each series of single-worker campaign trials. Use campaign timings for the latency criterion. The statistical analysis follows in Phase 6.
+The [verification guide](../../doc/testing.md#phase-2-comparison-protocol) describes the v1 checks. The [current runner](../../doc/testing.md#phase-3-comparison-runner) uses the revised fixed-budget protocol.

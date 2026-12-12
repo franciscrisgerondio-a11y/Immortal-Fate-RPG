@@ -8,8 +8,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / "Papers/phase2/protocol.json"
+STRENGTH = ROOT / "Papers/phase2/strength.json"
 BASELINE = ROOT / "Papers/phase1/settings.jsonl"
 BLOCK = 1 << 40  # ai/tournament.gd owns blocks 1 through 6.
+
+
+def strength(p):
+    return p["version"] == "combat-strength-v2"
 
 
 def cycle_roots(root):
@@ -69,7 +74,15 @@ def validate(p):
         if (type(count) is not int or not 1 <= count <= 128 or len(set(panel)) != len(panel)
                 or not 1 <= len(panel) <= 1024 or 2 * len(p["schools"]) > 32):
             raise ValueError(f"Invalid or overlapping deal slots for {stage}")
-    if (p["minimum_gain_pp"] <= 0 or p["campaign_p95_limit_ms"] < p["budgets"]["campaign"]["target_ms"]
+    if strength(p):
+        if (p["budgets"] != {"arena": {"actions": 16000, "max_depth": 4, "samples": 4, "beam_width": 12}}
+                or p["allowed_changes"] != {"rival": ["weights"], "boss": ["weights"]}
+                or p["training"] != dict(objective="win_rate", actions=900, validation_actions=16000,
+                                         generations=30, population=12, archived_opponents=0, seed_version="combat-v1")):
+            raise ValueError("Invalid fixed-budget research settings")
+    elif p["version"] != "combat-study-v1":
+        raise ValueError("Unknown study version")
+    elif (p["minimum_gain_pp"] <= 0 or p["campaign_p95_limit_ms"] < p["budgets"]["campaign"]["target_ms"]
             or p["budgets"]["campaign"]["workers"] != 1):
         raise ValueError("Invalid study thresholds or timing workers")
 
@@ -82,6 +95,9 @@ def profile_changes(p, role, group, baseline, candidate, *, tactics_only=False):
         raise ValueError("Profile fields differ")
     allowed = set(p["allowed_changes"]["boss" if tactics_only else role]) if group in ("C", "D") else set()
     changed = {k for k in baseline if candidate[k] != baseline[k]}
+    if strength(p) and (len(candidate["weights"]) != 6 or any(
+            type(w) not in (int, float) or not 0.1 <= w <= 2.0 for w in candidate["weights"])):
+        raise ValueError("Expected six valid Minimax weights")
     if changed - allowed:
         raise ValueError(f"Unexpected change for {group}: {sorted(changed - allowed)}")
     return {k: {"before": baseline[k], "after": candidate[k]} for k in sorted(changed)}
@@ -159,14 +175,16 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strength", action="store_true", help="Preview the fixed-budget win-rate study")
     parser.add_argument("--preview", choices=("development", "rehearsal", "selection"))
     args = parser.parse_args()
-    protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))
+    source = STRENGTH if args.strength else PROTOCOL
+    protocol = json.loads(source.read_text(encoding="utf-8"))
     plan = summary(protocol)
-    plan["protocol_sha256"] = hashlib.sha256(PROTOCOL.read_bytes()).hexdigest()
+    plan["protocol_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     print(json.dumps(plan, indent=2))
     if args.preview:
-        output = ROOT / "build/phase2" / (args.preview + ".jsonl")
+        output = ROOT / "build/phase2" / (("strength-" if args.strength else "") + args.preview + ".jsonl")
         output.parent.mkdir(parents=True, exist_ok=True)
         with output.open("w", encoding="utf-8", newline="\n") as report:
             for row in schedule(protocol, args.preview):

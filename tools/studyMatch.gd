@@ -12,7 +12,9 @@ func _init() -> void:
 	for row: Dictionary in request.assignments:
 		var subject := Study.restore(row.subject, int(row.realm), request.profiles[row.group], cards)
 		var opponent := Study.original(row.opponent, int(row.realm))
-		if subject == null or opponent == null or (int(row.seed) >> 40) not in [7, 8, 9, 11]:
+		if (subject == null or opponent == null or (int(row.seed) >> 40) not in [7, 8, 9, 11]
+				or row.budget != ("check" if row.stage == "check" else "arena")
+				or not GeneticAlgorithm.same_loadout(Study.original(row.subject, int(row.realm)), subject)):
 			quit(1)
 			return
 		var result := _fight(row, subject, opponent)
@@ -27,11 +29,8 @@ func _init() -> void:
 func _agent(fighter: EnemyGenome, random: bool, budget: String) -> Agent:
 	if random:
 		return RandomAgent.new(cards)
-	var samples := Config.AI_BOSS_SAMPLES if fighter.is_boss else Config.AI_SAMPLES
-	var agent := MinimaxAgent.new(cards, fighter.tactics, samples, budget != "campaign")
-	agent.configure(fighter)
-	if budget == "check":
-		agent.node_limit = 80
+	var agent := MinimaxAgent.new(cards, fighter.tactics)
+	agent.configure_research(fighter, 80 if budget == "check" else 16000)
 	return agent
 
 

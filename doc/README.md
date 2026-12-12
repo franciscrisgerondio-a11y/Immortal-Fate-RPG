@@ -12,7 +12,7 @@ Explore Tianxu, build a deck from twelve martial schools and advance through nin
 | Work on the campaign | [Chapter state and gates](chapters.md) · [Chapter map](story.md#4-player-safe-chapter-map) · [Story bible](story.md) · [Dialogue manuscript](dialogue_script.md) |
 | Edit maps, buildings or art | [World systems](world_building.md) · [Environment art](environment_sprites.md) · [Galehaven](environment_sprites.md#galehaven-layout) |
 | Follow the AI from New Game to the endings | [Plain-language walkthrough](ai_workflow.html) · Open the file in a browser. Contains ending spoilers. |
-| Plan and run the Minimax and GA study | [Roadmap](research_roadmap.md) · [Baseline report](../Papers/phase1/README.md) · [Comparison rules](../Papers/phase2/README.md) · [Runner](testing.md#phase-3-comparison-runner) · [CSC 171 paper](../Papers/README.md) |
+| Plan and run the Minimax and GA study | [Roadmap](research_roadmap.md) · [Baseline report](../Papers/phase1/README.md) · [Fixed research settings](../Papers/phase2/strength.json) · [Runner](testing.md#phase-3-comparison-runner) · [CSC 171 paper](../Papers/README.md) |
 | Inspect a decision or train a profile | [Minimax and offline evolution](combat_ai.md) · [Research findings](../Papers/SUMMARY.md) |
 | Verify a change | [Test commands](testing.md) · [School balance](testing.md#school-balance) · [Campaign results](testing.md#earned-campaign-and-school-requests) |
 | Trace project history | [Changelog](CHANGELOG.md) · [Decisions](DECISIONS.md) · [Earlier sources](#design-sources) |
