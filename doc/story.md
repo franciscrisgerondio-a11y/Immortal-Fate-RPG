@@ -1,5 +1,9 @@
 # The Ninth Oath
 
+[Documentation](README.md) · [Chapter map](#4-player-safe-chapter-map) · [Playable quest rules](chapters.md) · [Dialogue](dialogue_script.md)
+
+**Spoilers.** The full plots, final revelation and endings follow the chapter map.
+
 Story bible for **Immortal Fate RPG**. This document replaces the earlier Twelve Lanterns plot. Tianxu, its schools, locations, cultivation realms, combat cards, and stable asset identities remain the foundation of the game.
 
 The playable narrative is defined in [chapterStory.gd](../data/chapterStory.gd). Its dialogue is the source for exact wording, speakers, quest titles, and scene order. The [complete dialogue manuscript](dialogue_script.md) presents all 503 turns for reading and review. This bible explains the causal plot, character intentions, and facts the characters are not yet allowed to know.

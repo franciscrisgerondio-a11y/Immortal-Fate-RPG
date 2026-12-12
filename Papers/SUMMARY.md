@@ -1,5 +1,9 @@
 # Combat AI research findings
 
+[Project documentation](../doc/README.md) · [Current AI](../doc/combat_ai.md) · [School balance](../doc/testing.md#school-balance)
+
+The search probe describes revision `79df295`. Later school tuning changed combat values. The newer match simulations measure wins across decks, while the probe compares individual decisions on fixed boards.
+
 12 December 2026 · [Detailed comparison](COMPARISON.md) · [Annotated reading list](README.md) · [Raw results](search_probe.csv)
 
 **Keep Minimax responsible for live combat and the genetic algorithm responsible for offline optimization. The first improvement to test is whether the tournament picks a good champion for the actual campaign clock.**

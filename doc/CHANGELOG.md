@@ -1,23 +1,28 @@
 # Project changelog
 
+[Documentation](README.md) · [Decisions](DECISIONS.md) · [Current verification](testing.md#school-balance)
+
 Record player-facing changes and significant implementation updates here, newest first.
 
 ## Unreleased
 
+- Updated the [project guides](README.md) for the current campaign, Galehaven’s walking grid and school balance. Combined the design overview with the index, gathered commands and evidence in [testing](testing.md), and merged the art checklist, Galehaven notes and overworld review in [environment art](environment_sprites.md).
+- Separated [historical sources](README.md#design-sources) from current rules, repaired local links and identified the research probe’s original revision. Updated the dialogue exporter and regenerated the [manuscript](dialogue_script.md) with navigation to the story and chapter rules. The 52 scenes and 503 speaker turns are unchanged.
+
 - Rebalanced the [school arts and passives](mechanics.md#current-battle-rules-and-controls) for equal-stat duels. Buffet now loses a stack when the extra Qi is paid. Reduced Tailwind, Shock, Spear penetration and the base damage of Twin Gleam and Gleam Dash. Strengthened Fist Shield, Poison, Bloom, Gash, Injury, Burn and selected starter attacks. Minimax shares the engine’s Poison and Bloom rates. No profiles were promoted.
-- Added distinct deals per school matchup, seat swaps over consecutive pairs, deal validation and school totals to the [automated playtests](automated_playtesting.md#combat-and-training). The original shared deal is available for [before-and-after comparisons](narrative_verification.md#school-balance). Added regression checks for school passives, paid surcharges and reporting.
+- Added distinct deals per school matchup, seat swaps over consecutive pairs, deal validation and school totals to the [automated playtests](testing.md#combat-and-training). The original shared deal is available for [before-and-after comparisons](testing.md#school-balance). Added regression checks for school passives, paid surcharges and reporting.
 
-- Added the [automated playtest framework](automated_playtesting.md) for all 144 school, preset and oath combinations. Isolated runs record earned progress, chapter costs, encounter losses and saved endings. The pilot checks the Late-stage gate and can navigate Galehaven’s enlarged walking map. The driver keeps manifests and per-job logs, resumes matching work and reports incomplete jobs.
+- Added the [automated playtest framework](testing.md) for all 144 school, preset and oath combinations. Isolated runs record earned progress, chapter costs, encounter losses and saved endings. The pilot checks the Late-stage gate and can navigate Galehaven’s enlarged walking map. The driver keeps manifests and per-job logs, resumes matching work and reports incomplete jobs.
 - Added visiting-student and single-save routes for the 96 School Hall requests. The pilot earns reputation, follows trial and delivery routes, uses owned decks and checks saved claims. Automatic unlocks, blocked objectives and prepared contract checks are reported separately.
-- Added paired Minimax simulations, per-realm seat checks against the 47–53% target, matchup and card observations, and isolated offline GA jobs with finalist decks and tactics. Added [screening results](narrative_verification.md#automated-playtest-screen), driver regression tests and Python cache exclusions. Gameplay settings and deployed profiles are unchanged.
+- Added paired Minimax simulations, per-realm seat checks against the 47–53% target, matchup and card observations, and isolated offline GA jobs with finalist decks and tactics. Added [screening results](testing.md#automated-playtest-screen), driver regression tests and Python cache exclusions. Gameplay settings and deployed profiles are unchanged.
 
-- Added [earned campaign and school request checks](narrative_verification.md#earned-campaign-and-school-requests). The campaign pilot starts a Thunder Vanguard, earns cultivation and materials, fights live Minimax opponents, and checks the saved ending. The request suite exercises acceptance, qualifying and rejected evidence, claim limits and persistence for all 96 requests.
+- Added [earned campaign and school request checks](testing.md#earned-campaign-and-school-requests). The campaign pilot starts a Thunder Vanguard, earns cultivation and materials, fights live Minimax opponents, and checks the saved ending. The request suite exercises acceptance, qualifying and rejected evidence, claim limits and persistence for all 96 requests.
 - Corrected [School Hall progress](mechanics.md#school-trials-and-deliveries) to use actual damage, healing, Shield, Qi, marks, stack spends, debuff removal and bonus draws. Progress stops at each target. Orbiting Swords, Meteor Shower and Razor Storm now offer ways to earn their schools’ detonation or release techniques. Voidtooth’s armored beasts and Depth Lord start with Stone Skin for the Spear challenges.
 - Matched Chapter 5’s three mandatory Fangspine material trials to the next realm’s Mid stage after repeated losses in campaign tests. They keep their boss decks and special openings. The ordinary Depth 10 Lord remains Late.
 
 - Aligned [The Ninth Oath](chapters.md) with the playable route. Residents point to the correct entrances, investigations require their records, campaign battles show the local sites, and the journal follows the chosen oath. Corrected speaker lines and directions in the [dialogue manuscript](dialogue_script.md). Returning to the shelter, archive, council, tribunal and ward line now reflects the witnesses’ progress.
 - Gave School Hall trials named opponents and enforced the Moonglass duel, Sword deck, Titan waves, Lotus meditation, Judge Peak streak, distinct scroll depths and named delivery destinations. Fixed Sword Intent tracking. Separated Nhalira from the Fangspine guardian and reserved Depth Lord rewards, quest credit and rematches for actual Lord victories. See [school requests](mechanics.md#school-trials-and-deliveries).
-- Updated the [Galehaven checks](galehaven_layout.md#verification) for its 54 entrances, four roads and separate walking and mainland layouts. Added [campaign regression checks](narrative_verification.md#story-consistency) for all twelve starting schools, evidence, return visits, trials, ward bearers and ending markers.
+- Updated the [Galehaven checks](environment_sprites.md#galehaven-verification) for its 54 entrances, four roads and separate walking and mainland layouts. Added [campaign regression checks](testing.md#story-consistency) for all twelve starting schools, evidence, return visits, trials, ward bearers and ending markers.
 
 - Added a [combat AI research library](../Papers/README.md), [implementation comparison](../Papers/COMPARISON.md) and [findings summary](../Papers/SUMMARY.md). A standalone Godot probe records how training, campaign and validation budgets affect Minimax decisions on the same 24 positions. Gameplay and profile selection are unchanged.
 - Minimax now learns from visible actions within each duel, plans school and mixed-deck combinations, checks winning lines and risky replies, and reports completed search depth and sampled outcomes. Bosses shift priorities as HP falls and telegraph a heavy attack that players can interrupt.
@@ -62,9 +67,9 @@ Record player-facing changes and significant implementation updates here, newest
 
 - Added a native 3840 × 2880 Galehaven geometry blockout for reviewing the traced layout, with image-space pavement connectivity checks.
 
-- Redrew Galehaven from code-defined pixel geometry following the approved city layout and its 54 entrance approaches. [Galehaven layout and verification](galehaven_layout.md)
+- Redrew Galehaven from code-defined pixel geometry following the approved city layout and its 54 entrance approaches. [Galehaven layout and verification](environment_sprites.md#galehaven-layout)
 
-- Rebuilt Galehaven from modular walls, roof pieces, gates, stairs and door blocks. Connected 54 entrances to the civic plaza and retained all 23 numbered story rooms. [Galehaven layout and verification](galehaven_layout.md)
+- Rebuilt Galehaven from modular walls, roof pieces, gates, stairs and door blocks. Connected 54 entrances to the civic plaza and retained all 23 numbered story rooms. [Galehaven layout and verification](environment_sprites.md#galehaven-layout)
 
 - Replaced the Galehaven backdrop with terrain, buildings, and scenery built from the approved sprites. The old capital painting no longer loads in the game.
 

@@ -1,6 +1,8 @@
 # The Ninth Oath: chapter implementation
 
-This is the implementation contract for the current campaign. The complete narrative, quest names, character arcs and dialogue are in [story.md](story.md). Material costs, cultivation bonuses and combat rules are in [mechanics.md](mechanics.md).
+[Documentation](README.md) · [Story and cast](story.md) · [Dialogue](dialogue_script.md) · [Progression costs](mechanics.md) · [Test commands](testing.md#chapter-gates-and-presentation)
+
+The chapter controller tracks quest evidence, encounter victories, resolutions and the final choice. This guide covers the saved state behind each step.
 
 ## Content and state
 
@@ -113,23 +115,9 @@ Old display-title ending keys are accepted as aliases for the stable new IDs. Th
 
 ## Verification
 
-Use the [automated playtest framework](automated_playtesting.md) for the 12-school, four-preset and three-oath matrix. Each full combination starts a fresh game. A chapter limit checks only that prefix. The driver reports the last completed chapter, elapsed game days, repeated defeats and any unmet stage gates.
+Use the [automated playtest framework](testing.md) for the 12-school, four-preset and three-oath matrix. Each full combination starts a fresh game. A chapter limit checks only that prefix. The driver reports the last completed chapter, elapsed game days, repeated defeats and any unmet stage gates.
 
-See [earned campaign and school requests](narrative_verification.md#earned-campaign-and-school-requests) for the New Story pilot, its isolated save directory, all three ending options and the 96-request suite. Use those checks alongside the controlled route below. Chapter 5 also checks that mandatory Fangspine trials use the next realm’s Mid stage and ordinary Depth 10 encounters retain Late-stage scaling.
-
-Run from the Godot project root after importing assets:
-
-```sh
-godot --headless --editor --path . --import
-godot --headless --path . res://tests/testChapters.tscn
-godot --headless --fixed-fps 60 --path . res://tests/storyPresentationRunner.tscn
-godot --headless --fixed-fps 60 --path . res://tests/storySmokeRunner.tscn
-godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn
-godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --sword
-godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --regional
-godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale
-godot --headless --fixed-fps 60 --path . res://tests/storyWorldRunner.tscn -- --finale --wind
-```
+See [earned campaign and school requests](testing.md#earned-campaign-and-school-requests) for the New Story pilot, its isolated save directory, all three ending options and the 96-request suite. Use those checks alongside the [controlled routes](testing.md#regression-suites). Chapter 5 also checks that mandatory Fangspine trials use the next realm’s Mid stage and ordinary Depth 10 encounters retain Late-stage scaling.
 
 The chapter suite checks ordering, gate conditions, encounter matching, duplicate callbacks, materials, migration, school trials and final-quest entry. The presentation runner checks speaker and portrait flow, mandatory dialogue completion, custom names, school selection and save recovery. Story smoke covers world and combat presentation. The story-world runner checks all twelve home entrances and accepts a starting school such as `--wind` with `--finale`. Fire is the default. It walks the route with controlled battle outcomes, checks interrupted and lost expeditions, and verifies evidence, local testimony, resolution, ward confirmations and all three ending locations across reloads.
 
@@ -137,7 +125,7 @@ Manual playthroughs should also check dialogue readability at small windows, all
 
 ## Scope of this implementation
 
-The next integration work is ordered in the [story integration roadmap](story_integration_roadmap.md). Its proposed world triggers and maps must continue to use the chapter state and transaction rules described here.
+The [integration roadmap](archive/story_integration_roadmap.md) records the original milestones. All nine chapters now use the saved quest state and transactions described above. Check [current coverage](testing.md#story-consistency) before planning changes.
 
 The chapter missions are playable through authored dialogue, dedicated card battles and saved quest consequences on the existing world. Rescue routes, the furnace operation, the flood conflict and the archive are represented by those encounters and conversations. The rewrite does not add separate escort AI, flood-control puzzles, voiced dialogue or new cinematic maps. The existing art, nine realm systems, 144 school skills and combat engine provide the presentation and battles; their broader balance remains a playtest concern.
 

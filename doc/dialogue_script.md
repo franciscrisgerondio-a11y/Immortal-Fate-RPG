@@ -2,13 +2,13 @@
 
 **Author document — includes the final revelation and all endings.**
 
-Generated from [ChapterStory](../data/chapterStory.gd). The [story bible](story.md) explains the plot, character arcs and quest consequences; [chapter rules](chapters.md) explain when each scene can play.
+[Documentation](README.md) · [Story and cast](story.md) · [Chapter requirements](chapters.md) · [Dialogue source](../data/chapterStory.gd)
 
-The tokens `{player}`, `{mentor}`, `{instructor}`, `{sect}` and `{school}` resolve at runtime to the chosen character and school. A mentor's quoted letter is a reading of that letter, not a resurrection of the mentor.
+The game fills in `{player}`, `{mentor}`, `{instructor}`, `{sect}` and `{school}` from the chosen character and school. A quoted letter preserves the mentor’s words after their death.
 
-There are 52 authored arrays. `c09_resolution` is a fallback; the three playable final routes use their own ending scenes. The current Great Breach outcome uses its concise summary rather than playing the additional `ending_breach` array. All other main-quest scenes are reached through their saved quest requirements.
+This manuscript includes 52 scenes. The three playable final routes have individual endings. `c09_resolution` is a fallback. The Great Breach displays a summary and leaves the extended `ending_breach` scene unused.
 
-Regenerate after editing dialogue:
+Edit ChapterStory and run this command from the project root to regenerate the manuscript.
 
 ```sh
 godot --headless --path . --script res://tools/exportDialogue.gd

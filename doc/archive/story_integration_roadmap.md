@@ -1,14 +1,16 @@
 # The Ninth Oath: game integration roadmap
 
-The [current route](chapters.md) covers all nine chapters. See [story consistency checks](narrative_verification.md#story-consistency) for evidence gates, return visits and starting-school coverage. The milestones below preserve the original plan.
+> Historical plan. The branch and milestone dates below refer to the original merge. Use [chapter implementation](../chapters.md) and [campaign checks](../testing.md#campaigns-and-natural-quests) for the current project on `main`.
+
+The [current route](../chapters.md) covers all nine chapters. See [story consistency checks](../testing.md#story-consistency) for evidence gates, return visits and starting-school coverage. The milestones below preserve the original plan.
 
 **Status:** Approved narrative and campaign foundation merged on 8 December 2026 through [PR #3](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/pull/3), merge commit `2e82fab33edce4d0ff1c385c3454252d913a6306`, into `Trial-Branch-Testing-Purposes-Only`.
 
-The story foundation provides authored dialogue, dedicated card encounters and saved chapter progression. The geography milestone brings the corrected authored mainland, settlements and Border Passes into campaign walking. The following milestones connect chapter actions and persistent consequences to those locations. [Current map integration](world_building.md#6-world-generation-pipeline)
+The story foundation provides authored dialogue, dedicated card encounters and saved chapter progression. The geography milestone brings the corrected authored mainland, settlements and Border Passes into campaign walking. The following milestones connect chapter actions and persistent consequences to those locations. [Current map integration](../world_building.md#6-world-generation-pipeline)
 
-The approved [story bible](story.md) and [dialogue manuscript](dialogue_script.md) remain the narrative sources. [Chapter implementation](chapters.md) defines the progression contract. [Narrative verification](narrative_verification.md) records the tests performed before the merge. Future requested story changes should update those sources and their affected bindings together, keeping stable quest and character IDs wherever possible.
+The approved [story bible](../story.md) and [dialogue manuscript](../dialogue_script.md) remain the narrative sources. [Chapter implementation](../chapters.md) defines the progression contract. [Narrative verification](../testing.md#earlier-results) records the tests performed before the merge. Future requested story changes should update those sources and their affected bindings together, keeping stable quest and character IDs wherever possible.
 
-The table below describes the original foundation milestone. The [current manuscript](dialogue_script.md) and [chapter rules](chapters.md) reflect the subsequent dialogue and quest-guidance revision.
+The table below describes the original foundation milestone. The [current manuscript](../dialogue_script.md) and [chapter rules](../chapters.md) reflect the subsequent dialogue and quest-guidance revision.
 
 ## 1. What is already integrated
 
@@ -63,7 +65,7 @@ The quest log becomes a guide to the next place and a way to resume a pending co
 
 ### 4.2 Chapter 1 interaction plan
 
-The current bindings and save behavior are documented with the campaign rules. Earlier completed quests reconstruct the matching local consequences. [Chapter 1 walking route](chapters.md#chapter-1--the-gate-left-open)
+The current bindings and save behavior are documented with the campaign rules. Earlier completed quests reconstruct the matching local consequences. [Chapter 1 walking route](../chapters.md#chapter-1--the-gate-left-open)
 
 | Existing quest | Proposed world interaction | Visible result |
 |---|---|---|
@@ -235,11 +237,11 @@ Continuous escort AI, simulated flooding, comprehensive NPC schedules, voice act
 
 ## 12. Source and status references
 
-- [Merged narrative PR](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/pull/3) and [verification record](narrative_verification.md).
-- [Story data](../data/chapterStory.gd) and [cast/art mapping](../data/tianxuCast.gd).
-- [Chapter state and migration](../models/chapterProgress.gd) and [save checkpoints](../services/saveService.gd).
-- [Quest actions, encounters and ascent](../controllers/tianxuCampaign.gd).
-- [Map loading, NPC interaction and scene presentation](../controllers/gameController.gd).
-- [World locations](../data/tianxuWorld.gd), [map builders](../data/tianxuMaps.gd), [settlement districts](../data/tianxuDistricts.gd), and [existing environment art plan](environment_sprites.md).
+- [Merged narrative PR](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/pull/3) and [verification record](../testing.md#earlier-results).
+- [Story data](../../data/chapterStory.gd) and [cast/art mapping](../../data/tianxuCast.gd).
+- [Chapter state and migration](../../models/chapterProgress.gd) and [save checkpoints](../../services/saveService.gd).
+- [Quest actions, encounters and ascent](../../controllers/tianxuCampaign.gd).
+- [Map loading, NPC interaction and scene presentation](../../controllers/gameController.gd).
+- [World locations](../../data/tianxuWorld.gd), [map builders](../../data/tianxuMaps.gd), [settlement districts](../../data/tianxuDistricts.gd), and [existing environment art plan](../environment_sprites.md).
 
 All milestones after M0 remain planned until their own implementation and verification are recorded. Update this roadmap, the affected design documents and the changelog with each completed milestone.

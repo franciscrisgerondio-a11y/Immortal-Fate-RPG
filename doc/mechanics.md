@@ -1,6 +1,8 @@
 # The Ninth Oath: Mechanics Spec
 
-This file defines world, progression and quest rules. The [current combat AI](combat_ai.md) and the playtest rules below supersede the [original design notes](original_design_notes.md) where they overlap. Other combat and power-budget rules follow the notes. Numbers are starting values for playtest.
+[Documentation](README.md) · [Chapter gates](chapters.md) · [Combat AI](combat_ai.md) · [World](world_building.md) · [Testing](testing.md)
+
+These rules take precedence over the [original combat design](archive/original_design_notes.md). The [balance record](testing.md#school-balance) compares preset decks with both starting hands and opening orders.
 
 ## 1. Core Loop
 
@@ -16,6 +18,7 @@ This file defines world, progression and quest rules. The [current combat AI](co
 This section records the current playtest rules where they supersede the original design notes.
 
 - The second fighter begins with Shield equal to 12.5% of max HP, rounded to the nearest point. This is added to any encounter-specific opening Shield before either fighter acts. Normal Shield decay applies on the fighter’s first turn, and their opening Qi recovery grants +1 Qi up to the usual cap.
+- Heaven’s Wrath begins in round 12. At the start of each fighter’s turn it deals true damage equal to 4% of that fighter’s max HP, increasing by four percentage points each round. The round-20 decision happens before the next tick. [Battle engine](../rules/battleEngine.gd) · [Constants](../data/config.gd)
 - In an Arena two-game set, the fighters keep their decks and seed and each opens one game. A 1–1 set is a draw. In an individual duel that reaches the round-20 backstop, the higher remaining HP percentage wins. An exact tie goes to the fighter who opened second.
 - The exhibition deck editor lists all player cards unlocked at the selected realm. Decks can mix schools and use 8 cards at Realm 1, 10 at Realms 2–3, or 12 at Realm 4 and above. The editor checks the usual copy, defense, Qi-cost, and synergy requirements before enabling **Use Deck**.
 - AI Arena uses one match realm for both fighters and keeps separate edits per fighter, main school, and realm during the Arena session. **Compare AIs** uses the first fighter’s deck for both agents. The combat tutorial uses its scripted decks.
@@ -34,7 +37,7 @@ This section records the current playtest rules where they supersede the origina
 - Tailwind adds 4% Wind damage per stack. At two or more Buffet, the first card costs one extra Qi. Paying that extra Qi spends one Buffet. Checking legality, free assists and subsequent cards leave the count alone.
 - Each Gash adds 2.5% Blade damage. Each Internal Injury adds 7% Palm damage. Spear attacks ignore seven percentage points of damage reduction. Rend removes three more points per stack for all attacks, down to zero reduction. Fist converts 10% of its damage to Shield before the target absorbs damage.
 - Burn increases Fire damage by 4.5% per stack and ticks for 4.5% of the attacker’s ATK per stack. Poison deals 1% of the target’s max HP per stack before Shield. Bloom heals 0.75% of the holder’s max HP per stack. Earth retains 68% of Shield at turn start, and Stone Skin adds six percentage points of damage reduction per stack within the usual cap.
-- Iron Knuckle deals 57% ATK and grants 24% ATK as Shield in addition to the Fist passive. Twin Gleam hits twice for 55% ATK each. Gleam Dash deals 45% ATK, builds one Intent and draws one card. Piercing Point deals 78% ATK and Pebble Shot deals 83% ATK. Open the Gate, Charge Up and Kindle Flame deal 70% ATK. Harden Skin deals 72% ATK. See the [preset deck comparison](narrative_verification.md#school-balance).
+- Iron Knuckle deals 57% ATK and grants 24% ATK as Shield in addition to the Fist passive. Twin Gleam hits twice for 55% ATK each. Gleam Dash deals 45% ATK, builds one Intent and draws one card. Piercing Point deals 78% ATK and Pebble Shot deals 83% ATK. Open the Gate, Charge Up and Kindle Flame deal 70% ATK. Harden Skin deals 72% ATK. See the [preset deck comparison](testing.md#school-balance).
 
 ## 2. World Map Data
 
@@ -213,7 +216,7 @@ Other schools: the player may take quests from any dominion if their Reputation 
 
 ### School trials and deliveries
 
-The [natural request runs](automated_playtesting.md#campaigns-and-natural-quests) exercise these rules through earned campaign progress. Their coverage counts only rewards claimed at a School Hall and confirmed after reload. A reserve card can be playable without a request claim.
+The [natural request runs](testing.md#campaigns-and-natural-quests) exercise these rules through earned campaign progress. Their coverage counts only rewards claimed at a School Hall and confirmed after reload. A reserve card can be playable without a request claim.
 
 The campaign awards combat progress on victories outside realm-boss and final fights. Each counter stops at its claim target. A school-only victory requires at least one card from that school and excludes universal cards, other schools and Basic Strike. Ending stances and marks use the victory state. Requirements to reach a value can use an earlier peak. A release or detonation requires stacks spent on a landed hit. Two qualifying releases can count in one victory. For Heat Haze, each enemy turn the player survives below 30% HP counts once. The three-round protection requests require reaching round three.
 
@@ -386,4 +389,4 @@ Separate side-quest counters, visited settlements, depth clears and inventory re
 * Depth unlock count of 3 clears, Beast Tide frequency of 30 days
 * Gate material drop rates, Core grade requirements, Riftmark percentages
 * Pillar Assist and Ravak phase 2 HP of 60 percent
-* Content still to design from the notes: the three Realm 6 passives, the twelve Dao passives, the Spirit Stone economy and stage pill prices, NPC roster, interface flow, art and audio
+* Check the three Spirit choices, school Dao effects, Spirit Stone income and pill prices across the [campaign matrix](testing.md#coverage). Track NPC schedules, art and audio separately under [remaining work](README.md#remaining-work-and-verification).

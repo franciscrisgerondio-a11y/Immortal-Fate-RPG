@@ -1,6 +1,6 @@
 # Combat AI and offline training
 
-[Battle rules](mechanics.md#current-battle-rules-and-controls) · [Game design](game_design.md) · [Verification](#verification)
+[Battle rules](mechanics.md#current-battle-rules-and-controls) · [Game design](README.md) · [School results](testing.md#school-balance) · [Verification](#verification)
 
 ## What the player sees
 
@@ -28,7 +28,7 @@ A hit can skip a phase. Healing never reverses a transition. After boss turns 1,
 
 ## Offline optimization
 
-The [playtest driver](automated_playtesting.md#combat-and-training) schedules paired Minimax mirrors, cross-school matchups and separate offline training processes. Use `--cross-pairs 2` to check both opening orders and both shuffle assignments per matchup. Minimax estimates Poison and Bloom using the same per-stack rates as the battle engine. The [school results](narrative_verification.md#school-balance) describe equal-stat preset decks at the screening budget.
+The [playtest driver](testing.md#combat-and-training) schedules paired Minimax mirrors, cross-school matchups and separate offline training processes. Use `--cross-pairs 2` to check both opening orders and both shuffle assignments per matchup. Minimax estimates Poison and Bloom using the same per-stack rates as the battle engine. The [school results](testing.md#school-balance) describe equal-stat preset decks at the screening budget.
 
 The driver passes `--isolated=true` to the trainer to store validation data, finalist deck lists, tactics and any approved resource in the test profile. The normal standalone trainer still uses `build/combat_training/`. Neither path deploys a candidate. The quest pilot adjusts only its own test evaluation to favor objectives such as keeping a stance or accumulating Shield.
 
@@ -58,17 +58,14 @@ Only a passing full run writes a proposed `.tres` beside the report. Review its 
 
 The [research comparison](../Papers/COMPARISON.md) relates the solver and offline trainer to published methods. Its [standalone probe](../Papers/COMPARISON.md#reproduce-the-probe) compares individual decisions on identical boards. See the [findings](../Papers/SUMMARY.md) for the limits of this test and proposed full-match checks.
 
-From the project root, after Godot has imported the project, run the following commands. Use an isolated Godot user directory for save tests.
+Run the [combat regressions](testing.md#regression-suites) first. For a single Sword mirror and a small Earth boss training job, run these commands from the imported project root.
 
 ```sh
-godot --headless --path . --script res://tests/testCombatAI.gd
-godot --headless --path . --script res://tests/run_tests.gd
-godot --headless --path . --script res://tests/testPreview.gd
 godot --headless --path . --script res://tests/seatBalance.gd -- --policy=minimax --pairs=1 --school=sword --realms=1
 godot --headless --path . --script res://tools/trainCombat.gd -- --pilot=true --school=earth --realm=4 --boss=true --seed=42000 --population=3 --generations=2 --pairs=1
 ```
 
-The pilot runs twelve training duels and twelve validation duels with an empty archive. Expect no aborted games, nonzero simulated nodes and `approved: false`. Repeated seeds should give the same results apart from timings. One opening pair is a smoke check. Use the [larger balance runs](game_design.md#remaining-work-and-verification) for balance research.
+The pilot runs twelve training duels and twelve validation duels with an empty archive. Expect no aborted games, nonzero simulated nodes and `approved: false`. Repeated seeds should give the same results apart from timings. One opening pair is a smoke check. Use [two pairs per matchup](testing.md#combat-and-training) to compare schools across both opening orders and both shuffle assignments. Mirror tests measure opening advantage separately.
 
 For a full offline job, omit `--pilot=true` and the small population, generation and pair overrides. The defaults require thousands of duels. Validate a school and role separately before deploying any champion.
 

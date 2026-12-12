@@ -1,5 +1,9 @@
 # Research library for combat AI
 
+[Project documentation](../doc/README.md) · [Current AI](../doc/combat_ai.md) · [School balance](../doc/testing.md#school-balance)
+
+The search probe describes revision `79df295`. Later school tuning changed combat values. The newer match simulations measure wins across decks, while the probe compares individual decisions on fixed boards.
+
 [Findings](SUMMARY.md) · [Comparison with the game](COMPARISON.md) · [Catalog as CSV](catalog.csv) · [Combat AI guide](../doc/combat_ai.md)
 
 Collected on 12 December 2026. The library covers **77 works**. Of these, **50** have a local PDF and **27** have a reference link only. Each note identifies a connection to the game or an experiment worth trying.

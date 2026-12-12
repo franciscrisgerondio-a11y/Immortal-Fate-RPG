@@ -1,8 +1,10 @@
 # The Ninth Oath: World Building Mechanics
 
-This file defines how the overworld looks, plays and is generated. It builds on story.md (places, people, plot) and mechanics.md (time, Rift Gates, quests, realms). Combat, cards, the Genetic Algorithm and Minimax come from the Corrected Edition design notes. Where this file overlaps the others, it wins on the overworld only. Values marked Decision are my choices and can be changed. All numbers are starting values for playtest.
+[Documentation](README.md) · [Story and places](story.md) · [Campaign rules](mechanics.md) · [Combat AI](combat_ai.md) · [Art checklist](environment_sprites.md)
 
 ## 1. Design Goals
+
+The campaign uses an authored mainland and fixed Maw layouts. See [generation](#6-world-generation-pipeline), [settlements](#9-settlement-generation) and [verification](testing.md#connected-campaign-exteriors) for the implemented map. Proposed controls, route densities, schedules, events, audio and performance budgets below describe design targets. The [current game](README.md) and [mechanics](mechanics.md) cover what players can do today.
 
 * The feel of Pokemon Gen 4 and Gen 5: top down view, tile grid movement in four directions, small readable maps, trainers who spot you, routes between towns, ledges, field obstacles that need special moves, day and season changes.
 * Interaction is by left click on objects and people. There are no A or B buttons.
@@ -132,7 +134,7 @@ Map types:
 
 Every story uses the corrected authored mainland, settlements, Border Passes, and routes. The conversion validates the region grids against the mainland mosaic and preserves the five repaired river crossings. It translates source terrain into the game’s movement and encounter codes before runtime. Maw depths use a fixed layout seed. The optional signed 64-bit encounter seed is saved as text and controls variation such as route duelist genomes and daily weather.
 
-The mainland builder streams the converted 320 by 320 region rows in 32 by 32 chunks. The authored settlement center stays on the atlas and four nearby mainland approaches lead to the matching town edges. Border Pass entrances keep their authored coordinates. Each dominion has four fixed terrain sites around settlement roads and four larger formations between towns. Groves, meadows, ponds and ridges leave the paved network and building sites clear. Tree stands follow existing forest floor and small gardens break up large paved forecourts while preserving a loop of street around each plot. Route challengers, herbs and Field Art obstacles use nearby open tiles. The map regression checks that the 48 settlements and 17 passes are reachable by road. The campaign retains its nine native Maw layouts and six legacy Playtest maps. [Map adapter and data regeneration](narrative_verification.md#corrected-map-regression)
+The mainland builder streams the converted 320 by 320 region rows in 32 by 32 chunks. The authored settlement center stays on the atlas and four nearby mainland approaches lead to the matching town edges. Border Pass entrances keep their authored coordinates. Each dominion has four fixed terrain sites around settlement roads and four larger formations between towns. Groves, meadows, ponds and ridges leave the paved network and building sites clear. Tree stands follow existing forest floor and small gardens break up large paved forecourts while preserving a loop of street around each plot. Route challengers, herbs and Field Art obstacles use nearby open tiles. The map regression checks that the 48 settlements and 17 passes are reachable by road. The campaign retains its nine native Maw layouts and six legacy Playtest maps. [Map adapter and data regeneration](testing.md#corrected-map-regression)
 
 Continuing an existing story restores its saved location when the tile is safe. If the new layout blocks that tile or places a portal there, the game uses the corresponding map’s safe arrival. Mainland recovery returns the player to the road outside their current settlement.
 
@@ -177,11 +179,11 @@ The renderer selects from 21 biome kits with 25 modular cells each, plus shared 
 
 ## 9. Settlement Generation
 
-Capital streets and buildings use their reviewed paintings on a fixed 64 × 64 movement grid. Paving, stairs, bridges and named door thresholds register to the visible artwork. The source image is drawn with nearest-neighbor sampling. Its roof over the main gate draws above characters while they pass beneath it. Capital NPCs and fixtures leave the full walkable street network connected. Players can click a road or bridge tile within walking range to walk to it. Door placement follows the drawn entrances, and the service ID and return warp are preserved. Village buildings continue to use their authored lots, terrain, and façade profiles.
+Eleven capitals use reviewed paintings on a 64 × 64 movement grid. [Galehaven](environment_sprites.md#galehaven-layout) retains the same footprint on the mainland and expands to 256 × 256 for local walking. Its 54 entrances lead to 23 rooms. Paving, stairs, bridges and named door thresholds register to the visible artwork. The source image is drawn with nearest-neighbor sampling. Its roof over the main gate draws above characters while they pass beneath it. Capital NPCs and fixtures leave the full walkable street network connected. Players can click a road or bridge tile within walking range to walk to it. Door placement follows the drawn entrances, and the service ID and return warp are preserved. Village buildings continue to use their authored lots, terrain, and façade profiles.
 
 Each town has four road openings at its actual edges. Capitals use seven tiles across and villages use five. A capital verge connects the painting to the original road mouths. An edge crossing keeps the road’s side and lane. The streamed map and collision grid use the same world transform. [Capital layout](../data/capitalLayouts.gd) · [Map adapter](../data/fixedMapAdapter.gd) · [Art placement profiles](../data/overworldArt.gd)
 
-### City (64 by 64 tiles)
+### Capital streets and interiors
 
 Capitals retain 23 accessible interiors across their sect, market, clinic, training, and residential districts. The corrected plans add other exterior building footprints such as stalls and workshops. Herb plots, courtyards and landmark gardens separate the busy streets from quieter spaces.
 
@@ -207,8 +209,8 @@ Villages retain ten accessible interiors, including the Task Hall, shop, school 
 Routes:
 * The capital approach and the adjacent roadside landmark have fixed terrain framing. Each dominion has one named sign or monument and one persistent supply chest off the main road.
 * Settlement mouths and Border Pass approaches carry destination signs. Use Interact while facing a sign or click its visible sprite to approach and read it for free.
-* A route is a stretch of overworld between settlements, 30 to 80 tiles long.
-* Per route: 1 duelist per 20 tiles, 1 visible item per 40 tiles, 1 hidden item per 120 tiles, and 30 percent of the route gets a side branch (a hidden hollow behind an obstacle).
+* The original route design targeted 30 to 80 tiles between settlements. The authored terrain and road network determine the actual distance.
+* Proposed encounter density per route is one duelist per 20 tiles, one visible item per 40 and one hidden item per 120. A side path behind an obstacle is an optional design goal.
 * Signs mark each fork and show the destination name.
 
 Border Passes:
@@ -218,10 +220,10 @@ Border Passes:
 * A pass has a guard post (2 NPCs), a rest pavilion and 1 to 2 duelists.
 
 The Seal Wall:
-* Runs along the east edge of Blade, Fist and Fire, 960 tiles long in total.
+* The eastern edge of Blade, Fist and Fire spans 960 tiles. The following scenery and interactions are proposals.
 * It is a line of lantern pillars. Beyond it the sky is red and the Maw is faintly visible.
 * No one can cross. There is a Fort every 80 tiles with a few NPC guards and a Beast Tide defense spot.
-* Clicking on the wall shows a line of text that says it is held by the Twelve Lanterns.
+* A wall interaction should describe the Twelvefold Seal and the Pillars who maintain it. Follow the [chapter disclosure rules](chapters.md#presentation-and-spoiler-boundaries).
 
 ## 11. Field Arts and Obstacles
 
@@ -542,7 +544,7 @@ Saving:
 
 Streaming:
 * Chunks of 32 by 32 tiles. Keep the player's chunk and the 8 around it loaded, and prepare the next ring when the player is within 16 tiles of a chunk edge. Unload chunks that are 3 or more away.
-* World startup reads the compact portal index. The first visit loads the dominion’s terrain and placements, and chunk streaming slices the prepared rows. Measure the 5 ms chunk target separately from region loading and complete walking-window work. [Streaming measurements](narrative_verification.md#campaign-candidate-verification)
+* World startup reads the compact portal index. The first visit loads the dominion’s terrain and placements, and chunk streaming slices the prepared rows. Measure the 5 ms chunk target separately from region loading and complete walking-window work. [Streaming measurements](testing.md#campaign-candidate-verification)
 * At most 120 active NPCs and beasts are updated at a time. NPCs outside the loaded area only keep their schedule and do not move.
 * Click to interact path finding uses A star limited to 400 nodes.
 * Texture atlas limit: 2048 by 2048 per biome.
@@ -570,7 +572,9 @@ Generation time target: under 10 seconds for the whole world on a middle range P
 * NPC counts per city and village
 * Generation time and chunk loading distance
 
-## 26. Build Order Suggestion
+## 26. Original build order
+
+This sequence records the prototype plan. The current campaign already connects all twelve dominions. See the [remaining work](README.md#remaining-work-and-verification) for current priorities.
 
 1. Tile map, movement, camera and left click interaction on a test map
 2. Dialogue box, doors and map connections

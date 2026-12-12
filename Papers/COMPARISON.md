@@ -1,5 +1,9 @@
 # How the combat AI compares with published methods
 
+[Project documentation](../doc/README.md) · [Current AI](../doc/combat_ai.md) · [School balance](../doc/testing.md#school-balance)
+
+The search probe describes revision `79df295`. Later school tuning changed combat values. The newer match simulations measure wins across decks, while the probe compares individual decisions on fixed boards.
+
 [Findings](SUMMARY.md) · [77 annotated references](README.md) · [Game rules and training guide](../doc/combat_ai.md) · [Raw decisions](search_probe.csv)
 
 Reviewed on 12 December 2026 against game revision `79df295`. This is a code review and a small experiment with the project's own solver. No published bot was run against the game. Differences in rules, opponent decks and clocks make cross-game win rates unsuitable as a leaderboard.
