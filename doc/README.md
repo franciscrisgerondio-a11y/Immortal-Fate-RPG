@@ -14,6 +14,7 @@
 | [Story integration roadmap](story_integration_roadmap.md) | Merged foundation, world integration milestones, chapter locations, dependencies and acceptance gates |
 | [Mechanics](mechanics.md) | Progression, quests, and campaign rules |
 | [Combat AI](combat_ai.md) | Minimax, boss intent, offline evolution, analytics and regression checks |
+| [Combat AI research](../Papers/SUMMARY.md) | Literature catalog, comparison with the implementation and a reproducible search budget experiment |
 | [World building](world_building.md) | Generation, exploration, and overworld systems |
 | [Environment sprites](environment_sprites.md) | Terrain, buildings, props, and effects checklist |
 | [Decisions](DECISIONS.md) | Historical implementation decisions |

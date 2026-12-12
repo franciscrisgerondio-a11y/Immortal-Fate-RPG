@@ -80,6 +80,8 @@ The [story integration roadmap](story_integration_roadmap.md) defines the next c
 
 The [game logic audit](game_logic_audit.md) records findings from this branch, with proposed fixes, a review of all 96 school quests, and acceptance checks for each system.
 
+The [combat AI research review](../Papers/SUMMARY.md) recommends comparing finalists under both the fixed validation budget and the timed campaign budget. The [recorded decisions](../Papers/COMPARISON.md#experiment-with-the-three-search-budgets) cover individual positions. Full-match balance testing remains open.
+
 - Expand the [overworld sprite coverage](environment_sprites.md) with terrain transitions, more prop states, and weather art. Add battle audio.
 - Complete detailed NPC schedules, beast behavior and spawn tiers, seasonal event presentation, and bespoke encounters where the campaign uses representative battles.
 - The single-duel balance target is 47–53% first-player wins for equal-strength school and realm mirrors. Check each school and realm as its own group before tuning.

@@ -52,6 +52,8 @@ Only a passing full run writes a proposed `.tres` beside the report. Review its 
 
 ## Verification
 
+The [research comparison](../Papers/COMPARISON.md) relates the solver and offline trainer to published methods. Its [standalone probe](../Papers/COMPARISON.md#reproduce-the-probe) compares individual decisions on identical boards. See the [findings](../Papers/SUMMARY.md) for the limits of this test and proposed full-match checks.
+
 From the project root, after Godot has imported the project, run the following commands. Use an isolated Godot user directory for save tests.
 
 ```sh

@@ -4,6 +4,7 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added a [combat AI research library](../Papers/README.md), [implementation comparison](../Papers/COMPARISON.md) and [findings summary](../Papers/SUMMARY.md). A standalone Godot probe records how training, campaign and validation budgets affect Minimax decisions on the same 24 positions. Gameplay and profile selection are unchanged.
 - Minimax now learns from visible actions within each duel, plans school and mixed-deck combinations, checks winning lines and risky replies, and reports completed search depth and sampled outcomes. Bosses shift priorities as HP falls and telegraph a heavy attack that players can interrupt.
 - Moved genetic optimization out of live encounters. Paired Minimax tournaments diversify populations, audit missed wins and survivable losses, and compare finalists with the incumbent before exporting a profile. Added [combat AI tests, diagnostics and training instructions](combat_ai.md).
 
