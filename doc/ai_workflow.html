@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who makes each decision? • Immortal Fate RPG</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #e9efed; color: #1c302e; font: 1rem/1.5 system-ui, sans-serif }
+main { max-width: 54rem; margin: auto }
+nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding: 1.1rem 1.5rem }
+a { color: #055d56; text-underline-offset: .2em }
+section { background: #fff; padding: clamp(1rem, 5vw, 3rem); margin-bottom: 1.5rem }
+header { display: flex; justify-content: space-between; gap: 1rem; color: #48645f; border-top: 3px solid #166658; padding-top: .65rem }
+header, .role { font-size: .78em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase }
+h1, h2 { font: bold clamp(1.85rem, 4.5vw, 2.6rem)/1.1 Georgia, serif; margin: .6em 0 .35em }
+h3 { font-size: 1.12em; margin: 1.1em 0 .4em }
+p { margin: 0 }
+.intro { color: #405652; margin-bottom: 1.3em }
+.route { list-style: none; padding: 0; margin: 0 }
+.route > li { --ink: #365777; position: relative; border-left: 3px solid var(--ink); padding: .1em 0 .25em 1.1em; margin-left: .65em }
+.route > li + li { margin-top: 1.45em }
+.route > li + li::before { content: "↓"; position: absolute; top: -1.35em; left: -.5em; font-weight: bold; color: #435f59 }
+.role { display: block; color: var(--ink); margin-bottom: .14em }
+.route .human { --ink: #86480c }
+.route .live { --ink: #076752 }
+.route .lab { --ink: #6d407f }
+.fork { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; margin-top: .65em }
+.fork > div { border-top: 2px solid #166658; padding-top: .5em }
+.fork b, .fork em { display: block }
+.fork em { font-family: Georgia, serif; margin-bottom: .25em }
+aside { background: #f0f5f2; margin-top: 1.2em; padding: .85em 1em }
+.alert { background: #faf3e6 }
+dl { margin: 0 }
+dt { font-weight: 700; margin-top: .6em }
+dd { margin: 0 }
+footer { margin-top: 1.2em; padding-top: .75em; border-top: 1px solid #c2d1cc; font-size: .9em; color: #415853 }
+@media screen and (max-width: 38rem) {
+  .fork { grid-template-columns: 1fr }
+  header { font-size: .7em }
+}
+@page { size: A4; margin: 13mm 15mm }
+@media print {
+  body { font-size: 10.25pt; line-height: 1.32; background: white }
+  main { max-width: none }
+  nav { display: none }
+  section { margin: 0; padding: 0 }
+  section + section { break-before: page }
+  h1, h2 { font-size: 24pt }
+  .route > li + li { margin-top: 1.23em }
+  .route > li + li::before { top: -1.23em }
+  aside { border: 1px solid #a9bab5 }
+  a { color: inherit; text-decoration: none }
+  li, aside, .fork, footer { break-inside: avoid }
+}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Guide sections">
+  <a href="#story">01 &nbsp; New Game to ending</a>
+  <a href="#duel">02 &nbsp; Inside a duel</a>
+  <a href="#training">03 &nbsp; Training and other modes</a>
+</nav>
+<section id="story">
+  <header><span>Immortal Fate RPG &nbsp; / &nbsp; The Ninth Oath</span><span>01 / 03</span></header>
+  <h1>Who makes each decision?</h1>
+  <p class="intro">You choose your path. The game follows written rules to open quests and play scenes. During a fight, an AI called <strong>Minimax</strong> chooses the enemy’s moves. <strong>Ending spoilers below.</strong></p>
+  <ol class="route">
+    <li class="human"><span class="role">You · New Game</span>
+      Choose a name, appearance, martial school and fighting style. Leave the seed blank or enter a number. The game uses it to vary things like weather and rival styles on the same map.</li>
+    <li><span class="role">Game rules · Home capital</span>
+      Meet your mentor at the Rift Gate. The opening starts a 30-year countdown. As you explore, characters give prepared replies based on your progress. Clicking a destination lets the game find a walking route.</li>
+    <li><span class="role">Encounter rules · Who challenges you?</span>
+      A duelist who spots you straight ahead can walk up and challenge you. In the Hollow Maw, beasts can rush toward you. Depth Lords can spot you from farther away. You can also start a fight through a quest or Quick Hunt.</li>
+    <li class="live"><span class="role">You and Minimax · Every campaign battle</span>
+      You play your cards. Minimax plans the enemy’s turn and considers how you could fight back. The same process runs for rivals, beasts, story enemies and bosses. <a href="#duel">Follow one turn on page 2.</a></li>
+    <li><span class="role">Game rules · Repeat for chapters 1–8</span>
+      Hear the problem → win the story mission → inspect the evidence and hear witnesses → prepare and beat the chapter boss → finish the closing scene to advance. Side battles can help you prepare. If you lose the chapter boss fight, you keep the materials and can retry after one game day.</li>
+    <li class="human"><span class="role">You · Chapter 9</span>
+      On the normal route, complete the mission and testimony, confirm the four witness wards and reach Late Ascension. At the throne, learn the truth and choose an oath. <strong>All three paths require fighting Ravak.</strong> Minimax plays his cards. Finish your path’s closing scene to record the ending.</li>
+  </ol>
+  <div class="fork">
+    <div><b>Defy ↓</b><em>A Heaven Unowned</em>Win both fights and reach Homecoming. You become Sovereign and can keep exploring.</div>
+    <div><b>Bind ↓</b><em>The Last Watch</em>Win once and go to Seal Watch. Ravak is sealed away and you take your mentor’s post.</div>
+    <div><b>Obey ↓</b><em>The Sovereign’s Vessel</em>Win once and reach the Protected Retreat. Your friends escape and Ravak takes control of you.</div>
+  </div>
+  <aside class="alert"><strong>What if time runs out?</strong> At the deadline, reaching Late Ascension and finishing the first three Chapter 9 quests lets the game take you into the finale. Otherwise the seal breaks. Losing the final battle with no time left also leads to <strong>The Broken Sky</strong>. With time remaining, you can try again.</aside>
+</section>
+<section id="duel">
+  <header><span>The Ninth Oath &nbsp; / &nbsp; Live combat</span><span>02 / 03</span></header>
+  <h2>How the enemy picks a move</h2>
+  <p class="intro">Imagine you have enough energy to land a finishing blow next turn. The enemy could hit you hard now or put up a Shield. Minimax asks, <strong>“If I do this, what’s the strongest reply you might have?”</strong></p>
+  <ol class="route">
+    <li><span class="role">Once per battle · Set up the opponent</span>
+      The encounter supplies the enemy’s cards, strength and fighting preferences. The game checks for matching settings prepared in advance. This copy uses its built-in settings. Each fight starts with a fresh record of your moves.</li>
+    <li class="live"><span class="role">Each enemy turn · Look for patterns</span>
+      The enemy sees its own cards and what you’ve done in this fight. Have you attacked often, defended, prepared combinations or saved Qi, the energy used to play cards? A run of attacks can make protection more appealing.</li>
+    <li class="live"><span class="role">Imagine your hand</span>
+      The enemy knows which of your cards are still unseen. It tries possible hands using those cards. It does not look up which ones you actually hold or which card you will draw next.</li>
+    <li class="live"><span class="role">Try possible turns</span>
+      Minimax tries legal moves on a copy of the fight. It keeps several promising plans, including combinations such as building Shield and then spending it on Shield Burst. If it finds a sure win before an unknown draw, it takes it.</li>
+    <li class="live"><span class="role">Compare your best replies</span>
+      Minimax aims to decide in about 0.15 seconds. It favors plans that lose in fewer imagined fights. To break a tie, it weighs health, Shield, Qi, ongoing effects and how close either fighter is to winning.</li>
+    <li><span class="role">Play the plan → check the result</span>
+      The game applies the same card costs and damage rules to both sides. If the enemy draws a card mid-turn, it plans again with the real card. If the turn ends, control passes to you. Repeat until the fight ends, then the game checks rewards and quest progress.</li>
+  </ol>
+  <aside><strong>Back to the example.</strong> If attacking leaves the enemy open to your finishing blow, it might play Shield instead. If it can finish the fight immediately, it can still attack. The <strong>Intent</strong> line shows a preference, so it can change its plan.</aside>
+  <h3>What changes for bosses?</h3>
+  <div class="fork">
+    <div><b>Prepare</b>Above 65% health at the start, the boss favors protection and setting up combinations.</div>
+    <div><b>Press</b>At 65% health or less, attacking becomes a higher priority.</div>
+    <div><b>Last stand</b>At 30% or less, the boss pushes harder to finish. Healing won’t undo a phase change.</div>
+  </div>
+  <p style="margin-top:.8em">When a boss charges a <strong>heavy art</strong>, deal the displayed amount of health damage before its next turn. Hitting only Shield won’t count. Interrupting the move makes the boss favor guarding. Minimax still picks the cards.</p>
+  <footer><strong>Ravak on Defy.</strong> Ravak starts the second fight at 60% health. You keep your remaining health. From round seven across both fights, you can call one Pillar Assist and choose the technique yourself.</footer>
+</section>
+<section id="training">
+  <header><span>The Ninth Oath &nbsp; / &nbsp; Outside the campaign</span><span>03 / 03</span></header>
+  <h2>Where the Genetic Algorithm fits</h2>
+  <p class="intro">The <strong>Genetic Algorithm (GA)</strong> is a tool the developer can run separately. It tries different settings for Minimax in practice fights. Starting a new game, losing a duel or reaching an ending never starts this training.</p>
+  <ol class="route">
+    <li class="lab"><span class="role">Developer · Choose a practice task</span>
+      Pick a school, a level of progress called a realm, and a role such as rival or boss. A training seed makes it possible to repeat the experiment. It is separate from your New Game seed.</li>
+    <li class="lab"><span class="role">Genetic Algorithm · Make variations</span>
+      Try different priorities for attack, protection and combinations, and different numbers of plans to consider. Rival versions can also try different decks and ways to divide their strength. Bosses keep their designed cards and stats.</li>
+    <li class="live"><span class="role">Minimax · Play practice fights</span>
+      Minimax plays both sides. Each deal is played twice, switching who goes first. The game records wins, fight length, missed chances to win and defeats that might have been avoided.</li>
+    <li class="lab"><span class="role">Genetic Algorithm · Keep, mix and repeat</span>
+      Keep promising versions, mix their settings and make small changes. Play more practice fights and repeat. The aim is a suitable challenge. Against practice opponents, the targets are about 50 wins in 100 for rivals and 65 in 100 for bosses. Your personal results can differ.</li>
+    <li><span class="role">Testing · Compare with the current settings</span>
+      The finalists play fresh deals against the same opponents as the current version. A replacement must score better and pass extra checks for problems such as missed wins. The selection is locked before a final test on unused deals. The current version can keep its place.</li>
+    <li class="human"><span class="role">Developer · Decide what reaches the game</span>
+      A developer must review and include a passing version. If it matches the fight and passes the game’s checks, Minimax can use it at battle setup on page 2. Otherwise the game uses its built-in settings.</li>
+  </ol>
+  <h3>Where else can you see computer players?</h3>
+  <dl>
+    <dt>AI Arena · Minimax or Random</dt>
+    <dd>Play against the computer or watch two computer players. Random picks a legal card or basic strike by chance. It skips the step of imagining a reply. A random card draw in the story never switches the enemy to Random.</dd>
+    <dt>Boss Duels · Minimax</dt>
+    <dd>Practice against a boss outside the story. Arena and Boss Duel results leave your campaign progress and ending unchanged.</dd>
+    <dt>Automated tests · Computer stand-ins</dt>
+    <dd>Developers can run a test player that follows quests and uses Minimax to play your side. A special test version can aim for a school task such as building Shield. These helpers stay out of your own playthrough.</dd>
+  </dl>
+  <footer><strong>What carries over?</strong> Your save keeps story progress and the encounter seed. The enemy’s notes about your moves last only for the current fight. Playing through the story never rewrites the AI settings.</footer>
+</section>
+</main>
+</body>
+</html>

@@ -4,6 +4,8 @@
 
 ## What the player sees
 
+For a plain-language overview, open the [AI walkthrough](ai_workflow.html) in a browser. It follows the campaign through all endings, explains one enemy turn and shows where offline training fits.
+
 Minimax chooses campaign and Boss Duel actions. **Random** remains an explicit Arena baseline. No campaign controller starts evolution or trains on the player. Each duel starts with empty observations.
 
 An enemy's **Intent** line shows its tactical priority. It does not reveal a hidden card or guarantee an action. For example, a wounded rival leans toward defense but will still take an immediate win. In **Battle History**, enable **Show AI decisions and search details** for the opponent model, completed depth, hand samples, cutoffs, reused positions, sampled losses, and candidate sequences. Projected resources describe simulations. After a mid-turn draw the agent replans with the actual card.

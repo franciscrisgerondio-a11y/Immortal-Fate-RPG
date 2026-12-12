@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added a [single-file AI walkthrough](ai_workflow.html) covering New Game, encounters, Minimax turns, boss behavior and all four outcomes. It also explains how offline training, Arena opponents and automated test players relate to the campaign.
+
 - Split offline GA matches into [training, validation and final test groups](combat_ai.md#experiment-seeds) with reproducible deals and both opening orders. Validation locks the selection before testing. Pilots use separate rehearsal seeds. Live combat and campaign seeds are unchanged.
 - Added [playtest checks and reports](testing.md#verify-seed-separation) for deal separation, completed pairs, the selected profile and its measured results. Updated the research comparison to distinguish the earlier experiment from the current protocol.
 
