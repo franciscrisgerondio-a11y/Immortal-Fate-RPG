@@ -2,6 +2,8 @@
 
 The [methodology guide](phase7/README.md#reproducing-the-method) maps Section IV to the original training schedule, paired comparisons and cost analysis.
 
+The [figure and algorithm guide](phase7/README.md#figures-and-algorithms) explains the chart labels and pseudocode conventions in both editions.
+
 Sections II and III of the [paper](CSC-171/) explain how earlier work informs the choice of algorithms and how the game supplies the starting weights. The [implementation notes](phase7/README.md#parameter-sources) identify the relevant code.
 
 The [revised paper](CSC-171/) reports the three original training repetitions. The [additional repetitions](phase6/README.md#independent-repetitions) have separate records pending verification.

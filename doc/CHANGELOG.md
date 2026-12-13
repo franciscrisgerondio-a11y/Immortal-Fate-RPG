@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Revised the CSC 171 Word and PDF manuscripts with black-and-white diagrams, brightly colored charts and three numbered algorithms in the sample paper’s style. Verified all nine tables against the archived experiment.
+
 - Added a [replication analysis](testing.md#additional-repetitions) that verifies the runtime decision, profile locks and game records before computing separate and combined win rates, paired intervals, training costs and diagnostics. Tests cover the added panel sizes and incomplete or contradictory run records.
 
 - Expanded the [CSC 171 manuscript](../Papers/README.md) to eight sections with 41 recent references, six figures and three pseudocode algorithms. Added seven methods sources to the catalog. The [table audit](testing.md#phase-7-release-review) now reconstructs all nine tables, including opening order and sensitivity to each training repetition. The original three-repeat study remains separate from the ongoing replication.
