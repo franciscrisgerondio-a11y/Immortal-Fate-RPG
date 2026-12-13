@@ -8,6 +8,8 @@ Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offli
 
 ## Paper revision
 
+The Phase 2 literature expansion adds Section III.F and seven references, bringing the total to 13. It connects training cost, noisy fitness and uncertainty to the original results. [Library entries](../Papers/README.md#g01) distinguish the new sources from the experimental evidence.
+
 Phase 3 of the manuscript revision is complete. Sections II.D–F distinguish independent runs from continued cycles, explain validation and the held-out comparison, and define the cost per percentage point gained. The paper documents the round limit and the two levels of resampling. [Reproduction notes](../Papers/phase7/README.md#reproducing-the-method) link the manuscript to the archived experiment.
 
 Phase 2 of the manuscript revision is complete. Sections II.A and II.C and the Table I note connect earlier card game studies to the choice of search and training methods. The paper identifies the school presets as starting values and distinguishes the six adjustable weights from the fixed 25% health threshold and 0.5 Qi multiplier. It makes no claim that those constants are optimal.
@@ -121,7 +123,7 @@ The [study runner](../tools/study_runner.py) uses up to 14 workers for independe
 
 - [x] Remove battle graphics from fast campaign and quest tests, allow deferred operations to finish, and exercise 1,500 rapid fights. Keep the animated path for presentation checks.
 - [x] [Audit the pre-deployment reruns](testing.md#phase-7-release-review) for all three endings and the extended single-save route. All endings passed. The saved quest run verified 47 rewards. [The remaining 49](../Papers/phase7/README.md#verified-reruns-before-installing-trained-rivals) include 43 attempts with full school slots and six that reached the retry limit.
-- [x] Check the CSC 171 paper against the supplied format, including author details, section order, filename and seven results tables. The requested expanded version uses four pages. Submission remains with the author.
+- [x] Check the CSC 171 paper against the supplied format, including author details, section order, filename and seven results tables. The requested expanded version uses five pages. Submission remains with the author.
 
 - [x] Complete the separate [rival balance review](../Papers/phase7/README.md#rival-balance-review) and verify the four installed Sword and Earth profiles at realms 1 and 9.
 

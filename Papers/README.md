@@ -12,7 +12,7 @@ Section II.D of the CSC 171 paper identifies Immortal Fate as an unreleased rese
 
 The [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all seven paper tables.
 
-**CSC 171 – Introduction to Artificial Intelligence** · [Editable Word file](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.docx) · [Four-page PDF](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.pdf) · [Findings and scope](SUMMARY.md#csc-171-training-results)
+**CSC 171 – Introduction to Artificial Intelligence** · [Editable Word file](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.docx) · [Five-page PDF](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.pdf) · [Findings and scope](SUMMARY.md#csc-171-training-results)
 
 [Theoretical framework and starting weights](SUMMARY.md#theoretical-framework-and-parameter-justification) · [Project documentation](../doc/README.md) · [Current AI](../doc/combat_ai.md) · [School balance](../doc/testing.md#school-balance)
 
@@ -20,7 +20,7 @@ The search probe describes revision `79df295`. Later school tuning changed comba
 
 [Findings](SUMMARY.md) · [Comparison with the game](COMPARISON.md) · [Catalog as CSV](catalog.csv) · [Combat AI guide](../doc/combat_ai.md) · [Phase 1 report](phase1/README.md) · [Phase 2 protocol](phase2/README.md)
 
-Collected on 12 December 2026. The library covers **77 works**. Of these, **50** have a local PDF and **27** have a reference link only. Each note identifies a connection to the game or an experiment worth trying.
+Updated 13 December 2026. The library covers **81 works**. Of these, **50** have a local PDF and **31** have a reference link only. Each note identifies a connection to the game or an experiment worth trying.
 
 Start with [evolving card-game scores](#a01), [Hearthstone Minimax](#b01), [selective pruning](#c03), [hidden-hand sampling](#d01) and [training depth](#e01).
 
@@ -32,6 +32,9 @@ Start with [evolving card-game scores](#a01), [Hearthstone Minimax](#b01), [sele
 | [D · Hidden information and opponent models](#d01) | 12 | 8 |
 | [E · Evolving search and position scores](#e01) | 12 | 5 |
 | [F · Robust offline selection and diversity](#f01) | 5 | 5 |
+| [G · Evaluator training and statistical reliability](#g01) | 4 | 0 |
+
+Section III.F of the CSC 171 paper draws on G01, B14, A08, F03 and G02–G04 in citation order.
 
 ## How to use the library
 
@@ -674,3 +677,37 @@ Keeps multiple solutions in behavioral cells under noise. Consider a shortlist p
 Kalyanmoy Deb, Amrit Pratap, S. Agarwal, T. Meyarivan · IEEE Transactions on Evolutionary Computation · [PDF](https://zenodo.org/record/6487417/files/DEB%20NSGA%20ORIGINAL.pdf) · `PDF/F05-nsga-ii.pdf`
 
 Uses nondominated sorting and diversity for multiple objectives. An offline frontier could expose tradeoffs among balance, pace and variety before the existing safety checks.
+
+## G · Evaluator training and statistical reliability
+
+### G01
+
+**[Learning a Shogi Evaluation Function Using Genetic Algorithms](https://doi.org/10.1109/SMC54092.2024.10830979)** (2024)
+
+Jim O’Connor, Russell Kosovsky, Brooke Brandenburger · IEEE International Conference on Systems, Man, and Cybernetics · Reference only
+
+Uses game outcomes to evolve a position evaluator. The shogi representation differs from the six card combat features.
+
+### G02
+
+**[Anytime Performance Assessment in Blackbox Optimization Benchmarking](https://doi.org/10.1109/TEVC.2022.3210897)** (2022)
+
+Nikolaus Hansen, Anne Auger, Dimo Brockhoff, Tea Tušar · IEEE Transactions on Evolutionary Computation · Reference only
+
+Connects performance to computational effort. The paper compares the same evaluator after two training budgets and measures worker time separately from decision latency.
+
+### G03
+
+**[Optimizing termination decision for meta-heuristic search techniques that converge to a static objective-value distribution](https://doi.org/10.1007/s00291-021-00650-z)** (2022)
+
+Ran Etgar, Yuval Cohen · OR Spectrum · Reference only
+
+Examines stopping under distributional assumptions. The rotating training panel and two evaluated budgets limit claims about when to stop.
+
+### G04
+
+**[Deep Reinforcement Learning at the Edge of the Statistical Precipice](https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html)** (2021)
+
+Rishabh Agarwal, Max Schwarzer, Pablo Samuel Castro, Aaron C. Courville, Marc Bellemare · Advances in Neural Information Processing Systems · Reference only
+
+Shows why a small number of training runs warrants uncertainty estimates. The card study resamples matched deals within runs to preserve its own experimental design.

@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Expanded the [CSC 171 literature review](../Papers/README.md) to 13 references. Section III.F relates the results to earlier studies of game evaluation, training cost and statistical uncertainty. Added four reference links to the catalog and checked the five-page Word and PDF versions against the original tables.
+
 - Revised the CSC 171 methodology in Word and PDF for [manuscript Phase 3](research_roadmap.md#paper-revision). Sections II.D–F explain how the 27 runs produced 81 cycles, how profiles qualified for comparison, how the study measured cost and how it preserved pairing in the uncertainty estimates. The archived results and running experiments remain unchanged.
 
 - Completed Phase 2 of the [paper revision](research_roadmap.md#paper-revision) in Word and PDF. Sections II.A and II.C explain the limits of Minimax with hidden hands, why training uses game outcomes, and how the six weights relate to fixed combat rules. The experiment and results are unchanged.

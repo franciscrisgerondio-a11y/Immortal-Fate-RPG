@@ -6,6 +6,8 @@ The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Th
 
 The first manuscript revision links work on evaluator design and opponent selection to the cost of continuing training. Section II.D identifies Immortal Fate as an unreleased turn-based card battle game used as a research prototype. The conclusion limits the findings to simulation. The [additional repetitions](../phase6/README.md#independent-repetitions) are separate from the seven verified tables.
 
+Section III.F compares the observed training gains with [prior work](../README.md#g01) on evaluator design, simulation costs, noisy selection and uncertainty. The fifth page contains the conclusion and 13 references.
+
 ## Reproducing the method
 
 Use the [archived experiment](../phase6/evidence.zip) for the paper. The additional repetitions have separate manifests.
@@ -90,8 +92,8 @@ The pilot won all 840 attempts for those six requests and earned no qualifying p
 
 ## Published results
 
-The [four-page paper and editable file](../README.md) report 10,368 held-out games, with 2,592 per group. Table I gives the original evaluation weights. Tables II and III show outcomes, paired reversals, net wins and uncertainty. Tables IV and V show the nine cases and three repeats. Tables VI and VII cover tactics, latency and training costs. The preliminary Blade subset, training games, campaign runs and timed opening probes are excluded from the win rates.
+The [five-page paper and editable file](../README.md) report 10,368 held-out games, with 2,592 per group. Table I gives the original evaluation weights. Tables II and III show outcomes, paired reversals, net wins and uncertainty. Tables IV and V show the nine cases and three repeats. Tables VI and VII cover tactics, latency and training costs. The preliminary Blade subset, training games, campaign runs and timed opening probes are excluded from the win rates.
 
 Section III.B discusses Earth's diminishing returns and Sword's persistent weakness against Earth at realm 9. The [matchup records](../phase6/results.csv) show three Sword wins in 24 games for each Minimax policy. The paper treats interactions between weights, available actions and opposing play as a possible explanation that needs further testing.
 
-The [table check](check_paper.py) rebuilds all seven tables from the [frozen evidence](../phase6/evidence.zip) and compares each cell with the Word document. The revised title, abstract, introduction and conclusion emphasize performance gains and computational cost. The PDF uses the original export with revised passages laid out using Word’s measured line breaks. The revised text was checked against the editable file and all four pages were visually reviewed. See the [reproduction commands](../../doc/testing.md#phase-7-release-review).
+The [table check](check_paper.py) rebuilds all seven tables from the [frozen evidence](../phase6/evidence.zip) and compares each cell with the Word document. The revised title, abstract, introduction and conclusion emphasize performance gains and computational cost. The PDF uses the original export with revised passages laid out using Word’s measured line breaks. The revised text was checked against the editable file and all five pages were visually reviewed. See the [reproduction commands](../../doc/testing.md#phase-7-release-review).
