@@ -21,6 +21,8 @@ Run [the playtest driver](../tools/playtest.py) from the project root with Pytho
 
 ## Additional repetitions
 
+Use `python Papers/phase6/replication.py --wait` to wait for the runner’s audit, or `python Papers/phase6/replication.py` to analyze an already completed run. The script writes `build/playtests/additional-repeats/analysis.json` after validating every included pair. The `replication` object covers only new runs. The `pooled` object combines the original and new games. Never sum these overlapping estimates. Verify the bootstrap and rejection cases with `python Papers/phase6/test_analysis.py`.
+
 Use the original imported project and Godot version with `GODOT` set to the executable. Run `python Papers/phase6/test_extend.py` to check the schedules and timing rule using simulated completion times. To start or resume an interrupted run, use `python -u Papers/phase6/extend.py` from the repository root. Run only one driver at a time. Keep the computer awake and the engine, project, tests, tools and driver unchanged until completion.
 
 The driver uses up to 14 workers. Under `build/playtests/additional-repeats/`, each pair has its own manifest, timing file, training checkpoints, profiles and battle CSV. Check for 54 completed cycle checkpoints, then 6,912 verified comparisons in each pair's report. The first pair's timer includes interruptions and the CSV audit. The driver writes `decision.json` and starts repeats 6 and 7 only when repeats 4 and 5 take at most 15,360 seconds, 30 minutes below the 4 h 46 min forecast. A failed audit stops the driver. Resume in place to retain the original start time.

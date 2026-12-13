@@ -8,6 +8,8 @@ For the goal of maximizing win rate under the fixed Arena budget, **prefer three
 
 ## Independent repetitions
 
+Run `python Papers/phase6/replication.py --wait` during collection or omit `--wait` after the audit. The [replication analysis](replication.py) checks the elapsed-time decision, verifies the stored assignments and profiles, and recomputes both the additional panel and the pooled panel using 10,000 bootstrap draws. See [verification](../../doc/testing.md#additional-repetitions). The original archive remains unchanged.
+
 The tables below use the original three repetitions. The [extension](../../doc/testing.md#additional-repetitions) uses roots 203009 and 203011, followed by 203013 and 203017 only if the first pair meets the elapsed-time cutoff. Each pair adds 18 independent school and realm runs, 38,880 training games and 6,912 held-out games on 432 new deals. Validation and checkpoint games are counted separately. The decision uses elapsed time alone. Preserve this archive when comparing the extension with the original findings.
 
 ## Playing strength
