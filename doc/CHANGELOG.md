@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added the four exploratory training-cost and performance comparisons to the CSC 171 paper. Tables XVI–XVII report costs by seed, omission sensitivity, paired efficiency intervals and differences between stage gains. The analysis reuses the archived games and timing records and retains nonpositive bootstrap gains.
+
 - Revised the CSC 171 Word and PDF manuscripts across eight review stages. The paper now connects four research questions to the measured results, explains the implemented evaluator and search limits, and compares training costs per run. Added 12 references, three figures and six tables. Updated the library and verification instructions for all 15 tables. No gameplay or experimental outcomes changed.
 
 - Completed the five-repetition CSC 171 analysis and revised both manuscripts. The two additional repetitions passed the audit. The paper reports 17,280 matched games, updated win rates, uncertainty and costs, and explains how the new results change the interpretation for Earth and Fire. Archived the extension separately and updated the verifier to reproduce both samples and all nine tables.

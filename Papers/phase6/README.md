@@ -8,6 +8,22 @@ Across **17,280 held-out games**, win rates were 18.87% for random play, 53.77% 
 
 Table XV in the [manuscript](../CSC-171/) divides each stage’s mean worker-minutes across 45 runs by the pooled gain in percentage points. Cycle one required 13.92 minutes per point per run and the next two required at least 23.52. These are descriptive ratios. The comparable rates are 4.31 and at most 2.55 points per mean worker-hour. Two interrupted jobs make the later stage’s recorded duration a lower bound.
 
+### Paired follow-up on the five repetitions
+
+Run `python Papers/phase6/efficiency.py` from the project root to print the estimates, paired 95% percentile intervals, results by seed and leave-one-out estimates. The [paper check](../phase7/check_paper.py) first audits the source archives. No further combat runs are required.
+
+The first stage averaged 45.12 recorded worker-minutes per run (sample SD across five seed means 4.79). Continuing averaged 83.31 (SD 14.10). Two interrupted attempts in seed 203007 contribute time only through their last saves. Missing work is outside the intervals. These timings include concurrent execution, so differences across seeds cannot be attributed solely to training randomness.
+
+| Later stage minus first | Estimate | 95% interval |
+|---|---:|---:|
+| Total gain, percentage points | +0.30 | −2.94 to +3.98 |
+| Average gain per cycle, points | −1.47 | −3.97 to +1.33 |
+| Gain per mean worker-hour, points | −1.76 | −5.27 to +2.44 |
+
+Resampling uses the original 10,000 draws with seed 171. Each sampled repetition brings its nine training runs once per occurrence. Each paired deal supplies both gains. The direct gain difference is D − 2C + B. The per-cycle contrast divides D − C by two before subtracting C − B. Without a separate two-cycle test it cannot isolate cycle two or three.
+
+All five omissions favor the first stage in points per hour (later minus first ranges from −3.27 to −0.43), although two individual seeds favor continuation on recorded time. The paired interval spans zero. The roughly 69% increase in minutes per point describes these pooled data. Two draws had nonpositive initial gains, so inference uses points per hour, which accommodates zero and negative gains.
+
 ## Original three-repetition analysis
 
 **Yes, on average across the nine cases tested.** Minimax won 60.73% of its games after three training cycles, 57.14% after one and 53.78% with the original weights. The extra two cycles yielded **93 more wins in 2,592 matched games** at a cost of at least **33.86 additional worker-hours** across 27 training runs.

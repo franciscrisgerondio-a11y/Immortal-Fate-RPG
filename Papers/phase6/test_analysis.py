@@ -3,11 +3,32 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from analyze import bootstrap, quantile
+from analyze import bootstrap, paired_draws, quantile
+from efficiency import metrics
 from replication import results
 
 
 class BootstrapTests(unittest.TestCase):
+    def test_costs_follow_repeated_draws(self):
+        panels = [[[(1, 2)] * 2], [[(3, 1)] * 2]]
+        times = [(10, 20), (30, 40)]
+        for ids, cb, dc in paired_draws(panels, 20, 171):
+            row = metrics(times, ids, cb, dc)
+            self.assertEqual(row["first_min"], 10 + 10 * sum(ids))
+            self.assertEqual(cb, 4 + 4 * sum(ids))
+            self.assertEqual(dc, 8 - 2 * sum(ids))
+
+    def test_per_cycle_and_hourly_gains(self):
+        row = metrics([(60, 120)], [0], 27, 54)
+        self.assertEqual(row["gain_difference"], 3.125)
+        self.assertEqual(row["per_cycle_difference"], 0)
+        self.assertEqual(row["rate_difference"], 0)
+
+    def test_nonpositive_gains_are_retained(self):
+        row = metrics([(60, 120)], [0], 0, -54)
+        self.assertEqual(row["first_rate"], 0)
+        self.assertEqual(row["rate_difference"], -3.125)
+
     def test_replication_panel_sizes(self):
         for count in (2, 5, 7):
             with self.subTest(count=count):

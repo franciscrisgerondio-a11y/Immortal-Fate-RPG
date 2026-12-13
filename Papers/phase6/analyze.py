@@ -82,20 +82,27 @@ def quantile(ordered, q):
     return ordered[lo] + (ordered[min(lo + 1, len(ordered) - 1)] - ordered[lo]) * (index - lo)
 
 
-def bootstrap(roots, samples, seed):
-    """Each repeat holds 108 strata, each with two deals of four games per group."""
+def paired_draws(roots, samples, seed):
+    """Keep the sampled root indices so timing can follow the same draw."""
     rng = random.Random(seed)
-    draws = {pair: [] for pair in PAIRS}
-    games = len(roots) * len(roots[0]) * 2 * 4
     for _ in range(samples):
         cb = dc = 0
-        for repeat in rng.choices(roots, k=len(roots)):
-            for deals in repeat:
+        indices = rng.choices(range(len(roots)), k=len(roots))
+        for index in indices:
+            for deals in roots[index]:
                 for _ in range(2):
                     # One common draw for every group, seat and opener.
                     x, y = deals[rng.getrandbits(1)]
                     cb += x
                     dc += y
+        yield indices, cb, dc
+
+
+def bootstrap(roots, samples, seed):
+    """Each repeat holds 108 strata, each with two deals of four games per group."""
+    draws = {pair: [] for pair in PAIRS}
+    games = len(roots) * len(roots[0]) * 2 * 4
+    for _, cb, dc in paired_draws(roots, samples, seed):
         for pair, value in zip(PAIRS, (cb, dc, cb + dc)):
             draws[pair].append(100 * value / games)
     intervals = {}

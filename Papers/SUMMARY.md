@@ -8,7 +8,7 @@ The search probe describes revision `79df295`. Later school tuning changed comba
 
 **Minimax chooses moves in live combat. The genetic algorithm trains offline.** The CSC 171 experiment holds the action budget constant and measures decision time separately. Earlier campaign measurements remain available for gameplay review.
 
-Table XV of the [revised paper](CSC-171/) reports cost per training run. Each percentage point required 13.92 worker-minutes initially and at least 23.52 during continuation. This roughly 69% increase uses the recorded lower bound. It describes the tested hardware and schedule. The [method guide](phase7/README.md#evidence-and-source-checks) maps the four questions to the results.
+Table XV of the [revised paper](CSC-171/) reports cost per training run. Each percentage point required 13.92 worker-minutes initially and at least 23.52 during continuation. This roughly 69% increase uses the recorded lower bound. The [paired follow-up](phase6/README.md#paired-follow-up-on-the-five-repetitions) found a difference of −1.76 points per mean worker-hour (95% interval −5.27 to +2.44). The efficiency ranking remains uncertain. It describes the tested hardware and schedule. The [method guide](phase7/README.md#evidence-and-source-checks) maps the four questions to the results.
 
 ## How prior work informs the comparison
 

@@ -12,7 +12,7 @@ Section IV.A of the CSC 171 paper identifies Immortal Fate as an unreleased rese
 
 **Evaluating the Performance Gains and Computational Cost of Repeated Genetic Optimization of Minimax in a Turn-Based Card Battle Game** compares standard Minimax with one and three cycles of offline genetic training in Immortal Fate. The [four objectives](../doc/research_roadmap.md#playing-strength-experiment) cover playing strength, the incremental gain from further training, variation across schools and realms, and computational cost.
 
-The original [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all 15 paper tables.
+The original [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all 17 paper tables.
 
 **CSC 171 – Introduction to Artificial Intelligence** · [Editable Word file](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.docx) · [Full PDF](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.pdf) · [Findings and scope](SUMMARY.md#csc-171-training-results)
 

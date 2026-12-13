@@ -6,7 +6,7 @@ The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Th
 
 The manuscript links work on evaluator design and opponent selection to the cost of continuing training. Section IV.A identifies Immortal Fate as an unreleased turn-based card battle game used as a research prototype. The conclusion limits the findings to simulation. The [additional repetitions](../phase6/README.md#independent-repetitions) are included in the five-repetition analysis.
 
-Sections II and VI compare the observed training gains with [prior work](../README.md#g01) on evaluator design, simulation costs, noisy selection and uncertainty. The expanded manuscript has 53 references, nine figures, 15 tables and three algorithms.
+Sections II and VI compare the observed training gains with [prior work](../README.md#g01) on evaluator design, simulation costs, noisy selection and uncertainty. The expanded manuscript has 53 references, nine figures, 17 tables and three algorithms.
 
 ## Figures and algorithms
 
@@ -22,7 +22,7 @@ Algorithms 1–3 appear in Section IV. Each opens with a ruled heading, followed
 
 Section III.D connects the choice of fitness to [victory counts in Hearthstone](https://arxiv.org/pdf/2410.19681) and [opponent selection in Legends of Code and Magic](https://arxiv.org/pdf/2105.01115). The 12-game panel is a study design choice. The same denominator preserves the ranking by wins within a generation. Use held-out games to assess performance on new deals.
 
-The [original](../phase6/evidence.zip) and [additional](../phase6/repeats-4-5.zip) archives have separate manifests. Run `python Papers/phase7/check_paper.py` to reproduce the [combined analysis](../phase6/five-repeats.json) and all 15 tables.
+The [original](../phase6/evidence.zip) and [additional](../phase6/repeats-4-5.zip) archives have separate manifests. Run `python Papers/phase7/check_paper.py` to reproduce the [combined analysis](../phase6/five-repeats.json) and all 17 tables.
 
 | Section | What to check | Evidence |
 |---|---|---|
@@ -49,14 +49,14 @@ This is an internal review. An independent reader would need to assign a grade.
 | Related literature | Table I compares optimization targets. Some sources were accessible only through abstracts or records. |
 | Theory | Section III separates utility, position score, hidden-hand ranking and fitness. |
 | Method | Tables III–VI distinguish the training, validation and evaluation budgets. |
-| Statistics | Matched intervals and omission checks cover five seeds. Subgroups remain descriptive. |
+| Statistics | Matched intervals and omission checks cover five seeds. Neither the difference in gains nor the efficiency difference excludes zero. Subgroups remain descriptive. |
 | Results | The archived assignments reproduce wins, losses and changes in both directions. |
 | Discussion | The comparison separates absolute gain from gain per hour. No equal-cost alternative optimizer was tested. |
 | Limitations | Section VII covers four types of validity, including dependence and unobserved player preferences. |
 | Conclusion | The conclusions apply to the tested policies and nine cases. |
 | Academic writing | Formal headings and explicit definitions distinguish a repetition from a cycle. |
 | Textual clarity | An example traces one position and one matched comparison. The tactical formulas require familiarity with combat terms. |
-| Figures and tables | Nine figures use labels, symbols or direction as well as color. All 15 tables are editable. |
+| Figures and tables | Nine figures use labels, symbols or direction as well as color. All 17 tables are editable. |
 | Reproducibility | The verifier uses both archives. Timing remains machine-specific and two interrupted jobs have incomplete records. |
 
 ## Parameter sources
@@ -136,4 +136,4 @@ The [expanded paper and editable file](../README.md) report 17,280 held-out game
 
 Section VI.C discusses how the estimate for Earth changed after replication and Sword's persistent weakness against Earth at realm 9. The [pooled matchup records](../phase6/five-repeats.json) show seven Sword wins in 40 games for each Minimax policy. The paper treats interactions between weights, available actions and opposing play as a possible explanation that needs further testing.
 
-The [table check](check_paper.py) recomputes Tables II and VI–XV using the archived protocol, checkpoints and outcomes. It checks the four descriptive tables against stored text, including the execution environment observed during manuscript preparation. The revised title, abstract, introduction and conclusion emphasize performance gains and computational cost. Word and PDF share the same text, figures and data. Pagination can differ between renderers. Tables XIII and XIV show wins by opening role and the paired differences when omitting each training repetition. Both are descriptive checks on the pooled assignments. Table XV uses all 45 runs to normalize the cost of each stage. See the [reproduction commands](../../doc/testing.md#phase-7-release-review).
+The [table check](check_paper.py) recomputes Tables II and VI–XVII using the archived protocol, checkpoints and outcomes. It checks the four descriptive tables against stored text, including the execution environment observed during manuscript preparation. The revised title, abstract, introduction and conclusion emphasize performance gains and computational cost. Word and PDF share the same text, figures and data. Pagination can differ between renderers. Tables XIII and XIV show wins by opening role and the paired differences when omitting each training repetition. Both are descriptive checks on the pooled assignments. Table XV uses all 45 runs to normalize the cost of each stage. Tables XVI and XVII give the [seed-level sensitivity and direct contrasts](../phase6/README.md#paired-follow-up-on-the-five-repetitions). See the [reproduction commands](../../doc/testing.md#phase-7-release-review).

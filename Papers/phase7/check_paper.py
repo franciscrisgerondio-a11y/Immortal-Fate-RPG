@@ -13,6 +13,7 @@ PAPERS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PAPERS / "phase6"))
 import analyze
 import replication
+import efficiency as paired_cost
 
 
 def pooled():
@@ -159,8 +160,26 @@ def tables(summary, panels):
         ("Points per hour", runs * g1 / first, runs * g2 / later, "≤"),
     ]:
         efficiency.append([name, f"{x:.2f}", prefix + f"{y:.2f}"])
+    followup = paired_cost.report()
+    def number(x):
+        return f"{x:.2f}".replace("-", "−")
+
+    variation = [["Seed", "Min 1", "Min 2–3", "E1", "E2–3", "Omit"]]
+    for seed, row in followup["by_seed"].items():
+        variation.append([seed, *[number(row[k]) for k in
+                         ("first_min", "later_min", "first_rate", "later_rate")],
+                         number(followup["omit"][seed]["rate_difference"])])
+    intervals = [["Measure", "Estimate", "Low", "High"]]
+    for label, key in [
+        ("Minutes, cycle 1", "first_min"), ("Minutes, cycles 2–3", "later_min"),
+        ("E1", "first_rate"), ("E2–3", "later_rate"),
+        ("Efficiency difference", "rate_difference"),
+        ("Gain difference", "gain_difference"), ("Per-cycle difference", "per_cycle_difference"),
+    ]:
+        intervals.append([label, number(followup["estimates"][key]),
+                          *map(number, followup["ci95"][key])])
     return [prior, presets, hardware, variables, settings, samples, outcomes, gains, cases,
-            repeats, timing, costs, opening, sensitivity, efficiency]
+            repeats, timing, costs, opening, sensitivity, efficiency, variation, intervals]
 
 
 def read_tables(document):
