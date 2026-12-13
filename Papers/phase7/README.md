@@ -1,5 +1,7 @@
 # Phase 7 · Campaign review and CSC 171 paper
 
+The short paper explains the basis for GA fitness in Section III.C and the full paper covers it in Section III.D. Both cite Miernik and Kowalski [1] on training opponents and García-Sánchez et al. [2] on counting victories. The 12-game panel is specific to this experiment.
+
 The [short edition](../CSC-171/Short/) presents the four research questions as objectives and reports the paired outcomes, computing costs and limitations. Its Tables I–VI correspond to Tables II, VII, VIII, X, IX and XV in the full paper. Its Figures 1–3 correspond to Figures 3, 7 and 9. The short algorithm summarizes training and validation. The detailed verification instructions below refer to the full edition.
 
 **Release decision, 13 December 2026.** The initial study retained all presets. A separate [rival balance review](#rival-balance-review) subsequently qualified four trained profiles for gameplay. Minimax chooses moves during play. The GA runs offline.
