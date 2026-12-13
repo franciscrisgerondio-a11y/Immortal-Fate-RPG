@@ -1,5 +1,7 @@
 # Phase 7 · Campaign review and CSC 171 paper
 
+The [short edition](../CSC-171/Short/) preserves the four research questions, paired outcomes, computing costs and limitations. Its Tables I–VI correspond to Tables II, VII, VIII, X, IX and XV in the full paper. Its Figures 1–3 correspond to Figures 3, 7 and 9. The short algorithm summarizes training and validation. The detailed verification instructions below refer to the full edition.
+
 **Release decision, 13 December 2026.** The initial study retained all presets. A separate [rival balance review](#rival-balance-review) subsequently qualified four trained profiles for gameplay. Minimax chooses moves during play. The GA runs offline.
 
 The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Three cycles produced the highest average win rate in the nine tested cases. The [game's promotion rules](../../doc/combat_ai.md#reports-and-deployment) also consider distance from a 50% rival win rate, fight length, tactics and resource use. A proposal needs a full balance run on the standard opponent panel. The [trainer](../../tools/trainCombat.gd) marked all 81 original research checkpoints unapproved. The research results alone cannot qualify any of them for campaign use.

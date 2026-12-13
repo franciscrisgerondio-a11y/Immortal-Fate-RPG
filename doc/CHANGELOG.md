@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added a separate seven-page [CSC 171 short edition](../Papers/CSC-171/Short/) in Word and PDF with 22 references, six tables, three figures and one algorithm. The [reference index](../Papers/CSC-171/DOI.md) maps its citations to the full bibliography. The original manuscripts and experiment remain unchanged.
+
 - Removed the affiliation and email superscripts, asterisk and corresponding-author line from the single-author CSC 171 paper in Word and PDF. The name, institution, address and both email addresses remain.
 
 - Saved 23 additional CSC 171 references locally and recorded their download URLs and SHA-256 checksums. The [reference index](../Papers/CSC-171/DOI.md) opens 46 saved works and marks the seven missing full texts. Third-party PDFs remain outside Git.

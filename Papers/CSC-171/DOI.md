@@ -2,7 +2,17 @@
 
 **46 of 53 works are saved locally.** Entries 16, 20, 21, 24, 27, 28 and 36 have no verified local full text. The PDF links work on this computer. The files are excluded from Git. Some copies are author manuscripts or preprints. Entry 53 links to the updated 2026 version of the 2024 archive entry. See the [catalog](../catalog.csv) for download sources and SHA-256 checksums.
 
-The numbers follow the paper’s bibliography. Select a DOI to open the work. The fourth column provides a second way to check the citation, either the original source or the registry metadata.
+The numbers follow the full paper’s bibliography. Select a DOI to open the work. The fourth column provides a second way to check the citation, either the original source or the registry metadata.
+
+For the [seven-page edition](Short/), use the following crosswalk. Each number in the second column identifies the corresponding row in the full index, in order.
+
+| Short edition | Full index |
+|---|---|
+| 1–5 | 1, 2, 3, 4, 6 |
+| 6–10 | 10, 11, 14, 15, 19 |
+| 11–15 | 22, 23, 25, 35, 37 |
+| 16–20 | 51, 44, 47, 48, 53 |
+| 21–22 | 50, 49 |
 
 **49 registered DOIs** cover 29 publications and 20 arXiv versions. For entries 17, 18, 19 and 53, use the direct links. No DOI was confirmed for those four sources.
 
