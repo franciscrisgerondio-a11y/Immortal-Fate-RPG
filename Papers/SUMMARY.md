@@ -22,6 +22,8 @@ Campaign and validation chose different first actions in **9 of 24 positions**. 
 
 ## CSC 171 training results
 
+Three cycles delivered the most wins. The first cycle delivered more improvement per worker-hour. It cost about 5.6 worker-hours per percentage point gained, compared with at least 9.4 per point for the next two cycles combined. This comparison cannot separate the returns from cycles two and three. The [four objectives](../doc/research_roadmap.md#playing-strength-experiment) concern simulated performance and training cost. The later rival balance review is a separate application.
+
 The [Phase 6 analysis](phase6/README.md) covers 10,368 held-out games. Standard Minimax won 53.78%, one cycle won 57.14% and three cycles won 60.73%. Three cycles gained 6.94 percentage points over standard (95% paired interval 5.29 to 8.64) and 3.59 over one cycle (1.50 to 6.17). The two extra cycles cost at least 33.86 worker-hours. Three cycles improved on standard in seven of nine cases. Realm 5 contributed 134 of the 180 additional wins.
 
 Earth gained 2.78 percentage points in the first cycle and only 0.58 more across the next two. Sword gained 8.80 points over standard after three cycles, yet each Minimax policy won only 3 of 24 games against Earth at realm 9. These descriptive results show why the average gain cannot predict every matchup. The study did not isolate how card choices and opponents interact with the six weights.

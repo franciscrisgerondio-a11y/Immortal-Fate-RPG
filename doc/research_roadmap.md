@@ -8,7 +8,14 @@ Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offli
 
 ## Playing strength experiment
 
-The [CSC 171 paper](../Papers/README.md) asks whether offline training improves Minimax’s win rate on unseen deals with equal search budgets. The [interim baseline](../Papers/SUMMARY.md#csc-171-interim-results) compares A and B only. The original [v1 protocol](../Papers/phase2/README.md) remains the record of the earlier difficulty experiment.
+The [CSC 171 paper](../Papers/README.md) addresses four research objectives using the completed experiment.
+
+1. Compare trained and standard Minimax on matched deals with identical decks, statistics and search limits.
+2. Estimate the gain from three cycles over one and check whether its paired 95% bootstrap interval excludes zero.
+3. Describe how gains vary across schools and progression levels.
+4. Measure the extra worker-hours and the cost per percentage point gained.
+
+The [interim baseline](../Papers/SUMMARY.md#csc-171-interim-results) compares A and B only. The original [v1 protocol](../Papers/phase2/README.md) remains the record of the earlier difficulty experiment.
 
 - [x] Keep the [Phase 3 protocol](../Papers/phase2/strength.json) and its 10,368 games intact. The [medium study](../Papers/phase2/medium.json) keeps distinct rehearsal and evaluation roots. Use a common revision for all four evaluation groups.
 - [x] Implement a research mode that evolves only the six position weights. Freeze decks, statistics, combination priority, search width, sampling rules and budgets. Verify the frozen fields after crossover, mutation, reseeding and checkpoint selection.
