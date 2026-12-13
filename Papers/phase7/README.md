@@ -8,6 +8,8 @@ The manuscript links work on evaluator design and opponent selection to the cost
 
 Sections II and VI compare the observed training gains with [prior work](../README.md#g01) on evaluator design, simulation costs, noisy selection and uncertainty. The expanded manuscript has 53 references, nine figures, 17 tables and three algorithms.
 
+Section IV.A defines a repetition, run, cycle and generation. Section IV.D explains how the 124,400 games divide into experimental stages and why only 17,280 count toward the final win rates. Section IV.E walks through resampling first by repetition and then by deal. Sections IV.F–G explain how the same samples support the efficiency comparison.
+
 In Section IV, p(x) is the win fraction for policy x. G₁ and G₂₃ measure the first and later gains in percentage points. E₁ and E₂₃ divide each gain by the corresponding mean worker-hours per run. The later stage combines cycles two and three. The editorial and Word proofing passes did not include independent human peer review.
 
 ## Figures and algorithms

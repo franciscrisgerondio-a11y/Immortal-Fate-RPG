@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Shortened the CSC 171 abstract from 282 to 206 words in Word and PDF. Section IV now explains the training cycles, matched games, bootstrap sampling and computing costs in shorter steps. The experimental data and results are unchanged.
+
 - Added a [clickable reference list](../Papers/CSC-171/DOI.md) for the CSC 171 paper with 49 registered DOIs, four direct sources and a title discrepancy flagged for reference 26.
 
 - Revised the CSC 171 Word and PDF manuscripts. Table I now contrasts nine studies with the prototype. The text distinguishes search decisions, learning signals and training costs, defines the paired gains in percentage points and clarifies what the experiment can establish. The manuscript checker now verifies the stage formulas and revised tables. The archived outcomes and timing records are unchanged.
