@@ -6,6 +6,9 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added [two independent research repetitions](testing.md#additional-repetitions) with a time-based decision on a second pair. Each pair uses a separate audit and leaves the original results and live opponents unchanged.
+- Revised the CSC 171 abstract, introduction, methodology and conclusion in Word and PDF. [Paper revision Phase 1](research_roadmap.md#paper-revision) connects earlier card game research to the cost of further training and limits claims to simulated play.
+
 - Identified Immortal Fate as an unreleased research prototype in Section II.D of the [CSC 171 paper](../Papers/README.md) in Word and PDF. The study measures simulated combat performance and training cost.
 - Retitled the [CSC 171 paper](../Papers/README.md) to emphasize the performance gains and computational cost of repeated genetic optimization. Aligned the Word file, PDF, research summary and roadmap with the four objectives. Preserved the original experiment and seven tables.
 - Installed [four GA-trained rival profiles](../Papers/phase7/README.md#rival-balance-review) for Sword and Earth at realms 1 and 9 after 3,536 balance validation games and 1,352 final games. Only the six evaluation weights change. Minimax still chooses moves live. Added reproducible offline comparisons and checks for profile integrity, preset fallback and legal campaign decisions.

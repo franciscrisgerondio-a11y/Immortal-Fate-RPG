@@ -10,6 +10,8 @@ The search probe describes revision `79df295`. Later school tuning changed comba
 
 ## What the game test found
 
+These estimates cover the original three repetitions. The [independent extension](phase6/README.md#independent-repetitions) uses new training seeds and deals and is recorded separately.
+
 The training, campaign and validation configurations of Minimax received the same 24 positions, covering all 12 schools at realms 1 and 7. Every returned action replayed legally. A [second run](search_probe_repeat.csv) reproduced all 72 sequences.
 
 | Configuration | Completed search in this run | Median time per decision |

@@ -4,6 +4,8 @@
 
 The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Three cycles produced the highest average win rate in the nine tested cases. The [game's promotion rules](../../doc/combat_ai.md#reports-and-deployment) also consider distance from a 50% rival win rate, fight length, tactics and resource use. A proposal needs a full balance run on the standard opponent panel. The [trainer](../../tools/trainCombat.gd) marked all 81 research checkpoints unapproved. The research results alone cannot qualify any of them for campaign use.
 
+The first manuscript revision links work on evaluator design and opponent selection to the cost of continuing training. Section II.D identifies Immortal Fate as an unreleased turn-based card battle game used as a research prototype. The conclusion limits the findings to simulation. The [additional repetitions](../phase6/README.md#independent-repetitions) are separate from the seven verified tables.
+
 ## Rival balance review
 
 The [release record](rival_release.json) covers 3,536 validation games and 1,352 final games outside the paper. Seed 205001 supplied separate validation and test deals. Each of 25 distinct trained alternatives and nine presets played 104 validation games against twelve school baselines and the incumbent. Two Fire 9 repeats retained the preset and needed no duplicate comparisons. We locked the selections before testing. The final games covered all nine presets and the four selected rivals.

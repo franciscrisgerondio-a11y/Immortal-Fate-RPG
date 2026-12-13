@@ -119,13 +119,20 @@ def profile_changes(p, role, group, baseline, candidate, *, tactics_only=False):
     return {k: {"before": baseline[k], "after": candidate[k]} for k in sorted(changed)}
 
 
-def schedule(p, stage):
+def schedule(p, stage, *, extension=None):
     """Stream matched assignments. Phase 5 must implement the final lock check first."""
     validate(p)
     if stage == "final":
         raise ValueError("Final deals are reserved until Phase 5")
     spec = p["stages"][stage]
-    for root in roots(p, stage):
+    repeat_ids = roots(p, stage)
+    if extension is not None:
+        if (stage != "selection" or not medium(p)
+                or extension not in ([203009, 203011], [203013, 203017])
+                or set(extension).intersection(repeat_ids)):
+            raise ValueError("Invalid additional repeat pair")
+        repeat_ids = extension
+    for root in repeat_ids:
         for case, (role, subject, realm) in enumerate(cases(p, stage)):
             seats = (0, 1) if role == "rival" else (1,)
             for index, opponent in enumerate(opponents(p, stage, realm)):

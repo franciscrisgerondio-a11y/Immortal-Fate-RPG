@@ -6,6 +6,10 @@ For the goal of maximizing win rate under the fixed Arena budget, **prefer three
 
 [All results by matchup](results.csv) · [Intervals, timing and diagnostics](statistics.json) · [Archived evidence](evidence.zip) · [Reproduction instructions](../../doc/testing.md#phase-6-statistical-analysis)
 
+## Independent repetitions
+
+The tables below use the original three repetitions. The [extension](../../doc/testing.md#additional-repetitions) uses roots 203009 and 203011, followed by 203013 and 203017 only if the first pair meets the elapsed-time cutoff. Each pair adds 18 independent school and realm runs, 38,880 training games and 6,912 held-out games on 432 new deals. Validation and checkpoint games are counted separately. The decision uses elapsed time alone. Preserve this archive when comparing the extension with the original findings.
+
 ## Playing strength
 
 The comparison used 10,368 held-out games. Each group faced the same 12 Standard Minimax opponents on the same deals. Every Minimax decision had a limit of 16,000 simulated actions without a decision timer. Only six evaluation weights could evolve. The audit checked the original decks, stat allocations, combination priorities and search settings against [Phase 1](../phase1/README.md), the [protocol](../phase2/medium.json) and the locked profiles.

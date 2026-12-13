@@ -2,6 +2,8 @@
 
 [Battle rules](mechanics.md#current-battle-rules-and-controls) · [Game design](README.md) · [School results](testing.md#school-balance) · [Verification](#verification)
 
+The [additional research repetitions](testing.md#additional-repetitions) reuse the original offline search budgets and six adjustable weights with new seeds. They do not install profiles or change live Minimax decisions.
+
 ## What the player sees
 
 For a plain-language overview, open the [AI walkthrough](ai_workflow.html) in a browser. It follows the campaign through all endings, explains one enemy turn and shows where offline training fits.

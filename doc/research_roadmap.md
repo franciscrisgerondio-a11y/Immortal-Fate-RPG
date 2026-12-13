@@ -6,6 +6,12 @@ The [automatic handoff](testing.md#automatic-phase-handoff) starts Phase 4 after
 
 Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offline. A developer reviews any proposed settings before players can encounter them.
 
+## Paper revision
+
+Phase 1 of the manuscript revision is complete. The paper connects prior work on evaluation functions and training opponents to the question of how much additional playing strength two more cycles buy per worker-hour. It identifies the prototype game and distinguishes win rate from player experience. The seven research phases below retain their original numbering.
+
+The [additional repetitions](testing.md#additional-repetitions) started on 13 December 2026. Two more repetitions qualify only if the first pair passes its audit within 4 hours 16 minutes. Keep the three-repeat analysis intact. After the audit, report the extension separately and check whether the pooled estimate and uncertainty change before revising the results.
+
 ## Playing strength experiment
 
 The [CSC 171 paper](../Papers/README.md) addresses four research objectives using the completed experiment.

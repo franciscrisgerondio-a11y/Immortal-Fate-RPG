@@ -46,7 +46,8 @@ def deals(plan):
                    for seat, opener, group in itertools.product((0, 1), (0, 1), "ABCD")]
         return
     seen = set()
-    for seed, rows in itertools.groupby(protocol.schedule(p, stage), lambda x: x["seed"]):
+    assignments = protocol.schedule(p, stage, extension=plan.get("extension"))
+    for seed, rows in itertools.groupby(assignments, lambda x: x["seed"]):
         batch = list(rows)
         if seed in seen:
             raise ValueError(f"Repeated deal {seed}")

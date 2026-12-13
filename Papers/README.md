@@ -1,5 +1,7 @@
 # Research library for combat AI
 
+The [revised paper](CSC-171/) reports the three original training repetitions. The [additional repetitions](phase6/README.md#independent-repetitions) have separate records pending verification.
+
 Section II.D of the CSC 171 paper identifies Immortal Fate as an unreleased research prototype. The experiment measures simulated combat performance and training cost. It does not assess player experience.
 
 **Evaluating the Performance Gains and Computational Cost of Repeated Genetic Optimization of Minimax in a Turn-Based Card Battle Game** compares standard Minimax with one and three cycles of offline genetic training in Immortal Fate. The [four objectives](../doc/research_roadmap.md#playing-strength-experiment) cover playing strength, the incremental gain from further training, variation across schools and realms, and computational cost.
