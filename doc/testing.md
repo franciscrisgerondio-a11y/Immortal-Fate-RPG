@@ -8,6 +8,7 @@
 | Are the comparison rules ready? | [Phase 2 checks](#phase-2-comparison-protocol) | [Study protocol](../Papers/phase2/README.md) |
 | Can we compare A–D without changing the game? | [Phase 3 runner](#phase-3-comparison-runner) | Isolated checkpoints, histories, CSV and comparison report |
 | Did extra training improve win rate? | [Phase 6 analysis](#phase-6-statistical-analysis) | Reproduce paired intervals and diagnostics from saved games |
+| Are the paper and campaign settings consistent with the evidence? | [Phase 7 review](#phase-7-release-review) | Published tables, profile loading, timed decisions and campaign checks |
 | Do the presets compete evenly? | [Swap hands and openers](#combat-and-training) | [School results](#school-balance) |
 | Can the pilot reach the chosen ending? | [Earn a campaign](#campaigns-and-natural-quests) | [Earned routes](#earned-campaign-and-school-requests) |
 | Does the quest logic count the right events? | [Prepared request cases](../tests/testSchoolRequests.gd) | 1,078 checks across 96 requests |
@@ -252,6 +253,25 @@ python Papers/phase6/analyze.py --check
 The first command checks known effects, matched sampling, repeat clustering and percentile interpolation. The second checks the archive digest and frozen protocol, verifies the original histories against all 10,368 CSV rows, rebuilds 27 profile sets from 81 saved checkpoints and compares each deal request with the lock. It repeats the 10,000 paired draws using analysis seed 171 and compares both output files with the saved results. Omit `--check` to regenerate [results.csv](../Papers/phase6/results.csv) and [statistics.json](../Papers/phase6/statistics.json).
 
 Each row of the CSV summarizes one panel. Read `DC_pp` as D minus C in percentage points. Panels overlap, so use only the `all` row for totals. The [report](../Papers/phase6/README.md) explains how to interpret uncertainty, interrupted job timing, and limits on campaign conclusions. Preserve this archive when testing new settings.
+
+## Phase 7 release review
+
+The [review report](../Papers/phase7/README.md) separates fixed-budget research results from gameplay checks. From the imported project root, use Python 3.10 or newer and the Godot executable configured in [Start small](#start-small).
+
+```powershell
+python Papers/phase7/check_paper.py
+python Papers/phase7/check_campaigns.py
+python Papers/phase7/review.py --godot $env:GODOT
+python tools/playtest.py campaigns --schools thunder --presets Vanguard --oaths defy,bind,obey --workers 3 --timeout 10800 --run phase7-endings
+python tools/playtest.py quests --schools thunder --presets Vanguard --scope all --workers 2 --timeout 14400 --run phase7-requests
+python Papers/phase7/check_campaigns.py --local
+```
+
+The first command rebuilds both paper tables from the frozen evidence and compares all data cells with the editable Word document. The second verifies the three ending saves and prepared request results from the [campaign archive](../Papers/phase7/campaigns.zip). Neither requires Godot.
+
+The profile review needs roughly 2 GB of temporary storage. It creates an isolated project without any installed champions, exercises missing and invalid profiles, then checks B, C and D for each of the 27 runs. Inspect `build/playtests/phase7-review/review.json` and `game.log`. Wall-clock measurements vary. This command cannot install a champion in the game.
+
+Use a fresh run name for new campaigns. The quest command includes the prepared tests and a separate single-save run. The final command reads the two named runs and checks their event records and final saves. Report unclaimed requests as incomplete even if all prepared cases pass. Run the [chapter and presentation checks](#chapter-gates-and-presentation) for the deadline and controlled endings. Keep these distinct from nine-chapter campaigns with real fights.
 
 ## School balance
 

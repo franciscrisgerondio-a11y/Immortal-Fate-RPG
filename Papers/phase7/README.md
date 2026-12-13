@@ -1,0 +1,47 @@
+# Phase 7 · Campaign review and CSC 171 paper
+
+**Release decision, 13 December 2026.** Keep the built-in rival presets and authored bosses. Minimax chooses moves during play. The GA runs offline. No trained resources were installed or replaced, so no rollback is needed.
+
+The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Three cycles produced the highest average win rate in the nine tested cases. The [game's promotion rules](../../doc/combat_ai.md#reports-and-deployment) also consider distance from a 50% rival win rate, fight length, tactics and resource use. A proposal needs a full balance run on the standard opponent panel. The [trainer](../../tools/trainCombat.gd) marked all 81 research checkpoints unapproved. The research results alone cannot qualify any of them for campaign use.
+
+## Profile loading and opening decisions
+
+The [isolated review](review.py) ran against a temporary copy of the imported project with separate save data. It tested the original weights (B), one cycle (C) and three cycles (D) for all 27 training runs. All 81 loads matched the intended profile. Some profiles retained earlier weights. Missing resources, invalid weights and a resource for the wrong school fell back to the expected preset. No rival profile was accepted in the boss slot.
+
+The [review scene](review.gd) started battles through the campaign controller and checked that the enemy used timed Minimax with the loaded weights. That agent then chose moves on four matched opening boards per profile against its own school's standard preset. All 324 first actions were legal. The probe covers only the opening decision of each fight.
+
+| Policy | Decisions | Median ms | 95th percentile ms | Maximum ms |
+|---|---:|---:|---:|---:|
+| Standard | 108 | 149.907 | 150.343 | 150.548 |
+| One cycle | 108 | 149.941 | 150.500 | 150.643 |
+| Three cycles | 108 | 149.871 | 150.364 | 150.535 |
+
+The [timings in microseconds](decisions.json) cover the search call only. The campaign uses a 150 ms target. A search can finish slightly after the target. The review used one Godot process while independent campaign tests were running. The timing sample excludes animation, later turns, replanning after draws and human input. The paper reports the separate fixed-budget evaluation.
+
+## Campaign and quest coverage
+
+**Human playtests.** No human playtest was conducted. All results below come from Godot 4.7.2 automated checks using the shipped settings.
+
+**Earned campaigns.** Three fresh Thunder Vanguard characters completed the story using an automated player against the real combat engine. Each run skipped event animation. The [save check](check_campaigns.py) confirmed the selected ending, all 45 saved objectives, nine mission wins, nine boss wins and zero legacy chapter grants in each save.
+
+| Ending | Chapters | Game day | Fights | Defeats |
+|---|---:|---:|---:|---:|
+| Defy | 9/9 | 3,476 | 256 | 11 |
+| Bind | 9/9 | 3,763 | 277 | 8 |
+| Obey | 9/9 | 3,382 | 250 | 12 |
+
+The 783 battles cover one starting build and three oaths. The different fight counts include different encounters and retries throughout the runs. They cannot identify which oath is hardest. The [campaign archive](campaigns.zip) contains these three event histories and saves, the prepared request results, the corresponding job definitions and the passing regression checks.
+
+**Controlled tests.** These checks use prepared states or outcomes where needed.
+
+- The chapter suite passed 694 checks, including the breach ending after a missed deadline and the revelation path for an eligible expired save. The presentation suite passed 24 checks. The controlled finale passed 182 checks covering Defy, Bind and Obey.
+- Campaign readiness passed 28 checks covering all twelve starter schools, map rendering and legal starter decks. The combat engine passed seven tests and combat AI passed 47.
+- Prepared quest testing passed 1,078 checks for all 96 requests, including qualifying and rejected events, claims and persistence. These checks do not count as earned rewards.
+
+**Extended single-save run.** At the 13 December review cutoff, the separate Thunder Vanguard route had logged seven Thunder claims and three Blade claims. These are provisional. The pilot did not earn Thunder's round-12 reward during its 140 targeted attempts. Those fights ended within two rounds. This shows a limitation of the automated strategy. It does not establish that a player cannot complete the request. The archive excludes this ongoing run. The local runner writes the final claim breakdown to `build/playtests/phase7-requests/REPORT.md` after the route exits. The [local audit](../../doc/testing.md#phase-7-release-review) checks saved progress separately.
+
+## Published results
+
+The [two-page paper and editable file](../README.md) report 10,368 held-out games, with 2,592 per group. Table I gives outcomes, potentially avoidable defeats and the 95th percentile of fixed-budget decision time. Table II gives net wins, percentage point differences and paired 95% intervals. The preliminary Blade subset, training games, campaign runs and timed opening probes are excluded.
+
+The [table check](check_paper.py) rebuilds both tables from the [frozen evidence](../phase6/evidence.zip) and compares each data cell with the Word document. The PDF was exported from Word and both pages were checked. See the [reproduction commands](../../doc/testing.md#phase-7-release-review).

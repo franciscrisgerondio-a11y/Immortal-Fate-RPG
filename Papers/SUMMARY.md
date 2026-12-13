@@ -24,13 +24,13 @@ Campaign and validation chose different first actions in **9 of 24 positions**. 
 
 The [Phase 6 analysis](phase6/README.md) covers 10,368 held-out games. Standard Minimax won 53.78%, one cycle won 57.14% and three cycles won 60.73%. Three cycles gained 6.94 percentage points over standard (95% paired interval 5.29 to 8.64) and 3.59 over one cycle (1.50 to 6.17). The two extra cycles cost at least 33.86 worker-hours. Three cycles improved on standard in seven of nine cases. Realm 5 contributed 134 of the 180 additional wins.
 
-These results support three cycles for fixed-budget playing strength in the tested cases. Only three training repeats were available. Human difficulty and timed campaign responsiveness remain open. [Reproduce the analysis](../doc/testing.md#phase-6-statistical-analysis) from the archived evidence.
+These results support three cycles for fixed-budget playing strength in the tested cases. Only three training repeats were available. The [Phase 7 review](phase7/README.md) sampled opening decisions under the campaign timer. These measurements cannot establish human difficulty or performance throughout a fight. [Reproduce the analysis](../doc/testing.md#phase-6-statistical-analysis) from the archived evidence.
 
 ## CSC 171 interim results
 
-The [paper draft](README.md) uses 384 games from the first 48 development deals, with Blade as the focal school in realms 1–4. In the [original extract](CSC-171/blade-interim.csv), filter to `budget = arena`. The other 384 rows preserve the earlier timed experiment. The paper excludes those rows. The [full comparison](phase6/README.md) supersedes this preliminary extract.
+The earlier draft used 384 games from the first 48 development deals, with Blade as the focal school in realms 1–4. In the [original extract](CSC-171/blade-interim.csv), filter to `budget = arena`. The other 384 rows preserve the earlier timed experiment. The [current paper](README.md) excludes both sets and uses the [full comparison](phase6/README.md).
 
-To reproduce Table I, sum `won` for **Wins** and `avoidable` for **Potentially Avoidable Defeats** by realm and group. Each cell covers 12 opponents, two seats and two opening assignments. Standard Minimax (B) won 96 of 192 games and random legal play (A) won 50. The difference is 23.96 percentage points. The tactical audit flagged 21 potentially avoidable defeats for B and 14 for A. Neither policy used genetically trained weights.
+To reproduce the interim Blade table, sum `won` for **Wins** and `avoidable` for **Potentially Avoidable Defeats** by realm and group. Each cell covers 12 opponents, two seats and two opening assignments. Standard Minimax (B) won 96 of 192 games and random legal play (A) won 50. The difference is 23.96 percentage points. The tactical audit flagged 21 potentially avoidable defeats for B and 14 for A. Neither policy used genetically trained weights.
 
 Pair A and B by realm, opponent, seed, seat and opener. Both won in 33 assignments, both lost in 79, B alone won in 63 and A alone won in 17. An alternative move that survives a recorded reply does not guarantee a win.
 

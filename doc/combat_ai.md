@@ -75,6 +75,8 @@ The [medium schedule](../Papers/phase2/medium.json) preserves development root 1
 
 ### Reports and deployment
 
+The [Phase 7 review](../Papers/phase7/README.md) retained the existing presets. The [trainer](../tools/trainCombat.gd) saves a release proposal only from a complete, non-pilot balance run with a qualifying finalist. The win-rate experiment used a smaller validation panel and its own objective. All 81 checkpoints have `approved: false`. Testing their loading and timed opening moves in an isolated project did not alter the live profile directory.
+
 Each run creates a separate directory under `build/combat_training/`. The JSON report includes the root, `seed_version`, `training[].seeds`, `validation_seeds` and `test.seeds`. The zero-based `selected` index identifies an elite, with `-1` for the incumbent. See `test.selected` for the locked result. A separate `test.incumbent` appears when an elite qualified. Each evaluation records opponent order, pair results, rounds, resource use, search work and p50/p95/max decision times in microseconds. The time figures cover the candidate's Minimax decisions. The gate ignores timings. **Compare AIs** presents a shorter summary in the Arena.
 
 | Metric | How to interpret it |

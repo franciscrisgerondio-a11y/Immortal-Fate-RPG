@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Updated the [two-page CSC 171 paper](../Papers/README.md) with the held-out results, paired confidence intervals, costs and limitations. Added [Phase 7 checks](testing.md#phase-7-release-review) for the published tables, isolated profile loading, campaign timing and ending saves. All three earned endings passed. All 96 requests passed the prepared checks. The [release review](../Papers/phase7/README.md) retained the existing Minimax presets because the offline win-rate study supplied no approved balance profiles.
+
 - Completed the [Phase 6 comparison](../Papers/phase6/README.md) for Fire, Earth and Sword at realms 1, 5 and 9. Three cycles gained 3.59 percentage points over one cycle across 10,368 held-out games. Archived the run and added [reproducible checks](testing.md#phase-6-statistical-analysis) for paired intervals, matchup results, decision times and training costs, including two interrupted jobs. Live Minimax settings remain unchanged.
 
 - Added [automatic recovery](testing.md#training-recovery) for Phase 4 and 5 GA workers, including the timing run. A crashed or timed-out worker gets one retry in the same slot. The retry restores completed evaluations, repeats unfinished work with the same seeds and preserves failed logs and elapsed time. Changed inputs or damaged checkpoints block advancement.
