@@ -40,6 +40,10 @@ The 783 battles cover one starting build and three oaths. The different fight co
 
 **Extended single-save run.** A separate automated Thunder Vanguard character attempted to earn all 96 optional rewards in one campaign. Godot crashed after 1,243 battles during the Spear visit. The last script trace passed through hand rendering and `views/cardView.gd:141`. The trace alone cannot establish the cause. The run logged seven Thunder, three Blade and two Spear claims, but never reached final save verification. The local report at `build/playtests/phase7-requests/REPORT.md` therefore counts zero verified claims. The archive excludes this failed run. Neither the failure nor the provisional claims enter the paper.
 
+**Follow-up on the crash.** The failed run also logged a backlog of deferred layout and redraw calls. The [fast runner](../../tests/earnedCampaign.gd) now skips battle graphics and lets Godot process queued work between fights and during long turns. A [controlled stress test](../../tests/testHeadlessCampaign.gd) passed 1,500 rapid encounters. Both the fast and animated Chapter 1 checks finished in 29 fights and passed their save checks. Individual encounters and loot varied. The stress test cannot establish the original crash's cause or certify the full quest route.
+
+The [new local runs](../../doc/testing.md#phase-7-release-review) use the prefix `phase7-headless` to preserve the earlier evidence. Count only claims validated against a completed save. The original archive and paper remain unchanged.
+
 ## Published results
 
 The [four-page paper and editable file](../README.md) report 10,368 held-out games, with 2,592 per group. Table I gives the original evaluation weights. Tables II and III show outcomes, paired reversals, net wins and uncertainty. Tables IV and V show the nine cases and three repeats. Tables VI and VII cover tactics, latency and training costs. The preliminary Blade subset, training games, campaign runs and timed opening probes are excluded from the win rates.

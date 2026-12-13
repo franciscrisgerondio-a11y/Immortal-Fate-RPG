@@ -99,3 +99,11 @@ The [study runner](../tools/study_runner.py) uses up to 14 workers for independe
 - [x] Complete the CSC 171 paper with the methods, parameter justification, 10,368 held-out games, training recommendation and limitations. [Verify the tables](testing.md#phase-7-release-review) against the archived analysis.
 
 **Scope.** The paper reports simulated playing strength. Human difficulty remains unmeasured. The other nine schools appeared as opponents only.
+
+## Follow-up after Phase 7
+
+- [x] Remove battle graphics from fast campaign and quest tests, allow deferred operations to finish, and exercise 1,500 rapid fights. Keep the animated path for presentation checks.
+- [ ] [Audit the new runs](testing.md#phase-7-release-review) for all three endings and the extended single-save route. List any outstanding rewards by cause. The 96 prepared request tests establish rule coverage only.
+- [ ] Review the final CSC 171 document against the course submission requirements before submitting it.
+
+Human playtests would help assess difficulty. Deploying trained profiles requires a separate balance review. Training the other nine schools would extend the study beyond the current paper.

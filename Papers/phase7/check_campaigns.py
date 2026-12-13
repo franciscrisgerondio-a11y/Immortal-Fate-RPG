@@ -55,9 +55,9 @@ def check_save(folder, result, job, catalog, local):
     return output
 
 
-def summarize(root, local):
+def summarize(root, local, prefix="phase7"):
     summary = {}
-    for name in ("phase7-endings", "phase7-requests"):
+    for name in (f"{prefix}-endings", f"{prefix}-requests"):
         folder = root / name
         plan = read(folder / "manifest.json")
         if local:
@@ -74,9 +74,12 @@ def summarize(root, local):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local", action="store_true", help="Read runs in build/playtests instead of the archive")
+    parser.add_argument("--prefix", help="Local run name before -endings and -requests (default phase7)")
     args = parser.parse_args()
+    if args.prefix is not None and (not args.local or not args.prefix or Path(args.prefix).name != args.prefix):
+        parser.error("--prefix requires --local and a single run name")
     if args.local:
-        results = summarize(playtest.OUTPUT, True)
+        results = summarize(playtest.OUTPUT, True, args.prefix or "phase7")
     else:
         with zipfile.ZipFile(Path(__file__).with_name("campaigns.zip")) as archive:
             results = summarize(zipfile.Path(archive), False)

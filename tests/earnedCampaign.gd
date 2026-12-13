@@ -1,16 +1,63 @@
 extends "res://tests/storyWorldRunner.gd"
 
+# The campaign uses screen visibility and input signals even without a display.
+# Keep those contracts without constructing cards, sprites or history widgets.
+class HeadlessStage:
+	extends BattleStage
+
+	func _ready() -> void:
+		pass
+
+	func configure(_player: String, _enemy: String) -> void:
+		pass
+
+
+class HeadlessScreen:
+	extends BattleScreen
+
+	func _ready() -> void:
+		hide()
+		battle_stage = HeadlessStage.new()
+		add_child(battle_stage)
+
+	func render_state(_state: BattleState, _input_enabled: bool) -> void:
+		pass
+
+	func set_location(_location: String) -> void:
+		pass
+
+	func configure_assist(_cards: Array[String], _ready_round: int) -> void:
+		pass
+
+	func reset_history() -> void:
+		pass
+
+	func record_ai_decision(
+		_round: int, _fighter: String, _elapsed: float, _plans: int = -1,
+		_states: int = 0, _breakdown: Array[String] = []
+	) -> void:
+		pass
+
+	func set_background(_id: String) -> void:
+		pass
+
+	func set_fighter_portraits(_player: String, _enemy: String) -> void:
+		pass
+
+	func style_enemy_hp(_boss: bool) -> void:
+		pass
+
+
 class HeadlessBattle:
 	extends BattleController
 
-	# Keep the engine, live opponent, turn loop and result signal. Skip only playback.
+	# Preserve the combat evidence used by quest conditions.
 	func _play_events(events: Array[BattleEvent]) -> void:
 		if not events.is_empty():
 			_campaign_events.append_array(events)
 			_snapshot_campaign_combat()
 
-# Drive the actual campaign from New Game. Only the player's inputs and
-# animation speed are automated. Use an isolated Godot user-data directory.
+# Drive the actual campaign from New Game in an isolated user-data directory.
 var hero: PlayerProfile
 var campaign: TianxuCampaign
 var pilot: MinimaxAgent
@@ -122,6 +169,9 @@ func _run() -> void:
 	campaign = _game._campaign
 	if "--animated" not in OS.get_cmdline_user_args():
 		campaign._battle.free()
+		campaign._screen.free()
+		campaign._screen = HeadlessScreen.new()
+		campaign.add_child(campaign._screen)
 		campaign._battle = HeadlessBattle.new()
 		campaign.add_child(campaign._battle)
 		campaign._battle.setup(campaign._screen, campaign.profile, campaign._cultivation, campaign._realms, campaign._rng)
@@ -193,6 +243,10 @@ func _fight() -> bool:
 	var random := RandomNumberGenerator.new()
 	var plan: Array[Dictionary] = []
 	var watchdog := 0
+	# Fast retries can otherwise run hundreds of fights in one engine frame.
+	# Yield outside Minimax so deferred calls and queued frees can drain.
+	if battle is HeadlessBattle:
+		await get_tree().process_frame
 	while battle._busy:
 		watchdog += 1
 		if watchdog > 30000:
@@ -210,7 +264,7 @@ func _fight() -> bool:
 		watchdog += 1
 		if watchdog > 30000:
 			return _stop("Battle stalled against " + label)
-		if battle._busy or board.active_side != 0:
+		if battle._busy or board.active_side != 0 or (battle is HeadlessBattle and watchdog % 16 == 0):
 			await get_tree().process_frame
 			continue
 		if plan.is_empty():

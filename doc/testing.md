@@ -62,6 +62,8 @@ python tools/playtest.py report --run screen
 
 [The campaign pilot](../tests/earnedCampaign.gd) uses New Story, selects the requested build, earns resources, walks paths and registered gates, uses the Lantern Network when permitted, battles opponents and follows the story through the selected oath. It validates each Late-stage bottleneck before continuing. It records days, stones, turns, opponents, losses and retry failures. Chapter-limited jobs verify the requested prefix and never count as full completions. Failed routes remain visible. A retry cap is a limit of this pilot and is not a game rule.
 
+Both campaign pilots use a lightweight battle screen by default. It keeps visibility and input signals while skipping hand widgets, portraits, backgrounds, sprites, history display and animation playback. The controller still records events and combat snapshots for requests. The pilot yields to Godot at each fight and every 16 iterations of a long action loop so deferred calls and queued deletions can finish outside Minimax searches. Use `--animated` for presentation coverage.
+
 [The quest pilot](../tests/questCampaign.gd) adds these activities to an earned run.
 
 - A visiting student earns reputation through an audience, the city tournament and three village challenges, then faces the Visitor Trial. Rotating the destination covers the twelve schools without relying on automatically granted home reserves. With no scope override, each selected starter visits the next catalog school and the first starter also runs the single-save test. Quest jobs use the first requested preset and oath, defaulting to Vanguard and Defy.
@@ -196,7 +198,7 @@ python -u tools/playtest.py study --study-stage development --run strength-devel
 
 Each development deal contains eight games, covering both groups, both seats and both openers. Each group faces the same Standard Minimax opponent. There is no training during development. Repeat the command with the same run name, engine and unchanged source to resume. For a smaller separate run add `--schools sword --realms 1` and choose another name.
 
-**Local baseline in progress.** The active run is `build/playtests/phase3-fixed/`. It uses the preserved combat snapshot from `3789ff7` for all 1,296 deals. The first 319 deals (2,552 games) came from matching Arena records in `phase3-development`. The import verified assignments, loadouts and histories. `import-audit.json` stores source checksums. Timed records remain in the original directory and are excluded. Keep `build/minimax/` until completion. If the scheduler has stopped, use `python -u build/minimax/continue_fixed.py` with `$env:GODOT` set. Avoid launching duplicate workers. The command above starts a separate fresh baseline.
+**Local baseline complete.** All 10,368 games in `build/playtests/phase3-fixed/` matched their saved histories. The run used the preserved combat snapshot from `3789ff7` for all 1,296 deals. The first 319 deals (2,552 games) came from matching Arena records in `phase3-development`. The import verified assignments, loadouts and histories. `import-audit.json` stores source checksums. Timed records remain in the original directory and are excluded. The command above starts a separate fresh baseline.
 
 The scheduler queues up to four deals per worker and defaults to six workers. Only the fixed-budget Arena games run. Minimax uses up to 16,000 simulated actions per comparison or validation decision, a root beam of 12, four possible hands at deeper passes and at most four turns in critical positions. Earlier cutoffs are possible. The 900-action training budget is separate. The process timeout is a watchdog for a hung job. It never scores an unfinished match.
 
@@ -262,16 +264,16 @@ The [review report](../Papers/phase7/README.md) separates fixed-budget research 
 python Papers/phase7/check_paper.py
 python Papers/phase7/check_campaigns.py
 python Papers/phase7/review.py --godot $env:GODOT
-python tools/playtest.py campaigns --schools thunder --presets Vanguard --oaths defy,bind,obey --workers 3 --timeout 10800 --run phase7-endings
-python tools/playtest.py quests --schools thunder --presets Vanguard --scope all --workers 2 --timeout 14400 --run phase7-requests
-python Papers/phase7/check_campaigns.py --local
+python tools/playtest.py campaigns --schools thunder --presets Vanguard --oaths defy,bind,obey --workers 3 --timeout 10800 --run phase7-headless-endings
+python tools/playtest.py quests --schools thunder --presets Vanguard --scope all --workers 2 --timeout 14400 --run phase7-headless-requests
+python Papers/phase7/check_campaigns.py --local --prefix phase7-headless
 ```
 
 The first command rebuilds all seven paper tables from the frozen evidence and compares the headers and data cells with the editable Word document. The second verifies the three ending saves and prepared request results from the [campaign archive](../Papers/phase7/campaigns.zip). Neither requires Godot.
 
 The profile review needs roughly 2 GB of temporary storage. It creates an isolated project without any installed champions, exercises missing and invalid profiles, then checks B, C and D for each of the 27 runs. Inspect `build/playtests/phase7-review/review.json` and `game.log`. Wall-clock measurements vary. This command cannot install a champion in the game.
 
-Use a fresh run name for new campaigns. The quest command includes the prepared tests and a separate single-save run. The final command reads the two named runs and checks their event records and final saves. Report unclaimed requests as incomplete even if all prepared cases pass. Run the [chapter and presentation checks](#chapter-gates-and-presentation) for the deadline and controlled endings. Keep these distinct from nine-chapter campaigns with real fights.
+Use a fresh shared prefix for each pair of runs after source changes. Keep the `-endings` and `-requests` suffixes. The quest command includes the prepared tests and a separate single-save run. The final command checks both source fingerprints, event records and final saves. Report unclaimed requests as incomplete even if all prepared cases pass. Run the [chapter and presentation checks](#chapter-gates-and-presentation) for the deadline and controlled endings. Keep these distinct from nine-chapter campaigns with real fights.
 
 ## School balance
 
@@ -494,6 +496,8 @@ This earlier [school suite](../tests/testSchoolRequests.gd) passed 1,075 checks.
 
 Focused engine tests verify stack costs, blocked hits, actual healing, debuff removal, Qi drains, surcharges, bonus draws and damage sources. These tests use prepared battle states and event histories. They verify the reward conditions separately from the campaign and do not measure how long a player takes to acquire every card naturally.
 
+The [fast campaign stress test](../tests/testHeadlessCampaign.gd) runs 1,500 one-turn fights against a Spear opponent with one HP. It checks that consecutive fights advance to different engine frames, the battle screen stays empty apart from its stage, and card evidence survives. This synthetic test contributes no earned rewards or research games.
+
 <details>
 <summary>Reproduce the original earned routes with isolated PowerShell profiles</summary>
 
@@ -518,6 +522,7 @@ function Invoke-TianxuCheck([string]$Scene, [string]$Oath) {
     }
 }
 Invoke-TianxuCheck testSchoolRequests
+Invoke-TianxuCheck testHeadlessCampaign
 Invoke-TianxuCheck earnedCampaign defy
 Invoke-TianxuCheck earnedCampaign bind
 Invoke-TianxuCheck earnedCampaign obey
