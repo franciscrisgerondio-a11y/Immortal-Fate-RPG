@@ -6,6 +6,17 @@ The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Th
 
 The first manuscript revision links work on evaluator design and opponent selection to the cost of continuing training. Section II.D identifies Immortal Fate as an unreleased turn-based card battle game used as a research prototype. The conclusion limits the findings to simulation. The [additional repetitions](../phase6/README.md#independent-repetitions) are separate from the seven verified tables.
 
+## Reproducing the method
+
+Use the [archived experiment](../phase6/evidence.zip) for the paper. The additional repetitions have separate manifests.
+
+| Section | What to check | Evidence |
+|---|---|---|
+| II.D | Nine cases × three independent seeds × three consecutive cycles = 81 cycles. Each cycle uses six candidates × ten generations × 12 games = 720 training games. | [Protocol](../phase2/medium.json) and [GA](../../ai/geneticAlgorithm.gd) |
+| II.D | Sum worker durations, including validation and checkpoint tests. Divide cycle one hours by the C minus B gain and combined cycle two and three hours by the D minus C gain. Use unrounded percentage points. Interrupted attempts contribute only through their last confirmed save. | [Cost reconstruction](../phase6/analyze.py) |
+| II.E | The 648 held-out deals each cover four policies, two seats and two opening assignments. Check the winner against remaining health and the round limit. | [Schedule and outcome checks](../../tools/study_runner.py) |
+| II.F | Resample repeats and then deals within each case and opponent. Keep all 16 games per deal together. Use seed 171 and 10,000 draws. | [Bootstrap implementation](../phase6/analyze.py) and [verification commands](../../doc/testing.md#phase-6-statistical-analysis) |
+
 ## Parameter sources
 
 For the second manuscript revision, compare Table I with the presets in [profiles.gd](../../ai/profiles.gd) and the default tactics in [EnemyGenome](../../definitions/enemyGenome.gd). Section II.C follows the [Minimax evaluation](../../ai/minimaxAgent.gd). The 25% threshold and half coefficient on usable Qi remain fixed across groups. The [offline GA](../../ai/geneticAlgorithm.gd) evaluates each candidate on the same panel and deals within a generation. The paper uses these implementation choices to explain the comparison without claiming that the cited studies established the numerical values.

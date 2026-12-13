@@ -8,6 +8,8 @@ Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offli
 
 ## Paper revision
 
+Phase 3 of the manuscript revision is complete. Sections II.D–F distinguish independent runs from continued cycles, explain validation and the held-out comparison, and define the cost per percentage point gained. The paper documents the round limit and the two levels of resampling. [Reproduction notes](../Papers/phase7/README.md#reproducing-the-method) link the manuscript to the archived experiment.
+
 Phase 2 of the manuscript revision is complete. Sections II.A and II.C and the Table I note connect earlier card game studies to the choice of search and training methods. The paper identifies the school presets as starting values and distinguishes the six adjustable weights from the fixed 25% health threshold and 0.5 Qi multiplier. It makes no claim that those constants are optimal.
 
 Phase 1 of the manuscript revision is complete. The paper connects prior work on evaluation functions and training opponents to the question of how much additional playing strength two more cycles buy per worker-hour. It identifies the prototype game and distinguishes win rate from player experience. The seven research phases below retain their original numbering.

@@ -1,5 +1,7 @@
 # Research library for combat AI
 
+The [methodology guide](phase7/README.md#reproducing-the-method) maps Sections II.D–F to the original training schedule, paired comparisons and cost analysis.
+
 Sections II.A and II.C of the [paper](CSC-171/) explain how earlier work informs the choice of algorithms and how the game supplies the starting weights. The [implementation notes](phase7/README.md#parameter-sources) identify the relevant code.
 
 The [revised paper](CSC-171/) reports the three original training repetitions. The [additional repetitions](phase6/README.md#independent-repetitions) have separate records pending verification.
