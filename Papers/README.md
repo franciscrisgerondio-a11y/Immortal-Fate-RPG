@@ -2,7 +2,7 @@
 
 **Performance Evaluation of Genetically Optimized Minimax in a Turn-Based Card Battle Game** asks whether one or three cycles of offline genetic training improve Minimax’s win rate in Immortal Fate with the same cards, statistics and search limits. See the [fixed-budget experiment](../doc/research_roadmap.md#playing-strength-experiment).
 
-The [medium study](phase2/medium.json) schedules 58,320 Phase 5 training battles for Fire, Earth and Sword at realms 1, 5 and 9. Each of the 27 independent runs supplies profiles for a separate 10,368-game evaluation. The paper still reports preliminary baseline results only.
+The [medium study](phase2/medium.json) completed 58,320 Phase 5 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The Word and PDF drafts still contain the interim baseline pending Phase 7.
 
 **CSC 171 – Introduction to Artificial Intelligence** · [Editable Word file](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.docx) · [Two-page PDF](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.pdf) · [Interim results and scope](SUMMARY.md#csc-171-interim-results)
 

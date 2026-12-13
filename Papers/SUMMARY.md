@@ -20,9 +20,15 @@ The training, campaign and validation configurations of Minimax received the sam
 
 Campaign and validation chose different first actions in **9 of 24 positions**. Training and campaign differed in 3. A profile can therefore be evaluated using a decision process that behaves differently from the one players face. The test measured choices on baseline rivals. It cannot establish which policy wins more often or whether champion rankings change. [Method, limits and reproduction](COMPARISON.md#experiment-with-the-three-search-budgets)
 
+## CSC 171 training results
+
+The [Phase 6 analysis](phase6/README.md) covers 10,368 held-out games. Standard Minimax won 53.78%, one cycle won 57.14% and three cycles won 60.73%. Three cycles gained 6.94 percentage points over standard (95% paired interval 5.29 to 8.64) and 3.59 over one cycle (1.50 to 6.17). The two extra cycles cost at least 33.86 worker-hours. Three cycles improved on standard in seven of nine cases. Realm 5 contributed 134 of the 180 additional wins.
+
+These results support three cycles for fixed-budget playing strength in the tested cases. Only three training repeats were available. Human difficulty and timed campaign responsiveness remain open. [Reproduce the analysis](../doc/testing.md#phase-6-statistical-analysis) from the archived evidence.
+
 ## CSC 171 interim results
 
-The [paper draft](README.md) uses 384 games from the first 48 development deals, with Blade as the focal school in realms 1–4. In the [original extract](CSC-171/blade-interim.csv), filter to `budget = arena`. The other 384 rows preserve the earlier timed experiment. The paper excludes those rows. No full C or D results are available.
+The [paper draft](README.md) uses 384 games from the first 48 development deals, with Blade as the focal school in realms 1–4. In the [original extract](CSC-171/blade-interim.csv), filter to `budget = arena`. The other 384 rows preserve the earlier timed experiment. The paper excludes those rows. The [full comparison](phase6/README.md) supersedes this preliminary extract.
 
 To reproduce Table I, sum `won` for **Wins** and `avoidable` for **Potentially Avoidable Defeats** by realm and group. Each cell covers 12 opponents, two seats and two opening assignments. Standard Minimax (B) won 96 of 192 games and random legal play (A) won 50. The difference is 23.96 percentage points. The tactical audit flagged 21 potentially avoidable defeats for B and 14 for A. Neither policy used genetically trained weights.
 
@@ -54,7 +60,7 @@ These are hand-selected starting points. The [medium protocol](phase2/medium.jso
 
 Each of 81 cycles tests six candidates over ten generations against three rotating schools, two shuffles and both openers. That yields **58,320 training battles**. Each cycle adds 48 validation battles against Fire, Earth, Sword and the incumbent, plus 16 or 32 separate checkpoint tests. After all 27 profile sets are locked, each group faces all 12 schools on two unseen deals, with both seats and both opening assignments. These **10,368 evaluation games** are separate from the equally sized Phase 3 baseline. Report effects only for these nine cases. Bosses and human players are outside the experiment.
 
-[Interrupted training](../doc/testing.md#training-recovery) reuses completed evaluations and repeats unfinished work on the same deals. Count each scheduled game once. Include the elapsed time of failed worker attempts in the training cost and report any recoveries from the cycle logs.
+[Interrupted training](../doc/testing.md#training-recovery) reuses completed evaluations and repeats unfinished work on the same deals. Count each scheduled game once. Two resumed jobs lacked first-attempt durations in the final checkpoints. The [training cost calculation](phase6/README.md#training-cost) adds their confirmed elapsed time and reports a lower bound.
 
 ### Historical comparison with the campaign clock
 

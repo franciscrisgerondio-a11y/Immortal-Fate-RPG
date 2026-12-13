@@ -1,0 +1,113 @@
+{
+  "seed": 171,
+  "samples": 10000,
+  "overall": {
+    "panel": "all",
+    "label": "all",
+    "games_per_group": 2592,
+    "A_wins": 497,
+    "A_pct": 19.174382716049383,
+    "B_wins": 1394,
+    "B_pct": 53.78086419753087,
+    "C_wins": 1481,
+    "C_pct": 57.13734567901235,
+    "D_wins": 1574,
+    "D_pct": 60.72530864197531,
+    "CB_pp": 3.3564814814814814,
+    "DC_pp": 3.587962962962963,
+    "DB_pp": 6.944444444444445
+  },
+  "ci95_pp": {
+    "CB": [
+      0.3472222222222222,
+      6.21141975308642
+    ],
+    "DC": [
+      1.5046296296296295,
+      6.172839506172839
+    ],
+    "DB": [
+      5.285493827160494,
+      8.641975308641975
+    ]
+  },
+  "diagnostics": {
+    "A": {
+      "rounds": 13823,
+      "spent": 57250,
+      "overflow": 0,
+      "combos": 3300,
+      "missed": 43,
+      "avoidable": 487,
+      "short": 0,
+      "wrath": 24,
+      "decisions": 14144,
+      "p50_ms": 0.781,
+      "p95_ms": 1.023,
+      "p100_ms": 32.546
+    },
+    "B": {
+      "rounds": 13190,
+      "spent": 54732,
+      "overflow": 6,
+      "combos": 4989,
+      "missed": 0,
+      "avoidable": 424,
+      "short": 0,
+      "wrath": 21,
+      "decisions": 13615,
+      "p50_ms": 1203.55,
+      "p95_ms": 1863.923,
+      "p100_ms": 4263.656
+    },
+    "C": {
+      "rounds": 13220,
+      "spent": 54913,
+      "overflow": 5,
+      "combos": 4955,
+      "missed": 0,
+      "avoidable": 359,
+      "short": 0,
+      "wrath": 19,
+      "decisions": 13676,
+      "p50_ms": 1239.827,
+      "p95_ms": 2113.632,
+      "p100_ms": 4291.446
+    },
+    "D": {
+      "rounds": 13192,
+      "spent": 54713,
+      "overflow": 5,
+      "combos": 4852,
+      "missed": 0,
+      "avoidable": 304,
+      "short": 0,
+      "wrath": 22,
+      "decisions": 13650,
+      "p50_ms": 1278.107,
+      "p95_ms": 2314.368,
+      "p100_ms": 4693.598
+    }
+  },
+  "training_by_cycle": {
+    "1": {
+      "seconds": 67572.98805450008,
+      "retained": 6,
+      "evaluations": 1749,
+      "minimum_hours": 18.770274459583355
+    },
+    "2": {
+      "seconds": 63198.26751040007,
+      "retained": 11,
+      "evaluations": 1744,
+      "minimum_hours": 17.555074308444464
+    },
+    "3": {
+      "seconds": 55768.87524230007,
+      "retained": 13,
+      "evaluations": 1742,
+      "prior_seconds": 2931.692014,
+      "minimum_hours": 16.30571312675002
+    }
+  }
+}

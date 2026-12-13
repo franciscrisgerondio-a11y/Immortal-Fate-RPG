@@ -7,6 +7,7 @@
 | Can we reproduce Standard Minimax? | [Phase 1 replay](#phase-1-standard-minimax) | [54 match records](../Papers/phase1/matches.jsonl) |
 | Are the comparison rules ready? | [Phase 2 checks](#phase-2-comparison-protocol) | [Study protocol](../Papers/phase2/README.md) |
 | Can we compare A–D without changing the game? | [Phase 3 runner](#phase-3-comparison-runner) | Isolated checkpoints, histories, CSV and comparison report |
+| Did extra training improve win rate? | [Phase 6 analysis](#phase-6-statistical-analysis) | Reproduce paired intervals and diagnostics from saved games |
 | Do the presets compete evenly? | [Swap hands and openers](#combat-and-training) | [School results](#school-balance) |
 | Can the pilot reach the chosen ending? | [Earn a campaign](#campaigns-and-natural-quests) | [Earned routes](#earned-campaign-and-school-requests) |
 | Does the quest logic count the right events? | [Prepared request cases](../tests/testSchoolRequests.gd) | 1,078 checks across 96 requests |
@@ -238,6 +239,19 @@ python -u tools/study_handoff.py --godot $env:GODOT
 4. Phase 5 uses `phase5-selection`. The scheduler runs 27 independent training sequences, totaling 58,320 training battles. Verify `locked-profiles.json` before interpreting the 10,368 evaluation games in `battles.csv`. The runner compares the lock with the checkpoints on resume and rejects mismatches. Evaluation uses block 9. The earlier block 10 schedule stays unused. The 24-hour timeout is per Godot process. The runner stops after the CSV audit and installs no profiles.
 
 The handoff runs locally while the laptop is awake. A second handoff on the same machine cannot acquire the runner lock. Avoid separate manual runs using the same output names. Check `study-handoff/runner.json` for the process ID and each stage’s `REPORT.md` for audited progress. To pause before the next training cycle or comparison batch, create an empty `build/playtests/study-handoff/PAUSE` file. Remove it to continue. This marker does not pause Phase 3. After a restart or a failed audit, check the logs and resume with the same command once the cause is resolved. Keep the source and settings unchanged so that matching checkpoints can be reused.
+
+## Phase 6 statistical analysis
+
+Run from the repository root with Python 3.10 or newer. The [analysis](../Papers/phase6/analyze.py) uses the standard library and the [archived evidence](../Papers/phase6/evidence.zip). It needs no Godot process, game saves or local build outputs.
+
+```powershell
+python Papers/phase6/test_analysis.py
+python Papers/phase6/analyze.py --check
+```
+
+The first command checks known effects, matched sampling, repeat clustering and percentile interpolation. The second checks the archive digest and frozen protocol, verifies the original histories against all 10,368 CSV rows, rebuilds 27 profile sets from 81 saved checkpoints and compares each deal request with the lock. It repeats the 10,000 paired draws using analysis seed 171 and compares both output files with the saved results. Omit `--check` to regenerate [results.csv](../Papers/phase6/results.csv) and [statistics.json](../Papers/phase6/statistics.json).
+
+Each row of the CSV summarizes one panel. Read `DC_pp` as D minus C in percentage points. Panels overlap, so use only the `all` row for totals. The [report](../Papers/phase6/README.md) explains how to interpret uncertainty, interrupted job timing, and limits on campaign conclusions. Preserve this archive when testing new settings.
 
 ## School balance
 

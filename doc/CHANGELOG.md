@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Completed the [Phase 6 comparison](../Papers/phase6/README.md) for Fire, Earth and Sword at realms 1, 5 and 9. Three cycles gained 3.59 percentage points over one cycle across 10,368 held-out games. Archived the run and added [reproducible checks](testing.md#phase-6-statistical-analysis) for paired intervals, matchup results, decision times and training costs, including two interrupted jobs. Live Minimax settings remain unchanged.
+
 - Added [automatic recovery](testing.md#training-recovery) for Phase 4 and 5 GA workers, including the timing run. A crashed or timed-out worker gets one retry in the same slot. The retry restores completed evaluations, repeats unfinished work with the same seeds and preserves failed logs and elapsed time. Changed inputs or damaged checkpoints block advancement.
 
 - [Phases 4 and 5](testing.md#automatic-phase-handoff) now share up to 14 workers across independent GA training runs and fixed-budget comparison deals. Each run keeps its three cycles in sequence, writes isolated checkpoints and exports results in schedule order. The Phase 3 baseline keeps six workers.
