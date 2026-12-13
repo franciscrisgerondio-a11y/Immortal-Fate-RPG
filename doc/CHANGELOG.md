@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added a separate illustrated edition of the short CSC 171 paper in [Word](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.docx) and [PDF](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.pdf). Its eight pages include an annotated arena screenshot in Section IV.A. The original seven-page and 18-page papers remain unchanged.
+
 - Clarified the fixed tactical score, genetic training parameters and search budgets in the [short CSC 171 paper](../Papers/CSC-171/Short/). Section IV.F identifies the implementation, evidence archives and checks for reproducing the reported results.
 
 - Added the basis for victory-based fitness directly before the equation in Section III.C of the short CSC 171 paper. The text distinguishes the cited studies from the choice of 12 games per candidate and explains why converting wins to percentages preserves the ranking. The full paper already cites both studies in Section III.D.
