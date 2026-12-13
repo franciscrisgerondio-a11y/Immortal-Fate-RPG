@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyGenome" format=3]
+
+[ext_resource type="Script" path="res://definitions/enemyGenome.gd" id="1_nqvko"]
+
+[resource]
+script = ExtResource("1_nqvko")
+id = "evolved_earth"
+display_name = "Earth Sect Challenger"
+realm = 8
+deck = Array[String](["earth_a1", "earth_d2", "earth_a2", "earth_a2", "earth_a3", "earth_m", "universal_qi_shield", "earth_s6", "earth_d1", "earth_s3", "earth_s1", "earth_s2"])
+main_school = "earth"
+schools = Array[String](["earth"])
+tactics = Array[float]([0.199434575624764, 0.601489073690027, 0.956121514737606, 0.486215178016573, 0.9351226054132, 1.40773443132639])
+evolved = true

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyGenome" format=3]
+
+[ext_resource type="Script" path="res://definitions/enemyGenome.gd" id="1_lt6qf"]
+
+[resource]
+script = ExtResource("1_lt6qf")
+id = "evolved_sword"
+display_name = "Sword Sect Challenger"
+deck = Array[String](["sword_a1", "sword_a1", "sword_a2", "sword_a2", "sword_a3", "sword_m", "universal_qi_shield", "universal_qi_shield"])
+tactics = Array[float]([1.49051596596837, 1.22500190511346, 0.183718004450203, 0.727458937093616, 1.49384547099472, 0.474901285022498])
+combo_priority = 1.35
+evolved = true

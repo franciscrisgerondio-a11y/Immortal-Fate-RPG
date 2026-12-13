@@ -1,0 +1,908 @@
+{
+  "seed": 205001,
+  "source": "270545056cfa55db07057a67f00735caa35442b32b1391342c825f46da9354d8",
+  "cases": {
+    "earth-1": {
+      "names": [
+        "standard",
+        "203001",
+        "203003",
+        "203007"
+      ],
+      "selected": "203007",
+      "test": [
+        {
+          "aborted": 0.0,
+          "avoidable": 0.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 47.0,
+          "overflow": 0.0,
+          "rounds": 804.0,
+          "score": 77.73076923076923,
+          "short": 0.0,
+          "spent": 3412.0,
+          "wins": 66.0,
+          "wrath": 6.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 1.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 50.0,
+          "overflow": 2.0,
+          "rounds": 813.0,
+          "score": 83.1803714489746,
+          "short": 0.0,
+          "spent": 3445.0,
+          "wins": 63.0,
+          "wrath": 8.0
+        }
+      ],
+      "test_names": [
+        "standard",
+        "203007"
+      ],
+      "validation": [
+        {
+          "aborted": 0.0,
+          "avoidable": 0.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 51.0,
+          "overflow": 2.0,
+          "rounds": 806.0,
+          "score": 79.8053674021416,
+          "short": 0.0,
+          "spent": 3439.0,
+          "wins": 65.0,
+          "wrath": 6.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 0.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 39.0,
+          "overflow": 0.0,
+          "rounds": 814.0,
+          "score": 94.53846153846153,
+          "short": 0.0,
+          "spent": 3470.0,
+          "wins": 57.0,
+          "wrath": 7.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 0.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 44.0,
+          "overflow": 0.0,
+          "rounds": 804.0,
+          "score": 79.15384615384616,
+          "short": 0.0,
+          "spent": 3444.0,
+          "wins": 65.0,
+          "wrath": 8.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 0.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 54.0,
+          "overflow": 2.0,
+          "rounds": 806.0,
+          "score": 99.34380228824672,
+          "short": 0.0,
+          "spent": 3400.0,
+          "wins": 55.0,
+          "wrath": 5.0
+        }
+      ],
+      "sha256": "5273a17ecf2e552f60e9473eea658a7d5ce04b699436dc130a9ac8d9bfd65eb8"
+    },
+    "earth-5": {
+      "names": [
+        "standard",
+        "203001",
+        "203003",
+        "203007"
+      ],
+      "selected": "standard",
+      "test": [
+        {
+          "aborted": 0.0,
+          "avoidable": 21.0,
+          "combos": 339.0,
+          "finishers": 351.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 66.0,
+          "overflow": 0.0,
+          "rounds": 552.0,
+          "score": 108.00747863247862,
+          "short": 0.0,
+          "spent": 2362.0,
+          "wins": 52.0,
+          "wrath": 0.0
+        }
+      ],
+      "test_names": [
+        "standard"
+      ],
+      "validation": [
+        {
+          "aborted": 0.0,
+          "avoidable": 20.0,
+          "combos": 326.0,
+          "finishers": 339.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 72.0,
+          "overflow": 0.0,
+          "rounds": 552.0,
+          "score": 106.3466076696165,
+          "short": 0.0,
+          "spent": 2359.0,
+          "wins": 51.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 1.0,
+          "combos": 304.0,
+          "finishers": 312.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 62.0,
+          "overflow": 0.0,
+          "rounds": 570.0,
+          "score": 93.81089743589746,
+          "short": 0.0,
+          "spent": 2416.0,
+          "wins": 60.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 14.0,
+          "combos": 317.0,
+          "finishers": 322.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 61.0,
+          "overflow": 0.0,
+          "rounds": 556.0,
+          "score": 87.14942666029623,
+          "short": 0.0,
+          "spent": 2373.0,
+          "wins": 63.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 6.0,
+          "combos": 310.0,
+          "finishers": 318.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 67.0,
+          "overflow": 0.0,
+          "rounds": 562.0,
+          "score": 85.91860183841317,
+          "short": 0.0,
+          "spent": 2388.0,
+          "wins": 64.0,
+          "wrath": 0.0
+        }
+      ]
+    },
+    "earth-9": {
+      "names": [
+        "standard",
+        "203001",
+        "203003",
+        "203007"
+      ],
+      "selected": "203007",
+      "test": [
+        {
+          "aborted": 0.0,
+          "avoidable": 21.0,
+          "combos": 384.0,
+          "finishers": 407.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 58.0,
+          "overflow": 0.0,
+          "rounds": 542.0,
+          "score": 84.34126346626346,
+          "short": 0.0,
+          "spent": 2340.0,
+          "wins": 64.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 11.0,
+          "combos": 289.0,
+          "finishers": 296.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 32.0,
+          "overflow": 0.0,
+          "rounds": 526.0,
+          "score": 97.10732848232846,
+          "short": 0.0,
+          "spent": 2031.0,
+          "wins": 57.0,
+          "wrath": 0.0
+        }
+      ],
+      "test_names": [
+        "standard",
+        "203007"
+      ],
+      "validation": [
+        {
+          "aborted": 0.0,
+          "avoidable": 18.0,
+          "combos": 389.0,
+          "finishers": 409.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 54.0,
+          "overflow": 0.0,
+          "rounds": 545.0,
+          "score": 67.11209328568744,
+          "short": 0.0,
+          "spent": 2373.0,
+          "wins": 73.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 14.0,
+          "combos": 371.0,
+          "finishers": 385.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 60.0,
+          "overflow": 0.0,
+          "rounds": 548.0,
+          "score": 69.56608391608393,
+          "short": 0.0,
+          "spent": 2381.0,
+          "wins": 72.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 14.0,
+          "combos": 385.0,
+          "finishers": 404.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 56.0,
+          "overflow": 0.0,
+          "rounds": 543.0,
+          "score": 69.27341964965728,
+          "short": 0.0,
+          "spent": 2389.0,
+          "wins": 72.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 7.0,
+          "combos": 286.0,
+          "finishers": 301.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 39.0,
+          "overflow": 0.0,
+          "rounds": 525.0,
+          "score": 89.7525875287503,
+          "short": 0.0,
+          "spent": 2055.0,
+          "wins": 61.0,
+          "wrath": 0.0
+        }
+      ],
+      "sha256": "3d844c29e6634ab2d3957645b8c72567bf5107145b35c310bb51beb2840db31c"
+    },
+    "fire-1": {
+      "names": [
+        "standard",
+        "203001",
+        "203003",
+        "203007"
+      ],
+      "selected": "standard",
+      "test": [
+        {
+          "aborted": 0.0,
+          "avoidable": 1.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 37.0,
+          "overflow": 0.0,
+          "rounds": 530.0,
+          "score": 78.5673076923077,
+          "short": 0.0,
+          "spent": 2043.0,
+          "wins": 65.0,
+          "wrath": 0.0
+        }
+      ],
+      "test_names": [
+        "standard"
+      ],
+      "validation": [
+        {
+          "aborted": 0.0,
+          "avoidable": 6.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 38.0,
+          "overflow": 0.0,
+          "rounds": 534.0,
+          "score": 78.44230769230771,
+          "short": 0.0,
+          "spent": 2061.0,
+          "wins": 65.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 1.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 38.0,
+          "overflow": 0.0,
+          "rounds": 528.0,
+          "score": 57.41346153846155,
+          "short": 0.0,
+          "spent": 2082.0,
+          "wins": 76.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 3.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 39.0,
+          "overflow": 0.0,
+          "rounds": 535.0,
+          "score": 55.56730769230769,
+          "short": 0.0,
+          "spent": 2113.0,
+          "wins": 77.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 3.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 40.0,
+          "overflow": 0.0,
+          "rounds": 533.0,
+          "score": 61.33653846153846,
+          "short": 0.0,
+          "spent": 2122.0,
+          "wins": 74.0,
+          "wrath": 0.0
+        }
+      ]
+    },
+    "fire-5": {
+      "names": [
+        "standard",
+        "203001",
+        "203003",
+        "203007"
+      ],
+      "selected": "standard",
+      "test": [
+        {
+          "aborted": 0.0,
+          "avoidable": 34.0,
+          "combos": 283.0,
+          "finishers": 297.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 61.0,
+          "overflow": 0.0,
+          "rounds": 440.0,
+          "score": 93.44606319606318,
+          "short": 0.0,
+          "spent": 1827.0,
+          "wins": 46.0,
+          "wrath": 0.0
+        }
+      ],
+      "test_names": [
+        "standard"
+      ],
+      "validation": [
+        {
+          "aborted": 0.0,
+          "avoidable": 24.0,
+          "combos": 281.0,
+          "finishers": 298.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 61.0,
+          "overflow": 0.0,
+          "rounds": 435.0,
+          "score": 99.56027361899844,
+          "short": 0.0,
+          "spent": 1836.0,
+          "wins": 55.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 19.0,
+          "combos": 266.0,
+          "finishers": 283.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 53.0,
+          "overflow": 0.0,
+          "rounds": 437.0,
+          "score": 74.51933269910302,
+          "short": 0.0,
+          "spent": 1831.0,
+          "wins": 68.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 9.0,
+          "combos": 253.0,
+          "finishers": 257.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 39.0,
+          "overflow": 0.0,
+          "rounds": 438.0,
+          "score": 74.65889703681532,
+          "short": 0.0,
+          "spent": 1809.0,
+          "wins": 68.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 13.0,
+          "combos": 272.0,
+          "finishers": 283.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 42.0,
+          "overflow": 0.0,
+          "rounds": 433.0,
+          "score": 60.931061429736346,
+          "short": 0.0,
+          "spent": 1790.0,
+          "wins": 75.0,
+          "wrath": 0.0
+        }
+      ]
+    },
+    "fire-9": {
+      "names": [
+        "standard",
+        "203007"
+      ],
+      "selected": "standard",
+      "test": [
+        {
+          "aborted": 0.0,
+          "avoidable": 28.0,
+          "combos": 262.0,
+          "finishers": 284.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 53.0,
+          "overflow": 0.0,
+          "rounds": 422.0,
+          "score": 92.95937161430118,
+          "short": 0.0,
+          "spent": 1734.0,
+          "wins": 46.0,
+          "wrath": 0.0
+        }
+      ],
+      "test_names": [
+        "standard"
+      ],
+      "validation": [
+        {
+          "aborted": 0.0,
+          "avoidable": 25.0,
+          "combos": 278.0,
+          "finishers": 292.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 51.0,
+          "overflow": 0.0,
+          "rounds": 422.0,
+          "score": 102.76014225500528,
+          "short": 0.0,
+          "spent": 1704.0,
+          "wins": 53.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 25.0,
+          "combos": 262.0,
+          "finishers": 281.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 47.0,
+          "overflow": 0.0,
+          "rounds": 420.0,
+          "score": 96.71992198193266,
+          "short": 0.0,
+          "spent": 1686.0,
+          "wins": 48.0,
+          "wrath": 0.0
+        }
+      ]
+    },
+    "sword-1": {
+      "names": [
+        "standard",
+        "203001",
+        "203003",
+        "203007"
+      ],
+      "selected": "203001",
+      "test": [
+        {
+          "aborted": 0.0,
+          "avoidable": 10.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 27.0,
+          "overflow": 2.0,
+          "rounds": 616.0,
+          "score": 90.93914813464576,
+          "short": 0.0,
+          "spent": 2530.0,
+          "wins": 45.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 5.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 28.0,
+          "overflow": 0.0,
+          "rounds": 620.0,
+          "score": 95.14423076923076,
+          "short": 0.0,
+          "spent": 2596.0,
+          "wins": 57.0,
+          "wrath": 0.0
+        }
+      ],
+      "test_names": [
+        "standard",
+        "203001"
+      ],
+      "validation": [
+        {
+          "aborted": 0.0,
+          "avoidable": 6.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 28.0,
+          "overflow": 0.0,
+          "rounds": 629.0,
+          "score": 97.09615384615385,
+          "short": 0.0,
+          "spent": 2571.0,
+          "wins": 48.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 6.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 29.0,
+          "overflow": 0.0,
+          "rounds": 632.0,
+          "score": 100.98076923076923,
+          "short": 0.0,
+          "spent": 2625.0,
+          "wins": 54.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 12.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 28.0,
+          "overflow": 0.0,
+          "rounds": 624.0,
+          "score": 71.80769230769232,
+          "short": 0.0,
+          "spent": 2565.0,
+          "wins": 35.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 9.0,
+          "combos": 0.0,
+          "finishers": 0.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 26.0,
+          "overflow": 1.0,
+          "rounds": 618.0,
+          "score": 90.98880421238186,
+          "short": 0.0,
+          "spent": 2530.0,
+          "wins": 45.0,
+          "wrath": 0.0
+        }
+      ],
+      "sha256": "07ad7001181142c5cd29b9ba65bf8e400a10f5ce42ff4eecf5c08ac6827bf7cd"
+    },
+    "sword-5": {
+      "names": [
+        "standard",
+        "203001",
+        "203003",
+        "203007"
+      ],
+      "selected": "standard",
+      "test": [
+        {
+          "aborted": 0.0,
+          "avoidable": 24.0,
+          "combos": 291.0,
+          "finishers": 324.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 44.0,
+          "overflow": 0.0,
+          "rounds": 457.0,
+          "score": 102.99643874643874,
+          "short": 0.0,
+          "spent": 1919.0,
+          "wins": 53.0,
+          "wrath": 0.0
+        }
+      ],
+      "test_names": [
+        "standard"
+      ],
+      "validation": [
+        {
+          "aborted": 0.0,
+          "avoidable": 24.0,
+          "combos": 282.0,
+          "finishers": 314.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 53.0,
+          "overflow": 0.0,
+          "rounds": 454.0,
+          "score": 84.05389514943654,
+          "short": 0.0,
+          "spent": 1884.0,
+          "wins": 63.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 16.0,
+          "combos": 285.0,
+          "finishers": 306.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 41.0,
+          "overflow": 0.0,
+          "rounds": 447.0,
+          "score": 58.97549019607845,
+          "short": 0.0,
+          "spent": 1894.0,
+          "wins": 76.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 6.0,
+          "combos": 285.0,
+          "finishers": 304.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 22.0,
+          "overflow": 0.0,
+          "rounds": 434.0,
+          "score": 23.88461538461538,
+          "short": 0.0,
+          "spent": 1807.0,
+          "wins": 94.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 10.0,
+          "combos": 290.0,
+          "finishers": 311.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 9.0,
+          "overflow": 0.0,
+          "rounds": 426.0,
+          "score": 42.24913430620826,
+          "short": 0.0,
+          "spent": 1750.0,
+          "wins": 84.0,
+          "wrath": 0.0
+        }
+      ]
+    },
+    "sword-9": {
+      "names": [
+        "standard",
+        "203001",
+        "203003",
+        "203007"
+      ],
+      "selected": "203007",
+      "test": [
+        {
+          "aborted": 0.0,
+          "avoidable": 24.0,
+          "combos": 276.0,
+          "finishers": 310.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 33.0,
+          "overflow": 0.0,
+          "rounds": 432.0,
+          "score": 86.67667493796525,
+          "short": 0.0,
+          "spent": 1766.0,
+          "wins": 43.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 26.0,
+          "combos": 292.0,
+          "finishers": 320.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 26.0,
+          "overflow": 0.0,
+          "rounds": 432.0,
+          "score": 96.01538461538462,
+          "short": 0.0,
+          "spent": 1777.0,
+          "wins": 48.0,
+          "wrath": 0.0
+        }
+      ],
+      "test_names": [
+        "standard",
+        "203007"
+      ],
+      "validation": [
+        {
+          "aborted": 0.0,
+          "avoidable": 27.0,
+          "combos": 293.0,
+          "finishers": 317.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 37.0,
+          "overflow": 0.0,
+          "rounds": 430.0,
+          "score": 90.62985319097308,
+          "short": 0.0,
+          "spent": 1752.0,
+          "wins": 45.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 31.0,
+          "combos": 302.0,
+          "finishers": 323.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 35.0,
+          "overflow": 0.0,
+          "rounds": 435.0,
+          "score": 92.42263038818764,
+          "short": 0.0,
+          "spent": 1766.0,
+          "wins": 46.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 26.0,
+          "combos": 296.0,
+          "finishers": 320.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 37.0,
+          "overflow": 0.0,
+          "rounds": 434.0,
+          "score": 88.83461538461538,
+          "short": 0.0,
+          "spent": 1757.0,
+          "wins": 44.0,
+          "wrath": 0.0
+        },
+        {
+          "aborted": 0.0,
+          "avoidable": 27.0,
+          "combos": 294.0,
+          "finishers": 319.0,
+          "games": 104.0,
+          "missed": 0.0,
+          "openings": 33.0,
+          "overflow": 0.0,
+          "rounds": 434.0,
+          "score": 104.00382806848324,
+          "short": 0.0,
+          "spent": 1770.0,
+          "wins": 52.0,
+          "wrath": 0.0
+        }
+      ],
+      "sha256": "a942b3e0c44462943abd4382ee0c51448b8b2ee506011f4e2ec03ff5985ec3b1"
+    }
+  }
+}

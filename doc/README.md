@@ -101,7 +101,7 @@ The narrative takes broad structural inspiration from late-2010s cultivation fic
 Each school has twelve arts. Build marks with starter attacks, spend them on finishers, and manage Qi, Shield and cooldowns. [Battle rules](mechanics.md#current-battle-rules-and-controls) cover damage, turn order and school effects.
 
 - **Minimax** chooses live enemy actions. Boss phases and interruptible attacks influence its evaluation. Random is available as an Arena baseline.
-- **Genetic Algorithm** jobs optimize profiles offline using [separate training, validation and test deals](combat_ai.md#experiment-seeds). The [release review](../Papers/phase7/README.md) kept the built-in school presets and configured bosses. The research profiles are available for isolated tests only.
+- **Genetic Algorithm** jobs optimize profiles offline using [separate training, validation and test deals](combat_ai.md#experiment-seeds). The [balance review](../Papers/phase7/README.md#rival-balance-review) qualified Sword and Earth rivals at realms 1 and 9. Other rivals and bosses retain their existing settings.
 - **Two-game sets** keep the decks and shuffle seed fixed and alternate who opens. The [school balance check](testing.md#school-balance) also exchanges shuffle assignments between schools.
 
 See [combat AI and training](combat_ai.md) for search limits and deployment rules.

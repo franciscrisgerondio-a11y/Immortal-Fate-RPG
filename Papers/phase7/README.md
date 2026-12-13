@@ -1,8 +1,23 @@
 # Phase 7 · Campaign review and CSC 171 paper
 
-**Release decision, 13 December 2026.** Keep the built-in rival presets and authored bosses. Minimax chooses moves during play. The GA runs offline. No trained resources were installed or replaced, so no rollback is needed.
+**Release decision, 13 December 2026.** The initial study retained all presets. A separate [rival balance review](#rival-balance-review) subsequently qualified four trained profiles for gameplay. Minimax chooses moves during play. The GA runs offline.
 
 The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Three cycles produced the highest average win rate in the nine tested cases. The [game's promotion rules](../../doc/combat_ai.md#reports-and-deployment) also consider distance from a 50% rival win rate, fight length, tactics and resource use. A proposal needs a full balance run on the standard opponent panel. The [trainer](../../tools/trainCombat.gd) marked all 81 research checkpoints unapproved. The research results alone cannot qualify any of them for campaign use.
+
+## Rival balance review
+
+The [release record](rival_release.json) covers 3,536 validation games and 1,352 final games outside the paper. Seed 205001 supplied separate validation and test deals. Each of 25 distinct trained alternatives and nine presets played 104 validation games against twelve school baselines and the incumbent. Two Fire 9 repeats retained the preset and needed no duplicate comparisons. We locked the selections before testing. The final games covered all nine presets and the four selected rivals.
+
+| Rival | Training repeat | Validation wins, preset → trained | Final wins, preset → trained |
+|---|---:|---:|---:|
+| Sword 1 | 203001 | 48 → 54 | 45 → 57 |
+| Earth 1 | 203007 | 65 → 55 | 66 → 63 |
+| Sword 9 | 203007 | 45 → 52 | 43 → 48 |
+| Earth 9 | 203007 | 73 → 61 | 64 → 57 |
+
+Each trained rival finished closer to the 52-win target on both panels. The final games also exposed some tradeoffs. Earth 1 had one more potentially avoidable defeat and two more Wrath games. Sword 9 had two more potentially avoidable defeats. The final test measures the locked decision. These results warrant follow-up during human playtesting. All Fire cases and both remaining realm 5 cases kept the presets.
+
+The [installation check](check_rivals.py) verified the resources against the original weights, reproduced the selection decisions and confirmed legal timed Minimax moves for all four. The other 104 rival slots and all 108 boss slots retained their defaults. [Verification and reproduction](../../doc/testing.md#verify-trained-rivals) cover both the offline experiment and live loading.
 
 ## Profile loading and opening decisions
 
@@ -20,7 +35,7 @@ The [timings in microseconds](decisions.json) cover the search call only. The ca
 
 ## Campaign and quest coverage
 
-**Human playtests.** No human playtest was conducted. All results below come from Godot 4.7.2 automated checks using the shipped settings.
+**Human playtests.** No human playtest was conducted. The campaign runs below used Godot 4.7.2 with the original presets before deployment.
 
 **Earned campaigns.** Three fresh Thunder Vanguard characters completed the story using an automated player against the real combat engine. Each run skipped event animation. The [save check](check_campaigns.py) confirmed the selected ending, all 45 saved objectives, nine mission wins, nine boss wins and zero legacy chapter grants in each save.
 

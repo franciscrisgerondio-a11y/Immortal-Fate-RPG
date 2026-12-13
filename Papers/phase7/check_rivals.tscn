@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Papers/phase7/check_rivals.gd" id="1"]
+
+[node name="CheckRivals" type="Node"]
+script = ExtResource("1")

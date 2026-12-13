@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyGenome" format=3]
+
+[ext_resource type="Script" path="res://definitions/enemyGenome.gd" id="1_vijvj"]
+
+[resource]
+script = ExtResource("1_vijvj")
+id = "evolved_earth"
+display_name = "Earth Sect Challenger"
+deck = Array[String](["earth_a1", "earth_a1", "earth_a2", "earth_a2", "earth_a3", "earth_m", "universal_qi_shield", "universal_qi_shield"])
+main_school = "earth"
+schools = Array[String](["earth"])
+tactics = Array[float]([1.01735691702925, 0.684665098413825, 0.294270533323287, 1.12049333155155, 1.35210187523626, 0.902298369444906])
+evolved = true

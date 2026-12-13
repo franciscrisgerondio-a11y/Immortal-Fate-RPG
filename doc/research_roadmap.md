@@ -1,6 +1,6 @@
 # Combat AI research roadmap
 
-**Phase 7 review, 13 December 2026.** The [nine-case analysis](../Papers/phase6/README.md) favors three cycles for fixed-budget playing strength. The gain over one cycle was 3.59 percentage points (95% paired interval 1.50 to 6.17). The [release review](../Papers/phase7/README.md) kept existing campaign settings. All seven [paper tables](../Papers/README.md) reproduce from the archived evidence.
+**Phase 7 review, 13 December 2026.** The [nine-case analysis](../Papers/phase6/README.md) favors three cycles for fixed-budget playing strength. The gain over one cycle was 3.59 percentage points (95% paired interval 1.50 to 6.17). A subsequent [balance review](../Papers/phase7/README.md#rival-balance-review) qualified four rival profiles. All seven [paper tables](../Papers/README.md) reproduce from the archived evidence.
 
 The [automatic handoff](testing.md#automatic-phase-handoff) starts Phase 4 after the complete baseline passes its audit. It starts Phase 5 after verifying all nine pilot cases and timing a ten-generation cycle. Phase 5 locks all 27 trained sets of profiles before playing the 10,368 evaluation games.
 
@@ -106,4 +106,6 @@ The [study runner](../tools/study_runner.py) uses up to 14 workers for independe
 - [x] [Audit the pre-deployment reruns](testing.md#phase-7-release-review) for all three endings and the extended single-save route. All endings passed. The saved quest run verified 47 rewards. [The remaining 49](../Papers/phase7/README.md#verified-reruns-before-installing-trained-rivals) include 43 attempts with full school slots and six that reached the retry limit.
 - [x] Check the CSC 171 paper against the supplied format, including author details, section order, filename and seven results tables. The requested expanded version uses four pages. Submission remains with the author.
 
-Human playtests would help assess difficulty. Deploying trained profiles requires a separate balance review. Training the other nine schools would extend the study beyond the current paper.
+- [x] Complete the separate [rival balance review](../Papers/phase7/README.md#rival-balance-review) and verify the four installed Sword and Earth profiles at realms 1 and 9.
+
+Human playtests would help assess difficulty. Training the other nine schools would extend the study beyond the current paper.

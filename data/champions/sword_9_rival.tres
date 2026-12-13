@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyGenome" format=3]
+
+[ext_resource type="Script" path="res://definitions/enemyGenome.gd" id="1_gyroy"]
+
+[resource]
+script = ExtResource("1_gyroy")
+id = "evolved_sword"
+display_name = "Sword Sect Challenger"
+realm = 8
+deck = Array[String](["sword_a1", "sword_d2", "sword_a2", "sword_a2", "sword_a3", "sword_m", "universal_qi_shield", "sword_s6", "sword_d1", "sword_s3", "sword_s1", "sword_s2"])
+tactics = Array[float]([0.89920761063695, 0.285768616944551, 0.605766493082047, 0.790587048977613, 1.57721630930901, 1.20530125498772])
+combo_priority = 1.35
+evolved = true

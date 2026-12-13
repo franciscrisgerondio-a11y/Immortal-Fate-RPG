@@ -276,6 +276,12 @@ The profile review needs roughly 2 GB of temporary storage. It creates an isolat
 
 Use a fresh shared prefix for each pair of runs after source changes. Keep the `-endings` and `-requests` suffixes. The quest command includes the prepared tests and a separate single-save run. The final command checks both source fingerprints, event records and final saves. Report unclaimed requests as incomplete even if all prepared cases pass. Run the [chapter and presentation checks](#chapter-gates-and-presentation) for the deadline and controlled endings. Keep these distinct from nine-chapter campaigns with real fights.
 
+### Verify trained rivals
+
+With `$env:GODOT` set, run `python Papers/phase7/check_rivals.py` to verify the [release record](../Papers/phase7/rival_release.json) against the [frozen GA profiles](../Papers/phase6/evidence.zip). It checks resource hashes, recalculates the game’s promotion decisions, checks all 108 school and realm combinations for unexpected rival or boss replacements, and plays a timed Minimax opening action for each trained rival in an isolated test profile. This checks the installed resources independently of the earlier campaign reruns.
+
+To reproduce the separate offline balance experiment, use `python -u Papers/phase7/balance_rivals.py`. This is a long run with up to 14 workers. It uses seed 205001 and the original twelve school presets plus the incumbent, with an empty champion archive. Each worker plays one deal against each panel entry with both openers. Four such batches give 104 games per profile per stage. The runner combines opening sequences by set union, verifies the seeds and saves validation choices before scheduling final tests. Interrupted runs can resume from complete batches under `build/combat_training/rivals-205001/`. Use an empty output directory to rerun from scratch. The runner writes proposals only. It never modifies the bundled resources or the paper.
+
 ## School balance
 
 The original [automated screen](#automated-playtest-screen) reversed who opened each game. It kept the first school in catalog order in the player seat and reused seed 42000 across every matchup. The player seat won 450 of 1,188 cross-school games (37.9%). Both seats opened equally often, but they drew different cards. In Realms 5 and 6 the player seat won just 50 of 264 games.
