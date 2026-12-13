@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Replaced Figure 4’s repeated game counts with a diagram connecting a shared deal to 16 games, paired win-rate differences and 95% intervals in both CSC 171 manuscripts.
+
 - Grounded the CSC 171 fitness function in two card-game studies in Section III.D. Explained why victory counts and percentages produce the same ranking on complete 12-game panels. The trainer and experimental settings are unchanged.
 
 - Clarified both minimum scores and the final Minimax choice in Figure 1 of the CSC 171 paper. Preserved the course template’s section headings and pagination in both editions.
