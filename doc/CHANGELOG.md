@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Clarified both minimum scores and the final Minimax choice in Figure 1 of the CSC 171 paper. Preserved the course template’s section headings and pagination in both editions.
+
 - Revised the CSC 171 Word and PDF manuscripts with black-and-white diagrams, brightly colored charts and three numbered algorithms in the sample paper’s style. Verified all nine tables against the archived experiment.
 
 - Added a [replication analysis](testing.md#additional-repetitions) that verifies the runtime decision, profile locks and game records before computing separate and combined win rates, paired intervals, training costs and diagnostics. Tests cover the added panel sizes and incomplete or contradictory run records.

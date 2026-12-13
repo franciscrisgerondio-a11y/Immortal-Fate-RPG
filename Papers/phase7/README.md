@@ -10,6 +10,8 @@ Sections II and VI compare the observed training gains with [prior work](../READ
 
 ## Figures and algorithms
 
+Follow the course template for the eight numbered section headings (12-point bold capitals). In Figure 1, double borders identify the minimum reply score for each plan. The root shows why MAX selects Plan B (+0.1 over −0.4).
+
 Figures 1, 3 and 4 use black outlines and text on white. Figures 2, 5 and 6 reserve bright colors for plotted data. Direct labels, line styles and values help readers interpret the charts in grayscale.
 
 Algorithms 1–3 appear on pages 6–7. Each opens with a ruled heading, followed by **Require** for inputs and **Ensure** for the result. Line numbers and indentation show the scope of loops and decisions. When revising either edition, check that each algorithm fits in a single column and that chart labels remain legible in print.
