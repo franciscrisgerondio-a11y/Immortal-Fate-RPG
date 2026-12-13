@@ -1,4 +1,7 @@
-"""Recompute both CSC 171 tables from archived games and verify the editable paper."""
+"""Recompute the CSC 171 tables from the archived experiment and verify the Word file."""
+import csv
+import io
+import json
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -9,18 +12,49 @@ sys.path.insert(0, str(PAPERS / "phase6"))
 import analyze
 
 
-def tables(summary):
+def tables(summary, panels):
     rates, stats = summary["overall"], summary["diagnostics"]
-    outcomes = []
-    gains = []
+    with zipfile.ZipFile(PAPERS / "phase6/evidence.zip") as archive:
+        locked = json.loads(archive.read("locked-profiles.json"))
+        outcomes_by_deal = {}
+        for row in csv.DictReader(io.StringIO(archive.read("battles.csv").decode())):
+            key = row["seed"], row["seat"], row["opener"]
+            outcomes_by_deal.setdefault(key, {})[row["group"]] = int(row["won"])
+    presets = [["Feature", "Fire", "Earth", "Sword"]]
+    weights = []
+    for school in ("fire", "earth", "sword"):
+        vectors = {tuple(v["B"]["weights"]) for v in locked.values() if v["B"]["school"] == school}
+        vector, = vectors
+        weights.append(vector)
+    for i, label in enumerate(("Health", "Shield", "Usable Qi", "Status", "Foe below 25%", "Self below 25%")):
+        presets.append([label] + [f"{w[i]:.2f}" for w in weights])
+    outcomes = [["Group", "Wins", "Losses", "Win %"]]
+    gains = [["Pair", "Gained", "Lost", "Net", "Points", "95% CI"]]
+    timing = [["Group", "Flags", "Rounds", "Median", "P95"]]
     for g in "ABCD":
-        outcomes.append([g, f"{rates[g + '_wins']:,}", f"{rates[g + '_pct']:.2f}",
-                         str(stats[g]["avoidable"]), f"{stats[g]['p95_ms'] / 1000:.3f}"])
+        n, wins = rates["games_per_group"], rates[g + "_wins"]
+        outcomes.append([g, f"{wins:,}", f"{n - wins:,}", f"{rates[g + '_pct']:.2f}"])
+        timing.append([g, str(stats[g]["avoidable"]), f"{stats[g]['rounds'] / n:.2f}",
+                       f"{stats[g]['p50_ms']:,.2f}", f"{stats[g]['p95_ms']:,.2f}"])
     for a, b in analyze.PAIRS:
         low, high = summary["ci95_pp"][a + b]
-        gains.append([f"{a} − {b}", str(rates[a + "_wins"] - rates[b + "_wins"]),
-                      f"{rates[a + b + '_pp']:.2f}", f"{low:.2f}", f"{high:.2f}"])
-    return [outcomes, gains]
+        gained = sum(r[a] > r[b] for r in outcomes_by_deal.values())
+        lost = sum(r[a] < r[b] for r in outcomes_by_deal.values())
+        gains.append([f"{a} − {b}", str(gained), str(lost), str(gained - lost),
+                      f"{rates[a + b + '_pp']:.2f}", f"{low:.2f}–{high:.2f}"])
+    cases = [["Case", "B (%)", "C (%)", "D (%)", "D − C"]]
+    repeats = [["Repeat", "C − B", "D − C", "D − B"]]
+    for r in panels:
+        if r["panel"] == "case":
+            cases.append([r["label"].capitalize().replace("-", " ")] +
+                         [f"{r[k]:.2f}" for k in ("B_pct", "C_pct", "D_pct")] + [f"{r['DC_pp']:.2f}".replace("-", "−")])
+        elif r["panel"] == "repeat":
+            repeats.append([str(r["label"])] + [f"{r[p + '_pp']:.2f}" for p in analyze.PAIRS])
+    costs = [["Cycle", "Retained", "Replaced", "Hours"]]
+    for cycle, job in summary["training_by_cycle"].items():
+        costs.append([str(cycle), str(job["retained"]), str(len(locked) - job["retained"]),
+                      f"{job['minimum_hours']:.2f}"])
+    return [presets, outcomes, gains, cases, repeats, timing, costs]
 
 
 def read_tables(document):
@@ -29,13 +63,13 @@ def read_tables(document):
         body = ET.fromstring(archive.read("word/document.xml"))
     return [[["".join(t.text or "" for t in cell.findall(".//w:t", ns))
               for cell in row.findall("w:tc", ns)]
-             for row in table.findall("w:tr", ns)[2:]]
+             for row in table.findall("w:tr", ns)]
             for table in body.findall(".//w:tbl", ns)]
 
 
 if __name__ == "__main__":
     paper, = (PAPERS / "CSC-171").glob("ERDT*.docx")
-    summary, _ = analyze.analyze()
-    if read_tables(paper) != tables(summary):
+    expected = tables(*analyze.analyze())
+    if read_tables(paper) != expected:
         raise SystemExit("The paper tables differ from the archived analysis.")
-    print("Both paper tables match the 10,368 audited games and 10,000 bootstrap samples.")
+    print(f"All {len(expected)} tables match the archived settings, training records and game analysis.")

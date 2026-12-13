@@ -1,6 +1,6 @@
 # Combat AI research roadmap
 
-**Phase 7 review, 13 December 2026.** The [nine-case analysis](../Papers/phase6/README.md) favors three cycles for fixed-budget playing strength. The gain over one cycle was 3.59 percentage points (95% paired interval 1.50 to 6.17). The [release review](../Papers/phase7/README.md) kept existing campaign settings. Both [paper tables](../Papers/README.md) reproduce from the archived evidence.
+**Phase 7 review, 13 December 2026.** The [nine-case analysis](../Papers/phase6/README.md) favors three cycles for fixed-budget playing strength. The gain over one cycle was 3.59 percentage points (95% paired interval 1.50 to 6.17). The [release review](../Papers/phase7/README.md) kept existing campaign settings. All seven [paper tables](../Papers/README.md) reproduce from the archived evidence.
 
 The [automatic handoff](testing.md#automatic-phase-handoff) starts Phase 4 after the complete baseline passes its audit. It starts Phase 5 after verifying all nine pilot cases and timing a ten-generation cycle. Phase 5 locks all 27 trained sets of profiles before playing the 10,368 evaluation games.
 
@@ -96,6 +96,6 @@ The [study runner](../tools/study_runner.py) uses up to 14 workers for independe
 - [x] Test all 81 B, C and D profile loads in a temporary build. Verify safe fallback, live Minimax selection and 324 timed opening decisions.
 - [x] Verify Defy, Bind and Obey in separate nine-chapter campaigns, check the deadline failure and test all 96 request conditions. Distinguish prepared tests, naturally earned rewards and human playtests in the [coverage report](../Papers/phase7/README.md#campaign-and-quest-coverage).
 - [x] Review [deployment eligibility](combat_ai.md#reports-and-deployment). No research checkpoint qualified for release. Preserve all current presets and update the [player guide](ai_workflow.html) and [changelog](CHANGELOG.md#unreleased).
-- [x] Complete the two-page CSC 171 paper with the methods, parameter justification, 10,368 held-out games, training recommendation and limitations. [Verify the tables](testing.md#phase-7-release-review) against the archived analysis.
+- [x] Complete the CSC 171 paper with the methods, parameter justification, 10,368 held-out games, training recommendation and limitations. [Verify the tables](testing.md#phase-7-release-review) against the archived analysis.
 
 **Scope.** The paper reports simulated playing strength. Human difficulty remains unmeasured. The other nine schools appeared as opponents only.

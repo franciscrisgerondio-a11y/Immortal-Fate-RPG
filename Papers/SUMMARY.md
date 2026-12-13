@@ -38,7 +38,7 @@ The [fixed-budget experiment](../doc/research_roadmap.md#playing-strength-experi
 
 ### Theoretical framework and parameter justification
 
-Section II.A of the [CSC 171 paper](README.md) draws on four papers available in the local collection. The numbers below follow the paper’s citation order.
+The [CSC 171 paper](README.md) draws on six works available in the local collection. The numbers below follow the paper’s citation order.
 
 | Reference | Evidence from the study | Use in Immortal Fate |
 |---|---|---|
@@ -46,6 +46,8 @@ Section II.A of the [CSC 171 paper](README.md) draws on four papers available in
 | [2 · Miernik and Kowalski, 2022](README.md#a01) | The authors evolved weights on predefined card game features and tested different opponents. | Change the importance of six features while keeping the cards and combat rules fixed. |
 | [3 · García-Sánchez et al., 2020](README.md#a02) | Competitive coevolution trained agents through simulated Hearthstone matches. | Use match outcomes to evaluate candidates. Our study uses common school opponents and evolves only Minimax weights. |
 | [4 · Dockhorn et al., 2018](README.md#b04) | Random play provided a baseline without planning. | Compare B with A to measure performance against random play. Use B as the reference when testing genetic training. |
+| [5 · Dash et al., 2017](README.md#b01) | This student project paired Minimax with a linear evaluator trained using temporal-difference learning. | Separate the search algorithm from the method used to learn weights. |
+| [6 · Haluška and Schmid, 2024](README.md#b06) | This preprint found that a targeted opponent could exploit an otherwise strong card agent. | Examine individual matchups alongside average results. |
 
 The [school presets](../ai/profiles.gd) and [Phase 1 snapshot](phase1/settings.jsonl) establish the starting values. Each row below applies across all nine realms. The [position score](../ai/minimaxAgent.gd) compares health and shield relative to maximum health, usable Qi after allowing for regeneration, and status effects. It halves the Qi difference before weighting. Below 25% health the score rewards the opponent’s shortfall and penalizes the agent’s own shortfall. Separate weights allow an attacking school and a defensive school to value these situations differently. Other tactical rules remain fixed.
 

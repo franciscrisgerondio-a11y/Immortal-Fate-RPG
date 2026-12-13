@@ -267,7 +267,7 @@ python tools/playtest.py quests --schools thunder --presets Vanguard --scope all
 python Papers/phase7/check_campaigns.py --local
 ```
 
-The first command rebuilds both paper tables from the frozen evidence and compares all data cells with the editable Word document. The second verifies the three ending saves and prepared request results from the [campaign archive](../Papers/phase7/campaigns.zip). Neither requires Godot.
+The first command rebuilds all seven paper tables from the frozen evidence and compares the headers and data cells with the editable Word document. The second verifies the three ending saves and prepared request results from the [campaign archive](../Papers/phase7/campaigns.zip). Neither requires Godot.
 
 The profile review needs roughly 2 GB of temporary storage. It creates an isolated project without any installed champions, exercises missing and invalid profiles, then checks B, C and D for each of the 27 runs. Inspect `build/playtests/phase7-review/review.json` and `game.log`. Wall-clock measurements vary. This command cannot install a champion in the game.
 
