@@ -93,13 +93,17 @@ def tables(summary, panels):
         _, delta = subset([r for r in rows if r["root"] != root], 3456)
         sensitivity.append([root, *delta])
     prior = [
-        ["Study", "Search target", "Comparison"],
-        ["Miernik [1]", "Evaluator", "Form and opponent"],
-        ["García-Sánchez [2]", "Agent settings", "Peer victories"],
-        ["Dash [19]", "Minimax weights", "Learning from play"],
-        ["Lucas [23]", "Agent settings", "Noisy evaluations"],
+        ["Study", "Search target", "Distinctive feature"],
+        ["Miernik [1]", "Evaluator", "Trees vs. weights"],
+        ["García-Sánchez [2]", "Agent settings", "Wins against peers"],
+        ["Dash [19]", "Minimax weights", "Temporal differences"],
+        ["O’Connor [20]", "Shogi evaluator", "Genetic search"],
+        ["Chia [21]", "Strategy", "Genetic programming"],
+        ["Sakurai [22]", "Action sequence", "Search during play"],
+        ["Lucas [23]", "Agent settings", "N-tuple model"],
+        ["Castejón [24]", "Agent training", "Mixed opposition"],
         ["Li [39]", "Hyperparameters", "Resource allocation"],
-        ["This study", "Six weights", "Gain and cost"],
+        ["This study", "Six weights", "Paired gain and cost"],
     ]
     hardware = [
         ["Component", "Configuration"],
@@ -164,7 +168,7 @@ def tables(summary, panels):
     def number(x):
         return f"{x:.2f}".replace("-", "−")
 
-    variation = [["Seed", "Min 1", "Min 2–3", "E1", "E2–3", "Omit"]]
+    variation = [["Seed", "Min 1", "Min 2–3", "E₁", "E₂₃", "Omit"]]
     for seed, row in followup["by_seed"].items():
         variation.append([seed, *[number(row[k]) for k in
                          ("first_min", "later_min", "first_rate", "later_rate")],
@@ -172,7 +176,7 @@ def tables(summary, panels):
     intervals = [["Measure", "Estimate", "Low", "High"]]
     for label, key in [
         ("Minutes, cycle 1", "first_min"), ("Minutes, cycles 2–3", "later_min"),
-        ("E1", "first_rate"), ("E2–3", "later_rate"),
+        ("E₁", "first_rate"), ("E₂₃", "later_rate"),
         ("Efficiency difference", "rate_difference"),
         ("Gain difference", "gain_difference"), ("Per-cycle difference", "per_cycle_difference"),
     ]:
@@ -202,6 +206,11 @@ def check_manuscript(paper):
     if any(marker in text for marker in ("\ufffd", "\u00e2\u02c6", "\u00e2\u20ac", "\u00c3")):
         raise ValueError("Check for damaged Unicode in manuscript")
     body, refs = text.split("\nREFERENCES\n")
+    for expression in ("G₁ = Δ(C,B)", "G₂₃ = Δ(D,C)",
+                       "G₂₃ − G₁ = 100[p(D) − 2p(C) + p(B)]",
+                       "E = JG / H", "E₂₃ − E₁"):
+        if expression not in body:
+            raise ValueError(f"Check the stage comparison in the manuscript: {expression}")
     cited = {int(n) for group in re.findall(r"\[([0-9, ]+)\]", body) for n in group.split(",")}
     numbered = [int(n) for n in re.findall(r"^\[(\d+)\]", refs, re.M)]
     if numbered != list(range(1, 54)) or cited != set(numbered):

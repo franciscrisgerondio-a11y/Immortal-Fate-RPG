@@ -129,6 +129,7 @@ The [study runner](../tools/study_runner.py) uses up to 14 workers for independe
 - [x] Remove battle graphics from fast campaign and quest tests, allow deferred operations to finish, and exercise 1,500 rapid fights. Keep the animated path for presentation checks.
 - [x] [Audit the pre-deployment reruns](testing.md#phase-7-release-review) for all three endings and the extended single-save route. All endings passed. The saved quest run verified 47 rewards. [The remaining 49](../Papers/phase7/README.md#verified-reruns-before-installing-trained-rivals) include 43 attempts with full school slots and six that reached the retry limit.
 - [x] Check the CSC 171 paper against the supplied format, including author details, section order, filename and 17 tables. Submission remains with the author.
+- [x] Compare the research design with nine related studies, clarify how continued training is evaluated, distinguish policy labels from win fractions and proofread both editions. Independent human review remains open.
 
 - [x] Complete the separate [rival balance review](../Papers/phase7/README.md#rival-balance-review) and verify the four installed Sword and Earth profiles at realms 1 and 9.
 

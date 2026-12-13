@@ -8,6 +8,8 @@ The manuscript links work on evaluator design and opponent selection to the cost
 
 Sections II and VI compare the observed training gains with [prior work](../README.md#g01) on evaluator design, simulation costs, noisy selection and uncertainty. The expanded manuscript has 53 references, nine figures, 17 tables and three algorithms.
 
+In Section IV, p(x) is the win fraction for policy x. G₁ and G₂₃ measure the first and later gains in percentage points. E₁ and E₂₃ divide each gain by the corresponding mean worker-hours per run. The later stage combines cycles two and three. The editorial and Word proofing passes did not include independent human peer review.
+
 ## Figures and algorithms
 
 Figure 4 follows one deal through the four policies and 16 matched games. Each policy plays first and second in both seats. [Algorithm 3’s implementation](../phase6/analyze.py) resamples repetitions and whole deals to preserve the paired comparisons.
@@ -46,7 +48,7 @@ This is an internal review. An independent reader would need to assign a grade.
 | Title | Identifies repeated optimization, performance, cost and game type. |
 | Research gap | Section I.B identifies a continuation decision and avoids a claim of priority. |
 | Objectives | Four questions align with four concluding answers. |
-| Related literature | Table I compares optimization targets. Some sources were accessible only through abstracts or records. |
+| Related literature | Table I contrasts nine studies with this experiment. It compares design choices and avoids ranking win rates across games. Some sources were accessible only through abstracts or records. |
 | Theory | Section III separates utility, position score, hidden-hand ranking and fitness. |
 | Method | Tables III–VI distinguish the training, validation and evaluation budgets. |
 | Statistics | Matched intervals and omission checks cover five seeds. Neither the difference in gains nor the efficiency difference excludes zero. Subgroups remain descriptive. |
