@@ -18,6 +18,8 @@ Algorithms 1–3 appear on pages 6–7. Each opens with a ruled heading, followe
 
 ## Reproducing the method
 
+Section III.D connects the choice of fitness to [victory counts in Hearthstone](https://arxiv.org/pdf/2410.19681) and [opponent selection in Legends of Code and Magic](https://arxiv.org/pdf/2105.01115). The 12-game panel is a study design choice. The same denominator preserves the ranking by wins within a generation. Use held-out games to assess performance on new deals.
+
 Use the [archived experiment](../phase6/evidence.zip) for the paper. The additional repetitions have separate manifests.
 
 | Section | What to check | Evidence |

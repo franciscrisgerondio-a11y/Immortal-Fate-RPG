@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Grounded the CSC 171 fitness function in two card-game studies in Section III.D. Explained why victory counts and percentages produce the same ranking on complete 12-game panels. The trainer and experimental settings are unchanged.
+
 - Clarified both minimum scores and the final Minimax choice in Figure 1 of the CSC 171 paper. Preserved the course template’s section headings and pagination in both editions.
 
 - Revised the CSC 171 Word and PDF manuscripts with black-and-white diagrams, brightly colored charts and three numbered algorithms in the sample paper’s style. Verified all nine tables against the archived experiment.
