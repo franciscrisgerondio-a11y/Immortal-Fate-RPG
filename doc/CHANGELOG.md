@@ -6,6 +6,7 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Expanded Section III.B of the [CSC 171 paper](../Papers/README.md) and the [research summary](../Papers/SUMMARY.md#csc-171-training-results) to explain how gains vary by school, realm and opponent. The discussion compares Earth's diminishing returns with Sword's overall improvement and its persistent difficulty against Earth at realm 9. The experiment and reported tables are unchanged.
 - Updated the [automated campaign and quest runners](testing.md#campaigns-and-natural-quests) to skip battle graphics and give Godot time to clear pending operations. Added a 1,500-fight stress test and a [local audit option](testing.md#phase-7-release-review) for reruns under fresh names. Normal gameplay, animated checks, Minimax decisions and offline genetic training keep their existing code paths. Updated the [roadmap](research_roadmap.md#follow-up-after-phase-7) and corrected the development baseline status in the testing guide.
 - Expanded the [CSC 171 paper](../Papers/README.md) to four pages with the position score, genetic training procedure, paired outcomes and results by school, realm and training repeat. The [table audit](testing.md#phase-7-release-review) now verifies all seven tables. Recorded the [separate quest run](../Papers/phase7/README.md#campaign-and-quest-coverage) as failed after a Godot crash prevented final save verification.
 
