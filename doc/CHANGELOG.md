@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Saved 23 additional CSC 171 references locally and recorded their download URLs and SHA-256 checksums. The [reference index](../Papers/CSC-171/DOI.md) opens 46 saved works and marks the seven missing full texts. Third-party PDFs remain outside Git.
+
 - Shortened the CSC 171 abstract from 282 to 206 words in Word and PDF. Section IV now explains the training cycles, matched games, bootstrap sampling and computing costs in shorter steps. The experimental data and results are unchanged.
 
 - Added a [clickable reference list](../Papers/CSC-171/DOI.md) for the CSC 171 paper with 49 registered DOIs, four direct sources and a title discrepancy flagged for reference 26.

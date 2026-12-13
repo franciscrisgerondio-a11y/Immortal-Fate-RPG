@@ -24,23 +24,23 @@ The search probe describes revision `79df295`. Later school tuning changed comba
 
 [Findings](SUMMARY.md) · [Comparison with the game](COMPARISON.md) · [Catalog as CSV](catalog.csv) · [Combat AI guide](../doc/combat_ai.md) · [Phase 1 report](phase1/README.md) · [Phase 2 protocol](phase2/README.md)
 
-Updated 13 December 2026. The library covers **100 works**. Of these, **50** have a local PDF and **50** have a reference link only. Each note identifies a connection to the game or an experiment worth trying.
+Updated 13 December 2026. The library covers **100 works**. Of these, **73** have a local PDF and **27** have a reference link only. Each note identifies a connection to the game or an experiment worth trying.
 
 Start with [evolving card-game scores](#a01), [Hearthstone Minimax](#b01), [selective pruning](#c03), [hidden-hand sampling](#d01) and [training depth](#e01).
 
 | Section | Works | Local PDFs |
 |---|---:|---:|
 | [A · Card games and evolutionary optimization](#a01) | 18 | 12 |
-| [B · Card-game decisions and competition evidence](#b01) | 17 | 12 |
+| [B · Card-game decisions and competition evidence](#b01) | 17 | 14 |
 | [C · Minimax, ordering and selective search](#c01) | 13 | 8 |
 | [D · Hidden information and opponent models](#d01) | 12 | 8 |
 | [E · Evolving search and position scores](#e01) | 12 | 5 |
 | [F · Robust offline selection and diversity](#f01) | 5 | 5 |
-| [G · Evaluator training and statistical reliability](#g01) | 4 | 0 |
-| [H · Study design and uncertainty](#h01) | 7 | 0 |
-| [I · Game search, training budgets and replication](#i01) | 12 | 0 |
+| [G · Evaluator training and statistical reliability](#g01) | 4 | 2 |
+| [H · Study design and uncertainty](#h01) | 7 | 7 |
+| [I · Game search, training budgets and replication](#i01) | 12 | 12 |
 
-The expanded CSC 171 paper cites 53 works from 2017 through 2026. Section II groups the literature by question. Sections V and VI separate observations from their interpretation, and Section VII covers limitations.
+The expanded CSC 171 paper cites 53 works from 2017 through 2026. The [citation index](CSC-171/DOI.md) links 46 of these to local PDFs and identifies the seven remaining gaps. Section II groups the literature by question. Sections V and VI separate observations from their interpretation, and Section VII covers limitations.
 
 ## How to use the library
 
@@ -264,7 +264,7 @@ A preprint on sampled search with policy and value networks in Legends of Code a
 
 **[Monte Carlo Tree Search Experiments in Hearthstone](https://doi.org/10.1109/cig.2017.8080446)** (2017)
 
-André José Dos Santos, Pedro A. Santos, Francisco S. Melo · IEEE Conference on Computational Intelligence and Games (CIG) · **Reference only**
+André José Dos Santos, Pedro A. Santos, Francisco S. Melo · IEEE Conference on Computational Intelligence and Games (CIG) · [PDF](https://kot.rogacz.com/Projects/LOCM/literature/Santos2017MonteCarlo.pdf) · `PDF/B08-monte-carlo-tree-search-experiments-in.pdf`
 
 A stochastic search comparison for identical Hearthstone-like decisions. Equalize time and access to hidden state in any benchmark.
 
@@ -272,7 +272,7 @@ A stochastic search comparison for identical Hearthstone-like decisions. Equaliz
 
 **[Enhancing Monte Carlo Tree Search for Playing Hearthstone](https://doi.org/10.1109/cig.2019.8848034)** (2019)
 
-Jean Seong Bjorn Choe, Jong-Kook Kim · IEEE Conference on Games (CoG) · **Reference only**
+Jean Seong Bjorn Choe, Jong-Kook Kim · IEEE Conference on Games (CoG) · [PDF](https://ieee-cog.org/2019/papers/paper_257.pdf) · `PDF/B09-enhancing-monte-carlo-tree-search-for.pdf`
 
 An alternative search reference for experiments on selective exploration. Evaluate the existing Minimax beam under the same action cap first.
 
@@ -698,7 +698,7 @@ Uses game outcomes to evolve a position evaluator. The shogi representation diff
 
 **[Anytime Performance Assessment in Blackbox Optimization Benchmarking](https://doi.org/10.1109/TEVC.2022.3210897)** (2022)
 
-Nikolaus Hansen, Anne Auger, Dimo Brockhoff, Tea Tušar · IEEE Transactions on Evolutionary Computation · Reference only
+Nikolaus Hansen, Anne Auger, Dimo Brockhoff, Tea Tušar · IEEE Transactions on Evolutionary Computation · [PDF](https://inria.hal.science/hal-03814997/document) · `PDF/G02-anytime-performance-assessment-in-blackbox-optimization.pdf`
 
 Connects performance to computational effort. The paper compares the same evaluator after two training budgets and measures worker time separately from decision latency.
 
@@ -714,7 +714,7 @@ Examines stopping under distributional assumptions. The rotating training panel 
 
 **[Deep Reinforcement Learning at the Edge of the Statistical Precipice](https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html)** (2021)
 
-Rishabh Agarwal, Max Schwarzer, Pablo Samuel Castro, Aaron C. Courville, Marc Bellemare · Advances in Neural Information Processing Systems · Reference only
+Rishabh Agarwal, Max Schwarzer, Pablo Samuel Castro, Aaron C. Courville, Marc Bellemare · Advances in Neural Information Processing Systems · [PDF](https://proceedings.neurips.cc/paper_files/paper/2021/file/f514cec81cb148559cf475e7426eed5e-Paper.pdf) · `PDF/G04-deep-reinforcement-learning-at-the-edge.pdf`
 
 Shows why a small number of training runs warrants uncertainty estimates. The card study resamples matched deals within runs to preserve its own experimental design.
 
@@ -724,7 +724,7 @@ Shows why a small number of training runs warrants uncertainty estimates. The ca
 
 **[Overtuning in Hyperparameter Optimization](https://proceedings.mlr.press/v293/schneider25a.html)** (2025)
 
-Lennart Schneider, Bernd Bischl, Matthias Feurer · Proc. AutoML, PMLR 293 · Reference only
+Lennart Schneider, Bernd Bischl, Matthias Feurer · Proc. AutoML, PMLR 293 · [PDF](https://arxiv.org/pdf/2506.19540) · `PDF/H01-overtuning-in-hyperparameter-optimization.pdf`
 
 Repeated selection on noisy validation scores can mislead. Keep the final deals separate.
 
@@ -732,7 +732,7 @@ Repeated selection on noisy validation scores can mislead. Keep the final deals 
 
 **[Recent trends in the use of statistical tests for comparing swarm and evolutionary computing algorithms: Practical guidelines and a critical review](https://doi.org/10.1016/j.swevo.2020.100665)** (2020)
 
-J. Carrasco, S. García, M. M. Rueda, S. Das, F. Herrera · Swarm and Evolutionary Computation, vol. 54, 100665 · Reference only
+J. Carrasco, S. García, M. M. Rueda, S. Das, F. Herrera · Swarm and Evolutionary Computation, vol. 54, 100665 · [PDF](https://digibug.ugr.es/bitstream/handle/10481/68545/2002.09227.pdf) · `PDF/H02-recent-trends-in-the-use-of.pdf`
 
 Select comparisons that account for the common games and repeated training runs.
 
@@ -740,7 +740,7 @@ Select comparisons that account for the common games and repeated training runs.
 
 **[Benchmarking in Optimization: Best Practice and Open Issues](https://arxiv.org/abs/2007.03488)** (2020)
 
-Thomas Bartz-Beielstein et al. · arXiv preprint · Reference only
+Thomas Bartz-Beielstein et al. · arXiv preprint · [PDF](https://arxiv.org/pdf/2007.03488) · `PDF/H03-benchmarking-in-optimization-best-practice-and.pdf`
 
 Fix the benchmark and specify the comparison and cost measure.
 
@@ -748,7 +748,7 @@ Fix the benchmark and specify the comparison and cost measure.
 
 **[Deep Reinforcement Learning That Matters](https://doi.org/10.1609/aaai.v32i1.11694)** (2018)
 
-Peter Henderson et al. · Proc. AAAI · Reference only
+Peter Henderson et al. · Proc. AAAI · [PDF](https://arxiv.org/pdf/1709.06560) · `PDF/H04-deep-reinforcement-learning-that-matters.pdf`
 
 Replicate training across independent seeds and preserve implementation details.
 
@@ -756,7 +756,7 @@ Replicate training across independent seeds and preserve implementation details.
 
 **[Empirical Design in Reinforcement Learning](https://www.jmlr.org/papers/v25/23-0183.html)** (2024)
 
-Andrew Patterson, Samuel Neumann, Martha White, Adam White · Journal of Machine Learning Research, vol. 25, no. 318 · Reference only
+Andrew Patterson, Samuel Neumann, Martha White, Adam White · Journal of Machine Learning Research, vol. 25, no. 318 · [PDF](https://arxiv.org/pdf/2304.01315) · `PDF/H05-empirical-design-in-reinforcement-learning.pdf`
 
 Distinguish tuning and evaluation when designing agent experiments.
 
@@ -764,7 +764,7 @@ Distinguish tuning and evaluation when designing agent experiments.
 
 **[Application of the hierarchical bootstrap to multi-level data in neuroscience](https://pubmed.ncbi.nlm.nih.gov/33644783/)** (2020)
 
-Varun Saravanan, Gordon J. Berman, Samuel J. Sober · Neurons, Behavior, Data Analysis, and Theory, vol. 3, no. 5 · Reference only
+Varun Saravanan, Gordon J. Berman, Samuel J. Sober · Neurons, Behavior, Data Analysis, and Theory, vol. 3, no. 5 · [PDF](https://arxiv.org/pdf/2007.07797) · `PDF/H06-application-of-the-hierarchical-bootstrap-to.pdf`
 
 A methodological analogy for resampling training repetitions and then deals within each repetition.
 
@@ -772,7 +772,7 @@ A methodological analogy for resampling training repetitions and then deals with
 
 **[Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program)](https://www.jmlr.org/papers/v22/20-303.html)** (2021)
 
-Joelle Pineau et al. · Journal of Machine Learning Research, vol. 22 · Reference only
+Joelle Pineau et al. · Journal of Machine Learning Research, vol. 22 · [PDF](https://www.jmlr.org/papers/volume22/20-303/20-303.pdf) · `PDF/H07-improving-reproducibility-in-machine-learning-research.pdf`
 
 Archive code, settings and measured outcomes so readers can reconstruct the comparison.
 
@@ -782,7 +782,7 @@ Archive code, settings and measured outcomes so readers can reconstruct the comp
 
 **[OpenSpiel: A Framework for Reinforcement Learning in Games](https://arxiv.org/abs/1908.09453)** (2019)
 
-M. Lanctot et al. · arXiv preprint · Reference only
+M. Lanctot et al. · arXiv preprint · [PDF](https://arxiv.org/pdf/1908.09453) · `PDF/I01-openspiel-a-framework-for-reinforcement-learning.pdf`
 
 Game description and agent interface.
 
@@ -790,7 +790,7 @@ Game description and agent interface.
 
 **[Design and Implementation of TAG: A Tabletop Games Framework](https://arxiv.org/abs/2009.12065)** (2020)
 
-R. D. Gaina et al. · arXiv preprint · Reference only
+R. D. Gaina et al. · arXiv preprint · [PDF](https://arxiv.org/pdf/2009.12065) · `PDF/I02-design-and-implementation-of-tag-a.pdf`
 
 Common game models and comparable agents.
 
@@ -798,7 +798,7 @@ Common game models and comparable agents.
 
 **[The N-Tuple Bandit Evolutionary Algorithm for Game Agent Optimisation](https://arxiv.org/abs/1802.05991)** (2018)
 
-S. M. Lucas, J. Liu, and D. Perez-Liebana · arXiv preprint · Reference only
+S. M. Lucas, J. Liu, and D. Perez-Liebana · arXiv preprint · [PDF](https://arxiv.org/pdf/1802.05991) · `PDF/I03-the-n-tuple-bandit-evolutionary-algorithm.pdf`
 
 Noisy game-agent configuration search.
 
@@ -806,7 +806,7 @@ Noisy game-agent configuration search.
 
 **[Population Based Training of Neural Networks](https://arxiv.org/abs/1711.09846)** (2017)
 
-M. Jaderberg et al. · arXiv preprint · Reference only
+M. Jaderberg et al. · arXiv preprint · [PDF](https://arxiv.org/pdf/1711.09846) · `PDF/I04-population-based-training-of-neural-networks.pdf`
 
 Reuse of promising states during training.
 
@@ -814,7 +814,7 @@ Reuse of promising states during training.
 
 **[Hyperband: A Novel Bandit-Based Approach to Hyperparameter Optimization](https://www.jmlr.org/papers/v18/16-558.html)** (2018)
 
-L. Li et al. · Journal of Machine Learning Research, vol. 18, no. 185, pp. 1–52 · Reference only
+L. Li et al. · Journal of Machine Learning Research, vol. 18, no. 185, pp. 1–52 · [PDF](https://arxiv.org/pdf/1603.06560) · `PDF/I05-hyperband-a-novel-bandit-based-approach.pdf`
 
 Adaptive allocation of candidate evaluation budgets.
 
@@ -822,7 +822,7 @@ Adaptive allocation of candidate evaluation budgets.
 
 **[BOHB: Robust and Efficient Hyperparameter Optimization at Scale](https://proceedings.mlr.press/v80/falkner18a.html)** (2018)
 
-S. Falkner, A. Klein, and F. Hutter · Proc. ICML, PMLR 80 · Reference only
+S. Falkner, A. Klein, and F. Hutter · Proc. ICML, PMLR 80 · [PDF](https://arxiv.org/pdf/1807.01774) · `PDF/I06-bohb-robust-and-efficient-hyperparameter-optimization.pdf`
 
 Model-based search under multiple budgets.
 
@@ -830,7 +830,7 @@ Model-based search under multiple budgets.
 
 **[Hyperparameters in Reinforcement Learning and How To Tune Them](https://proceedings.mlr.press/v202/eimer23a.html)** (2023)
 
-T. Eimer, M. Lindauer, and R. Raileanu · Proc. ICML, PMLR 202, pp. 9104–9149 · Reference only
+T. Eimer, M. Lindauer, and R. Raileanu · Proc. ICML, PMLR 202, pp. 9104–9149 · [PDF](https://proceedings.mlr.press/v202/eimer23a/eimer23a.pdf) · `PDF/I07-hyperparameters-in-reinforcement-learning-and-how.pdf`
 
 Separate tuning and testing seeds.
 
@@ -838,7 +838,7 @@ Separate tuning and testing seeds.
 
 **[How Many Random Seeds? Statistical Power Analysis in Deep Reinforcement Learning Experiments](https://arxiv.org/abs/1806.08295)** (2018)
 
-C. Colas, O. Sigaud, and P.-Y. Oudeyer · arXiv preprint · Reference only
+C. Colas, O. Sigaud, and P.-Y. Oudeyer · arXiv preprint · [PDF](https://arxiv.org/pdf/1806.08295) · `PDF/I08-how-many-random-seeds-statistical-power.pdf`
 
 Training repetitions and statistical power.
 
@@ -846,7 +846,7 @@ Training repetitions and statistical power.
 
 **[Accounting for Variance in Machine Learning Benchmarks](https://proceedings.mlsys.org/paper_files/paper/2021/hash/0184b0cd3cfb185989f858a1d9f5c1eb-Abstract.html)** (2021)
 
-X. Bouthillier et al. · Proc. Machine Learning and Systems, vol. 3 · Reference only
+X. Bouthillier et al. · Proc. Machine Learning and Systems, vol. 3 · [PDF](https://arxiv.org/pdf/2103.03098) · `PDF/I09-accounting-for-variance-in-machine-learning.pdf`
 
 Sources of variability in benchmarking.
 
@@ -854,7 +854,7 @@ Sources of variability in benchmarking.
 
 **[Show Your Work: Improved Reporting of Experimental Results](https://doi.org/10.18653/v1/D19-1224)** (2019)
 
-J. Dodge et al. · Proc. EMNLP-IJCNLP, pp. 2185–2194 · Reference only
+J. Dodge et al. · Proc. EMNLP-IJCNLP, pp. 2185–2194 · [PDF](https://aclanthology.org/D19-1224.pdf) · `PDF/I10-show-your-work-improved-reporting-of.pdf`
 
 Validation performance as a function of computation.
 
@@ -862,7 +862,7 @@ Validation performance as a function of computation.
 
 **[Best practices for comparing optimization algorithms](https://arxiv.org/abs/1709.08242)** (2017)
 
-V. Beiranvand, W. Hare, and Y. Lucet · arXiv preprint · Reference only
+V. Beiranvand, W. Hare, and Y. Lucet · arXiv preprint · [PDF](https://arxiv.org/pdf/1709.08242) · `PDF/I11-best-practices-for-comparing-optimization-algorithms.pdf`
 
 Fair comparisons of optimization budgets.
 
@@ -870,6 +870,6 @@ Fair comparisons of optimization budgets.
 
 **[Alpha-Beta Pruning](https://isa-afp.org/entries/Alpha_Beta_Pruning.html)** (2024)
 
-T. Nipkow · Archive of Formal Proofs · Reference only
+T. Nipkow · Archive of Formal Proofs · [PDF](https://isa-afp.org/browser_info/current/AFP/Alpha_Beta_Pruning/document.pdf) · `PDF/I12-alpha-beta-pruning.pdf`
 
 Pruning guarantees for fixed game trees.
