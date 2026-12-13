@@ -1,7 +1,9 @@
 """Recompute the CSC 171 tables from the archived experiment and verify the Word file."""
 import csv
+import hashlib
 import io
 import json
+import re
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -10,7 +12,6 @@ import zipfile
 PAPERS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PAPERS / "phase6"))
 import analyze
-import hashlib
 import replication
 
 
@@ -90,7 +91,76 @@ def tables(summary, panels):
     for root in sorted({r["root"] for r in rows}):
         _, delta = subset([r for r in rows if r["root"] != root], 3456)
         sensitivity.append([root, *delta])
-    return [presets, outcomes, gains, cases, repeats, timing, costs, opening, sensitivity]
+    prior = [
+        ["Study", "Search target", "Comparison"],
+        ["Miernik [1]", "Evaluator", "Form and opponent"],
+        ["García-Sánchez [2]", "Agent settings", "Peer victories"],
+        ["Dash [19]", "Minimax weights", "Learning from play"],
+        ["Lucas [23]", "Agent settings", "Noisy evaluations"],
+        ["Li [39]", "Hyperparameters", "Resource allocation"],
+        ["This study", "Six weights", "Gain and cost"],
+    ]
+    hardware = [
+        ["Component", "Configuration"],
+        ["Processor", "AMD Ryzen 7 7730U"],
+        ["Cores / logical processors", "8 / 16"],
+        ["Installed memory", "16 GiB"],
+        ["Operating system", "Windows 11, build 26300"],
+        ["Godot", "4.7.2 stable, ed1daf0bf"],
+        ["Simulation", "Headless, fixed 60 Hz"],
+        ["Parallel jobs", "Up to 14 workers"],
+    ]
+    variables = [
+        ["Role", "Measure or condition"],
+        ["Treatment", "Standard, one or three cycles"],
+        ["Reference", "Random legal play"],
+        ["Primary outcome", "Win on a matched assignment"],
+        ["Cost", "Worker time by cycle"],
+        ["Diagnostics", "Latency and tactical flags"],
+        ["Controls", "Deck, stats, rules, test budget"],
+        ["Case", "School and realm"],
+        ["Replication", "Training seed"],
+    ]
+    settings = [
+        ["Setting", "Value", "Purpose"],
+        ["Population", "6", "Bound per-cycle cost"],
+        ["Generations", "10", "Fixed search length"],
+        ["Elite count", "2", "Retain leading vectors"],
+        ["Tournament", "3", "Sample parents"],
+        ["Mutation SD", "0.14", "Vary each weight"],
+        ["Weights", "0.1–2.0", "Bound coefficients"],
+        ["Training cap", "900", "Screen candidates"],
+        ["Test cap", "16,000", "Evaluate final play"],
+    ]
+    samples = [["Stage", "Original", "Added", "Total"]]
+    counts = {}
+    for file in ("evidence.zip", "repeats-4-5.zip"):
+        with zipfile.ZipFile(PAPERS / "phase6" / file) as z:
+            reports = [json.loads(z.read(key))["report"] for key in z.namelist()
+                       if key.endswith("/checkpoint.json") and "/cycle-" in key]
+            counts[file] = [
+                720 * len(reports), 48 * len(reports),
+                sum(v["games"] for job in reports for v in job["test"].values() if isinstance(v, dict)),
+                16 * sum(k.endswith("/result.json") for k in z.namelist()),
+            ]
+    for name, (original, extra) in zip(("Training", "Validation", "Checkpoint", "Held out", "Total"),
+                                       zip(*[v + [sum(v)] for v in counts.values()])):
+        samples.append([name, f"{original:,}", f"{extra:,}", f"{original + extra:,}"])
+    cost = {int(k): v["minimum_hours"] for k, v in summary["training_by_cycle"].items()}
+    efficiency = [["Measure", "Cycle 1", "Cycles 2–3"]]
+    first, later = cost[1], cost[2] + cost[3]
+    g1, g2 = rates["CB_pp"], rates["DC_pp"]
+    runs = len(locked)
+    for name, x, y, prefix in [
+        ("Gain (points)", g1, g2, ""),
+        ("Total hours", first, later, "≥"),
+        ("Minutes per run", first * 60 / runs, later * 60 / runs, "≥"),
+        ("Minutes per point", first * 60 / (runs * g1), later * 60 / (runs * g2), "≥"),
+        ("Points per hour", runs * g1 / first, runs * g2 / later, "≤"),
+    ]:
+        efficiency.append([name, f"{x:.2f}", prefix + f"{y:.2f}"])
+    return [prior, presets, hardware, variables, settings, samples, outcomes, gains, cases,
+            repeats, timing, costs, opening, sensitivity, efficiency]
 
 
 def read_tables(document):
@@ -103,9 +173,30 @@ def read_tables(document):
             for table in body.findall(".//w:tbl", ns)]
 
 
+def check_manuscript(paper):
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    with zipfile.ZipFile(paper) as archive:
+        tree = ET.fromstring(archive.read("word/document.xml"))
+    paragraphs = ["".join(t.text or "" for t in p.findall(".//w:t", ns))
+                  for p in tree.findall(".//w:p", ns)]
+    text = "\n".join(paragraphs)
+    if any(marker in text for marker in ("\ufffd", "\u00e2\u02c6", "\u00e2\u20ac", "\u00c3")):
+        raise ValueError("Check for damaged Unicode in manuscript")
+    body, refs = text.split("\nREFERENCES\n")
+    cited = {int(n) for group in re.findall(r"\[([0-9, ]+)\]", body) for n in group.split(",")}
+    numbered = [int(n) for n in re.findall(r"^\[(\d+)\]", refs, re.M)]
+    if numbered != list(range(1, 54)) or cited != set(numbered):
+        raise ValueError("Missing or unused reference")
+    if len(tree.findall(".//w:drawing", ns)) != 9 or len(re.findall(r"^Fig\. \d+\.", body, re.M)) != 9:
+        raise ValueError("Expected nine illustrations and captions")
+    if len(re.findall(r"^Algorithm \d+", body, re.M)) != 3:
+        raise ValueError("Expected three numbered algorithms")
+
+
 if __name__ == "__main__":
     paper, = (PAPERS / "CSC-171").glob("ERDT*.docx")
+    check_manuscript(paper)
     expected = pooled()
     if read_tables(paper) != expected:
         raise SystemExit("The paper tables differ from the archived analysis.")
-    print(f"All {len(expected)} tables match the archived settings, training records and game analysis.")
+    print(f"All {len(expected)} tables match the reference layouts and recalculated experimental results.")

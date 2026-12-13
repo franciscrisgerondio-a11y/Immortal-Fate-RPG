@@ -8,6 +8,8 @@ The search probe describes revision `79df295`. Later school tuning changed comba
 
 **Minimax chooses moves in live combat. The genetic algorithm trains offline.** The CSC 171 experiment holds the action budget constant and measures decision time separately. Earlier campaign measurements remain available for gameplay review.
 
+Table XV of the [revised paper](CSC-171/) reports cost per training run. Each percentage point required 13.92 worker-minutes initially and at least 23.52 during continuation. This roughly 69% increase uses the recorded lower bound. It describes the tested hardware and schedule. The [method guide](phase7/README.md#evidence-and-source-checks) maps the four questions to the results.
+
 ## How prior work informs the comparison
 
 Section II links [outcome-based learning](README.md#g01) to the six-weight Minimax evaluator. [Deck optimization](README.md#a08) changes the cards under study, while this experiment fixes them. [Noisy evaluations](README.md#f03) motivate separate validation. The [budget and reliability studies](README.md#g02) explain why the lower gain per worker-hour cannot identify an optimal stopping point and why many deals still leave uncertainty about training across seeds.

@@ -6,6 +6,8 @@ Across **17,280 held-out games**, win rates were 18.87% for random play, 53.77% 
 
 [Five-repetition results](five-repeats.json) contain the extension alone under `replication` and the complete sample under `pooled`. The [paper verifier](../phase7/check_paper.py) recomputes both from the two archives. Findings apply to simulated play in nine cases.
 
+Table XV in the [manuscript](../CSC-171/) divides each stage’s mean worker-minutes across 45 runs by the pooled gain in percentage points. Cycle one required 13.92 minutes per point per run and the next two required at least 23.52. These are descriptive ratios. The comparable rates are 4.31 and at most 2.55 points per mean worker-hour. Two interrupted jobs make the later stage’s recorded duration a lower bound.
+
 ## Original three-repetition analysis
 
 **Yes, on average across the nine cases tested.** Minimax won 60.73% of its games after three training cycles, 57.14% after one and 53.78% with the original weights. The extra two cycles yielded **93 more wins in 2,592 matched games** at a cost of at least **33.86 additional worker-hours** across 27 training runs.

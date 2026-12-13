@@ -8,11 +8,18 @@ Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offli
 
 ## Paper revision
 
-The [expanded manuscript](../Papers/README.md) covers eight sections. It separates the literature review from the theoretical framework, gives the method in Section IV, and distinguishes results, interpretation and limitations. The 41 references date from 2017 to 2026. Six figures explain the search, sampling design and findings. Three algorithms describe the decision rule, evolution and bootstrap.
+The [expanded manuscript](../Papers/README.md) covers eight sections. It separates the literature review from the theoretical framework, gives the method in Section IV, and distinguishes results, interpretation and limitations. The 53 references date from 2017 to 2026. Nine figures explain the search, sampling design and findings. Three algorithms describe the decision rule, evolution and bootstrap.
 
-The nine verified tables include two additional checks on the existing observations. Opening order and sensitivity to one omitted repetition help explain how the average is formed. The additional audit added 18 training histories.
+The 15 verified tables include two additional checks on the existing observations. Opening order and sensitivity to one omitted repetition help explain how the average is formed. The additional audit added 18 training histories.
 
 The [additional repetitions](testing.md#additional-repetitions) passed the audit beyond the time cutoff for a further pair. Paper revision phases 4–6 are complete. The manuscripts report both the original and additional estimates and use all 17,280 games in the pooled analysis.
+
+### Eight-stage manuscript review
+
+- [x] State the research contribution and four questions. Compare related methods and check the bibliography.
+- [x] Verify the search, status and tactical equations against the implementation. Document settings, hardware and independent repetitions.
+- [x] Recalculate the results and normalized costs. Relate each finding to its question and distinguish limitations by type.
+- [x] Review wording, inspect both editions, verify the tables and document remaining uncertainty. The aspirational rating requires independent assessment.
 
 ## Playing strength experiment
 
@@ -119,7 +126,7 @@ The [study runner](../tools/study_runner.py) uses up to 14 workers for independe
 
 - [x] Remove battle graphics from fast campaign and quest tests, allow deferred operations to finish, and exercise 1,500 rapid fights. Keep the animated path for presentation checks.
 - [x] [Audit the pre-deployment reruns](testing.md#phase-7-release-review) for all three endings and the extended single-save route. All endings passed. The saved quest run verified 47 rewards. [The remaining 49](../Papers/phase7/README.md#verified-reruns-before-installing-trained-rivals) include 43 attempts with full school slots and six that reached the retry limit.
-- [x] Check the CSC 171 paper against the supplied format, including author details, section order, filename and nine tables. Submission remains with the author.
+- [x] Check the CSC 171 paper against the supplied format, including author details, section order, filename and 15 tables. Submission remains with the author.
 
 - [x] Complete the separate [rival balance review](../Papers/phase7/README.md#rival-balance-review) and verify the four installed Sword and Earth profiles at realms 1 and 9.
 

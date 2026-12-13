@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Revised the CSC 171 Word and PDF manuscripts across eight review stages. The paper now connects four research questions to the measured results, explains the implemented evaluator and search limits, and compares training costs per run. Added 12 references, three figures and six tables. Updated the library and verification instructions for all 15 tables. No gameplay or experimental outcomes changed.
+
 - Completed the five-repetition CSC 171 analysis and revised both manuscripts. The two additional repetitions passed the audit. The paper reports 17,280 matched games, updated win rates, uncertainty and costs, and explains how the new results change the interpretation for Earth and Fire. Archived the extension separately and updated the verifier to reproduce both samples and all nine tables.
 
 - Replaced Figure 4’s repeated game counts with a diagram connecting a shared deal to 16 games, paired win-rate differences and 95% intervals in both CSC 171 manuscripts.

@@ -12,7 +12,7 @@ Section IV.A of the CSC 171 paper identifies Immortal Fate as an unreleased rese
 
 **Evaluating the Performance Gains and Computational Cost of Repeated Genetic Optimization of Minimax in a Turn-Based Card Battle Game** compares standard Minimax with one and three cycles of offline genetic training in Immortal Fate. The [four objectives](../doc/research_roadmap.md#playing-strength-experiment) cover playing strength, the incremental gain from further training, variation across schools and realms, and computational cost.
 
-The original [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all nine paper tables.
+The original [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all 15 paper tables.
 
 **CSC 171 – Introduction to Artificial Intelligence** · [Editable Word file](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.docx) · [Full PDF](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.pdf) · [Findings and scope](SUMMARY.md#csc-171-training-results)
 
@@ -22,7 +22,7 @@ The search probe describes revision `79df295`. Later school tuning changed comba
 
 [Findings](SUMMARY.md) · [Comparison with the game](COMPARISON.md) · [Catalog as CSV](catalog.csv) · [Combat AI guide](../doc/combat_ai.md) · [Phase 1 report](phase1/README.md) · [Phase 2 protocol](phase2/README.md)
 
-Updated 13 December 2026. The library covers **88 works**. Of these, **50** have a local PDF and **38** have a reference link only. Each note identifies a connection to the game or an experiment worth trying.
+Updated 13 December 2026. The library covers **100 works**. Of these, **50** have a local PDF and **50** have a reference link only. Each note identifies a connection to the game or an experiment worth trying.
 
 Start with [evolving card-game scores](#a01), [Hearthstone Minimax](#b01), [selective pruning](#c03), [hidden-hand sampling](#d01) and [training depth](#e01).
 
@@ -36,8 +36,9 @@ Start with [evolving card-game scores](#a01), [Hearthstone Minimax](#b01), [sele
 | [F · Robust offline selection and diversity](#f01) | 5 | 5 |
 | [G · Evaluator training and statistical reliability](#g01) | 4 | 0 |
 | [H · Study design and uncertainty](#h01) | 7 | 0 |
+| [I · Game search, training budgets and replication](#i01) | 12 | 0 |
 
-The expanded CSC 171 paper cites 41 works from 2017 through 2026. Section II groups the literature by question. Sections V and VI separate observations from their interpretation, and Section VII covers limitations.
+The expanded CSC 171 paper cites 53 works from 2017 through 2026. Section II groups the literature by question. Sections V and VI separate observations from their interpretation, and Section VII covers limitations.
 
 ## How to use the library
 
@@ -772,3 +773,101 @@ A methodological analogy for resampling training repetitions and then deals with
 Joelle Pineau et al. · Journal of Machine Learning Research, vol. 22 · Reference only
 
 Archive code, settings and measured outcomes so readers can reconstruct the comparison.
+
+## I · Game search, training budgets and replication
+
+### I01
+
+**[OpenSpiel: A Framework for Reinforcement Learning in Games](https://arxiv.org/abs/1908.09453)** (2019)
+
+M. Lanctot et al. · arXiv preprint · Reference only
+
+Game description and agent interface.
+
+### I02
+
+**[Design and Implementation of TAG: A Tabletop Games Framework](https://arxiv.org/abs/2009.12065)** (2020)
+
+R. D. Gaina et al. · arXiv preprint · Reference only
+
+Common game models and comparable agents.
+
+### I03
+
+**[The N-Tuple Bandit Evolutionary Algorithm for Game Agent Optimisation](https://arxiv.org/abs/1802.05991)** (2018)
+
+S. M. Lucas, J. Liu, and D. Perez-Liebana · arXiv preprint · Reference only
+
+Noisy game-agent configuration search.
+
+### I04
+
+**[Population Based Training of Neural Networks](https://arxiv.org/abs/1711.09846)** (2017)
+
+M. Jaderberg et al. · arXiv preprint · Reference only
+
+Reuse of promising states during training.
+
+### I05
+
+**[Hyperband: A Novel Bandit-Based Approach to Hyperparameter Optimization](https://www.jmlr.org/papers/v18/16-558.html)** (2018)
+
+L. Li et al. · Journal of Machine Learning Research, vol. 18, no. 185, pp. 1–52 · Reference only
+
+Adaptive allocation of candidate evaluation budgets.
+
+### I06
+
+**[BOHB: Robust and Efficient Hyperparameter Optimization at Scale](https://proceedings.mlr.press/v80/falkner18a.html)** (2018)
+
+S. Falkner, A. Klein, and F. Hutter · Proc. ICML, PMLR 80 · Reference only
+
+Model-based search under multiple budgets.
+
+### I07
+
+**[Hyperparameters in Reinforcement Learning and How To Tune Them](https://proceedings.mlr.press/v202/eimer23a.html)** (2023)
+
+T. Eimer, M. Lindauer, and R. Raileanu · Proc. ICML, PMLR 202, pp. 9104–9149 · Reference only
+
+Separate tuning and testing seeds.
+
+### I08
+
+**[How Many Random Seeds? Statistical Power Analysis in Deep Reinforcement Learning Experiments](https://arxiv.org/abs/1806.08295)** (2018)
+
+C. Colas, O. Sigaud, and P.-Y. Oudeyer · arXiv preprint · Reference only
+
+Training repetitions and statistical power.
+
+### I09
+
+**[Accounting for Variance in Machine Learning Benchmarks](https://proceedings.mlsys.org/paper_files/paper/2021/hash/0184b0cd3cfb185989f858a1d9f5c1eb-Abstract.html)** (2021)
+
+X. Bouthillier et al. · Proc. Machine Learning and Systems, vol. 3 · Reference only
+
+Sources of variability in benchmarking.
+
+### I10
+
+**[Show Your Work: Improved Reporting of Experimental Results](https://doi.org/10.18653/v1/D19-1224)** (2019)
+
+J. Dodge et al. · Proc. EMNLP-IJCNLP, pp. 2185–2194 · Reference only
+
+Validation performance as a function of computation.
+
+### I11
+
+**[Best practices for comparing optimization algorithms](https://arxiv.org/abs/1709.08242)** (2017)
+
+V. Beiranvand, W. Hare, and Y. Lucet · arXiv preprint · Reference only
+
+Fair comparisons of optimization budgets.
+
+### I12
+
+**[Alpha-Beta Pruning](https://isa-afp.org/entries/Alpha_Beta_Pruning.html)** (2024)
+
+T. Nipkow · Archive of Formal Proofs · Reference only
+
+Pruning guarantees for fixed game trees.
