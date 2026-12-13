@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Revised the [short CSC 171 paper](../Papers/CSC-171/Short/) in Word and PDF to use an impersonal academic style. The abstract states the objective, methods, findings and uncertainty directly. The introduction presents four research objectives. The full edition and experimental results are unchanged.
+
 - Added a separate seven-page [CSC 171 short edition](../Papers/CSC-171/Short/) in Word and PDF with 22 references, six tables, three figures and one algorithm. The [reference index](../Papers/CSC-171/DOI.md) maps its citations to the full bibliography. The original manuscripts and experiment remain unchanged.
 
 - Removed the affiliation and email superscripts, asterisk and corresponding-author line from the single-author CSC 171 paper in Word and PDF. The name, institution, address and both email addresses remain.
