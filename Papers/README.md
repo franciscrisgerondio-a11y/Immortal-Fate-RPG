@@ -1,5 +1,7 @@
 # Research library for combat AI
 
+Sections II.A and II.C of the [paper](CSC-171/) explain how earlier work informs the choice of algorithms and how the game supplies the starting weights. The [implementation notes](phase7/README.md#parameter-sources) identify the relevant code.
+
 The [revised paper](CSC-171/) reports the three original training repetitions. The [additional repetitions](phase6/README.md#independent-repetitions) have separate records pending verification.
 
 Section II.D of the CSC 171 paper identifies Immortal Fate as an unreleased research prototype. The experiment measures simulated combat performance and training cost. It does not assess player experience.

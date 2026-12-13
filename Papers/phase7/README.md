@@ -6,6 +6,10 @@ The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Th
 
 The first manuscript revision links work on evaluator design and opponent selection to the cost of continuing training. Section II.D identifies Immortal Fate as an unreleased turn-based card battle game used as a research prototype. The conclusion limits the findings to simulation. The [additional repetitions](../phase6/README.md#independent-repetitions) are separate from the seven verified tables.
 
+## Parameter sources
+
+For the second manuscript revision, compare Table I with the presets in [profiles.gd](../../ai/profiles.gd) and the default tactics in [EnemyGenome](../../definitions/enemyGenome.gd). Section II.C follows the [Minimax evaluation](../../ai/minimaxAgent.gd). The 25% threshold and half coefficient on usable Qi remain fixed across groups. The [offline GA](../../ai/geneticAlgorithm.gd) evaluates each candidate on the same panel and deals within a generation. The paper uses these implementation choices to explain the comparison without claiming that the cited studies established the numerical values.
+
 ## Rival balance review
 
 The [release record](rival_release.json) covers 3,536 validation games and 1,352 final games outside the paper. Seed 205001 supplied separate validation and test deals. Each of 25 distinct trained alternatives and nine presets played 104 validation games against twelve school baselines and the incumbent. Two Fire 9 repeats retained the preset and needed no duplicate comparisons. We locked the selections before testing. The final games covered all nine presets and the four selected rivals.

@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Completed Phase 2 of the [paper revision](research_roadmap.md#paper-revision) in Word and PDF. Sections II.A and II.C explain the limits of Minimax with hidden hands, why training uses game outcomes, and how the six weights relate to fixed combat rules. The experiment and results are unchanged.
+
 - Added [two independent research repetitions](testing.md#additional-repetitions) with a time-based decision on a second pair. Each pair uses a separate audit and leaves the original results and live opponents unchanged.
 - Revised the CSC 171 abstract, introduction, methodology and conclusion in Word and PDF. [Paper revision Phase 1](research_roadmap.md#paper-revision) connects earlier card game research to the cost of further training and limits claims to simulated play.
 
