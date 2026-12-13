@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Clarified the fixed tactical score, genetic training parameters and search budgets in the [short CSC 171 paper](../Papers/CSC-171/Short/). Section IV.F identifies the implementation, evidence archives and checks for reproducing the reported results.
+
 - Added the basis for victory-based fitness directly before the equation in Section III.C of the short CSC 171 paper. The text distinguishes the cited studies from the choice of 12 games per candidate and explains why converting wins to percentages preserves the ranking. The full paper already cites both studies in Section III.D.
 
 - Revised the [short CSC 171 paper](../Papers/CSC-171/Short/) in Word and PDF to use an impersonal academic style. The abstract states the objective, methods, findings and uncertainty directly. The introduction presents four research objectives. The full edition and experimental results are unchanged.

@@ -1,5 +1,7 @@
 # Phase 7 · Campaign review and CSC 171 paper
 
+In the short paper, Section III.B explains the fixed tactical adjustment in [Minimax](../../ai/minimaxAgent.gd). Sections IV.B–C explain the search and training budgets. The [mutation routine](../../ai/geneticAlgorithm.gd) perturbs every offspring weight with Gaussian noise of standard deviation 0.14. Section IV.F identifies the archives and the verification procedure. Run `python Papers/phase7/check_paper.py` from the project root and compare the short tables to their full-paper counterparts below.
+
 The short paper explains the basis for GA fitness in Section III.C and the full paper covers it in Section III.D. Both cite Miernik and Kowalski [1] on training opponents and García-Sánchez et al. [2] on counting victories. The 12-game panel is specific to this experiment.
 
 The [short edition](../CSC-171/Short/) presents the four research questions as objectives and reports the paired outcomes, computing costs and limitations. Its Tables I–VI correspond to Tables II, VII, VIII, X, IX and XV in the full paper. Its Figures 1–3 correspond to Figures 3, 7 and 9. The short algorithm summarizes training and validation. The detailed verification instructions below refer to the full edition.
