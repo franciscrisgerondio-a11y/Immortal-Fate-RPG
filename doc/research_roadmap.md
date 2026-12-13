@@ -1,6 +1,6 @@
 # Combat AI research roadmap
 
-**Phase 7 review, 13 December 2026.** The [nine-case analysis](../Papers/phase6/README.md) favors three cycles for fixed-budget playing strength. The gain over one cycle was 3.59 percentage points (95% paired interval 1.50 to 6.17). A subsequent [balance review](../Papers/phase7/README.md#rival-balance-review) qualified four rival profiles. All nine [paper tables](../Papers/README.md) reproduce from the archived evidence.
+**Phase 7 review, 13 December 2026.** The [nine-case analysis](../Papers/phase6/README.md) favors three cycles for fixed-budget playing strength. The gain over one cycle was 3.54 percentage points across five repetitions (95% paired interval 1.85 to 5.49). A subsequent [balance review](../Papers/phase7/README.md#rival-balance-review) qualified four rival profiles. All nine [paper tables](../Papers/README.md) reproduce from the archived evidence.
 
 The [automatic handoff](testing.md#automatic-phase-handoff) starts Phase 4 after the complete baseline passes its audit. It starts Phase 5 after verifying all nine pilot cases and timing a ten-generation cycle. Phase 5 locks all 27 trained sets of profiles before playing the 10,368 evaluation games.
 
@@ -10,9 +10,9 @@ Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offli
 
 The [expanded manuscript](../Papers/README.md) covers eight sections. It separates the literature review from the theoretical framework, gives the method in Section IV, and distinguishes results, interpretation and limitations. The 41 references date from 2017 to 2026. Six figures explain the search, sampling design and findings. Three algorithms describe the decision rule, evolution and bootstrap.
 
-The nine original-data tables include two additional checks on the existing observations. Opening order and sensitivity to one omitted repetition help explain how the average is formed. Only a separately audited replication can add independent training histories.
+The nine verified tables include two additional checks on the existing observations. Opening order and sensitivity to one omitted repetition help explain how the average is formed. The additional audit added 18 training histories.
 
-The [additional repetitions](testing.md#additional-repetitions) started on 13 December 2026. Two more repetitions qualify only if the first pair passes its audit within 4 hours 16 minutes. Keep the three-repeat analysis intact. After the audit, report the extension separately and check whether the pooled estimate and uncertainty change before revising the results.
+The [additional repetitions](testing.md#additional-repetitions) passed the audit beyond the time cutoff for a further pair. Paper revision phases 4–6 are complete. The manuscripts report both the original and additional estimates and use all 17,280 games in the pooled analysis.
 
 ## Playing strength experiment
 
@@ -111,7 +111,7 @@ The [study runner](../tools/study_runner.py) uses up to 14 workers for independe
 - [x] Test all 81 B, C and D profile loads in a temporary build. Verify safe fallback, live Minimax selection and 324 timed opening decisions.
 - [x] Verify Defy, Bind and Obey in separate nine-chapter campaigns, check the deadline failure and test all 96 request conditions. Distinguish prepared tests, naturally earned rewards and human playtests in the [coverage report](../Papers/phase7/README.md#campaign-and-quest-coverage).
 - [x] Review [deployment eligibility](combat_ai.md#reports-and-deployment). No research checkpoint qualified for release. Preserve all current presets and update the [player guide](ai_workflow.html) and [changelog](CHANGELOG.md#unreleased).
-- [x] Complete the CSC 171 paper with the methods, parameter justification, 10,368 held-out games, training recommendation and limitations. [Verify the tables](testing.md#phase-7-release-review) against the archived analysis.
+- [x] Complete the CSC 171 paper with the methods, parameter justification, 17,280 held-out games, training recommendation and limitations. [Verify the tables](testing.md#phase-7-release-review) against the archived analysis.
 
 **Scope.** The paper reports simulated playing strength. Human difficulty remains unmeasured. The other nine schools appeared as opponents only.
 

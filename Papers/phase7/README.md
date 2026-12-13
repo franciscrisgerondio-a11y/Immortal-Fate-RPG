@@ -2,9 +2,9 @@
 
 **Release decision, 13 December 2026.** The initial study retained all presets. A separate [rival balance review](#rival-balance-review) subsequently qualified four trained profiles for gameplay. Minimax chooses moves during play. The GA runs offline.
 
-The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Three cycles produced the highest average win rate in the nine tested cases. The [game's promotion rules](../../doc/combat_ai.md#reports-and-deployment) also consider distance from a 50% rival win rate, fight length, tactics and resource use. A proposal needs a full balance run on the standard opponent panel. The [trainer](../../tools/trainCombat.gd) marked all 81 research checkpoints unapproved. The research results alone cannot qualify any of them for campaign use.
+The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Three cycles produced the highest average win rate in the nine tested cases. The [game's promotion rules](../../doc/combat_ai.md#reports-and-deployment) also consider distance from a 50% rival win rate, fight length, tactics and resource use. A proposal needs a full balance run on the standard opponent panel. The [trainer](../../tools/trainCombat.gd) marked all 81 original research checkpoints unapproved. The research results alone cannot qualify any of them for campaign use.
 
-The first manuscript revision links work on evaluator design and opponent selection to the cost of continuing training. Section IV.A identifies Immortal Fate as an unreleased turn-based card battle game used as a research prototype. The conclusion limits the findings to simulation. The [additional repetitions](../phase6/README.md#independent-repetitions) are separate from the nine verified tables.
+The manuscript links work on evaluator design and opponent selection to the cost of continuing training. Section IV.A identifies Immortal Fate as an unreleased turn-based card battle game used as a research prototype. The conclusion limits the findings to simulation. The [additional repetitions](../phase6/README.md#independent-repetitions) are included in the five-repetition analysis.
 
 Sections II and VI compare the observed training gains with [prior work](../README.md#g01) on evaluator design, simulation costs, noisy selection and uncertainty. The expanded manuscript has 41 references, six figures and three algorithms.
 
@@ -22,18 +22,18 @@ Algorithms 1–3 appear on pages 6–7. Each opens with a ruled heading, followe
 
 Section III.D connects the choice of fitness to [victory counts in Hearthstone](https://arxiv.org/pdf/2410.19681) and [opponent selection in Legends of Code and Magic](https://arxiv.org/pdf/2105.01115). The 12-game panel is a study design choice. The same denominator preserves the ranking by wins within a generation. Use held-out games to assess performance on new deals.
 
-Use the [archived experiment](../phase6/evidence.zip) for the paper. The additional repetitions have separate manifests.
+The [original](../phase6/evidence.zip) and [additional](../phase6/repeats-4-5.zip) archives have separate manifests. Run `python Papers/phase7/check_paper.py` to reproduce the [combined analysis](../phase6/five-repeats.json) and all nine tables.
 
 | Section | What to check | Evidence |
 |---|---|---|
-| IV.A–D | Nine cases × three independent seeds × three consecutive cycles = 81 cycles. Each cycle uses six candidates × ten generations × 12 games = 720 training games. | [Protocol](../phase2/medium.json) and [GA](../../ai/geneticAlgorithm.gd) |
+| IV.A–D | Nine cases × five independent seeds × three consecutive cycles = 135 cycles. Each cycle uses six candidates × ten generations × 12 games = 720 training games. | [Protocol](../phase2/medium.json) and [GA](../../ai/geneticAlgorithm.gd) |
 | IV.F | Sum worker durations, including validation and checkpoint tests. Divide cycle one hours by the C minus B gain and combined cycle two and three hours by the D minus C gain. Use unrounded percentage points. Interrupted attempts contribute only through their last confirmed save. | [Cost reconstruction](../phase6/analyze.py) |
-| IV.D | The 648 held-out deals each cover four policies, two seats and two opening assignments. Check the winner against remaining health and the round limit. | [Schedule and outcome checks](../../tools/study_runner.py) |
+| IV.D | The 1,080 held-out deals each cover four policies, two seats and two opening assignments. Check the winner against remaining health and the round limit. | [Schedule and outcome checks](../../tools/study_runner.py) |
 | IV.E | Resample repeats and then deals within each case and opponent. Keep all 16 games per deal together. Use seed 171 and 10,000 draws. | [Bootstrap implementation](../phase6/analyze.py) and [verification commands](../../doc/testing.md#phase-6-statistical-analysis) |
 
 ## Parameter sources
 
-For the second manuscript revision, compare Table I with the presets in [profiles.gd](../../ai/profiles.gd) and the default tactics in [EnemyGenome](../../definitions/enemyGenome.gd). Section III.B follows the [Minimax evaluation](../../ai/minimaxAgent.gd). The 25% threshold and half coefficient on usable Qi remain fixed across groups. The [offline GA](../../ai/geneticAlgorithm.gd) evaluates each candidate on the same panel and deals within a generation. The paper uses these implementation choices to explain the comparison without claiming that the cited studies established the numerical values.
+Compare Table I with the presets in [profiles.gd](../../ai/profiles.gd) and the default tactics in [EnemyGenome](../../definitions/enemyGenome.gd). Section III.B follows the [Minimax evaluation](../../ai/minimaxAgent.gd). The 25% threshold and half coefficient on usable Qi remain fixed across groups. The [offline GA](../../ai/geneticAlgorithm.gd) evaluates each candidate on the same panel and deals within a generation. The paper uses these implementation choices to explain the comparison without claiming that the cited studies established the numerical values.
 
 ## Rival balance review
 
@@ -104,8 +104,8 @@ The pilot won all 840 attempts for those six requests and earned no qualifying p
 
 ## Published results
 
-The [expanded paper and editable file](../README.md) report 10,368 held-out games, with 2,592 per group. Table I gives the original evaluation weights. Tables II and III show outcomes, paired reversals, net wins and uncertainty. Tables IV and V show the nine cases and three repeats. Tables VI and VII cover tactics, latency and training costs. The preliminary Blade subset, training games, campaign runs and timed opening probes are excluded from the win rates.
+The [expanded paper and editable file](../README.md) report 17,280 held-out games, with 4,320 per group. Table I gives the original evaluation weights. Tables II and III show outcomes, paired reversals, net wins and uncertainty. Tables IV and V show the nine cases and five repeats. Tables VI and VII cover tactics, latency and training costs. The preliminary Blade subset, training games, campaign runs and timed opening probes are excluded from the win rates.
 
-Section VI.C discusses Earth's diminishing returns and Sword's persistent weakness against Earth at realm 9. The [matchup records](../phase6/results.csv) show three Sword wins in 24 games for each Minimax policy. The paper treats interactions between weights, available actions and opposing play as a possible explanation that needs further testing.
+Section VI.C discusses how the estimate for Earth changed after replication and Sword's persistent weakness against Earth at realm 9. The [pooled matchup records](../phase6/five-repeats.json) show seven Sword wins in 40 games for each Minimax policy. The paper treats interactions between weights, available actions and opposing play as a possible explanation that needs further testing.
 
-The [table check](check_paper.py) rebuilds all nine tables from the [frozen evidence](../phase6/evidence.zip) and compares each cell with the Word document. The revised title, abstract, introduction and conclusion emphasize performance gains and computational cost. Word and PDF share the same text, figures and data. Pagination can differ between renderers. Tables VIII and IX show wins by opening role and the paired differences when omitting each training repetition. Both are descriptive checks on the original assignments. See the [reproduction commands](../../doc/testing.md#phase-7-release-review).
+The [table check](check_paper.py) rebuilds all nine tables from both frozen archives and compares each cell with the Word document. The revised title, abstract, introduction and conclusion emphasize performance gains and computational cost. Word and PDF share the same text, figures and data. Pagination can differ between renderers. Tables VIII and IX show wins by opening role and the paired differences when omitting each training repetition. Both are descriptive checks on the pooled assignments. See the [reproduction commands](../../doc/testing.md#phase-7-release-review).

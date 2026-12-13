@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Completed the five-repetition CSC 171 analysis and revised both manuscripts. The two additional repetitions passed the audit. The paper reports 17,280 matched games, updated win rates, uncertainty and costs, and explains how the new results change the interpretation for Earth and Fire. Archived the extension separately and updated the verifier to reproduce both samples and all nine tables.
+
 - Replaced Figure 4’s repeated game counts with a diagram connecting a shared deal to 16 games, paired win-rate differences and 95% intervals in both CSC 171 manuscripts.
 
 - Grounded the CSC 171 fitness function in two card-game studies in Section III.D. Explained why victory counts and percentages produce the same ranking on complete 12-game panels. The trainer and experimental settings are unchanged.

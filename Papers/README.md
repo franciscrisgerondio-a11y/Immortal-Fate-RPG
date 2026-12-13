@@ -6,13 +6,13 @@ The [figure and algorithm guide](phase7/README.md#figures-and-algorithms) explai
 
 Sections II and III of the [paper](CSC-171/) explain how earlier work informs the choice of algorithms and how the game supplies the starting weights. The [implementation notes](phase7/README.md#parameter-sources) identify the relevant code.
 
-The [revised paper](CSC-171/) reports the three original training repetitions. The [additional repetitions](phase6/README.md#independent-repetitions) have separate records pending verification.
+The [revised paper](CSC-171/) combines the original three training repetitions with [two audited repetitions](phase6/README.md#independent-repetitions). The five repetitions produced 97,200 training games and 17,280 held-out games.
 
 Section IV.A of the CSC 171 paper identifies Immortal Fate as an unreleased research prototype. The experiment measures simulated combat performance and training cost. It does not assess player experience.
 
 **Evaluating the Performance Gains and Computational Cost of Repeated Genetic Optimization of Minimax in a Turn-Based Card Battle Game** compares standard Minimax with one and three cycles of offline genetic training in Immortal Fate. The [four objectives](../doc/research_roadmap.md#playing-strength-experiment) cover playing strength, the incremental gain from further training, variation across schools and realms, and computational cost.
 
-The [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all nine paper tables.
+The original [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all nine paper tables.
 
 **CSC 171 – Introduction to Artificial Intelligence** · [Editable Word file](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.docx) · [Full PDF](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.pdf) · [Findings and scope](SUMMARY.md#csc-171-training-results)
 

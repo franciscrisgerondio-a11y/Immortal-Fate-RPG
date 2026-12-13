@@ -12,11 +12,11 @@ The search probe describes revision `79df295`. Later school tuning changed comba
 
 Section II links [outcome-based learning](README.md#g01) to the six-weight Minimax evaluator. [Deck optimization](README.md#a08) changes the cards under study, while this experiment fixes them. [Noisy evaluations](README.md#f03) motivate separate validation. The [budget and reliability studies](README.md#g02) explain why the lower gain per worker-hour cannot identify an optimal stopping point and why many deals still leave uncertainty about training across seeds.
 
-The [expanded analysis](phase7/README.md#reproducing-the-method) compares opening roles and omits one original training repetition at a time. Continued training yielded 62 net wins when opening and 31 when responding. Across the three reduced panels, the gain ranged from 2.20 to 4.40 percentage points. These descriptive checks reuse the archived games. They provide no additional independent repetitions.
+The [expanded analysis](phase7/README.md#reproducing-the-method) compares opening roles and omits one training repetition at a time. Continued training yielded 99 net wins when opening and 54 when responding. Across the five reduced panels, the gain ranged from 2.84 to 3.96 percentage points. These descriptive checks reuse the archived games. They provide no additional independent repetitions.
 
 ## What the game test found
 
-These estimates cover the original three repetitions. The [independent extension](phase6/README.md#independent-repetitions) uses new training seeds and deals and is recorded separately.
+The [five-repetition paper](phase6/README.md#five-repetition-manuscript) reports 17,280 held-out games. Win rates were 53.77% for standard Minimax, 57.01% after one cycle and 60.56% after three. Continuing added 3.54 percentage points (paired 95% interval 1.85–5.49) at a cost of at least 62.48 additional worker-hours.
 
 The training, campaign and validation configurations of Minimax received the same 24 positions, covering all 12 schools at realms 1 and 7. Every returned action replayed legally. A [second run](search_probe_repeat.csv) reproduced all 72 sequences.
 
@@ -32,7 +32,7 @@ Campaign and validation chose different first actions in **9 of 24 positions**. 
 
 Three cycles delivered the most wins. The first cycle delivered more improvement per worker-hour. It cost about 5.6 worker-hours per percentage point gained, compared with at least 9.4 per point for the next two cycles combined. This comparison cannot separate the returns from cycles two and three. The [four objectives](../doc/research_roadmap.md#playing-strength-experiment) concern simulated performance and training cost. The later rival balance review is a separate application.
 
-The [Phase 6 analysis](phase6/README.md) covers 10,368 held-out games. Standard Minimax won 53.78%, one cycle won 57.14% and three cycles won 60.73%. Three cycles gained 6.94 percentage points over standard (95% paired interval 5.29 to 8.64) and 3.59 over one cycle (1.50 to 6.17). The two extra cycles cost at least 33.86 worker-hours. Three cycles improved on standard in seven of nine cases. Realm 5 contributed 134 of the 180 additional wins.
+The original [Phase 6 analysis](phase6/README.md) covers 10,368 held-out games. Standard Minimax won 53.78%, one cycle won 57.14% and three cycles won 60.73%. Three cycles gained 6.94 percentage points over standard (95% paired interval 5.29 to 8.64) and 3.59 over one cycle (1.50 to 6.17). The two extra cycles cost at least 33.86 worker-hours. Three cycles improved on standard in seven of nine cases. Realm 5 contributed 134 of the 180 additional wins.
 
 Earth gained 2.78 percentage points in the first cycle and only 0.58 more across the next two. Sword gained 8.80 points over standard after three cycles, yet each Minimax policy won only 3 of 24 games against Earth at realm 9. These descriptive results show why the average gain cannot predict every matchup. The study did not isolate how card choices and opponents interact with the six weights.
 
@@ -72,7 +72,7 @@ The [school presets](../ai/profiles.gd) and [Phase 1 snapshot](phase1/settings.j
 
 These are hand-selected starting points. The [medium protocol](phase2/medium.json) limits cost by training Fire, Earth and Sword at realms 1, 5 and 9. Three repeats give 27 independent training runs. Each starts from the school preset and keeps the selections at generations 10 and 30. The study keeps the 900-action training budget and the 16,000-action cap for validation and comparison. The cited papers support the methods. The features, starting values and budgets are experimental choices.
 
-Each of 81 cycles tests six candidates over ten generations against three rotating schools, two shuffles and both openers. That yields **58,320 training battles**. Each cycle adds 48 validation battles against Fire, Earth, Sword and the incumbent, plus 16 or 32 separate checkpoint tests. After all 27 profile sets are locked, each group faces all 12 schools on two unseen deals, with both seats and both opening assignments. These **10,368 evaluation games** are separate from the equally sized Phase 3 baseline. Report effects only for these nine cases. Bosses and human players are outside the experiment.
+In the original study, each of 81 cycles tests six candidates over ten generations against three rotating schools, two shuffles and both openers. That yields **58,320 training battles**. Each cycle adds 48 validation battles against Fire, Earth, Sword and the incumbent, plus 16 or 32 separate checkpoint tests. After all 27 profile sets are locked, each group faces all 12 schools on two unseen deals, with both seats and both opening assignments. These **10,368 evaluation games** are separate from the equally sized Phase 3 baseline. Report effects only for these nine cases. Bosses and human players are outside the experiment.
 
 [Interrupted training](../doc/testing.md#training-recovery) reuses completed evaluations and repeats unfinished work on the same deals. Count each scheduled game once. Two resumed jobs lacked first-attempt durations in the final checkpoints. The [training cost calculation](phase6/README.md#training-cost) adds their confirmed elapsed time and reports a lower bound.
 

@@ -1,5 +1,13 @@
 # Phase 6 · Does extra genetic training improve Minimax?
 
+## Five-repetition manuscript
+
+Across **17,280 held-out games**, win rates were 18.87% for random play, 53.77% for standard Minimax, 57.01% after one cycle and 60.56% after three. Continuing training yielded 153 net wins in 4,320 matched assignments, or 3.54 percentage points (paired 95% interval 1.85–5.49). The first cycle used 33.84 worker-hours. The next two used at least 62.48 more. The five repetitions covered 45 histories, 135 cycles, 97,200 training games, 6,480 validation games and 3,440 checkpoint games.
+
+[Five-repetition results](five-repeats.json) contain the extension alone under `replication` and the complete sample under `pooled`. The [paper verifier](../phase7/check_paper.py) recomputes both from the two archives. Findings apply to simulated play in nine cases.
+
+## Original three-repetition analysis
+
 **Yes, on average across the nine cases tested.** Minimax won 60.73% of its games after three training cycles, 57.14% after one and 53.78% with the original weights. The extra two cycles yielded **93 more wins in 2,592 matched games** at a cost of at least **33.86 additional worker-hours** across 27 training runs.
 
 For the goal of maximizing win rate under the fixed Arena budget, **prefer three cycles**. For a smaller training budget, one cycle captured 87 of the 180 additional wins over the original settings. Neither result establishes the right difficulty or response time for players. Minimax still chooses live moves. The GA only trains weights offline. No profiles were installed.
@@ -7,6 +15,8 @@ For the goal of maximizing win rate under the fixed Arena budget, **prefer three
 [All results by matchup](results.csv) · [Intervals, timing and diagnostics](statistics.json) · [Archived evidence](evidence.zip) · [Reproduction instructions](../../doc/testing.md#phase-6-statistical-analysis)
 
 ## Independent repetitions
+
+The [additional archive](repeats-4-5.zip) contains roots 203009 and 203011, including the timing decision and battle histories. The audit took 25,000 seconds from launch, beyond the 15,360-second cutoff for two more repetitions. The gain from continuing was 3.47 points on these fresh deals, compared with 3.59 on the original deals. The pooled estimate includes both samples. The original results below remain available for comparison.
 
 Run `python Papers/phase6/replication.py --wait` during collection or omit `--wait` after the audit. The [replication analysis](replication.py) checks the elapsed-time decision, verifies the stored assignments and profiles, and recomputes both the additional panel and the pooled panel using 10,000 bootstrap draws. See [verification](../../doc/testing.md#additional-repetitions). The original archive remains unchanged.
 
