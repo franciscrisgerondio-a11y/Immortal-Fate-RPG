@@ -17,7 +17,8 @@ def tables(summary, panels):
     with zipfile.ZipFile(PAPERS / "phase6/evidence.zip") as archive:
         locked = json.loads(archive.read("locked-profiles.json"))
         outcomes_by_deal = {}
-        for row in csv.DictReader(io.StringIO(archive.read("battles.csv").decode())):
+        rows = list(csv.DictReader(io.StringIO(archive.read("battles.csv").decode())))
+        for row in rows:
             key = row["seed"], row["seat"], row["opener"]
             outcomes_by_deal.setdefault(key, {})[row["group"]] = int(row["won"])
     presets = [["Feature", "Fire", "Earth", "Sword"]]
@@ -54,7 +55,23 @@ def tables(summary, panels):
     for cycle, job in summary["training_by_cycle"].items():
         costs.append([str(cycle), str(job["retained"]), str(len(locked) - job["retained"]),
                       f"{job['minimum_hours']:.2f}"])
-    return [presets, outcomes, gains, cases, repeats, timing, costs]
+    opening = [["Role", "B wins", "C wins", "D wins", "D − C"]]
+    sensitivity = [["Omitted", "C − B", "D − C", "D − B"]]
+
+    def subset(records, n):
+        totals = {g: [int(r["won"]) for r in records if r["group"] == g] for g in "BCD"}
+        if any(len(v) != n for v in totals.values()):
+            raise ValueError("Unbalanced sensitivity panel")
+        wins = {g: sum(v) for g, v in totals.items()}
+        return wins, [f"{100 * (wins[a] - wins[b]) / n:.2f}" for a, b in analyze.PAIRS]
+
+    for first in (True, False):
+        wins, delta = subset([r for r in rows if (r["seat"] == r["opener"]) == first], 1296)
+        opening.append(["First" if first else "Second", *map(str, wins.values()), delta[1]])
+    for root in sorted({r["root"] for r in rows}):
+        _, delta = subset([r for r in rows if r["root"] != root], 1728)
+        sensitivity.append([root, *delta])
+    return [presets, outcomes, gains, cases, repeats, timing, costs, opening, sensitivity]
 
 
 def read_tables(document):

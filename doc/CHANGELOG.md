@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Expanded the [CSC 171 manuscript](../Papers/README.md) to eight sections with 41 recent references, six figures and three pseudocode algorithms. Added seven methods sources to the catalog. The [table audit](testing.md#phase-7-release-review) now reconstructs all nine tables, including opening order and sensitivity to each training repetition. The original three-repeat study remains separate from the ongoing replication.
+
 - Expanded the [CSC 171 literature review](../Papers/README.md) to 13 references. Section III.F relates the results to earlier studies of game evaluation, training cost and statistical uncertainty. Added four reference links to the catalog and checked the five-page Word and PDF versions against the original tables.
 
 - Revised the CSC 171 methodology in Word and PDF for [manuscript Phase 3](research_roadmap.md#paper-revision). Sections II.D–F explain how the 27 runs produced 81 cycles, how profiles qualified for comparison, how the study measured cost and how it preserved pairing in the uncertainty estimates. The archived results and running experiments remain unchanged.

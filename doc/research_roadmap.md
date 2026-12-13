@@ -1,6 +1,6 @@
 # Combat AI research roadmap
 
-**Phase 7 review, 13 December 2026.** The [nine-case analysis](../Papers/phase6/README.md) favors three cycles for fixed-budget playing strength. The gain over one cycle was 3.59 percentage points (95% paired interval 1.50 to 6.17). A subsequent [balance review](../Papers/phase7/README.md#rival-balance-review) qualified four rival profiles. All seven [paper tables](../Papers/README.md) reproduce from the archived evidence.
+**Phase 7 review, 13 December 2026.** The [nine-case analysis](../Papers/phase6/README.md) favors three cycles for fixed-budget playing strength. The gain over one cycle was 3.59 percentage points (95% paired interval 1.50 to 6.17). A subsequent [balance review](../Papers/phase7/README.md#rival-balance-review) qualified four rival profiles. All nine [paper tables](../Papers/README.md) reproduce from the archived evidence.
 
 The [automatic handoff](testing.md#automatic-phase-handoff) starts Phase 4 after the complete baseline passes its audit. It starts Phase 5 after verifying all nine pilot cases and timing a ten-generation cycle. Phase 5 locks all 27 trained sets of profiles before playing the 10,368 evaluation games.
 
@@ -8,13 +8,9 @@ Minimax chooses every campaign enemy move. The Genetic Algorithm (GA) runs offli
 
 ## Paper revision
 
-The Phase 2 literature expansion adds Section III.F and seven references, bringing the total to 13. It connects training cost, noisy fitness and uncertainty to the original results. [Library entries](../Papers/README.md#g01) distinguish the new sources from the experimental evidence.
+The [expanded manuscript](../Papers/README.md) covers eight sections. It separates the literature review from the theoretical framework, gives the method in Section IV, and distinguishes results, interpretation and limitations. The 41 references date from 2017 to 2026. Six figures explain the search, sampling design and findings. Three algorithms describe the decision rule, evolution and bootstrap.
 
-Phase 3 of the manuscript revision is complete. Sections II.D–F distinguish independent runs from continued cycles, explain validation and the held-out comparison, and define the cost per percentage point gained. The paper documents the round limit and the two levels of resampling. [Reproduction notes](../Papers/phase7/README.md#reproducing-the-method) link the manuscript to the archived experiment.
-
-Phase 2 of the manuscript revision is complete. Sections II.A and II.C and the Table I note connect earlier card game studies to the choice of search and training methods. The paper identifies the school presets as starting values and distinguishes the six adjustable weights from the fixed 25% health threshold and 0.5 Qi multiplier. It makes no claim that those constants are optimal.
-
-Phase 1 of the manuscript revision is complete. The paper connects prior work on evaluation functions and training opponents to the question of how much additional playing strength two more cycles buy per worker-hour. It identifies the prototype game and distinguishes win rate from player experience. The seven research phases below retain their original numbering.
+The nine original-data tables include two additional checks on the existing observations. Opening order and sensitivity to one omitted repetition help explain how the average is formed. Only a separately audited replication can add independent training histories.
 
 The [additional repetitions](testing.md#additional-repetitions) started on 13 December 2026. Two more repetitions qualify only if the first pair passes its audit within 4 hours 16 minutes. Keep the three-repeat analysis intact. After the audit, report the extension separately and check whether the pooled estimate and uncertainty change before revising the results.
 
@@ -123,7 +119,7 @@ The [study runner](../tools/study_runner.py) uses up to 14 workers for independe
 
 - [x] Remove battle graphics from fast campaign and quest tests, allow deferred operations to finish, and exercise 1,500 rapid fights. Keep the animated path for presentation checks.
 - [x] [Audit the pre-deployment reruns](testing.md#phase-7-release-review) for all three endings and the extended single-save route. All endings passed. The saved quest run verified 47 rewards. [The remaining 49](../Papers/phase7/README.md#verified-reruns-before-installing-trained-rivals) include 43 attempts with full school slots and six that reached the retry limit.
-- [x] Check the CSC 171 paper against the supplied format, including author details, section order, filename and seven results tables. The requested expanded version uses five pages. Submission remains with the author.
+- [x] Check the CSC 171 paper against the supplied format, including author details, section order, filename and nine tables. Submission remains with the author.
 
 - [x] Complete the separate [rival balance review](../Papers/phase7/README.md#rival-balance-review) and verify the four installed Sword and Earth profiles at realms 1 and 9.
 

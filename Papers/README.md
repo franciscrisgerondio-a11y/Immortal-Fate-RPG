@@ -1,18 +1,18 @@
 # Research library for combat AI
 
-The [methodology guide](phase7/README.md#reproducing-the-method) maps Sections II.D–F to the original training schedule, paired comparisons and cost analysis.
+The [methodology guide](phase7/README.md#reproducing-the-method) maps Section IV to the original training schedule, paired comparisons and cost analysis.
 
-Sections II.A and II.C of the [paper](CSC-171/) explain how earlier work informs the choice of algorithms and how the game supplies the starting weights. The [implementation notes](phase7/README.md#parameter-sources) identify the relevant code.
+Sections II and III of the [paper](CSC-171/) explain how earlier work informs the choice of algorithms and how the game supplies the starting weights. The [implementation notes](phase7/README.md#parameter-sources) identify the relevant code.
 
 The [revised paper](CSC-171/) reports the three original training repetitions. The [additional repetitions](phase6/README.md#independent-repetitions) have separate records pending verification.
 
-Section II.D of the CSC 171 paper identifies Immortal Fate as an unreleased research prototype. The experiment measures simulated combat performance and training cost. It does not assess player experience.
+Section IV.A of the CSC 171 paper identifies Immortal Fate as an unreleased research prototype. The experiment measures simulated combat performance and training cost. It does not assess player experience.
 
 **Evaluating the Performance Gains and Computational Cost of Repeated Genetic Optimization of Minimax in a Turn-Based Card Battle Game** compares standard Minimax with one and three cycles of offline genetic training in Immortal Fate. The [four objectives](../doc/research_roadmap.md#playing-strength-experiment) cover playing strength, the incremental gain from further training, variation across schools and realms, and computational cost.
 
-The [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all seven paper tables.
+The [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all nine paper tables.
 
-**CSC 171 – Introduction to Artificial Intelligence** · [Editable Word file](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.docx) · [Five-page PDF](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.pdf) · [Findings and scope](SUMMARY.md#csc-171-training-results)
+**CSC 171 – Introduction to Artificial Intelligence** · [Editable Word file](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.docx) · [Full PDF](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.pdf) · [Findings and scope](SUMMARY.md#csc-171-training-results)
 
 [Theoretical framework and starting weights](SUMMARY.md#theoretical-framework-and-parameter-justification) · [Project documentation](../doc/README.md) · [Current AI](../doc/combat_ai.md) · [School balance](../doc/testing.md#school-balance)
 
@@ -20,7 +20,7 @@ The search probe describes revision `79df295`. Later school tuning changed comba
 
 [Findings](SUMMARY.md) · [Comparison with the game](COMPARISON.md) · [Catalog as CSV](catalog.csv) · [Combat AI guide](../doc/combat_ai.md) · [Phase 1 report](phase1/README.md) · [Phase 2 protocol](phase2/README.md)
 
-Updated 13 December 2026. The library covers **81 works**. Of these, **50** have a local PDF and **31** have a reference link only. Each note identifies a connection to the game or an experiment worth trying.
+Updated 13 December 2026. The library covers **88 works**. Of these, **50** have a local PDF and **38** have a reference link only. Each note identifies a connection to the game or an experiment worth trying.
 
 Start with [evolving card-game scores](#a01), [Hearthstone Minimax](#b01), [selective pruning](#c03), [hidden-hand sampling](#d01) and [training depth](#e01).
 
@@ -33,8 +33,9 @@ Start with [evolving card-game scores](#a01), [Hearthstone Minimax](#b01), [sele
 | [E · Evolving search and position scores](#e01) | 12 | 5 |
 | [F · Robust offline selection and diversity](#f01) | 5 | 5 |
 | [G · Evaluator training and statistical reliability](#g01) | 4 | 0 |
+| [H · Study design and uncertainty](#h01) | 7 | 0 |
 
-Section III.F of the CSC 171 paper draws on G01, B14, A08, F03 and G02–G04 in citation order.
+The expanded CSC 171 paper cites 41 works from 2017 through 2026. Section II groups the literature by question. Sections V and VI separate observations from their interpretation, and Section VII covers limitations.
 
 ## How to use the library
 
@@ -711,3 +712,61 @@ Examines stopping under distributional assumptions. The rotating training panel 
 Rishabh Agarwal, Max Schwarzer, Pablo Samuel Castro, Aaron C. Courville, Marc Bellemare · Advances in Neural Information Processing Systems · Reference only
 
 Shows why a small number of training runs warrants uncertainty estimates. The card study resamples matched deals within runs to preserve its own experimental design.
+
+## H · Study design and uncertainty
+
+### H01
+
+**[Overtuning in Hyperparameter Optimization](https://proceedings.mlr.press/v293/schneider25a.html)** (2025)
+
+Lennart Schneider, Bernd Bischl, Matthias Feurer · Proc. AutoML, PMLR 293 · Reference only
+
+Repeated selection on noisy validation scores can mislead. Keep the final deals separate.
+
+### H02
+
+**[Recent trends in the use of statistical tests for comparing swarm and evolutionary computing algorithms: Practical guidelines and a critical review](https://doi.org/10.1016/j.swevo.2020.100665)** (2020)
+
+J. Carrasco, S. García, M. M. Rueda, S. Das, F. Herrera · Swarm and Evolutionary Computation, vol. 54, 100665 · Reference only
+
+Select comparisons that account for the common games and repeated training runs.
+
+### H03
+
+**[Benchmarking in Optimization: Best Practice and Open Issues](https://arxiv.org/abs/2007.03488)** (2020)
+
+Thomas Bartz-Beielstein et al. · arXiv preprint · Reference only
+
+Fix the benchmark and specify the comparison and cost measure.
+
+### H04
+
+**[Deep Reinforcement Learning That Matters](https://doi.org/10.1609/aaai.v32i1.11694)** (2018)
+
+Peter Henderson et al. · Proc. AAAI · Reference only
+
+Replicate training across independent seeds and preserve implementation details.
+
+### H05
+
+**[Empirical Design in Reinforcement Learning](https://www.jmlr.org/papers/v25/23-0183.html)** (2024)
+
+Andrew Patterson, Samuel Neumann, Martha White, Adam White · Journal of Machine Learning Research, vol. 25, no. 318 · Reference only
+
+Distinguish tuning and evaluation when designing agent experiments.
+
+### H06
+
+**[Application of the hierarchical bootstrap to multi-level data in neuroscience](https://pubmed.ncbi.nlm.nih.gov/33644783/)** (2020)
+
+Varun Saravanan, Gordon J. Berman, Samuel J. Sober · Neurons, Behavior, Data Analysis, and Theory, vol. 3, no. 5 · Reference only
+
+A methodological analogy for resampling training repetitions and then deals within each repetition.
+
+### H07
+
+**[Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program)](https://www.jmlr.org/papers/v22/20-303.html)** (2021)
+
+Joelle Pineau et al. · Journal of Machine Learning Research, vol. 22 · Reference only
+
+Archive code, settings and measured outcomes so readers can reconstruct the comparison.

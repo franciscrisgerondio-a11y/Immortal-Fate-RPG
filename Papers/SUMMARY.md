@@ -10,7 +10,9 @@ The search probe describes revision `79df295`. Later school tuning changed comba
 
 ## How prior work informs the comparison
 
-Section III.F links [outcome-based learning](README.md#g01) to the six-weight Minimax evaluator. [Deck optimization](README.md#a08) changes the cards under study, while this experiment fixes them. [Noisy evaluations](README.md#f03) motivate separate validation. The [budget and reliability studies](README.md#g02) explain why the lower gain per worker-hour cannot identify an optimal stopping point and why many deals still leave uncertainty about training across seeds.
+Section II links [outcome-based learning](README.md#g01) to the six-weight Minimax evaluator. [Deck optimization](README.md#a08) changes the cards under study, while this experiment fixes them. [Noisy evaluations](README.md#f03) motivate separate validation. The [budget and reliability studies](README.md#g02) explain why the lower gain per worker-hour cannot identify an optimal stopping point and why many deals still leave uncertainty about training across seeds.
+
+The [expanded analysis](phase7/README.md#reproducing-the-method) compares opening roles and omits one original training repetition at a time. Continued training yielded 62 net wins when opening and 31 when responding. Across the three reduced panels, the gain ranged from 2.20 to 4.40 percentage points. These descriptive checks reuse the archived games. They provide no additional independent repetitions.
 
 ## What the game test found
 
