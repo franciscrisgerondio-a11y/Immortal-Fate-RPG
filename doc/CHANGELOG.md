@@ -6,6 +6,7 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Identified Immortal Fate as an unreleased research prototype in Section II.D of the [CSC 171 paper](../Papers/README.md) in Word and PDF. The study measures simulated combat performance and training cost.
 - Retitled the [CSC 171 paper](../Papers/README.md) to emphasize the performance gains and computational cost of repeated genetic optimization. Aligned the Word file, PDF, research summary and roadmap with the four objectives. Preserved the original experiment and seven tables.
 - Installed [four GA-trained rival profiles](../Papers/phase7/README.md#rival-balance-review) for Sword and Earth at realms 1 and 9 after 3,536 balance validation games and 1,352 final games. Only the six evaluation weights change. Minimax still chooses moves live. Added reproducible offline comparisons and checks for profile integrity, preset fallback and legal campaign decisions.
 - Archived the [pre-deployment campaign reruns](../Papers/phase7/README.md#verified-reruns-before-installing-trained-rivals). All three endings passed. The additional run reached Defy after 7,776 battles and verified 47 rewards in one save. The audit now reports retry counts and fight lengths for requests that exhausted their attempts.
