@@ -52,6 +52,14 @@ def check_save(folder, result, job, catalog, local):
         output["claimed"] = sorted(claims)
         output["unclaimed"] = {r["id"]: r["status"] for r in rows
                                if r["type"] == "request" and r["status"] != "claimed"}
+        output["attempt_limits"] = {}
+        for quest, status in output["unclaimed"].items():
+            if status != "attempt budget":
+                continue
+            fights = [r for r in rows if r["type"] == "battle" and r["request"] == quest]
+            output["attempt_limits"][quest] = dict(
+                games=len(fights), wins=sum(r["won"] for r in fights),
+                max_rounds=max((r["rounds"] for r in fights), default=0))
     return output
 
 
@@ -73,7 +81,9 @@ def summarize(root, local, prefix="phase7"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--local", action="store_true", help="Read runs in build/playtests instead of the archive")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--local", action="store_true", help="Read runs in build/playtests instead of the archive")
+    source.add_argument("--headless", action="store_true", help="Check the pre-deployment reruns and saved claims")
     parser.add_argument("--prefix", help="Local run name before -endings and -requests (default phase7)")
     args = parser.parse_args()
     if args.prefix is not None and (not args.local or not args.prefix or Path(args.prefix).name != args.prefix):
@@ -81,7 +91,8 @@ if __name__ == "__main__":
     if args.local:
         results = summarize(playtest.OUTPUT, True, args.prefix or "phase7")
     else:
-        with zipfile.ZipFile(Path(__file__).with_name("campaigns.zip")) as archive:
+        name = "headless.zip" if args.headless else "campaigns.zip"
+        with zipfile.ZipFile(Path(__file__).with_name(name)) as archive:
             results = summarize(zipfile.Path(archive), False)
     print(json.dumps(results, indent=2))
     endings = [r["ending"] for key, r in results.items() if key.startswith("campaign-")]
@@ -89,5 +100,5 @@ if __name__ == "__main__":
         raise SystemExit("Missing an earned ending")
     if results.get("request-contracts", {}).get("requests") != 96:
         raise SystemExit("Missing prepared requests")
-    if args.local and not any("claimed" in r for r in results.values()):
+    if (args.local or args.headless) and not any("claimed" in r for r in results.values()):
         raise SystemExit("No completed single-save quest run to audit yet")

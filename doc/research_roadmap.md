@@ -103,7 +103,7 @@ The [study runner](../tools/study_runner.py) uses up to 14 workers for independe
 ## Follow-up after Phase 7
 
 - [x] Remove battle graphics from fast campaign and quest tests, allow deferred operations to finish, and exercise 1,500 rapid fights. Keep the animated path for presentation checks.
-- [ ] [Audit the new runs](testing.md#phase-7-release-review) for all three endings and the extended single-save route. List any outstanding rewards by cause. The 96 prepared request tests establish rule coverage only.
-- [ ] Review the final CSC 171 document against the course submission requirements before submitting it.
+- [x] [Audit the pre-deployment reruns](testing.md#phase-7-release-review) for all three endings and the extended single-save route. All endings passed. The saved quest run verified 47 rewards. [The remaining 49](../Papers/phase7/README.md#verified-reruns-before-installing-trained-rivals) include 43 attempts with full school slots and six that reached the retry limit.
+- [x] Check the CSC 171 paper against the supplied format, including author details, section order, filename and seven results tables. The requested expanded version uses four pages. Submission remains with the author.
 
 Human playtests would help assess difficulty. Deploying trained profiles requires a separate balance review. Training the other nine schools would extend the study beyond the current paper.

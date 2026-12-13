@@ -42,7 +42,19 @@ The 783 battles cover one starting build and three oaths. The different fight co
 
 **Follow-up on the crash.** The failed run also logged a backlog of deferred layout and redraw calls. The [fast runner](../../tests/earnedCampaign.gd) now skips battle graphics and lets Godot process queued work between fights and during long turns. A [controlled stress test](../../tests/testHeadlessCampaign.gd) passed 1,500 rapid encounters. Both the fast and animated Chapter 1 checks finished in 29 fights and passed their save checks. Individual encounters and loot varied. The stress test cannot establish the original crash's cause or certify the full quest route.
 
-The [new local runs](../../doc/testing.md#phase-7-release-review) use the prefix `phase7-headless` to preserve the earlier evidence. Count only claims validated against a completed save. The original archive and paper remain unchanged.
+### Verified reruns before installing trained rivals
+
+The [rerun archive](headless.zip) preserves the original presets, results and end saves separately from the first review. The [audit](../../doc/testing.md#phase-7-release-review) checked all nine chapters and each ending. Defy took 251 fights, Bind 262 and Obey 262. All three passed. The 1,078 prepared checks also passed again.
+
+The separate Thunder Vanguard quest run reached Defy after 7,776 fights and four defeats without repeating the crash. The audit confirmed **47 of 96** claims against the saved unlocks, inventory and quest counters. The route is incomplete. It finished on day 8,675, within the 10,950-day limit.
+
+| Remaining requests | Evidence |
+|---|---|
+| 43 with school slots full | Thunder, Wind and Blade occupied all three slots. The pilot used its existing deck for the other schools. The log records this constraint without proving it was the only obstacle. |
+| Blade S1, S2, S3, S6 | Each reached 140 attempts. Blade S3 requires four Blade cards in each qualifying fight. Every attempt ended in round one. The others require lifesteal, low health or Ferocity. |
+| Wind S1, S2 | Each reached 140 attempts. Wind S1 needs three turns of increased cost. Wind S2 requires consuming three Tailwind twice. No attempt lasted beyond round two. |
+
+The pilot won all 840 attempts for those six requests and earned no qualifying progress in them. Earlier attempts with less powerful decks and separate visiting-school routes could test these conditions. Claims across several saves cannot establish single-save completion. The new route remains outside the paper’s win rates.
 
 ## Published results
 

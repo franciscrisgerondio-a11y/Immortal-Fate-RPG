@@ -263,13 +263,14 @@ The [review report](../Papers/phase7/README.md) separates fixed-budget research 
 ```powershell
 python Papers/phase7/check_paper.py
 python Papers/phase7/check_campaigns.py
+python Papers/phase7/check_campaigns.py --headless
 python Papers/phase7/review.py --godot $env:GODOT
-python tools/playtest.py campaigns --schools thunder --presets Vanguard --oaths defy,bind,obey --workers 3 --timeout 10800 --run phase7-headless-endings
-python tools/playtest.py quests --schools thunder --presets Vanguard --scope all --workers 2 --timeout 14400 --run phase7-headless-requests
-python Papers/phase7/check_campaigns.py --local --prefix phase7-headless
+python tools/playtest.py campaigns --schools thunder --presets Vanguard --oaths defy,bind,obey --workers 3 --timeout 10800 --run phase7-current-endings
+python tools/playtest.py quests --schools thunder --presets Vanguard --scope all --workers 2 --timeout 14400 --run phase7-current-requests
+python Papers/phase7/check_campaigns.py --local --prefix phase7-current
 ```
 
-The first command rebuilds all seven paper tables from the frozen evidence and compares the headers and data cells with the editable Word document. The second verifies the three ending saves and prepared request results from the [campaign archive](../Papers/phase7/campaigns.zip). Neither requires Godot.
+The first command rebuilds all seven paper tables from the frozen evidence and compares the headers and data cells with the editable Word document. The second verifies the three ending saves and prepared request results from the [campaign archive](../Papers/phase7/campaigns.zip). The third audits the [pre-deployment reruns](../Papers/phase7/README.md#verified-reruns-before-installing-trained-rivals), including 47 saved claims in 7,776 fights and the 49 outstanding requests. These three commands work without Godot.
 
 The profile review needs roughly 2 GB of temporary storage. It creates an isolated project without any installed champions, exercises missing and invalid profiles, then checks B, C and D for each of the 27 runs. Inspect `build/playtests/phase7-review/review.json` and `game.log`. Wall-clock measurements vary. This command cannot install a champion in the game.
 
