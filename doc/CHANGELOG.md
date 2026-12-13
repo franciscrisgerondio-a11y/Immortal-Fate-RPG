@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added a [clickable reference list](../Papers/CSC-171/DOI.md) for the CSC 171 paper with 49 registered DOIs, four direct sources and a title discrepancy flagged for reference 26.
+
 - Revised the CSC 171 Word and PDF manuscripts. Table I now contrasts nine studies with the prototype. The text distinguishes search decisions, learning signals and training costs, defines the paired gains in percentage points and clarifies what the experiment can establish. The manuscript checker now verifies the stage formulas and revised tables. The archived outcomes and timing records are unchanged.
 
 - Added the four exploratory training-cost and performance comparisons to the CSC 171 paper. Tables XVI–XVII report costs by seed, omission sensitivity, paired efficiency intervals and differences between stage gains. The analysis reuses the archived games and timing records and retains nonpositive bootstrap gains.

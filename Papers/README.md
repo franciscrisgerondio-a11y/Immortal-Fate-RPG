@@ -1,5 +1,7 @@
 # Research library for combat AI
 
+The [reference verification list](CSC-171/DOI.md) links all 53 manuscript citations to DOI records or direct sources and distinguishes arXiv versions from published editions.
+
 The [methodology guide](phase7/README.md#reproducing-the-method) maps Section IV to the original training schedule, paired comparisons and cost analysis.
 
 The [figure and algorithm guide](phase7/README.md#figures-and-algorithms) explains the chart labels and pseudocode conventions in both editions.
