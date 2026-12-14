@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Added separate [PDF](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.pdf) and [Word](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.docx) revisions based on the illustrated PDF. Both retain its shorter abstract and revise selected passages without incorporating edits from the working manuscript.
+
 - Added a separate [revised illustrated CSC 171 manuscript](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-Revised.docx) with targeted prose edits. The existing editions, figures, tables and references remain unchanged.
 
 - Shortened the illustrated CSC 171 abstract from 203 to 152 words in Word and PDF, retaining the study design, win rates, paired confidence interval and computational costs.
