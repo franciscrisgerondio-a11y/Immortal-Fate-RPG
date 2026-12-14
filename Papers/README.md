@@ -1,8 +1,10 @@
 # Research library for combat AI
 
+The edited second CSC 171 submission is available in [PDF](CSC-171/Short/CSC-171-Gerondio-2-Edited.pdf) and [Word](CSC-171/Short/CSC-171-Gerondio-2-Edited.docx). It follows the submitted version’s longer abstract and uses the illustrated edition’s 22 references, including RLCard [21].
+
 The PDF-based edition explains Group A’s action selection in Section IV.A and includes a Use of Generative AI section before the acknowledgement. Its [reference guide](CSC-171/DOI.md) identifies the edition-specific citation for RLCard.
 
-The latest selective revision follows the [illustrated PDF](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.pdf). Its [eight-page PDF](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.pdf) and [editable Word copy](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.docx) share the same text. The [earlier Word-based revision](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-Revised.docx) and [working manuscript](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.docx) remain separate.
+The previous revision follows the [illustrated PDF](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.pdf). Its [eight-page PDF](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.pdf), [editable Word copy](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.docx), [earlier Word-based revision](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-Revised.docx) and [working manuscript](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.docx) remain separate.
 
 The seven-page CSC 171 edition is available in [Word](CSC-171/Short/CSC-171-Gerondio-Short.docx) and [PDF](CSC-171/Short/CSC-171-Gerondio-Short.pdf). It reports the same five repetitions as the full edition. The short paper numbers its 22 references independently.
 
