@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Shortened the illustrated CSC 171 abstract from 203 to 152 words in Word and PDF, retaining the study design, win rates, paired confidence interval and computational costs.
+
 - Added a separate illustrated edition of the short CSC 171 paper in [Word](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.docx) and [PDF](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.pdf). Its eight pages include an annotated arena screenshot in Section IV.A. The original seven-page and 18-page papers remain unchanged.
 
 - Clarified the fixed tactical score, genetic training parameters and search budgets in the [short CSC 171 paper](../Papers/CSC-171/Short/). Section IV.F identifies the implementation, evidence archives and checks for reproducing the reported results.
