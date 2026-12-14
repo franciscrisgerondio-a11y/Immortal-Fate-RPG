@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Revised the opening of the edited CSC 171 paper in Word and PDF to introduce the AI’s decision before explaining the risk of spending Qi on an attack. Edit 02 in the comparison now shows the full paragraph.
+
 - Added a [section-by-section comparison](../Papers/CSC-171/Short/CSC-171-Gerondio-2-Edits.md) of all 70 original and revised passages in the second CSC 171 submission.
 
 - Added a separate [PDF](../Papers/CSC-171/Short/CSC-171-Gerondio-2-Edited.pdf) and [Word copy](../Papers/CSC-171/Short/CSC-171-Gerondio-2-Edited.docx) of the second CSC 171 submission with targeted prose edits. The eight-page PDF retains the results, equations, pseudocode, illustrations and references.
