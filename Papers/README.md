@@ -1,5 +1,7 @@
 # Research library for combat AI
 
+The [revised illustrated short paper](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-Revised.docx) is an eight-page Word copy with selective prose edits and the annotated combat screenshot. The [original illustrated manuscript](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.docx) remains available separately.
+
 The seven-page CSC 171 edition is available in [Word](CSC-171/Short/CSC-171-Gerondio-Short.docx) and [PDF](CSC-171/Short/CSC-171-Gerondio-Short.pdf). It reports the same five repetitions as the full edition. The short paper numbers its 22 references independently.
 
 The [reference verification list](CSC-171/DOI.md) links all 53 manuscript citations to DOI records or direct sources and distinguishes arXiv versions from published editions.
