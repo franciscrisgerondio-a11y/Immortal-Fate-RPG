@@ -6,6 +6,8 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
+- Updated the PDF-based illustrated CSC 171 paper in Word and PDF. Section IV.A defines Group A’s random action probabilities and cites RLCard. A new disclosure credits the tools used to plan, illustrate and program the game. The PDF retains eight pages and 22 references.
+
 - Added separate [PDF](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.pdf) and [Word](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.docx) revisions based on the illustrated PDF. Both retain its shorter abstract and revise selected passages without incorporating edits from the working manuscript.
 
 - Added a separate [revised illustrated CSC 171 manuscript](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-Revised.docx) with targeted prose edits. The existing editions, figures, tables and references remain unchanged.
