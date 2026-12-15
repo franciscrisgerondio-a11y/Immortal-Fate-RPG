@@ -1,5 +1,7 @@
 # Research library for combat AI
 
+The latest revision of the second CSC 171 submission is available in [PDF](CSC-171/Short/CSC-171-Gerondio-2-Revised.pdf) and [Word](CSC-171/Short/CSC-171-Gerondio-2-Revised.docx). It revises selected prose in 46 paragraphs of the edited manuscript. The comparison below covers the earlier edit only.
+
 The [before-and-after comparison](CSC-171/Short/CSC-171-Gerondio-2-Edits.md) lists all 70 prose edits to the second CSC 171 submission in manuscript order.
 
 The edited second CSC 171 submission is available in [PDF](CSC-171/Short/CSC-171-Gerondio-2-Edited.pdf) and [Word](CSC-171/Short/CSC-171-Gerondio-2-Edited.docx). It follows the submitted version’s longer abstract and uses the illustrated edition’s 22 references, including RLCard [21].
