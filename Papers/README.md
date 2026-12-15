@@ -1,16 +1,10 @@
 # Research library for combat AI
 
-The latest revision of the second CSC 171 submission is available in [PDF](CSC-171/Short/CSC-171-Gerondio-2-Revised.pdf) and [Word](CSC-171/Short/CSC-171-Gerondio-2-Revised.docx). It revises selected prose in 46 paragraphs of the edited manuscript. The comparison below covers the earlier edit only.
+The current CSC 171 short paper is available in [PDF](CSC-171/Short/Evaluating%20the%20Performance%20Gains%20and%20Computational%20Cost%20of%20Repeated%20Genetic%20Optimization%20of%20Minimax%20in%20a%20Turn-Based%20Card%20Battle%20Game.pdf) and [Word](CSC-171/Short/CSC-171-Gerondio-2-Revised.docx). The eight-page PDF is the only PDF kept in the short paper folder. It reports five training repetitions and cites 22 references.
 
-The [before-and-after comparison](CSC-171/Short/CSC-171-Gerondio-2-Edits.md) lists all 70 prose edits to the second CSC 171 submission in manuscript order.
+The [reference guide](CSC-171/DOI.md) identifies RLCard as reference [21] for Group A’s random policy in Section IV.A. The paper describes the use of generative AI before the acknowledgement.
 
-The edited second CSC 171 submission is available in [PDF](CSC-171/Short/CSC-171-Gerondio-2-Edited.pdf) and [Word](CSC-171/Short/CSC-171-Gerondio-2-Edited.docx). It follows the submitted version’s longer abstract and uses the illustrated edition’s 22 references, including RLCard [21].
-
-The PDF-based edition explains Group A’s action selection in Section IV.A and includes a Use of Generative AI section before the acknowledgement. Its [reference guide](CSC-171/DOI.md) identifies the edition-specific citation for RLCard.
-
-The previous revision follows the [illustrated PDF](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.pdf). Its [eight-page PDF](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.pdf), [editable Word copy](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.docx), [earlier Word-based revision](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-Revised.docx) and [working manuscript](CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.docx) remain separate.
-
-The seven-page CSC 171 edition is available in [Word](CSC-171/Short/CSC-171-Gerondio-Short.docx) and [PDF](CSC-171/Short/CSC-171-Gerondio-Short.pdf). It reports the same five repetitions as the full edition. The short paper numbers its 22 references independently.
+The [before-and-after comparison](CSC-171/Short/CSC-171-Gerondio-2-Edits.md) covers the earlier [edited manuscript](CSC-171/Short/CSC-171-Gerondio-2-Edited.docx). The current revision makes further changes to 46 paragraphs. Earlier [Word manuscripts](CSC-171/Short/) remain available, and [Git history](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/tree/3a899e604e4181a616c058892240828cdfa1e870/Papers/CSC-171/Short) preserves the older tracked PDFs.
 
 The [reference verification list](CSC-171/DOI.md) links all 53 manuscript citations to DOI records or direct sources and distinguishes arXiv versions from published editions.
 

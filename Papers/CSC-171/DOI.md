@@ -1,6 +1,6 @@
 # CSC 171 reference verification
 
-In the [PDF-based illustrated edition](Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.pdf), reference [21] is D. Zha et al., [RLCard: A Toolkit for Reinforcement Learning in Card Games](https://arxiv.org/abs/1910.04376) (2019). The [random agent implementation](https://github.com/datamllab/rlcard/blob/master/rlcard/agents/random_agent.py) shows how it samples legal actions. All other entries follow the short-edition crosswalk below.
+In the [current illustrated edition](Short/Evaluating%20the%20Performance%20Gains%20and%20Computational%20Cost%20of%20Repeated%20Genetic%20Optimization%20of%20Minimax%20in%20a%20Turn-Based%20Card%20Battle%20Game.pdf), reference [21] is D. Zha et al., [RLCard: A Toolkit for Reinforcement Learning in Card Games](https://arxiv.org/abs/1910.04376) (2019). The [random agent implementation](https://github.com/datamllab/rlcard/blob/master/rlcard/agents/random_agent.py) shows how it samples legal actions. All other entries follow the short-edition crosswalk below.
 
 **46 of 53 works are saved locally.** Entries 16, 20, 21, 24, 27, 28 and 36 have no verified local full text. The PDF links work on this computer. The files are excluded from Git. Some copies are author manuscripts or preprints. Entry 53 links to the updated 2026 version of the 2024 archive entry. See the [catalog](../catalog.csv) for download sources and SHA-256 checksums.
 

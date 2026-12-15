@@ -6,23 +6,25 @@ Record player-facing changes and significant implementation updates here, newest
 
 ## Unreleased
 
-- Added separate [PDF](../Papers/CSC-171/Short/CSC-171-Gerondio-2-Revised.pdf) and [Word](../Papers/CSC-171/Short/CSC-171-Gerondio-2-Revised.docx) copies of the latest CSC 171 revision. The changes are confined to marked prose in 46 paragraphs and preserve the unmarked text, tables, figures and references.
+- Kept the [latest short paper](../Papers/CSC-171/Short/Evaluating%20the%20Performance%20Gains%20and%20Computational%20Cost%20of%20Repeated%20Genetic%20Optimization%20of%20Minimax%20in%20a%20Turn-Based%20Card%20Battle%20Game.pdf) under its full title and removed superseded PDF exports from the short paper folder. Earlier entries link to the archived versions.
+
+- Added separate [PDF](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/blob/3a899e604e4181a616c058892240828cdfa1e870/Papers/CSC-171/Short/CSC-171-Gerondio-2-Revised.pdf) and [Word](../Papers/CSC-171/Short/CSC-171-Gerondio-2-Revised.docx) copies of the latest CSC 171 revision. The changes are confined to marked prose in 46 paragraphs and preserve the unmarked text, tables, figures and references.
 
 - Revised the opening of the edited CSC 171 paper in Word and PDF to introduce the AI’s decision before explaining the risk of spending Qi on an attack. Edit 02 in the comparison now shows the full paragraph.
 
 - Added a [section-by-section comparison](../Papers/CSC-171/Short/CSC-171-Gerondio-2-Edits.md) of all 70 original and revised passages in the second CSC 171 submission.
 
-- Added a separate [PDF](../Papers/CSC-171/Short/CSC-171-Gerondio-2-Edited.pdf) and [Word copy](../Papers/CSC-171/Short/CSC-171-Gerondio-2-Edited.docx) of the second CSC 171 submission with targeted prose edits. The eight-page PDF retains the results, equations, pseudocode, illustrations and references.
+- Added a separate [PDF](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/blob/3a899e604e4181a616c058892240828cdfa1e870/Papers/CSC-171/Short/CSC-171-Gerondio-2-Edited.pdf) and [Word copy](../Papers/CSC-171/Short/CSC-171-Gerondio-2-Edited.docx) of the second CSC 171 submission with targeted prose edits. The eight-page PDF retains the results, equations, pseudocode, illustrations and references.
 
 - Updated the PDF-based illustrated CSC 171 paper in Word and PDF. Section IV.A defines Group A’s random action probabilities and cites RLCard. A new disclosure credits the tools used to plan, illustrate and program the game. The PDF retains eight pages and 22 references.
 
-- Added separate [PDF](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.pdf) and [Word](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.docx) revisions based on the illustrated PDF. Both retain its shorter abstract and revise selected passages without incorporating edits from the working manuscript.
+- Added separate [PDF](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/blob/3a899e604e4181a616c058892240828cdfa1e870/Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.pdf) and [Word](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-PDF-Based.docx) revisions based on the illustrated PDF. Both retain its shorter abstract and revise selected passages without incorporating edits from the working manuscript.
 
 - Added a separate [revised illustrated CSC 171 manuscript](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated-Revised.docx) with targeted prose edits. The existing editions, figures, tables and references remain unchanged.
 
 - Shortened the illustrated CSC 171 abstract from 203 to 152 words in Word and PDF, retaining the study design, win rates, paired confidence interval and computational costs.
 
-- Added a separate illustrated edition of the short CSC 171 paper in [Word](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.docx) and [PDF](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.pdf). Its eight pages include an annotated arena screenshot in Section IV.A. The original seven-page and 18-page papers remain unchanged.
+- Added a separate illustrated edition of the short CSC 171 paper in [Word](../Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.docx) and [PDF](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/blob/3a899e604e4181a616c058892240828cdfa1e870/Papers/CSC-171/Short/CSC-171-Gerondio-Short-Illustrated.pdf). Its eight pages include an annotated arena screenshot in Section IV.A. The original seven-page and 18-page papers remain unchanged.
 
 - Clarified the fixed tactical score, genetic training parameters and search budgets in the [short CSC 171 paper](../Papers/CSC-171/Short/). Section IV.F identifies the implementation, evidence archives and checks for reproducing the reported results.
 
