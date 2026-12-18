@@ -4,13 +4,13 @@ The current CSC 171 short paper is available in [PDF](CSC-171/Short/Evaluating%2
 
 The [reference guide](CSC-171/DOI.md) identifies RLCard as reference [21] for Group A’s random policy in Section IV.A. The paper describes the use of generative AI before the acknowledgement.
 
-The [before-and-after comparison](CSC-171/Short/CSC-171-Gerondio-2-Edits.md) covers the earlier [edited manuscript](CSC-171/Short/CSC-171-Gerondio-2-Edited.docx). The current revision makes further changes to 46 paragraphs. Earlier [Word manuscripts](CSC-171/Short/) remain available, and [Git history](https://github.com/franciscrisgerondio-a11y/Immortal-Fate-RPG/tree/3a899e604e4181a616c058892240828cdfa1e870/Papers/CSC-171/Short) preserves the older tracked PDFs.
+Section IV.F explains how to verify the gain from Tables II and III and which records are needed to repeat the bootstrap.
 
-The [reference verification list](CSC-171/DOI.md) links all 53 manuscript citations to DOI records or direct sources and distinguishes arXiv versions from published editions.
+The [reference verification list](CSC-171/DOI.md) links 53 research sources to DOI records or direct sources and distinguishes arXiv versions from published editions.
 
 The [methodology guide](phase7/README.md#reproducing-the-method) maps Section IV to the original training schedule, paired comparisons and cost analysis.
 
-The [figure and algorithm guide](phase7/README.md#figures-and-algorithms) explains the chart labels and pseudocode conventions in both editions.
+The [figure and algorithm guide](phase7/README.md#figures-and-algorithms) explains the chart labels and pseudocode conventions in the current manuscript.
 
 Sections II and III of the [paper](CSC-171/) explain how earlier work informs the choice of algorithms and how the game supplies the starting weights. The [implementation notes](phase7/README.md#parameter-sources) identify the relevant code.
 
@@ -20,9 +20,9 @@ Section IV.A of the CSC 171 paper identifies Immortal Fate as an unreleased rese
 
 **Evaluating the Performance Gains and Computational Cost of Repeated Genetic Optimization of Minimax in a Turn-Based Card Battle Game** compares standard Minimax with one and three cycles of offline genetic training in Immortal Fate. The [four objectives](../doc/research_roadmap.md#playing-strength-experiment) cover playing strength, the incremental gain from further training, variation across schools and realms, and computational cost.
 
-The original [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all 17 paper tables.
+The original [medium study](phase2/medium.json) completed 58,320 training battles for Fire, Earth and Sword at realms 1, 5 and 9. The 27 runs supplied locked profiles for one 10,368-game evaluation. The [Phase 6 analysis](phase6/README.md) reports all four groups, paired confidence intervals, training cost and limitations. The [Phase 7 review](phase7/README.md) covers the campaign checks, release decision and reproduction of all six paper tables.
 
-**CSC 171 – Introduction to Artificial Intelligence** · [Editable Word file](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.docx) · [Full PDF](CSC-171/ERDT%20Nat%20Con%202020_R%26D%20Track%20%28GERONDIO%2C%20Francis%20Cris%20P.%29.pdf) · [Findings and scope](SUMMARY.md#csc-171-training-results)
+[Findings and scope](SUMMARY.md#csc-171-training-results)
 
 [Theoretical framework and starting weights](SUMMARY.md#theoretical-framework-and-parameter-justification) · [Project documentation](../doc/README.md) · [Current AI](../doc/combat_ai.md) · [School balance](../doc/testing.md#school-balance)
 

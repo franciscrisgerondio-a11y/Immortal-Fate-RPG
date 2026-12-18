@@ -1,10 +1,10 @@
 # Phase 7 · Campaign review and CSC 171 paper
 
-In the short paper, Section III.B explains the fixed tactical adjustment in [Minimax](../../ai/minimaxAgent.gd). Sections IV.B–C explain the search and training budgets. The [mutation routine](../../ai/geneticAlgorithm.gd) perturbs every offspring weight with Gaussian noise of standard deviation 0.14. Section IV.F identifies the archives and the verification procedure. Run `python Papers/phase7/check_paper.py` from the project root and compare the short tables to their full-paper counterparts below.
+In the short paper, Section III.B explains the fixed tactical adjustment in [Minimax](../../ai/minimaxAgent.gd). Sections IV.B–C explain the search and training budgets. The [mutation routine](../../ai/geneticAlgorithm.gd) perturbs every offspring weight with Gaussian noise of standard deviation 0.14. Section IV.F shows how to check the main result from the tables.
 
-The short paper explains the basis for GA fitness in Section III.C and the full paper covers it in Section III.D. Both cite Miernik and Kowalski [1] on training opponents and García-Sánchez et al. [2] on counting victories. The 12-game panel is specific to this experiment.
+Section III.C cites prior work on training opponents and victory counts. The 12-game fitness panel is specific to this study.
 
-The [short edition](../CSC-171/Short/) presents the four research questions as objectives and reports the paired outcomes, computing costs and limitations. Its Tables I–VI correspond to Tables II, VII, VIII, X, IX and XV in the full paper. Its Figures 1–3 correspond to Figures 3, 7 and 9. The short algorithm summarizes training and validation. The detailed verification instructions below refer to the full edition.
+The [current paper](../CSC-171/Short/) reports five repetitions. The historical revision identifier in Section IV.A maps to `297d0e3` in the cleaned history.
 
 **Release decision, 13 December 2026.** The initial study retained all presets. A separate [rival balance review](#rival-balance-review) subsequently qualified four trained profiles for gameplay. Minimax chooses moves during play. The GA runs offline.
 
@@ -12,66 +12,38 @@ The [Phase 6 experiment](../phase6/README.md) measured how often a rival won. Th
 
 The manuscript links work on evaluator design and opponent selection to the cost of continuing training. Section IV.A identifies Immortal Fate as an unreleased turn-based card battle game used as a research prototype. The conclusion limits the findings to simulation. The [additional repetitions](../phase6/README.md#independent-repetitions) are included in the five-repetition analysis.
 
-Sections II and VI compare the observed training gains with [prior work](../README.md#g01) on evaluator design, simulation costs, noisy selection and uncertainty. The expanded manuscript has 53 references, nine figures, 17 tables and three algorithms.
+Sections II and VI compare the observed training gains with [prior work](../README.md#g01) on evaluator design, simulation costs, noisy selection and uncertainty.
 
-Section IV.A defines a repetition, run, cycle and generation. Section IV.D explains how the 124,400 games divide into experimental stages and why only 17,280 count toward the final win rates. Section IV.E walks through resampling first by repetition and then by deal. Sections IV.F–G explain how the same samples support the efficiency comparison.
+Section IV.C describes training and validation. Only 17,280 of the 124,400 simulated games contributed to final win rates. Sections IV.D and IV.E cover paired evaluation and cost.
 
 In Section IV, p(x) is the win fraction for policy x. G₁ and G₂₃ measure the first and later gains in percentage points. E₁ and E₂₃ divide each gain by the corresponding mean worker-hours per run. The later stage combines cycles two and three. The editorial and Word proofing passes did not include independent human peer review.
 
 ## Figures and algorithms
 
-Figure 4 follows one deal through the four policies and 16 matched games. Each policy plays first and second in both seats. [Algorithm 3’s implementation](../phase6/analyze.py) resamples repetitions and whole deals to preserve the paired comparisons.
-
-Follow the course template for the eight numbered section headings (12-point bold capitals). In Figure 1, double borders identify the minimum reply score for each plan. The root shows why MAX selects Plan B (+0.1 over −0.4).
-
-Figures 1, 3 and 4 use black outlines and text on white. Figures 2 and 5–9 reserve bright colors for plotted data. Direct labels, line styles and values help readers interpret the charts in grayscale.
-
-Algorithms 1–3 appear in Section IV. Each opens with a ruled heading, followed by **Require** for inputs and **Ensure** for the result. Line numbers and indentation show the scope of loops and decisions. When revising either edition, check that each algorithm fits in a single column and that chart labels remain legible in print.
+Figures 1 and 2 show the combat interface and training workflow. Figure 3 reports net wins by case. Figure 4 shows worker-minutes per point, including a lower bound for later cycles. Algorithm 1 covers training and validation.
 
 ## Reproducing the method
 
-Section III.D connects the choice of fitness to [victory counts in Hearthstone](https://arxiv.org/pdf/2410.19681) and [opponent selection in Legends of Code and Magic](https://arxiv.org/pdf/2105.01115). The 12-game panel is a study design choice. The same denominator preserves the ranking by wins within a generation. Use held-out games to assess performance on new deals.
+Section III.C connects the choice of fitness to [victory counts in Hearthstone](https://arxiv.org/pdf/2410.19681) and [opponent selection in Legends of Code and Magic](https://arxiv.org/pdf/2105.01115). The 12-game panel is a study design choice. The same denominator preserves the ranking by wins within a generation. Use held-out games to assess performance on new deals.
 
-The [original](../phase6/evidence.zip) and [additional](../phase6/repeats-4-5.zip) archives have separate manifests. Run `python Papers/phase7/check_paper.py` to reproduce the [combined analysis](../phase6/five-repeats.json) and all 17 tables.
+The [original](../phase6/evidence.zip) and [additional](../phase6/repeats-4-5.zip) archives have separate manifests. Run `python Papers/phase7/check_paper.py` to reproduce the [combined analysis](../phase6/five-repeats.json) and all six tables in the Word file.
 
 | Section | What to check | Evidence |
 |---|---|---|
 | IV.A–D | Nine cases × five independent seeds × three consecutive cycles = 135 cycles. Each cycle uses six candidates × ten generations × 12 games = 720 training games. | [Protocol](../phase2/medium.json) and [GA](../../ai/geneticAlgorithm.gd) |
-| IV.F | Sum worker durations, including validation and checkpoint tests. Divide cycle one hours by the C minus B gain and combined cycle two and three hours by the D minus C gain. Use unrounded percentage points. Interrupted attempts contribute only through their last confirmed save. | [Cost reconstruction](../phase6/analyze.py) |
+| IV.E | Sum worker durations, including validation and checkpoint tests. Divide cycle one hours by the C minus B gain and combined cycle two and three hours by the D minus C gain. Use unrounded percentage points. Interrupted attempts contribute only through their last confirmed save. | [Cost reconstruction](../phase6/analyze.py) |
 | IV.D | The 1,080 held-out deals each cover four policies, two seats and two opening assignments. Check the winner against remaining health and the round limit. | [Schedule and outcome checks](../../tools/study_runner.py) |
-| IV.E | Resample repeats and then deals within each case and opponent. Keep all 16 games per deal together. Use seed 171 and 10,000 draws. | [Bootstrap implementation](../phase6/analyze.py) and [verification commands](../../doc/testing.md#phase-6-statistical-analysis) |
+| IV.D | Resample repeats and then deals within each case and opponent. Keep all 16 games per deal together. Use seed 171 and 10,000 draws. | [Bootstrap implementation](../phase6/analyze.py) and [verification commands](../../doc/testing.md#phase-6-statistical-analysis) |
 
 ## Evidence and source checks
 
-The 53 references include 12 [additional studies and technical sources](../README.md#i01). The review checked titles, venues, author records and the claims used in the paper against local manuscripts, publisher abstracts, repository records and available texts. Crossref supplied metadata for 27 original records. The bibliography uses the journal issue year for Hoover et al. and a direct thesis link for Zhang. The Stanford course report is identified as a student project. Preprints and technical reports provide methodological examples. The experimental settings come from the implementation.
+Table I lists starting weights. Tables II and III compare policies and the gains from continued training. Tables IV and V cover repetitions and school/realm combinations. Table VI reports the cost of the two training stages.
 
-The four questions address the controlled comparison (VII–VIII), additional training and seed sensitivity (VIII, X, XIV), variation among cases (IX) and cost (XII, XV). Figures 6, 8 and 9 show reversals, within-seed contrasts and normalized cost. The principal intervals describe individual contrasts. Human difficulty, broader school coverage and superiority over other optimizers remain open.
-
-### Final editorial assessment
-
-This is an internal review. An independent reader would need to assign a grade.
-
-| Criterion | Evidence and remaining scope |
-|---|---|
-| Title | Identifies repeated optimization, performance, cost and game type. |
-| Research gap | Section I.B identifies a continuation decision and avoids a claim of priority. |
-| Objectives | Four questions align with four concluding answers. |
-| Related literature | Table I contrasts nine studies with this experiment. It compares design choices and avoids ranking win rates across games. Some sources were accessible only through abstracts or records. |
-| Theory | Section III separates utility, position score, hidden-hand ranking and fitness. |
-| Method | Tables III–VI distinguish the training, validation and evaluation budgets. |
-| Statistics | Matched intervals and omission checks cover five seeds. Neither the difference in gains nor the efficiency difference excludes zero. Subgroups remain descriptive. |
-| Results | The archived assignments reproduce wins, losses and changes in both directions. |
-| Discussion | The comparison separates absolute gain from gain per hour. No equal-cost alternative optimizer was tested. |
-| Limitations | Section VII covers four types of validity, including dependence and unobserved player preferences. |
-| Conclusion | The conclusions apply to the tested policies and nine cases. |
-| Academic writing | Formal headings and explicit definitions distinguish a repetition from a cycle. |
-| Textual clarity | An example traces one position and one matched comparison. The tactical formulas require familiarity with combat terms. |
-| Figures and tables | Nine figures use labels, symbols or direction as well as color. All 17 tables are editable. |
-| Reproducibility | The verifier uses both archives. Timing remains machine-specific and two interrupted jobs have incomplete records. |
+The [source guide](../CSC-171/DOI.md) maps the current citations to the larger research collection.
 
 ## Parameter sources
 
-Compare Table II with the presets in [profiles.gd](../../ai/profiles.gd) and the default tactics in [EnemyGenome](../../definitions/enemyGenome.gd). Section III.B follows the [Minimax evaluation](../../ai/minimaxAgent.gd). The 25% threshold and half coefficient on usable Qi remain fixed across groups. The [offline GA](../../ai/geneticAlgorithm.gd) evaluates each candidate on the same panel and deals within a generation. The paper uses these implementation choices to explain the comparison without claiming that the cited studies established the numerical values.
+Compare Table I with the presets in [profiles.gd](../../ai/profiles.gd) and the default tactics in [EnemyGenome](../../definitions/enemyGenome.gd). Section III.B follows the [Minimax evaluation](../../ai/minimaxAgent.gd). The 25% threshold and half coefficient on usable Qi remain fixed across groups. The [offline GA](../../ai/geneticAlgorithm.gd) evaluates each candidate on the same panel and deals within a generation. The paper uses these implementation choices to explain the comparison without claiming that the cited studies established the numerical values.
 
 ## Rival balance review
 
@@ -146,4 +118,4 @@ The [expanded paper and editable file](../README.md) report 17,280 held-out game
 
 Section VI.C discusses how the estimate for Earth changed after replication and Sword's persistent weakness against Earth at realm 9. The [pooled matchup records](../phase6/five-repeats.json) show seven Sword wins in 40 games for each Minimax policy. The paper treats interactions between weights, available actions and opposing play as a possible explanation that needs further testing.
 
-The [table check](check_paper.py) recomputes Tables II and VI–XVII using the archived protocol, checkpoints and outcomes. It checks the four descriptive tables against stored text, including the execution environment observed during manuscript preparation. The revised title, abstract, introduction and conclusion emphasize performance gains and computational cost. Word and PDF share the same text, figures and data. Pagination can differ between renderers. Tables XIII and XIV show wins by opening role and the paired differences when omitting each training repetition. Both are descriptive checks on the pooled assignments. Table XV uses all 45 runs to normalize the cost of each stage. Tables XVI and XVII give the [seed-level sensitivity and direct contrasts](../phase6/README.md#paired-follow-up-on-the-five-repetitions). See the [reproduction commands](../../doc/testing.md#phase-7-release-review).
+The [table check](check_paper.py) verifies the six Word tables against the archives and checks 22 citations, four illustrations and one algorithm. See the [reproduction commands](../../doc/testing.md#phase-7-release-review).

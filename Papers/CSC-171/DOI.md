@@ -4,7 +4,7 @@ In the [current illustrated edition](Short/Evaluating%20the%20Performance%20Gain
 
 **46 of 53 works are saved locally.** Entries 16, 20, 21, 24, 27, 28 and 36 have no verified local full text. The PDF links work on this computer. The files are excluded from Git. Some copies are author manuscripts or preprints. Entry 53 links to the updated 2026 version of the 2024 archive entry. See the [catalog](../catalog.csv) for download sources and SHA-256 checksums.
 
-The numbers follow the full paper’s bibliography. Select a DOI to open the work. The fourth column provides a second way to check the citation, either the original source or the registry metadata.
+The catalog retains its original 53 source numbers. Use the crosswalk below for the current paper’s 22 references. Select a DOI to open the work. The fourth column provides a second way to check the citation, either the original source or the registry metadata.
 
 For the [seven-page edition](Short/), use the following crosswalk. Each number in the second column identifies the corresponding row in the full index, in order.
 

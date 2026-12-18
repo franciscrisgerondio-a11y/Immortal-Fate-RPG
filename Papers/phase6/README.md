@@ -132,7 +132,7 @@ Worker-hours add concurrent job durations including startup, validation and test
 
 ## Evidence and scope
 
-The [analysis](analyze.py) checks the evidence hash and verifies the full schedule, CSV rows, turn histories, 81 training checkpoints, 27 profile sets and every evaluation request. It excludes Phase 3 development games and Phase 4 practice games. The [archive](evidence.zip) contains the Phase 5 manifest, original protocol bytes, locked profiles, checkpoints, requests, histories, CSV, report, handoff plan, progress log and recovery timing metadata. Machine-specific paths in checkpoints and the log were made relative. The original run used revision `6bdf64d` and Godot 4.7.2.
+The [analysis](analyze.py) checks the evidence hash and verifies the full schedule, CSV rows, turn histories, 81 training checkpoints, 27 profile sets and every evaluation request. It excludes Phase 3 development games and Phase 4 practice games. The [archive](evidence.zip) contains the Phase 5 manifest, original protocol bytes, locked profiles, checkpoints, requests, histories, CSV, report, handoff plan, progress log and recovery timing metadata. Machine-specific paths in checkpoints and the log were made relative. The original run used revision `6bdf64d` and Godot 4.7.2. The equivalent revision after manuscript cleanup is `297d0e3`. Its only difference from `6bdf64d` is the removal of manuscript files.
 
 Each of the three training repeats covers the same nine cases and 12 opponents. Each matchup uses two fresh deals with both seats and both opening assignments. A deal therefore contains 16 games across A–D. The balanced schedule gives each case equal weight.
 
